@@ -1,0 +1,144 @@
+scripts/literature/data/s2.json
+  s_1403bafd30ae79::t_2e36f3b66f47b4 1-3718
+CLAUDE.md
+  s_d4e21780bf13b9::t_e6c085b104c825 448,458-465,471-476
+  s_1403bafd30ae79::t_7699334640d232 449-450,455-457
+  s_d4e21780bf13b9::t_ec6ab5d4b41427 53
+  s_1403bafd30ae79::t_2b040bb6c91966 451-454
+  s_1403bafd30ae79::t_9b711d5d45faa2 466-470
+scripts/literature/oa_abs.py
+  s_1403bafd30ae79::t_2e36f3b66f47b4 1-13
+scripts/literature/resolve.py
+  s_1403bafd30ae79::t_2e36f3b66f47b4 1-57
+docs/development/phase-9-research-validity-plan.md
+  s_1403bafd30ae79::t_135acab98820cc 41
+  s_1403bafd30ae79::t_b31722434878ad 298
+  s_1403bafd30ae79::t_c7be1417d27942 273-278
+  s_1403bafd30ae79::t_361cd2c43bb5fe 190
+  s_1403bafd30ae79::t_b79ea6b20ac52a 234
+  s_1403bafd30ae79::t_0237f39882e4b9 254-255
+  s_1403bafd30ae79::t_b71257a1860cc6 45
+  s_1403bafd30ae79::t_e446a343f10c3e 292
+  s_1403bafd30ae79::t_d608c112904c6b 1-15,18-40,42-44,46-47,49-80,82-103,105-189,191-229,231-233,235-253,256-272,279-291,293-297,299-319
+  s_1403bafd30ae79::t_e02bb7c8aeb055 48
+  s_1403bafd30ae79::t_6eaba4b1bca28b 81
+  s_1403bafd30ae79::t_1ca04ca6fa2019 104
+  s_1403bafd30ae79::t_3c85e1fe8e21d2 230
+  s_1403bafd30ae79::t_af402cc9fafa32 16-17
+docs/README.md
+  s_1403bafd30ae79::t_3f089dc2394d7d 40,49-54,62-64
+docs/thesis/seminar-presentation.md
+  s_d4e21780bf13b9::t_27c5b77a5e1dde 3-4
+scripts/literature/data/head.md
+  s_1403bafd30ae79::t_2e36f3b66f47b4 1-63
+scripts/literature/data/snowball.json
+  s_1403bafd30ae79::t_2e36f3b66f47b4 1-2991
+scripts/literature/data/seed.tsv
+  s_1403bafd30ae79::t_2e36f3b66f47b4 1-170
+scripts/literature/build.py
+  s_1403bafd30ae79::t_1a3886d2301dbf 1-45
+docs/development/roadmap.md
+  s_d4e21780bf13b9::t_524882b6462b08 14,18-19
+  s_d4e21780bf13b9::t_41b80871c31737 149,152-153
+  s_d4e21780bf13b9::t_31b8611cb5ef39 188-209,215,217-219
+  s_1403bafd30ae79::t_276d31de2d77f8 240
+  s_1403bafd30ae79::t_3950f97d74b426 150-151
+  s_d4e21780bf13b9::t_4aaedf3902ac89 241
+  s_d4e21780bf13b9::t_41952530f80e40 79-80
+  s_1403bafd30ae79::t_915377b91c60fa 210-214
+  s_d4e21780bf13b9::t_dbccd2080a3a33 54
+  s_d4e21780bf13b9::t_2930833d4b95ee 216
+docs/development/phase3-implementation.md
+  s_d4e21780bf13b9::t_5339f30b516b6b 67
+  s_d4e21780bf13b9::t_76cb4d457f7793 85-86
+scripts/literature/meta.py
+  s_1403bafd30ae79::t_2e36f3b66f47b4 1-401
+docs/thesis/seminar-presentation-outline.md
+  s_d4e21780bf13b9::t_27c5b77a5e1dde 3-4
+docs/thesis/literature-review-prompt.md
+  s_d4e21780bf13b9::t_a075f695db89d6 1-338
+scripts/literature/data/foot.md
+  s_1403bafd30ae79::t_2e36f3b66f47b4 1-25
+  s_1403bafd30ae79::t_41634e0793e4c4 26-33
+docs/thesis/seminar-sunum-plani.md
+  s_d4e21780bf13b9::t_27c5b77a5e1dde 3-4
+docs/reference/papers/README.md
+  s_1403bafd30ae79::t_3d9b2c56e0b156 150-156
+  s_1403bafd30ae79::t_8d7648263b3280 9-44
+  s_1403bafd30ae79::t_07e1fe719ed179 1-8,45-149,157-175
+docs/thesis/seminar-konusma-metni.md
+  s_d4e21780bf13b9::t_27c5b77a5e1dde 3-4
+docs/thesis/literature-review-verification.md
+  s_1403bafd30ae79::t_470f65b40a6e7e 199-246
+  s_d4e21780bf13b9::t_3a3a733b171c7a 133
+  s_1403bafd30ae79::t_4a6ee99d62f284 7-8
+  s_d4e21780bf13b9::t_7f6c5e41c458b9 1-6,9-17,19-105,108-129,131-132,134-138,140,144,155-157,159,165-198
+  s_d4e21780bf13b9::t_eaa2d1e2d86571 139,141-143,145-154,158,160-164
+  s_d4e21780bf13b9::t_f4f89cbc899db6 18
+  s_d4e21780bf13b9::t_102861a4efe9c7 106-107
+  s_d4e21780bf13b9::t_7b79af87c55af6 130
+docs/thesis/vision-and-scope.md
+  s_1403bafd30ae79::t_a67b8c0954a97f 566
+  s_1403bafd30ae79::t_ab17acb0ac4324 5
+  s_1403bafd30ae79::t_e795ea512c07fc 656-664
+  s_1403bafd30ae79::t_56a5281b3917e7 68-70,74,76-83,85-89,91-94,96,102,104-126,129-130,134,136-141,144-155,158-159,163-172,174,177-179,182-194,223,264,349,430,432-450,453,475-477,499-501,528-529,531,563,598-600,655,668-854
+  s_1403bafd30ae79::t_7d9a708a5e9b79 346
+  s_1403bafd30ae79::t_9180284c2a5268 348
+  s_1403bafd30ae79::t_5fc9c3a62d1080 219
+  s_1403bafd30ae79::t_b0feb31db7559c 230
+  s_1403bafd30ae79::t_cf5bae4d431350 30
+  s_1403bafd30ae79::t_8bc7f5b7ac91ae 530
+scripts/literature/data/resolved.json
+  s_1403bafd30ae79::t_2e36f3b66f47b4 1-5673
+.gitignore
+  s_1403bafd30ae79::t_a6664c4e33c2f8 95-97
+  s_1403bafd30ae79::t_c787a932aa5d89 92-94
+"docs/reference/Literatür Taraması Tahmin-Destekli İletişimli MARL ile BIST-30 Portföy Yönetimi (Ekim 2026).md"
+  s_d4e21780bf13b9::t_010a26e0c1ec30 5-6
+docs/thesis/seminar-overview.md
+  s_d4e21780bf13b9::t_3490ba21366c47 11-17
+scripts/literature/s2_batch.py
+  s_1403bafd30ae79::t_2e36f3b66f47b4 1-22
+scripts/literature/coverage.py
+  s_1403bafd30ae79::t_2e36f3b66f47b4 1-33
+docs/thesis/literature-table.md
+  s_1403bafd30ae79::t_5e6cb6189c9817 1,3,6-11,15-16,18-24,26-27,30-31,33-34,36,42,45,47-63,439-442,444,447-452,456-460
+  s_1403bafd30ae79::t_889a1cf09baf78 44,46
+  s_1403bafd30ae79::t_4e4607f557831d 64-65,67-70,72-78,80-84,86-100,102-182,184-196,206-210,223-227,241-245,251-255,276-280,301-305,323-327,345-349,352-356,364-411,413-438
+  s_1403bafd30ae79::t_6c5506e92b32d4 464-471
+  s_1403bafd30ae79::t_3f089dc2394d7d 4,66,71,79,85,101,183,197-205,211-222,228-240,246-250,256-275,281-300,306-322,328-344,350-351,357-363,412
+  s_1403bafd30ae79::t_c2ba895ce6e32e 2,5,12-14,17,25,28-29,32,35,37-41,43,443,445-446,453-455,461-463
+scripts/literature/gen_final.py
+  s_1403bafd30ae79::t_2e36f3b66f47b4 1-304
+scripts/literature/snowball.py
+  s_1403bafd30ae79::t_2e36f3b66f47b4 1-25
+docs/development/prediction-system.md
+  s_d4e21780bf13b9::t_07cd184258e860 37
+  s_d4e21780bf13b9::t_2f470c51402eb4 106,108
+docs/thesis/seminar-basic-guide.md
+  s_d4e21780bf13b9::t_27c5b77a5e1dde 3-4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.8",
+  "base_commit_sha": "07a50125937df78f82f1bc46a4a23eaf8643a50a",
+  "prompts": {},
+  "sessions": {
+    "s_1403bafd30ae79": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "81d76df4-1a3a-43d0-a18f-abca4b013290",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "softdevcan <akyildirimcan@gmail.com>"
+    },
+    "s_d4e21780bf13b9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f5f04b56-524f-46f4-9bc8-c46110267299",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "softdevcan <akyildirimcan@gmail.com>"
+    }
+  }
+}
