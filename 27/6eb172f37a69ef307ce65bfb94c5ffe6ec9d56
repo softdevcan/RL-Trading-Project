@@ -1,0 +1,19 @@
+tests/test_price_stats_window.py
+  s_209429b41e1cf9::t_6279230b28156e 252
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.8",
+  "base_commit_sha": "276eb172f37a69ef307ce65bfb94c5ffe6ec9d56",
+  "prompts": {},
+  "sessions": {
+    "s_209429b41e1cf9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5c47ee31-45c4-4d6d-9a94-59f896352065",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "softdevcan <akyildirimcan@gmail.com>"
+    }
+  }
+}
