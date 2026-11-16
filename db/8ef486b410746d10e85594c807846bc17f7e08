@@ -1,0 +1,22 @@
+docs/development/measurements/phase10-m2/synthetic_checks.json
+  s_209429b41e1cf9::t_2be54fb58b809f 1-45
+scripts/marl/measure_m2_synthetic.py
+  s_209429b41e1cf9::t_96529f3e900e92 1
+  s_209429b41e1cf9::t_2be54fb58b809f 2-61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.8",
+  "base_commit_sha": "db8ef486b410746d10e85594c807846bc17f7e08",
+  "prompts": {},
+  "sessions": {
+    "s_209429b41e1cf9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5c47ee31-45c4-4d6d-9a94-59f896352065",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "softdevcan <akyildirimcan@gmail.com>"
+    }
+  }
+}
