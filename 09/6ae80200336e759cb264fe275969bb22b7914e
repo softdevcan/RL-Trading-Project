@@ -1,0 +1,26 @@
+scripts/marl/prepare_panel_m2.py
+  s_209429b41e1cf9::t_999e04e30932bb 78-79,82-89,97
+docs/development/review-panel.md
+  s_209429b41e1cf9::t_177178abcba6ff 106-107
+docs/development/phase-10-m2-design.md
+  s_209429b41e1cf9::t_999e04e30932bb 95-97,115,290,307,309
+  s_209429b41e1cf9::t_177178abcba6ff 333-338,340-341
+tests/test_marl_core.py
+  s_209429b41e1cf9::t_999e04e30932bb 148-153
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.8",
+  "base_commit_sha": "096ae80200336e759cb264fe275969bb22b7914e",
+  "prompts": {},
+  "sessions": {
+    "s_209429b41e1cf9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5c47ee31-45c4-4d6d-9a94-59f896352065",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "softdevcan <akyildirimcan@gmail.com>"
+    }
+  }
+}
