@@ -1,0 +1,35 @@
+marl/accounting.py
+  s_209429b41e1cf9::t_9474426c44f5df 130
+  s_209429b41e1cf9::t_8ae3cb652ef2e0 146
+docs/development/phase-10-m2-design.md
+  s_209429b41e1cf9::t_933dc7ed447e96 263,276,297
+  s_209429b41e1cf9::t_fe91254a5df3d9 291
+docs/development/phase-10-marl-plan.md
+  s_209429b41e1cf9::t_933dc7ed447e96 567
+tests/test_marl_env.py
+  s_209429b41e1cf9::t_8b0961152ec712 206-208,211-212
+marl/CLAUDE.md
+  s_209429b41e1cf9::t_933dc7ed447e96 31
+tests/CLAUDE.md
+  s_209429b41e1cf9::t_933dc7ed447e96 108
+docs/development/system-map.md
+  s_209429b41e1cf9::t_933dc7ed447e96 193
+marl/env.py
+  s_209429b41e1cf9::t_19bae3e98c260d 89-96
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.8",
+  "base_commit_sha": "d82bb7de903a89f997481953b9c03340b68a0dce",
+  "prompts": {},
+  "sessions": {
+    "s_209429b41e1cf9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5c47ee31-45c4-4d6d-9a94-59f896352065",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "softdevcan <akyildirimcan@gmail.com>"
+    }
+  }
+}
