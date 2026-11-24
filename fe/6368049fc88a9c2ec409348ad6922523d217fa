@@ -1,0 +1,37 @@
+marl/CLAUDE.md
+  s_c21bab59eac6b9::t_2a1dc314a7bdec 39,84
+marl/forward_views.py
+  s_c21bab59eac6b9::t_2a1dc314a7bdec 149-159,165-167
+marl/forward_panel.py
+  s_c21bab59eac6b9::t_2a1dc314a7bdec 116-122
+docs/development/phase-11-integration-plan.md
+  s_c21bab59eac6b9::t_2a1dc314a7bdec 3,73-89,319-320
+marl/sim_ledger.py
+  s_c21bab59eac6b9::t_2a1dc314a7bdec 180-181
+dashboard/pages/simulation.py
+  s_c21bab59eac6b9::t_2a1dc314a7bdec 149-183,263
+scripts/marl/forward_panel_m8.py
+  s_c21bab59eac6b9::t_2a1dc314a7bdec 101
+tests/CLAUDE.md
+  s_c21bab59eac6b9::t_2a1dc314a7bdec 122,128-129
+tests/test_marl_forward_api.py
+  s_c21bab59eac6b9::t_2a1dc314a7bdec 126-131,141,143-144
+tests/test_marl_forward_panel.py
+  s_c21bab59eac6b9::t_2a1dc314a7bdec 141-146,149-152
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.8",
+  "base_commit_sha": "fe6368049fc88a9c2ec409348ad6922523d217fa",
+  "prompts": {},
+  "sessions": {
+    "s_c21bab59eac6b9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "caf375dd-1e0d-446e-8034-e7951f46c6da",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "softdevcan <akyildirimcan@gmail.com>"
+    }
+  }
+}
