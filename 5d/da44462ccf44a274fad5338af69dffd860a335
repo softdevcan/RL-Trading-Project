@@ -1,0 +1,23 @@
+app/__init__.py
+  s_635c3e66af877d::t_f1c6d1fca918d8 6
+.github/workflows/ci.yml
+  s_635c3e66af877d::t_f1c6d1fca918d8 27
+.github/workflows/deploy.yml
+  s_635c3e66af877d::t_f1c6d1fca918d8 45,60,105
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.8",
+  "base_commit_sha": "5dda44462ccf44a274fad5338af69dffd860a335",
+  "prompts": {},
+  "sessions": {
+    "s_635c3e66af877d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "74bd9531-9e29-4b3b-ad89-ec1645afed8f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "softdevcan <akyildirimcan@gmail.com>"
+    }
+  }
+}
