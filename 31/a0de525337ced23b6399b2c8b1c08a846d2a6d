@@ -1,0 +1,88 @@
+docs/thesis/latex/bolum/ozet.tex
+  s_0add2c7305cc5c::t_8227e2e16f548e 1-12,16,18-20,23-26
+  s_0add2c7305cc5c::t_a05d34de40f1ad 13-15,17,21-22
+docs/thesis/latex/bolum/ch4.tex
+  s_0add2c7305cc5c::t_e79a7021542aa4 1-32
+docs/thesis/latex/bolum/kaynaklar.tex
+  s_0add2c7305cc5c::t_4bc3e26b94afc1 1-14
+docs/thesis/latex/bolum/sonuc.tex
+  s_0add2c7305cc5c::t_5b60eca346d851 1-12
+docs/thesis/latex/tez.tex
+  s_0add2c7305cc5c::t_1f4092131fd35f 69-71,73-74
+  s_0add2c7305cc5c::t_c1ebbc04de5588 47-48,51-54,58-59
+  s_0add2c7305cc5c::t_16eccfe39d8816 126-128
+  s_0add2c7305cc5c::t_8227e2e16f548e 1-46,49-50,55-57,60-68,72,75-125,129-202,205-227
+  s_0add2c7305cc5c::t_8fe85da934f7cf 203-204
+docs/thesis/latex/bolum/ekler.tex
+  s_0add2c7305cc5c::t_8227e2e16f548e 1-31,33-38
+  s_0add2c7305cc5c::t_10dce83360c6af 32
+scripts/literature/gen_final.py
+  s_0add2c7305cc5c::t_15dc0844c736c8 305-349
+docs/thesis/CLAUDE.md
+  s_0add2c7305cc5c::t_47d04e174dcf4f 65-73
+docs/thesis/latex/bolum/ch2.tex
+  s_0add2c7305cc5c::t_1d4b42ebedca39 1-51
+docs/thesis/latex/README.md
+  s_0add2c7305cc5c::t_ab75ab1be490c4 1-46
+docs/thesis/latex/bolum/abstract.tex
+  s_0add2c7305cc5c::t_8227e2e16f548e 1-12,16-17,20-23
+  s_0add2c7305cc5c::t_32d83da1fbc4f4 13-15,18-19
+scripts/literature/build.py
+  s_0add2c7305cc5c::t_ed667f8da8713e 27,33
+  s_0add2c7305cc5c::t_e9b17f0a56baec 4-5
+app/__init__.py
+  s_0add2c7305cc5c::t_175bb3ad9e37d7 6
+.claude/hooks/guard.py
+  s_0add2c7305cc5c::t_18dae59f511734 23
+  s_0add2c7305cc5c::t_55a8becc64684a 7-8
+  s_0add2c7305cc5c::t_7cad15b36d9004 80
+docs/thesis/latex/bolum/etik.tex
+  s_0add2c7305cc5c::t_8227e2e16f548e 1-45
+docs/thesis/latex/tez_ayarlar.tex
+  s_0add2c7305cc5c::t_8227e2e16f548e 1-452,454-682
+  s_0add2c7305cc5c::t_bc7f48beadb478 453
+docs/thesis/latex/fig/ArkaKapak.eps
+  s_0add2c7305cc5c::t_8227e2e16f548e 1-2639
+docs/thesis/latex/gazi-numarali.bst
+  s_0add2c7305cc5c::t_78d56cab4b0cff 88-92
+  s_0add2c7305cc5c::t_e86be77bd2e23a 1-10,12-87,93-179
+  s_0add2c7305cc5c::t_5345fb465b52a9 11
+dashboard/content/snapshot.json
+  s_0add2c7305cc5c::t_175bb3ad9e37d7 450-455,492
+docs/thesis/latex/kaynaklar.bib
+  s_0add2c7305cc5c::t_9df20c80de8bfd 1-1211
+docs/development/system-map.md
+  s_0add2c7305cc5c::t_175bb3ad9e37d7 3,173-174,186,223
+docs/README.md
+  s_0add2c7305cc5c::t_aa410826a0ff0e 73
+docs/thesis/latex/bolum/ozgecmis.tex
+  s_0add2c7305cc5c::t_c851b9eb38647b 1-11
+docs/thesis/latex/bolum/sembollervekisaltmalar.tex
+  s_0add2c7305cc5c::t_b7e52310d2fce0 1-44
+docs/thesis/latex/bolum/tesekkur.tex
+  s_0add2c7305cc5c::t_3ab880af2dc5f9 1-11
+docs/thesis/latex/.gitignore
+  s_0add2c7305cc5c::t_0e7e0b60635411 1-13
+docs/thesis/latex/fig/OnKapak.eps
+  s_0add2c7305cc5c::t_8227e2e16f548e 1-5956
+docs/thesis/latex/bolum/ch1.tex
+  s_0add2c7305cc5c::t_6a19982f73c9e7 1-40
+docs/thesis/latex/bolum/ch3.tex
+  s_0add2c7305cc5c::t_e3ef1e15b6ea56 1-53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.8",
+  "base_commit_sha": "31a0de525337ced23b6399b2c8b1c08a846d2a6d",
+  "prompts": {},
+  "sessions": {
+    "s_0add2c7305cc5c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a5f1b7cc-e333-4436-a014-82a14a2b8bd8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "softdevcan <akyildirimcan@gmail.com>"
+    }
+  }
+}
