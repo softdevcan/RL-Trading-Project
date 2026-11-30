@@ -302,3 +302,48 @@ for g, gname in GROUPS.items():
     B.append("")
 open(bib_path, "w", encoding="utf-8").write("\n".join(B))
 print("bib entries", len(sel))
+
+# ---- BibTeX ciktisi (tez LaTeX kaynakcasi; bicim docs/thesis/latex/gazi-numarali.bst) ----
+# Yalniz secilmis kayitlar. Cilt/sayi/sayfa resolved.json'da yok; eklenene kadar bos kalir.
+if len(sys.argv) > 5:
+    TEX_ESC = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "#": r"\#", "_": r"\_", "$": r"\$",
+               "{": r"\{", "}": r"\}", "~": r"\textasciitilde{}", "^": r"\textasciicircum{}"}
+
+    def tex(s):
+        return "".join(TEX_ESC.get(ch, ch) for ch in esc(s))
+
+    def bib_name(n):
+        # "{Soyad}, A. B." — bas harfler burada; .bst {ff} ile aynen yazar (BibTeX {f.} UTF-8'i bozar)
+        sur, _, ini = fmt_name(n).partition(", ")
+        return "{" + tex(sur) + "}" + (", " + tex(ini) if ini else "")
+
+    def bib_type(r):
+        vt = (r["vtype"] or "").lower()
+        if vt == "dergi": return "article", "journal"
+        if vt.startswith(("konf", "conference", "bildiri", "çalıştay", "book series")): return "inproceedings", "booktitle"
+        if vt == "kitap": return "book", "publisher"
+        return "misc", "howpublished"
+
+    E = ["% URETILDI: python scripts/literature/build.py (kaynak: scripts/literature/data + meta.py).",
+         "% ELLE DUZENLEME. Kaynak eklemek: /kaynak-ekle. Anahtarlar = literature-table anahtarlari.", ""]
+    for r in sorted(sel, key=lambda r: r["key"]):
+        typ, vfield = bib_type(r)
+        ident = r["ident"]
+        doi = (r["doi"] or "").strip()
+        doi = doi.lower() if doi.lower().startswith("10.") else doi
+        f = []
+        if r["authors"]: f.append(("author", " and ".join(bib_name(a) for a in r["authors"])))
+        f.append(("title", tex(r["title"])))
+        venue = r["venue"] if r["venue"] and r["venue"] != "?" else ""
+        if typ == "misc" and ident.startswith("arxiv:"): venue = "arXiv ön baskısı"
+        if venue: f.append((vfield, tex(venue)))
+        if r["year"]: f.append(("year", str(r["year"])))
+        if doi and not doi.startswith("10.48550"): f.append(("doi", doi))
+        if ident.startswith("arxiv:"): f.append(("eprint", ident[6:]))
+        url = (meta.MANUAL.get(r["key"], {}) or {}).get("url")
+        if url and not any(k in ("doi", "eprint") for k, _ in f): f.append(("url", url))
+        E.append(f"@{typ}{{{r['key']},")
+        E.extend(f"  {k} = {{{v}}}," for k, v in f)
+        E.append("}\n")
+    open(sys.argv[5], "w", encoding="utf-8").write("\n".join(E))
+    print("bibtex entries", len(sel), "->", sys.argv[5])

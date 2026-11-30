@@ -572,6 +572,12 @@
    "durum": "kısmen",
    "sinif": "planli",
    "siradaki": "Dört 2026 tam metni, YÖK taraması"
+  },
+  {
+   "ad": "Tez yazımı",
+   "durum": "sürüyor (2026-11-30)",
+   "sinif": "suruyor",
+   "siradaki": "Giriş ve Literatür"
   }
  ],
  "m8_ozet": {
@@ -692,7 +698,7 @@
    "uretim_commit": "0e9d374"
   },
   "docs/development/system-map.md": {
-   "tablo_sha256": "f753b8f65d944522e2a38e17d00d51fca5b5965a615b7af4fc4e2dc0db18c243",
+   "tablo_sha256": "31a53a9408eaa5f347c5756f67e5ab0b24666bb35d3a9920249ff0aed2aa3a12",
    "uretim_commit": null
   }
  }
