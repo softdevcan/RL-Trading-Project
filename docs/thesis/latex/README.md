@@ -34,6 +34,17 @@ Yeni kaynak: `/kaynak-ekle` → `build.py` → yeni `kaynaklar.bib` Overleaf'e y
 alanları tablo notu biçiminde (ör. "Kitap — Wiley, ISBN …") ve bazı başlıklar kısaltılmış (ör. Optuna).
 Bunlar teslimden önce `meta.py` / literatür hattında düzeltilmeli; `.bib` elle düzeltilmez.
 
+## Yazım akışı ve özgünlük
+
+Bölüm taslağı `../taslak/<bölüm>-taslak.md` (Claude, not biçimi) → yazar `.tex`'e kendi cümleleriyle dönüştürür →
+`python scripts/thesis/ozgunluk.py <bölüm> --spans` (yerel ön tarama) → `hakem-2` → danışmanla Turnitin ön taraması
+(**depo yok**). Kurallar ve eşikler: [../taslak/README.md](../taslak/README.md). Yapay zekâ kullanım kaydı ve beyan
+paragrafı: [../yz-kullanim-kaydi.md](../yz-kullanim-kaydi.md).
+
+Enstitü teslimi: FBE akış şeması tez dosyalarını "Word ve pdf" olarak istiyor. LaTeX ile yazanların ne
+göndereceği enstitüye (tezkontrolfbe1@gazi.edu.tr) sorulacak. Word zorunluysa yalnız o teslim için pandoc ile
+dönüştürülür (biçim yaklaşık kalır). Turnitin PDF kabul eder.
+
 ## Overleaf ile çalışma
 
 Derleme Overleaf'te yapılır (pdfLaTeX; yerel MiKTeX'te şablonun paketleri eksik).

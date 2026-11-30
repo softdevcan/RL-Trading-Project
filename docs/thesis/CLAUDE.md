@@ -71,3 +71,14 @@ Kok `CLAUDE.md`'den tasindi; docs/thesis/ altinda calisirken yuklenir.
 - FBE kilavuzu kurallari: GIRIS'te numarali alt baslik YOK (yalniz `\underline{}` ara baslik); literaturde
   gecmis zaman; ucuncu tekil sahis; ondalik virgul, binlik bosluk; cizelge basligi ustte, sekil alti nokta yok;
   dipnotta kaynak gosterilmez; Ozet/Abstract tek paragraf, italik/formul/sembol yok.
+
+### Taslak ve ozgunluk akisi (2026-11-30, kullanici karari)
+- Claude bolum TASLAGI hazirlar (`docs/thesis/taslak/<bolum>-taslak.md`, yogun NOT bicimi, cilali paragraf degil);
+  yazar kendi cumleleriyle `.tex`'e donusturur. Claude `.tex`'e DUZYAZI yazmaz: yalniz denklem, cizelge, sekil,
+  LaTeX ve yazarin metnine oneri. Akis, taslak bicimi ve esikler: `docs/thesis/taslak/README.md`.
+- Tespitten kacirmaya yonelik is YAPILMAZ (kelime degistirme / "insanlastirma"). Ozgunluk yazarin donusumuyle
+  ve beyanla saglanir (Gazi UYZ rehberi: aciklama yukumlulugu; YOK 2024: seffaflik).
+- Her bolum adiminda `docs/thesis/yz-kullanim-kaydi.md` satiri guncellenir; tezdeki beyan paragrafi oradan yazilir.
+- Overleaf'ten indirilen her bolum icin `python scripts/thesis/ozgunluk.py <bolum> --spans` kos; uyari varsa
+  yazara goster (TASLAK uyarisi = donusum eksik; KAYNAK = atifsiz aktarma suphesi; KENDI = oz-intihal riski).
+  Turnitin on taramasi danisman hesabinda "depo yok" ile.

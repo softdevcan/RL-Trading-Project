@@ -452,7 +452,7 @@
    "ad": "Tez yazımı (LaTeX)",
    "durum": "sürüyor (2026-11-30)",
    "sinif": "suruyor",
-   "siradaki": "Overleaf'e yükleme; Giriş ve Literatür taslağı; künyelere cilt/sayı/sayfa"
+   "siradaki": "Yazar Giriş'i dönüştürür; Literatür taslağı; künyelere cilt/sayı/sayfa"
   }
  ],
  "kaynaklar": {
@@ -489,7 +489,7 @@
    "uretim_commit": "0e9d374"
   },
   "docs/development/system-map.md": {
-   "tablo_sha256": "194cd46c28b7707a0ac4b1f238fcbd2147eacec8b3595ca5b21018368b1b1917",
+   "tablo_sha256": "cdd16a532607dab28255ca7d91a72227b3dca99b49755d3cf3e8be4137b913bf",
    "uretim_commit": null
   }
  }

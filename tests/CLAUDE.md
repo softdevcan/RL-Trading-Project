@@ -157,6 +157,8 @@ python scripts/marl/analyze_m5real.py --self-test  # M5 gercek sinyal okumasi: O
 python scripts/marl/analyze_m6sreg.py --self-test  # M6b S-reg kisa pilot okumasi: FARK_YOK / BOZULMA / IYILESME_ISARETI, ters isaretli tohum, dogrulama celiskisi, eksik tohum (6, ~5 sn; ana venv)
 python tests/test_guide.py                 # K28 R1 sistem sozlugu: sema, ilgili + kisaltma baglantisi, kod/belge yollari, kaynak
                                            #          literature-table'da, yasakli ifade, docs/sozluk.md tazeligi; her biri mutasyonla; R2 Rehber sayfasi kurulus + arama + menu; R3 deney kartlari kaynaga esit + snapshot/harita bayatligi (9, ~5 sn; ana venv)
+python tests/test_ozgunluk.py              # Tez on taramasi (scripts/thesis/ozgunluk.py): kaynak kopyasi yakalanir, tirnakli alinti haric,
+                                           #          taslak birebir -> donusum uyarisi, kendi belge uyarisi, atifsiz paragraf, detex, Turkce kucuk harf (8, < 1 sn; Zotero gerekmez)
 python scripts/analyze_milestone0.py --self-test  # M0' m0p-v2 analizi sentetik kayitla: hucre/N sayimi, 2021 dogrulayici penceresi,
                                            #          sifir etkide red yok, PC060 tespiti, Q3 okuma kurali, eksik kayitta durur (9, ~5 sn)
 ```
