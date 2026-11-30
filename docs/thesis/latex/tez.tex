@@ -1,0 +1,227 @@
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% %
+%%% Tez % Güncellemeler %%% 
+% Çizelge başlığı ile Çizelge arasındaki boşluk azaltıldı. 
+% Çizelge sonrasındaki boşluk artırıldı.
+% Simge ve Kısaltmalar sayfasındaki Başlık ile ilk paragraf arasındaki boşluk azaltıldı.
+% Ozet ve Abstract sayfa alt sınırları düzenlendi.
+% İçindekiler… sayfalarındaki noktalar sayfa yazısına göre düzenlendi.
+% İçindekiler sayfasının bir, iki ve üç sayfa olma durumları eklendi.
+% Bölüm başlıklarının üç veya daha fazla olması durumlarındaki satırlar arasında oluşan boşluklar azaltıldı.
+% V8
+% Sayfa başına gelen Section, Subsection, ... üst boşluk ayarlaması yapıldı.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% %
+%                                                                                      %
+%                      LATEX TEZ ŞABLONU (Sürüm 3.0, 16/01/2021)                       %
+%                                                                                      %
+%                                                                                      %
+%                                    HAZIRLAYAN                                        %
+%                         --------------------------------                             %
+%                              Prof. Dr. M. Akif BAKIR                                 %
+%                              Arş. Gör. Atacan ERDİŞ                                  %
+%                                                                                      %
+%                 Gazi Üniversitesi, Fen Fakültesi, İstatistik Bölümü    
+              %
+%
+              %
+%                                    GÜNCELLEMELER                                     %
+%                         --------------------------------                             %
+%                              Prof. Dr. Mustafa ÖZKAN      
+              %
+%                                                                                      %
+%                 Gazi Üniversitesi, Fen Fakültesi, Matematik Bölümü                   %
+%            
+              %
+%                                                                                      %
+%                              Her Hakkı Saklıdır !!! 
+              %         
+%                                                                                      %
+%                                                                                      %
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% %
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% %
+%                                                                                      %
+\documentclass[12pt,a4paper,twoside,openright,openbib,fleqn,final]{book}    
+\usepackage{amsthm}           %
+% Tezin Yazılacağı Dil                                                                 %
+\def\dil{turkce} % turkce ya da ingilizce                                              %
+% Tez Yazarı                                                                           %
+\def\yazar{Ad SOYAD}  % TODO: yazar adı                                                %
+\def\bolum{.....}     % TODO: ana bilim dalı adı (onay sayfasında "... Ana Bilim Dalında")  %
+% Tez Başlığı Türkçe (Tez başlığının uzunluğuna göre doldurarak gerekli olmayan        %
+% alanları boş bırakınız.)                                                             %
+% ÇALIŞMA BAŞLIĞI: vision-and-scope.md §6.1. Bölüm planı kararı (publication-plan.md     %
+% §6 K-Y4) sonrası kesinleşir.                                                         %
+\def\baslikbir{ÇOKLU-AJAN PEKİŞTİRMELİ ÖĞRENMEDE TAHMİN-DESTEKLİ İLETİŞİM:}            %
+\def\baslikiki{BIST-30 PORTFÖY YÖNETİMİ İÇİN MİMARİ KARŞILAŞTIRMA}   % İki satırlı başlık: tez_ayarlar.tex içindeki \vspace*{0.65cm} kapatıldı.
+\def\baslikuc{}    % Tez Başlığı Türkçe üçüncü satır varsa buraya yazın yoksa boş bırakınız.
+% Tez Başlığı İngilizce (Tez başlığının uzunluğuna göre doldurarak gerekli olmayan     %
+% alanları boş bırakınız.)                                                             %
+\def\baslikbiren{PREDICTION-AUGMENTED COMMUNICATION IN MULTI-AGENT REINFORCEMENT LEARNING:}            %
+\def\baslikikien{AN ARCHITECTURAL COMPARISON FOR BIST-30 PORTFOLIO MANAGEMENT} % Tez Başlığı İngilizce ikinci satır varsa buraya yazın yoksa boş bırakınız.
+\def\baslikucen{}  % Tez Başlığı İngilizce üçüncü satır varsa buraya yazın yoksa boş bırakınız.                                            %
+% Tez Danışmanı                                                                        %
+\def\danisman{Unvan Ad SOYAD} % Türkçe Unvan Ad SOYAD
+%
+\def\danismanEn{Title Name SURNAME} % İngilizce Unvan Ad SOYAD
+%
+\def\danismanuni{..... Ana Bilim Dalı,  ..... Üniversitesi} % Örn: Matematik Ana Bilim Dalı,  Gazi Üniversitesi       
+\def\danismanunien{Department of ....., ..... University} % Örn: Department of Mathematics, Gazi University                        %
+% Tez Seviyesi Türkçe                                                                  %
+\def\TezSeviyesi{YÜKSEK LİSANS TEZİ} % YÜKSEK LİSANS TEZİ ya da DOKTORA TEZİ ya da DÖNEM PROJESİ          %
+\def\TezSeviyesiiki{Yüksek Lisans Tezi} % Yüksek Lisans Tezi ya da Doktora Tezi ya da Dönem Pröjesi        %
+\def\tezseviyesi{yl} % yl or doc or droje (yl: yüksek lisans, doc: doktora, donproj: dönem projesi)                    %
+% Tez Seviyesi İngilizce                                                               %
+\def\TezSeviyesiEn{M. Sc. THESIS} % M. Sc. THESIS or Ph. D. THESIS  or T. PROJECT                    %
+\def\TezSeviyesiEntwo{M. Sc. Thesis} % M. Sc. Thesis or Ph. D. Thesis or T. Project                     %
+% Anabilim Dalı Türkçe                                                                 %
+\def\Anabilim{..... ANA BİLİM DALI} % Örn: MATEMATİK ANABİLİM DALI                %
+% Anabilim Dalı İngilizce                                                              %
+\def\AnabilimEn{DEPARTMENT of .....} % Örn: DEPARTMENT of MATHEMATİCS             %
+% Tarih Türkçe                                                                         %
+\def\tarihbuyuk{HAZİRAN 2026}     % Türkçe AY YIL                                                        %
+\def\tarihbuyukiki{Haziran 2026}  % Türkçe Ay Yıl                                                        %
+\def\tarihkucuk{01/06/2026}   % Tarih girerken / kullanınız.                                                         %
+% Tarih İngilizce                                                                      %
+\def\tarihbuyuken{JUNE 2026}   % İngilizce AY YIL                                                      %
+\def\tarihbuyukikien{June 2026}   % İngilizce AY YIL                                                   %
+\def\tarihkucuken{01/06/2026}   % Tarih girerken / kullanınız.
+% Komite (Danışman Hariç)                                                              %
+% Jüri 1                                                                               %
+\def\juribir{Unvan Ad Soyad}                                                    %
+\def\juribiruni{..... Ana Bilim Dalı,  .... Üniversitesi}   % Örn: Matematik Ana Bilim Dalı, Gazi Üniversitesi %
+\def\juribirunien{Department of ....., ..... University} % Örn: Department of Mathematics, Gazi University  %
+% Jüri 2                                                                               %
+\def\juriiki{Unvan Ad SOYAD}                                                    %
+\def\juriikiuni{..... Ana Bilim Dalı,  ..... Üniversitesi}                        %
+\def\juriikiunien{Department of ....., ..... University}                        %
+% Jüri 3                                                                               %
+\def\juriuc{Unvan Ad SOYAD}                                                            %
+\def\juriucuni{.....Ana Bilim Dalı, ..... Üniversitesi}                                          %
+\def\juriucunien{Department, University}                                               %
+% Jüri 4                                                                               %
+\def\juridort{Unvan Ad SOYAD}                                                          %
+\def\juridortuni{..... Ana Bilim Dalı, ..... Üniversitesi}                                        %
+\def\juridortunien{Department, University}                                             %
+% Jüri 5                                                                               %
+\def\juribes{Unvan Ad SOYAD}                                                           %
+\def\juribesuni{..... Ana Bilim Dalı, ..... Üniversitesi}                                         %
+\def\juribesunien{Department, University}                                              %
+% Enstitü Müdürü                                                                       %
+\def\enstitumuduru{Prof. Dr. Uğur GÖKMEN}                                           %
+
+%%%%%%%%%%%% İçindekiler Sayfası %%%%%%%%%%%%
+
+\def\icsayfa{iki}  % İçindekiler Sayfası bir ise "bir", iki ise "iki", üç ise "uc" giriniz.
+
+%%%%%%%%%%%% Çizelge Listesi %%%%%%%%%%%%                                           %
+\def\cizelgelistesi{var} % var veya yok                                             %
+%%%%%%%%%%%% Şekil Listesi %%%%%%%%%%%%
+     %
+\def\sekillistesi{var} % Şekiller sayfası "var" veya "yok" yazılmalı. Sonra sayfa sayısı ile ilgili aşağıdaki işlem yapılmalı.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\input{tez_ayarlar.tex}                                                                %
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% %
+% Taslak yer tutucusu: PDF'te gri italik görünür. Teslimden önce hiç kalmamalı:
+%   grep -rn "yazilacak" bolum/
+\newcommand{\yazilacak}[1]{{\color{gray}\itshape [Yazılacak: #1]}\par}
+
+\begin{document}                                                                       %
+% Bu kısımda değişiklik yapmayınız !!!                                                 %
+\diskapak \NewPage                                                              	   %
+\pagenumbering{roman}                                                           	   %	
+\ifthenelse{\equal{\dil}{turkce}}{                                              	   %
+	\ickapak \NewPage                                                           	   %
+}{                                                                              	   %
+	\ickapakiki \NewPage                                                         	   %
+}                                                                                	   %
+\ifthenelse{\equal{\tezseviyesi}{donproj}}{                                               	   %
+	\onaytrproje \NewPage                                                             	   %
+}{ 
+\ifthenelse{\equal{\dil}{turkce}}{                                               	   %
+	\onaytr \NewPage                                                             	   %
+}{                                                                	                   %
+	\onayen \NewPage                                            	                   %
+} 
+}
+\include{bolum/etik} \NewPage                                                     	   %
+\ifthenelse{\equal{\dil}{turkce}}{                                                     %
+	\include{bolum/ozet} \NewPage                                                      %
+	\include{bolum/abstract} \NewPage                                                  %
+}{                                                                                     %
+	\include{bolum/abstract} \NewPage                                                  %			
+	\include{bolum/ozet} \NewPage                                                      %
+}                                                                                      %
+\include{bolum/tesekkur} \NewPage                                                      %
+{                                                                                      %
+\fancypagestyle{plain}                                                                 %
+{                                                                                      %
+\fancyhf{}                                                                             %
+\fancyhead[R]{\vspace*{-4mm}\footnotesize\thepage}                                      %
+\fancyfoot{}                                                                           %
+}	                                                                                   %
+% TOC, LOT, LOF sayfa numaraları düzenleniyor                                          %
+\phantomsection                                                                        %
+\addcontentsline{toc}{chapter}{\normalsize\contentsnameToC}                            %
+\addtocontents{toc}{\contheading}  %	
+        %	
+
+\singlespacing \vspace*{-3mm} \tableofcontents                                         %
+\NewPage                                                                               %
+\ifthenelse{\equal{\cizelgelistesi}{var}}{                                             %
+	\phantomsection                                                                    %
+	\addcontentsline{toc}{chapter}{\normalsize\listtablenameToC}                       %        
+	\singlespacing \vspace*{-3mm} \listoftables                                        %
+	\addtocontents{lot}{\protect\lotheader}                                            %
+	\endLOTtrue                                                                        %
+	\clearpage                                                                         %   
+}{                                                                                     %
+                                                                                       %
+}                                                                                      %
+\ifthenelse{\equal{\sekillistesi}{var}}{
+	\phantomsection                                                                    %
+	\addcontentsline{toc}{chapter}{\normalsize\listfigurenameToC}                      %
+	\singlespacing \vspace*{-3mm} \listoffigures                                       %
+	\addtocontents{lof}{\protect\lofheader}                                            %
+	\endLOFtrue                                                                        %
+	\newpage                                                                           % 
+}
+{	
+}                                                                                      %
+                                                                                      %
+\include{bolum/sembollervekisaltmalar}                                                 %
+\NewPage                                                                               %
+\pagenumbering{arabic}                                                                 %
+% ------------------------------------------------------------------------------------ %
+\fancyhf{}                                                                             %
+\fancyhead[RO,LE]{\vspace*{-4mm}\footnotesize\thepage}                                  %
+% Bu kısımda tezinizin bölümlerini ekleyebilirsiniz !!!                                           %
+\input{bolum/ch1}                                                                      %
+\input{bolum/ch2}                                                                      %
+\input{bolum/ch3}                                                                      %
+\input{bolum/ch4}                                                                      %
+
+\input{bolum/sonuc}                                                                     %
+\input{bolum/kaynaklar}                                                                %
+%\include{bolum/ekler}                                                                 %
+\input{bolum/ozgecmis}                                                                 %
+% ------------------------------------------------------------------------------------ %
+% ************************************************************************************ %
+% Bu kısmı değiştirmeyiniz !!!                                                         %
+% ************************************************************************************ %
+\NewPage                                                                               %
+\thispagestyle{empty}                                                                  %
+\includepdf[pages={1}]{./fig/ArkaKapak-eps-converted-to.pdf} % Arka Kapak Sayfasını pdf sayfası olarak eklemek için. 
+%\vspace*{-3cm}                                                                         %
+%\vspace*{9mm}                                                             
+%\vfill                                                                   
+%\begin{center}                                                     
+%\includegraphics[trim={0cm 0cm 0cm 10 cm}, clip,width=1\linewidth]{./fig/ArkaKapak} 
+%\end{center}                                                                           %
+%\vfill                                                                           
+% ------------------------------------------------------------------------------------ %
+% ------------------------------------------------------------------------------------ %
+\end{document}
+
+	

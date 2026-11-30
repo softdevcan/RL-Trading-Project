@@ -1,0 +1,14 @@
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter*{\vspace*{3mm}\hfill \normalsize \bibnameToC \hfill\vspace*{-2mm}}
+\phantomsection
+\addcontentsline{toc}{chapter}{\normalsize\bibnameToC}
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Numaralı atıf (kılavuz 3.12.1): kaynaklar metinde İLK ATIF SIRASIYLA numaralanır.
+% kaynaklar.bib ELLE DÜZENLENMEZ: python scripts/literature/build.py üretir (literature-table ile aynı kaynak).
+% Biçim gazi-numarali.bst içinde; yalnız metinde \cite edilen kaynaklar listelenir.
+% Overleaf BibTeX'i kendisi çalıştırır.
+
+{\setstretch{1}
+\bibliographystyle{gazi-numarali}
+\bibliography{kaynaklar}
+}

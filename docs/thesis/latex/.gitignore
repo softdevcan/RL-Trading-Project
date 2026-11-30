@@ -1,0 +1,13 @@
+# LaTeX derleme çıktıları (Overleaf ya da yerel)
+*.aux
+*.bbl
+*.blg
+*.lof
+*.lot
+*.toc
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.synctex(busy)
+/tez.pdf

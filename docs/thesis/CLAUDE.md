@@ -62,3 +62,12 @@ Kok `CLAUDE.md`'den tasindi; docs/thesis/ altinda calisirken yuklenir.
 - Bir bolumu bitirince `hakem-2` alt ajanina okut (metodoloji + iddia denetimi).
 - Sonuc rakamlari metne elle kopyalanmaz; hangi `results/` / manifest dosyasindan geldigi yazilir.
 - Ozgunluk dili temkinli: "bildigimiz kadariyla", tarama kapsami ve tarihiyle birlikte.
+
+### Tez metni (LaTeX, 2026-11-30)
+- Kaynak `docs/thesis/latex/` (Gazi FBE sablonu v10, yuksek lisans, numarali atif); derleme Overleaf'te.
+  Akis ve dosya haritasi: `docs/thesis/latex/README.md`. `tez_ayarlar.tex`'e dokunma.
+- Ilk donem kapsami: 1 Giris, 2 Literatur, 3 Yontem, 4 Yapilan calismalar ve on bulgular, 5 Sonuc ve calisma plani.
+- `kaynaklar.bib` URETILIR (`scripts/literature/build.py`; hook elle duzenlemeyi engeller). Atif `\cite{<seed.tsv anahtari>}`.
+- FBE kilavuzu kurallari: GIRIS'te numarali alt baslik YOK (yalniz `\underline{}` ara baslik); literaturde
+  gecmis zaman; ucuncu tekil sahis; ondalik virgul, binlik bosluk; cizelge basligi ustte, sekil alti nokta yok;
+  dipnotta kaynak gosterilmez; Ozet/Abstract tek paragraf, italik/formul/sembol yok.

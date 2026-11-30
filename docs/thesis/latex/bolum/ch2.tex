@@ -1,0 +1,51 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% 2. KAVRAMSAL ÇERÇEVE VE LİTERATÜR
+% Literatür anlatımında GEÇMİŞ ZAMAN kullanılır (kılavuz).
+% Kaynak tabanı: docs/thesis/literature-table.md (grup harfleri aşağıda). Atıf: \cite{Anahtar}
+% (anahtar = scripts/literature/data/seed.tsv anahtarı). Kaynak eklemek: /kaynak-ekle.
+% Tam metni okunmamış 2026 kaynaklarından özette olmayan iddia taşınmaz (docs/thesis/CLAUDE.md).
+% Başlık biçimi: 2. derece Her Sözcük Büyük (bağlaçlar küçük); 3. derece yalnız ilk sözcük büyük.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{KAVRAMSAL ÇERÇEVE VE LİTERATÜR}
+
+\yazilacak{Bölümün kapsamı ve sırası.}
+
+\section{Pekiştirmeli Öğrenmenin Temelleri}
+
+\subsection{Markov karar süreci}
+\yazilacak{Durum, eylem, ödül, geçiş, indirim; politika ve değer fonksiyonları.}
+
+\subsection{Politika gradyanı yöntemleri}
+\yazilacak{Politika gradyanı, aktör-eleştirmen, PPO. Literatür grubu D.}
+
+\section{Portföy Yönetiminde Derin Pekiştirmeli Öğrenme}
+% literature-table: D (tek ajanlı DRL), H (ödül, risk, portföy baseline'ları)
+\yazilacak{Tek ajanlı DRL ile alım-satım ve portföy yönetimi; ödül tasarımı ve risk ayarlı amaçlar; klasik portföy karşılaştırmaları.}
+
+\section{Tahmin Destekli Pekiştirmeli Öğrenme}
+% literature-table: E (tahmin destekli RL), F (tahmin modelleri), G (ayrıştırma sızıntısı, kalibrasyon)
+\yazilacak{Tahmin modellerinin RL gözlemine eklenmesi; topluluk tahmin, ayrıştırma ile gürültü filtreleme ve sızıntı riski; kalibrasyon.}
+
+\section{Çoklu-Ajan Pekiştirmeli Öğrenme ve Ajanlar Arası İletişim}
+% literature-table: A (MARL ile portföy), B (iletişim, güven/belirsizlik), C (MARL algoritmaları ve araçlar)
+
+\subsection{Çoklu-ajan öğrenme paradigmaları}
+\yazilacak{Bağımsız öğrenme, merkezi eğitim ve merkezi olmayan yürütme (CTDE), parametre paylaşımı.}
+
+\subsection{Öğrenilmiş iletişim mimarileri}
+\yazilacak{Dikkat tabanlı ve graf tabanlı iletişim; güven ve belirsizlik ağırlıklı mesajlaşma.}
+
+\subsection{Portföy yönetiminde çoklu-ajan yaklaşımlar}
+\yazilacak{Varlık ve sektör düzeyinde ajan tasarımları; hiyerarşik ve eşdüzeyli yapılar.}
+
+\section{Borsa İstanbul ve Gelişmekte Olan Piyasalarda Öğrenme Tabanlı Alım-Satım}
+% literature-table: K (BIST, Türkiye, gelişmekte olan piyasalar)
+\yazilacak{BIST'te makine öğrenmesi ve DRL çalışmaları; piyasa yapısına özgü konular.}
+
+\section{Değerlendirme Metodolojisi}
+% literature-table: I (değerlendirme metodolojisi ve istatistiksel testler)
+\yazilacak{Geriye dönük test tuzakları; Sharpe çıkarımı, çoklu deneme düzeltmesi (DSR), aşırı uyum olasılığı (PBO), eşli testler; tohum değişkenliği.}
+
+\section{Literatürdeki Boşluklar}
+% Kaynak: vision-and-scope.md §2.5 tablosu ve M8 kanıtı alt notu. Dar ifadeler aynen korunur.
+\yazilacak{G1–G5 boşlukları, her biri için en yakın çalışmalar ve savunulabilir dar ifade.}

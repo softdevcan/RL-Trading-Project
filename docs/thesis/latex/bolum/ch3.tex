@@ -1,0 +1,53 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% 3. YÖNTEM
+% Her yöntem tanımı kodla ve tek kaynak belgesiyle uyumlu olmalı (aşağıdaki yollar).
+% Denklem numarası (3.1); metinde "Eş. 3.1". eqnarray değil align.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{YÖNTEM}
+
+\yazilacak{Bölümün kapsamı: veri, tahmin hattı, tek ve çok ajanlı ortamlar, değerlendirme protokolü.}
+
+\section{Veri}
+% data/CLAUDE.md, env/CLAUDE.md (bölme, fiyat ölçeği, veri kapısı)
+
+\subsection{BIST-30 fiyat verisi ve varlık evreni}
+\yazilacak{Veri kaynağı, dönem, evren tanımı ve temizleme.}
+
+\subsection{Makroekonomik veriler ve yayımlanma gecikmesi}
+% Faz 9 §9.3–9.4 (B1, B3): olay zamanlı yayımlanma gecikmesi; vintage DEĞİL.
+\yazilacak{EVDS makro serileri, nokta-zamanlılık ve yayımlanma gecikmesi.}
+
+\subsection{Eğitim, doğrulama ve test bölmeleri}
+% K17: RL penceresi 2013-06. evaluation/splits.py, evaluation/rl_folds.py
+\yazilacak{Zaman sıralı bölmeler ve ileri yürüyen katlar.}
+
+\section{Öznitelikler ve Tahmin Hattı}
+% prediction/CLAUDE.md
+
+\subsection{Teknik göstergeler}
+\yazilacak{Kullanılan göstergeler ve hesaplanma biçimi.}
+
+\subsection{Ayrıştırma ile gürültü filtreleme}
+% ICEEMDAN; seri bütününe uygulama sızıntı kaynağıdır (açık, opt-in) — sınırlılık olarak beyan.
+\yazilacak{ICEEMDAN ve uygulama biçimi.}
+
+\subsection{Topluluk tahmin modeli}
+\yazilacak{Taban modeller, birleştirme, çapraz doğrulama, kalibrasyon.}
+
+\subsection{Eğilim düzeltici}
+% TATS özgün DEĞİL: Kazemdehbashi (2026) atfı zorunlu, katkı olarak sunulmaz. Uyarlama farkları: glossary "tats".
+\yazilacak{TATS yöntemi ve bu çalışmadaki uyarlaması.}
+
+\section{Tek Ajanlı Alım-Satım Ortamı}
+% env/CLAUDE.md, env/trading_env.py; ödül TEK KAYNAK: docs/thesis/reward-definition.md
+% Varsayılan Sharpe terimi "EMA Sharpe düzeyi"dir, "diferansiyel Sharpe" DENMEZ.
+% Komisyonun ödülde iki kez sayıldığı beyan edilir.
+\yazilacak{Gözlem uzayı, eylem uzayı, ödül fonksiyonu, işlem maliyeti; öğrenme algoritması ve hiperparametre arama.}
+
+\section{Çoklu-Ajan Portföy Ortamı}
+% marl/CLAUDE.md; docs/development/phase-10-marl-plan.md, phase-10-m2-design.md
+\yazilacak{Ajan tanımı, muhasebe ve emir modeli, gözlem, iletişim kanalları, eğitim düzeni (CTDE, parametre paylaşımı).}
+
+\section{Değerlendirme Protokolü}
+% evaluation/CLAUDE.md; milestone0-protocol-v2.md; ön kayıt: phase-10-m8-design.md (etiket m8-prereg-v1)
+\yazilacak{Performans ölçüleri, risksiz faiz, karşılaştırma tabanları, istatistiksel testler, tohum politikası, deneme kaydı ve ön kayıt.}

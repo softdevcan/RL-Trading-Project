@@ -447,6 +447,12 @@
    "durum": "kısmen",
    "sinif": "planli",
    "siradaki": "Dört 2026 tam metni, YÖK taraması"
+  },
+  {
+   "ad": "Tez yazımı (LaTeX)",
+   "durum": "sürüyor (2026-11-30)",
+   "sinif": "suruyor",
+   "siradaki": "Overleaf'e yükleme; Giriş ve Literatür taslağı; künyelere cilt/sayı/sayfa"
   }
  ],
  "kaynaklar": {
@@ -483,7 +489,7 @@
    "uretim_commit": "0e9d374"
   },
   "docs/development/system-map.md": {
-   "tablo_sha256": "6838a4b453faa99902a9974f9b2554ce5377a7c6efa5caf28fc055468459b138",
+   "tablo_sha256": "194cd46c28b7707a0ac4b1f238fcbd2147eacec8b3595ca5b21018368b1b1917",
    "uretim_commit": null
   }
  }

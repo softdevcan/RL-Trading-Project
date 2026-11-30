@@ -1,0 +1,682 @@
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% BU KISIMDA HERHANGİ BİR DEĞİŞİKLİK YAPMAYINIZ !!!
+%
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\NeedsTeXFormat{LaTeX2e}[1996/12/01]
+\usepackage[utf8x]{inputenc}
+%\usepackage[turkish]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{geometry} % Required for adjusting page dimensions and margins
+\geometry{
+	% ******************************************************************************	
+	paperwidth=21cm,
+	paperheight=29.7cm,
+	% ******************************************************************************	
+	top=3cm,         % Top margin
+	bottom=2cm,      % Bottom margin
+	% ******************************************************************************	
+	left=2.75cm,        % Left margin
+	right=2.75cm,       % Right margin
+	% ******************************************************************************	
+	%headheight=14pt, % Header height
+%    footskip=0cm,         %%% Orj
+	footskip=4.35004pt,    % Space from the bottom margin to the baseline of the footer
+    headsep=1cm,    % Space from the top margin to the baseline of the header
+	% ******************************************************************************	
+	% showframe,       % Uncomment to show how the type block is set on the page
+	% ******************************************************************************	
+}
+\usepackage{ucs}
+\usepackage{graphicx}
+\usepackage{color}
+\usepackage{times}
+\usepackage{amssymb,amsmath,mathptmx,amsbsy,bm,amsfonts,latexsym,verbatim,xspace,amsthm}
+\usepackage{fancyhdr}
+\usepackage[compatibility=false]{caption}
+\usepackage{wrapfig}
+\usepackage{epsfig}
+\usepackage{enumitem}
+\usepackage{rotating}
+\usepackage{multirow}
+\usepackage{colortbl}
+\usepackage{pstricks}
+\usepackage{float}
+\usepackage{pst-plot}
+\usepackage{cite}%
+\usepackage{titletoc}
+\usepackage{pdflscape}
+\RequirePackage{ifthen}
+\RequirePackage{fancyhdr}
+\RequirePackage{calc}
+\RequirePackage{appendix}
+\usepackage[absolute]{textpos}
+\usepackage{lscape}
+\usepackage{url}
+\usepackage{csquotes}
+\usepackage[ampersand]{easylist}
+\usepackage{mathtools}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{lipsum}
+\usepackage{tocloft}
+\usepackage{afterpage}
+\usepackage{etoolbox}
+\usepackage{subcaption}
+\usepackage{setspace}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{pgfplots}
+\usepackage{tikz}
+\usetikzlibrary{arrows,shapes}
+\pgfplotsset{compat=1.18}
+\usepackage{xifthen}
+\usepackage[compact]{titlesec}
+\usepackage{blindtext}
+\usepackage{cite}
+\usepackage{pdfpages}  % PDF sayfası eklemek için gerekli.
+\usepackage{color} %red, green, blue, yellow, cyan, magenta, black, white
+\usepackage[numbered,framed]{matlab-prettifier}
+%\usepackage{showframe}
+\usepackage[hidelinks]{hyperref}
+\usepackage{lipsum}
+%\usepackage{fixltx2e} % Bu paketi sembollerde text ler için subscript yazmakta yardımcı olması için ekliyoruz.
+\usepackage{longtable} % Tablonun diğer sayfada devam etmesi için gerekli.
+\usepackage{ragged2e}
+\let\MakeUppercase\relax
+\setlist[itemize]{itemsep=0cm,topsep=0cm,partopsep=0cm,parsep=0cm,labelsep=0.3cm,leftmargin=*}
+\setlist[enumerate]{itemsep=0cm,topsep=0cm,partopsep=0cm,parsep=0cm,labelsep=0.3cm,  leftmargin=*}
+
+\setlength{\mathindent}{0cm}
+
+\usetikzlibrary{matrix, shapes,arrows,chains,quotes,shapes.geometric,calc,positioning}
+
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Caption Ayarları
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\DeclareCaptionLabelSeparator{gazifbe}{.\space}
+\captionsetup[table]{labelsep=gazifbe, position=top, singlelinecheck=false, justification=justified, aboveskip=0.3cm, belowskip=\baselineskip, format=hang}
+\captionsetup[figure]{labelsep=gazifbe, position=bottom, singlelinecheck=false, justification=justified, aboveskip=\baselineskip, belowskip=0.3cm, format=hang}
+
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Sayfa Yapısı (Sayfa Numarası, Marjinler, ...)
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand*\NewPage{\newpage\null\thispagestyle{empty}\addtocounter{page}{-1}\newpage}
+\newcommand*\NewPageTwo{\newpage\null\newpage}
+
+% Heceleme için hyphenpenalty değerini küçültebilirsiniz. 
+% Değer küçüldükçe hecelemek isteyecek, değer büyükdükçe hecelemekten kaçacaktır.
+\tolerance=0
+\emergencystretch=\maxdimen
+\hyphenpenalty=100000000
+\hbadness=10000
+\widowpenalty=100000
+
+\setlength{\parindent}{0cm} 
+\setlength\parskip{1.26\baselineskip}
+
+\pagestyle{fancy}
+\markright{}
+\onecolumn
+\raggedbottom
+\normalsize
+\normalfont
+
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Bölüm ve Alt Bölüm Ayarları
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand*{\DoChapCenter}{}
+\newcommand*{\ChapHead}[1]{\protect\ChapterStyle \protect\DoChapCenter #1}
+
+\newcommand*{\DefTheChapter}{\arabic{chapter}}
+\newcommand*{\DefTheSection}{\DefTheChapter.\arabic{section}}
+\newcommand*{\DefTheSubsection}{\DefTheSection.\arabic{subsection}}
+\newcommand*{\DefTheSubsubsection}{\DefTheSubsection.\arabic{subsubsection}}
+\newcommand*{\DefTheSubsubsubsection}{\DefTheSubsubsection.\arabic{subsubsubsection}}
+
+\renewcommand*{\thechapter}{\DefTheChapter}
+\renewcommand*{\thesection}{\DefTheSection}
+\renewcommand*{\thesubsection}{\DefTheSubsection}
+\renewcommand*{\thesubsubsection}{\underline\DefTheSubsubsection}
+\newcommand*{\thesubsubsubsection}{\DefTheSubsubsubsection}
+
+\makeatletter
+\renewcommand\chapter{\if@openright\cleardoublepage\else\clearpage\fi
+	\thispagestyle{fancy}%
+	\global\@topnum\z@
+	\@afterindentfalse
+	\linespread{1.55}\selectfont
+	\secdef\@chapter\@schapter}
+\makeatother
+
+\ifthenelse{\equal{\dil}{turkce}}{
+	\newcommand*{\chapternameToC}{\normalsize\selectfont BÖLÜM\normalfont}
+	\newcommand*{\contentsnameToC}{\selectfont İÇİNDEKİLER}
+	\newcommand*{\listtablenameToC}{\selectfont ÇİZELGELERİN LİSTESİ}
+	\newcommand*{\listfigurenameToC}{\selectfont ŞEKİLLERİN LİSTESİ}
+	\newcommand*{\ozetnameToC}{\selectfont ÖZET}
+	\newcommand*{\abstractnameToC}{\selectfont ABSTRACT}
+	\newcommand*{\onaynameToC}{\selectfont KABUL VE ONAY}
+	\newcommand*{\onsoznameToC}{\selectfont TEŞEKKÜR }
+	\newcommand*{\etiknameToC}{\selectfont ETİK BEYAN}
+	\newcommand*{\ozgecmisnameToC}{\selectfont ÖZGEÇMİŞ}
+	\newcommand*{\appendixnameToC}{\selectfont EKLER}
+	\newcommand*{\symbolnameToC}{\selectfont SİMGELER VE KISALTMALAR}
+	\newcommand*{\bibnameToC}{\selectfont KAYNAKLAR}
+	\newcommand*{\symbolname}{\ChapHead{SEMBOLLER}}
+	\newcommand*{\kisaltmanameToC}{\normalsize\selectfont KISALTMALAR\normalfont}
+	\newcommand*{\kisaltmaname}{\ChapHead{KISALTMALAR}} 
+	\def\prefacename{\onsoznameToC}%
+	\def\seename{\etiknameToC}%
+	\def\refname{\bibnameToC}%
+	\def\abstractname{\abstractnameToC}%
+	\def\summaryname{\ozetnameToC}%
+	\def\ozgecmisname{\ozgecmisnameToC}%
+	\def\bibname{\ChapHead{KAYNAKLAR}}%
+	\def\chaptername{\chapternameToC}%
+	\def\appendixname{\appendixnameToC}%
+	\def\contentsname{\hfill\contentsnameToC\hfill}%
+	\def\listfigurename{\hfill\listfigurenameToC\hfill}%
+	\def\listtablename{\hfill\listtablenameToC\hfill}%
+	\def\indexname{\ChapHead{DİZİN}}%
+	\def\figurename{Şekil\vspace*{-4mm}}%
+	\def\tablename{Çizelge\vspace*{-4mm}}%
+	\def\partname{\ChapHead{KISIM}}%
+	\def\glossaryname{\ChapHead{TERİMLER SÖZLÜĞÜ}}
+	\def\pname{Sayfa}%
+	\addtocontents{toc}{{\hfill \bfseries \ Sayfa\par}}
+}{
+	\newcommand*{\chapternameToC}{\normalsize\selectfont BÖLÜM\normalfont}
+	\newcommand*{\contentsnameToC}{\selectfont TABLE OF CONTENTS}
+	\newcommand*{\listtablenameToC}{\selectfont LIST OF TABLES}
+	\newcommand*{\listfigurenameToC}{\selectfont LIST OF FIGURES}
+	\newcommand*{\ozetnameToC}{\selectfont ÖZET}
+	\newcommand*{\abstractnameToC}{\selectfont ABSTRACT}
+	\newcommand*{\onaynameToC}{\selectfont KABUL VE ONAY}
+	\newcommand*{\onsoznameToC}{\selectfont ACKNOWLEDGEMENTS}
+	\newcommand*{\etiknameToC}{\selectfont ETHICAL STATEMENT}
+	\newcommand*{\ozgecmisnameToC}{\selectfont CURRICULUM VITAE}
+	\newcommand*{\appendixnameToC}{\selectfont EKLER}
+	\newcommand*{\symbolnameToC}{\selectfont SYMBOLS AND ABBREVIATIONS}
+	\newcommand*{\bibnameToC}{\selectfont REFERENCES}
+	\newcommand*{\symbolname}{\ChapHead{SEMBOLLER}}
+	\newcommand*{\kisaltmanameToC}{\normalsize\selectfont ABBREVIATIONS\normalfont}
+	\newcommand*{\kisaltmaname}{\ChapHead{KISALTMALAR}} 
+	\def\prefacename{\onsoznameToC}%
+	\def\seename{\etiknameToC}%
+	\def\refname{\bibnameToC}%
+	\def\abstractname{\abstractnameToC}%
+	\def\summaryname{\ozetnameToC}%
+	\def\ozgecmisname{\ozgecmisnameToC}%
+	\def\bibname{\ChapHead{KAYNAKLAR}}%
+	\def\chaptername{\chapternameToC}%
+	\def\appendixname{\appendixnameToC}%
+	\def\contentsname{\par\hfill\hfill\contentsnameToC}%
+	\def\listfigurename{\par\hfill\hfill\listfigurenameToC}%
+	\def\listtablename{\par\hfill\hfill\listtablenameToC}%
+	\def\indexname{\ChapHead{DİZİN}}%
+	\def\figurename{Figure}%
+	\def\tablename{Table}%
+	\def\pname{Page}%
+	\def\partname{\ChapHead{KISIM}}%
+	\def\glossaryname{\ChapHead{TERİMLER SÖZLÜĞÜ}}
+	\addtocontents{toc}{{\hfill \bfseries Page}\par}
+}
+
+%\titlespacing*{command}{left}{beforesep}{aftersep}[right]
+
+%\titlespacing*{\chapter}{0pt}{-21mm}{4,4mm} %Orj
+%\titlespacing*{\chapter}{0pt}{-18.5mm}{4.4mm} %Yeni
+\titlespacing*{\chapter}{0pt}{-18.5mm}{4mm} %Yeni
+
+%\titlespacing*{\section}{0pt}{0pt}{0pt} % Orj
+%\titlespacing*{\section}{0pt}{-3mm}{2mm} % Yeni
+\titlespacing*{\section}{0pt}{\baselineskip}{0.5\baselineskip} %Yeni
+
+%\titlespacing*{\subsection}{0pt}{0pt}{0pt} % Orj
+\titlespacing*{\subsection}{0pt}{\baselineskip}{0.5\baselineskip} %Yeni
+
+%\titlespacing*{\subsubsection}{0pt}{0pt}{0pt} % Orj
+\titlespacing*{\subsubsection}{0pt}{\baselineskip}{0.5\baselineskip} %Yeni
+
+%\titleformat{command}[shape]{format}{label}{sep}{before}[after]
+
+%\titleformat{\chapter}[hang]{\flushleft\large\bfseries\MakeUppercase}{\DefTheChapter.\space}{0pt}{\vspace*{-4mm}\large\bfseries} %Orj
+
+%\titleformat{\chapter}[hang]{\flushleft\large\bfseries\MakeUppercase}{\DefTheChapter.\space}{0pt}{\vspace*{-1.72mm}\large\bfseries\linespread{1}\selectfont} %Yeni
+
+%\titleformat{\chapter}[hang]{\flushleft\large\bfseries\MakeUppercase\linespread{1.0}\selectfont}{\DefTheChapter.\space}{0pt}{%\vspace*{-1.72pt}
+%\large\bfseries\linespread{1.0}\selectfont}  % Yeni Cl
+
+\titleformat{\chapter}[hang]{\flushleft\large\bfseries\MakeUppercase\linespread{1.0}\selectfont}{\DefTheChapter.\space}{0pt}{\large\bfseries\linespread{1.0}\selectfont}  % Yeni Cl
+
+%\titleformat{\section}[hang]{\vspace*{-12pt}\flushleft\normalsize\bfseries\singlespacing}{\DefTheSection.\space}{0pt}{\bfseries} % Orj
+
+\titleformat{\section}[hang]{\flushleft\normalsize\bfseries}{\DefTheSection.\space}{0pt}{\bfseries} % Yeni
+
+%\titleformat{\subsection}[hang]{\vspace*{-12pt}\flushleft\normalsize\bfseries\singlespacing}{\DefTheSubsection.\space}{0pt}{\bfseries} % Orj
+
+\titleformat{\subsection}[hang]{\flushleft\normalsize\bfseries\singlespacing}{\DefTheSubsection.\space}{0pt}{\bfseries} % Yeni
+
+%\titleformat{\subsubsection}[hang]{\vspace*{-12pt}\flushleft\normalsize\singlespacing}{\DefTheSubsubsection\space}{0pt}{\underline} % Orj
+
+\titleformat{\subsubsection}[hang]{\flushleft\normalsize\singlespacing}{\DefTheSubsubsection\space}{0pt}{\underline} % Yeni
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand*{\noaddvspace}{\renewcommand*{\addvspace}[1]{}}
+\addtocontents{lof}{\protect\noaddvspace}
+\addtocontents{lot}{\protect\noaddvspace}
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% TOC, LOT, LOF 
+
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{2}      % Başlıklar numaralanacak
+
+\renewcommand*{\cftpartfont}{\normalsize}
+\renewcommand*{\cftchapfont}{\large}
+\renewcommand*{\cftsecfont}{\normalsize}
+\renewcommand*{\cftsubsecfont}{\normalsize}
+
+\setlength{\cftfignumwidth}{0.55in}
+\renewcommand{\cftfigpresnum}{\hspace*{-18pt}\figurename\space{}} 
+\setlength{\cfttabnumwidth}{0.70in}
+\renewcommand{\cfttabpresnum}{\hspace*{-18pt}\tablename\space{}} 
+
+\setlength{\cftbeforepartskip}{4.2mm}      % TOC part satır aralıkları 
+\setlength{\cftbeforechapskip}{4.2mm}      % TOC chapter satır aralıkları
+\setlength{\cftbeforesecskip}{4.2mm}       % TOC section satır aralıkları
+\setlength{\cftbeforesubsecskip}{4.2mm}    % TOC section satır aralıkları
+\setlength{\cftbeforefigskip}{4.2mm}       % LOF figure satır aralıkları
+\setlength{\cftbeforetabskip}{4.2mm}       % LOT table satır aralıkları
+
+\renewcommand\cfttoctitlefont{\hfill\bfseries\hfill}
+\renewcommand\cftaftertoctitle{\hfill\mbox{}\hfill}
+\renewcommand\cftlottitlefont{\hfill\bfseries\hfill}
+\renewcommand\cftafterlottitle{\hfill\mbox{}\hfill}
+\renewcommand\cftloftitlefont{\hfill\bfseries\hfill}
+\renewcommand\cftafterloftitle{\hfill\mbox{}\hfill}
+
+\setlength\cftbeforetoctitleskip{-0.2cm}
+\setlength\cftaftertoctitleskip{0.5cm}
+\setlength\cftbeforeloftitleskip{-0.2cm}
+\setlength\cftafterloftitleskip{0.5cm}
+\setlength\cftbeforelottitleskip{-0.2cm}
+\setlength\cftafterlottitleskip{0.5cm}
+
+\DeclareRobustCommand*{\contheading}{
+\ifthenelse{\equal{\icsayfa}{bir}}{}
+{\ifthenelse{\equal{\icsayfa}{iki}}{
+	\afterpage{{\NewPage\normalfont\bfseries\hfill \pname \par\vspace*{12pt}
+    }}
+    }
+{\afterpage{{\NewPage\normalfont\bfseries\hfill \pname \par\vspace*{12pt}
+    \afterpage{\NewPage\normalfont\bfseries\hfill \pname \par\vspace*{12pt}}  
+    }}
+}
+}
+}
+
+
+
+\newif\ifendLOF
+
+\newcommand*{\lofheader}{
+	\ifendLOF\else\hbox to \linewidth % 
+	{\noindent{{\bfseries \figurename}}~\hfill{{\bfseries \pname}}}\par%
+	\vspace{12pt}%
+	\afterpage{\NewPage\lofheader}
+	\fi}%
+
+\newif\ifendLOT
+
+\newcommand*{\lotheader}{
+	\ifendLOT\else\hbox to \linewidth%
+	{\noindent{{\bfseries \hspace*{-1pt}\tablename}}~\hfill{{\bfseries \pname}}}\par%
+	\vspace{12pt}%
+	\afterpage{\NewPage\lotheader}
+	\fi}%
+
+\renewcommand\cftchappagefont{\normalfont}
+
+\renewcommand{\cftchapleader}{\cftdotfill{\cftdotsep}} % for chapters
+
+
+\renewcommand{\cftchapaftersnum}{.}
+\renewcommand{\cftsecaftersnum}{.}
+\renewcommand{\cftsubsecaftersnum}{.}
+\renewcommand{\cftfigaftersnum}{.}
+\renewcommand{\cfttabaftersnum}{.}
+
+% Nokta sıklığı
+\renewcommand{\cftchapdotsep}{0.9}
+\renewcommand\cftchapleader{\small\cftdotfill{\cftchapdotsep} \hspace*{.9mm}} % önceki hali: \ \ \space
+\renewcommand{\cftsecdotsep}{0.9}
+\renewcommand\cftsecleader{\small\cftdotfill{\cftsecdotsep} \hspace*{.9mm}} % önceki hali: \ \ \space
+\renewcommand{\cftsubsecdotsep}{0.9}
+\renewcommand\cftsubsecleader{\small\cftdotfill{\cftsubsecdotsep} \hspace*{.9mm}} % önceki hali: \ \ \space
+\renewcommand{\cftfigdotsep}{0.9}
+\renewcommand\cftfigleader{\small\cftdotfill{\cftfigdotsep} \hspace*{.9mm}} % önceki hali: \ \ \space
+\renewcommand{\cfttabdotsep}{0.9}
+\renewcommand\cfttableader{\small\cftdotfill{\cfttabdotsep} \hspace*{.9mm}} % önceki hali: \ \ \space
+
+\makeatletter
+\bgroup
+\advance\@flushglue by \@tocrmarg
+\xdef\@tocrmarg{\the\@flushglue}%
+\egroup
+\makeatother
+
+
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Denklem boşluk ayarları
+\allowdisplaybreaks[4]
+% 
+% Denklem numaralarını çağırma
+\newcommand{\dnref}[1]{E\c{s}.~\ref{#1}}
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Tanım, Teorem vb
+%\newtheoremstyle{stylename}% name of the style to be used
+%{spaceabove}% measure of space to leave above the theorem. E.g.: 3pt
+%{spacebelow}% measure of space to leave below the theorem. E.g.: 3pt
+%{bodyfont}% name of font to use in the body of the theorem
+%{indent}% measure of space to indent
+%{headfont}% name of head font
+%{headpunctuation}% punctuation between head and body
+%{headspace}% space after theorem head; " " = normal interword space
+%{headspec}% Manually specify head
+\swapnumbers % Switch number/label style
+\newtheoremstyle{FBEdefA}{6.53mm}{0mm}{}{0mm}{}{\\\vspace*{-1.49mm}}{\newline}{}
+\theoremstyle{FBEdefA}
+\newtheorem{theorem}{\normalfont\!\!\! . Teorem}[section]
+\newtheorem{corollary}[theorem]{\normalfont\!\!\! . Sonuç}
+\newtheorem{lemma}[theorem]{\normalfont\!\!\! . Lemma}
+\newtheorem{proposition}[theorem]{\normalfont\!\!\! . Önerme}
+\newtheorem{definition}[theorem]{\normalfont\!\!\! . Tanım}
+\newtheorem*{example}{\textit{Örnek}} % "Örnek" numarasız ve italik yazılmalı. 
+\newtheorem*{remark}{\textit{Not}}
+
+%\renewcommand{\thetheorem}{\thesection.\arabic{theorem}}
+%\renewcommand{\thecorollary}{\thesection.\arabic{corollary}}
+%\renewcommand{\thelemma}{\thesection.\arabic{lemma}}
+%\renewcommand{\thedefinition}{\thesection.\arabic{definition}}
+%\renewcommand{\theexample}{\thesection.\arabic{example}.}   % "Örnek" numarasız ve italik yazıldığından bu komut devre dışı bırakıldı.
+
+\renewcommand{\qedsymbol}{$ $}
+\renewcommand*{\proofname}{İspat}
+
+\makeatletter
+\renewenvironment{proof}[1][\proofname]{\par
+	\vspace{-\topsep}% remove the space after the proof
+	\pushQED{\qed}%
+	\normalfont
+	\topsep10pt \partopsep-.02mm % no space before
+	\trivlist
+	\item[\hskip\labelsep
+	\itshape
+	#1\@addpunct{}]~\vspace*{7mm}\newline\ignorespaces
+}{%
+	\popQED\endtrivlist\@endpefalse
+	\addvspace{8pt plus 8pt} % some space after
+}
+\makeatother
+
+
+
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% KAPAK SAYFALARI
+% % %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand*{\diskapak}{
+%      \includepdf[pages={1}]{./fig/OnKapak1.pdf}     %%% MÖzkan
+	\thispagestyle{empty}
+	\vspace*{-2.2cm}
+	\vfill
+	\begin{center}
+		\includegraphics[width=0.58\linewidth,keepaspectratio=true]{./fig/OnKapak.eps}
+	\end{center}
+	\vfill
+}
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand*{\ickapak}{
+	\thispagestyle{empty}
+	\vspace*{0.6truecm}
+	\setstretch{1.5}
+	{\fontsize{13}{13}\selectfont\centering{
+		\bfseries\baslikbir\ifthenelse{\equal{\bfseries\baslikiki}{}}{}{\\ \bfseries\baslikiki\ifthenelse{\equal{\bfseries\baslikuc}{}}{}{\bfseries\baslikuc}}
+%        \vspace*{0.65cm}   % Tez başlığı çift satırlı ise bu komutu kapatın. (Kapatıldı: başlık iki satır.)
+		\vfill
+		\bfseries\yazar 
+		\vfill
+		\bfseries\TezSeviyesi \\ \bfseries\Anabilim
+		\vfill
+		\bfseries GAZİ ÜNİVERSİTESİ \\ FEN BİLİMLERİ ENSTİTÜSÜ
+		\vfill
+		\hfill\bfseries\tarihbuyuk\hfill 
+        \vspace*{0.2truecm}}
+}
+}
+
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand*{\ickapakiki}{
+	\thispagestyle{empty}
+	\vspace{1.3cm}
+	\begin{table*}[h]
+		\centering\large
+		\begin{tabular}{c}
+			\bfseries\baslikbiren\ifthenelse{\equal{\bfseries\baslikikien}{}}{}{\\ \bfseries\baslikikien\ifthenelse{\equal{\bfseries\baslikucen}{}}{}{\\ \bfseries\baslikucen}} \\
+		\end{tabular}
+	\end{table*}
+	\vfill
+	\begin{table*}[h]
+		\centering\large
+		\begin{tabular}{c}
+			\textbf{A THESIS SUBMITTED TO}\\ 
+			\textbf{THE GRADUATE SCHOOL OF NATURAL AND APPLIED SCIENCES}\\
+			\textbf{OF}\\
+			\textbf{GAZİ UNIVERSITY}
+		\end{tabular}
+	\end{table*}	
+	\vfill
+	\begin{table*}[h]
+		\centering\large
+		\begin{tabular}{c}
+			\textbf{BY}\\
+			\bfseries\yazar 
+		\end{tabular}
+	\end{table*}
+	\vfill	
+	\begin{table*}[h]
+		\centering\large
+		\begin{tabular}{c}
+			\textbf{IN PARTIAL FULFILLMENT OF THE REQUIREMENTS}\\
+			\textbf{FOR}\\
+			\textbf{THE DEGREE OF MASTER OF SCIENCE}\\
+			\textbf{IN}\\
+			\bfseries STATISTICS
+		\end{tabular}
+	\end{table*}
+	\vfill
+	\begin{table*}[h]
+		\centering\large
+		\begin{tabular}{c}
+			\bfseries\tarihbuyuken 
+		\end{tabular}
+	\end{table*}
+}
+
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% ONAY SAYFASI
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand*{\onaytr}{
+	\thispagestyle{empty}
+	\setstretch{1}
+	{\small
+	\yazar \ tarafından hazırlanan ``\baslikbir\ifthenelse{\equal{\baslikiki}{}}{}{\ \baslikiki\ifthenelse{\equal{\baslikuc}{}}{}{\ \baslikuc}}'' adlı tez çalışması aşağıdaki jüri tarafından OY BİRLİĞİ ile Gazi Üniversitesi  \bolum \ Ana Bilim Dalında \TezSeviyesi \ olarak kabul edilmiştir.} \\ \vfill
+	{\renewcommand{\arraystretch}{1.2}
+		{\fontsize{11}{11}\selectfont {\bf Danışman:} \ \danisman } \\
+	{\fontsize{11}{11}\selectfont \danismanuni} \\
+	{\fontsize{9}{9}\selectfont Bu tezin, kapsam ve kalite olarak \TezSeviyesiiki \ olduğunu onaylıyorum. \hfill \ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots} \\
+	\\ \vfill %[1.5cm] 
+	{\fontsize{11}{11}\selectfont {\bf Başkan:} \ \juribir } \\
+	{\fontsize{11}{11}\selectfont \juribiruni} \\
+	{\fontsize{9}{9}\selectfont Bu tezin, kapsam ve kalite olarak \TezSeviyesiiki \ olduğunu onaylıyorum. \hfill \ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots} \\
+	\\  \vfill %[1.5cm] 
+	\ifthenelse{\equal{\tezseviyesi}{yl}}{
+		{\fontsize{11}{11}\selectfont {\bf Üye:} \ \juriiki }\\
+		{\fontsize{11}{11}\selectfont \juriikiuni} \\
+		{\fontsize{9}{9}\selectfont Bu tezin, kapsam ve kalite olarak \TezSeviyesiiki \ olduğunu onaylıyorum. \hfill \ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots } \\
+		\\ \vfill %[1.5cm] 
+	}{
+		{\fontsize{11}{11}\selectfont {\bf Üye:} \ \juriiki }\\
+		{\fontsize{11}{11}\selectfont \juriikiuni} \\
+		{\fontsize{9}{9}\selectfont Bu tezin, kapsam ve kalite olarak \TezSeviyesiiki \ olduğunu onaylıyorum. \hfill \ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots } \\
+		\\ \vfill %[1.5cm] 
+		{\fontsize{11}{11}\selectfont {\bf Üye:} \ \juriuc} \\
+		{\fontsize{11}{11}\selectfont \juriucuni} \\
+		{\fontsize{9}{9}\selectfont Bu tezin, kapsam ve kalite olarak \TezSeviyesiiki \ olduğunu onaylıyorum. \hfill \ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots } \\
+		\\ \vfill %[1.5cm] 
+		{\fontsize{11}{11}\selectfont {\bf Üye:} \ \juridort} \\
+		{\fontsize{11}{11}\selectfont \juridortuni} \\
+		{\fontsize{9}{9}\selectfont Bu tezin, kapsam ve kalite olarak \TezSeviyesiiki \ olduğunu onaylıyorum. \hfill \ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots }\\ \vfill 
+	}
+	}
+	{\fontsize{11}{11}\selectfont Tez Savunma Tarihi: \ \tarihkucuk} \\ [0.25cm] 
+	{\fontsize{11}{11}\selectfont Jüri tarafından kabul edilen bu tezin \TezSeviyesiiki \ olması için gerekli şartları yerine getirdiğini onaylıyorum.}
+	\vfill
+	{\fontsize{11}{11}\selectfont \begin{table*}[h]
+		\centering
+		\renewcommand{\arraystretch}{1.5}
+		\begin{tabular}{c}
+			{\small ......................................} \\
+			{\small \enstitumuduru} \\
+			{\small Fen Bilimleri Enstitüsü Müdürü}
+		\end{tabular}
+	\end{table*}} 
+}
+
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% PROJE ONAY SAYFASI
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand*{\onaytrproje}{
+	\thispagestyle{empty}
+	\setstretch{1}
+	{\small
+	\yazar \ tarafından hazırlanan ``\baslikbir\ifthenelse{\equal{\baslikiki}{}}{}{\ \baslikiki\ifthenelse{\equal{\baslikuc}{}}{}{\ \baslikuc}}'' başlıklı Dönem Projesi tarafımdan \bolum \ Ana Bilim Dalında \TezSeviyesi \ olarak kabul edilmiştir.} \\ \vfill
+	{\renewcommand{\arraystretch}{1.2}
+		{\fontsize{11}{11}\selectfont {\bf Danışman:} \ \danisman } \\
+	{\fontsize{11}{11}\selectfont \danismanuni} \\
+	{\fontsize{9}{9}\selectfont Bu çalışmanın, kapsam ve kalite olarak \TezSeviyesiiki \ olduğunu onaylıyorum. \hfill \ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots\ldots} \\
+	\\ [12cm] %\vfill
+	}
+	{\fontsize{11}{11}\selectfont Dönem Projesi Teslim Tarihi : \ \tarihkucuk} \\ [0.85cm] 
+	{\fontsize{11}{11}\selectfont Danışmanı tarafından kabul edilen bu çalışmanın \TezSeviyesiiki \ olması için gerekli şartları yerine getirdiğini onaylıyorum.}
+	\vfill
+	{\fontsize{11}{11}\selectfont \begin{table*}[h]
+		\centering
+		\renewcommand{\arraystretch}{1.5}
+		\begin{tabular}{c}
+			{\small ......................................} \\
+			{\small \enstitumuduru} \\
+			{\small Fen Bilimleri Enstitüsü Müdürü}
+		\end{tabular}
+	\end{table*}} 
+}
+
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand*{\onayen}{
+	\thispagestyle{empty}
+	The thesis study titled "\baslikbiren\ifthenelse{\equal{\baslikikien}{}}{}{\ \baslikikien\ifthenelse{\equal{\baslikucen}{}}{}{\ \baslikucen}}" is submitted by \yazar \ in partial fulfillment of the requirements for the degree of Master of Science in the Department of STATISTICS, Gazi University by the following committee. \par
+	\vspace*{7mm}
+	{\hspace{-3mm}
+	\renewcommand{\arraystretch}{1.5}
+	\begin{tabular}{l}
+	\\
+	\\
+	{\bf Supervisor :} \ \danisman \\
+	\danismanunien \\
+	{\footnotesize I certify that this thesis is a graduate thesis in terms of quality and content} \qquad \ldots\ldots\ldots\ldots\ldots\ldots\ldots  \\
+	\\
+	\\
+	{\bf Chairman :} \ \juribir \\
+	\juribirunien \\
+	{\footnotesize I certify that this thesis is a graduate thesis in terms of quality and content} \qquad \ldots\ldots\ldots\ldots\ldots\ldots\ldots  \\
+	\\
+	\\
+	\ifthenelse{\equal{\tezseviyesi}{yl}}{
+		{\bf Member :} \ \juriiki \\
+		\juriikiunien \\
+		{\footnotesize I certify that this thesis is a graduate thesis in terms of quality and content} \qquad \ldots\ldots\ldots\ldots\ldots\ldots\ldots  \\
+		\\
+		\\
+	}{
+		{\bf Member :} \ \juriuc \\
+		\juriucunien \\
+		{\footnotesize I certify that this thesis is a graduate thesis in terms of quality and content} \qquad \ldots\ldots\ldots\ldots\ldots\ldots\ldots  \\
+		\\
+		\\
+		{\bf Member :} \ \juridort \\
+		\juridortunien \\
+		{\footnotesize I certify that this thesis is a graduate thesis in terms of quality and content} \qquad \ldots\ldots\ldots\ldots\ldots\ldots\ldots  \\
+		\\
+		\\
+		{\bf Member :} \ \juribes \\
+		\juribesunien \\
+		{\footnotesize I certify that this thesis is a graduate thesis in terms of quality and content} \qquad \ldots\ldots\ldots\ldots\ldots\ldots\ldots  \\
+		\\
+		\\	
+	}
+	\end{tabular}\\
+}
+	\vfill
+	\hspace{-3mm}
+	\begin{tabular}{l}
+		Thesis Defence Date : \ \tarihkucuken  \\
+	\end{tabular}
+	\\ \par 
+	I certify that this thesis, accepted by the committee, meets the requirements for being a Master of Science Thesis.
+	\\ 
+	\vspace*{7mm} 
+	\begin{center}
+		\renewcommand{\arraystretch}{1.5}
+		\begin{tabular}{c}
+			......................................... \\
+			\enstitumuduru \\[-0.2cm]
+			Dean of Graduate School of Natural and Applied Sciences
+		\end{tabular}
+	\end{center}
+	
+}
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\fancyhf{} % clear all header fields
+\fancyhead[RO,RE]{\vspace*{-4mm}\footnotesize\thepage}
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%                                        ÖNEMLİ NOTLAR
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% -------------------------------------YATIK SAYFA----------------------------------------
+% Bir sayfanın YATIK olmasını istiyorsanız pdflscape paketini kullanmalısınız. Bu 
+% \begin{landscape}
+% \begin{table}
+% \centering     % optional, probably makes it look better to have it centered on the page
+% \begin{tabular}{....}
+% % ...
+% \end{tabular}
+% \end{table}
+% \end{landscape}
