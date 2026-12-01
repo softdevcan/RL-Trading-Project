@@ -323,6 +323,10 @@ ROLE.update({
  "Hansen2005_SPA":("B","Üstün tahmin yeteneği testi"),
  "Brown1992_Survivorship":("Y","Hayatta kalma yanlılığı — D5"),
  "Bekaert1997_EMVol":("B","Gelişen piyasa oynaklığı — EM'e özgü dinamik gerekçesi"),
+ # 2026-12-01 (tez Bölüm 2-3 taslakları): künyeler OpenLibrary ISBN / arXiv + OpenAlex (DBLP: ICLR 2016) / OpenAlex ile doğrulandı
+ "Sutton2018_RLBook":("Y","MDP, değer fonksiyonu, politika gradyanı teoremi — RL temel tanımlarının kaynağı (ders kitabı)"),
+ "Schulman2016_GAE":("Y","Genelleştirilmiş avantaj kestirimi (GAE) — MAPPO eğitiminde kullanılan avantaj kestiricisi"),
+ "Holm1979":("Y","Holm sıralı reddetme — M8 ikincil karşıtlıklarının (H2, H3) çoklu test düzeltmesi"),
 })
 
 VENUE.update({
@@ -349,6 +353,9 @@ VENUE.update({
  "NiculescuMizil2005_Calib":("ICML 2005","konf. CORE A*","K2",2005),
  "Naeini2015_ECE":("AAAI 2015","konf. CORE A*","K2",2015),
  "LopezdePrado2018_AFML":("Kitap — Wiley, ISBN 978-1-119-48208-6","kitap","K3",2018),
+ "Sutton2018_RLBook":("Kitap — MIT Press (Bradford), 2. baskı, ISBN 978-0-262-03924-6","kitap","K3",2018),
+ "Schulman2016_GAE":("ICLR 2016","konf. CORE A*","K2",2016),
+ "Holm1979":("Scandinavian Journal of Statistics 6, 65–70","dergi","K1",1979),
 })
 
 YEAR = {
@@ -368,6 +375,7 @@ INDEX.update({
  "0027-0644":("SCIE","WD"), "0022-1082":("SSCI","B"), "0021-9398":("SSCI (dergi 2006'da kapandı)","B"),
  "1068-0896":("WoS dışı olabilir","B"), "0015-198X":("SSCI","WD"), "0005-8580":("tarihsel (dergi 1983'te kapandı)","B"),
  "0304-405X":("SSCI","B"),
+ "0303-6898":("SCIE","B"),  # Scandinavian Journal of Statistics (Holm1979); MJL teyidi bekliyor
 })
 
 MANUAL.update({
@@ -378,8 +386,15 @@ MANUAL.update({
  "LopezdePrado2018_AFML": dict(title="Advances in Financial Machine Learning", authors=["Marcos López de Prado"],
      keywords=["financial machine learning","purged cross-validation","embargo","backtest overfitting","meta-labeling"],
      url="https://www.wiley.com/en-us/Advances+in+Financial+Machine+Learning-p-9781119482086", oa=None),
+ "Sutton2018_RLBook": dict(title="Reinforcement Learning: An Introduction (2nd ed.)", authors=["Richard S. Sutton","Andrew G. Barto"],
+     keywords=["Markov decision process","value function","temporal difference","policy gradient"],
+     url="https://openlibrary.org/isbn/9780262039246", oa=None),  # OpenAlex'te 2. baski kaydi yok (yalniz 1998)
+ "Holm1979": dict(title="A Simple Sequentially Rejective Multiple Test Procedure", authors=["Sture Holm"],
+     keywords=["multiple testing","Bonferroni","sequentially rejective","family-wise error rate"],
+     url="https://openalex.org/W2121044470"),
 })
-DOI_OVERRIDE.update({"LopezdePrado2018_AFML": "", "Schulman2017_PPO": "", "Vaswani2017_Attention": ""})
+DOI_OVERRIDE.update({"LopezdePrado2018_AFML": "", "Schulman2017_PPO": "", "Vaswani2017_Attention": "",
+                     "Sutton2018_RLBook": "", "Holm1979": ""})
 
 PDF.update({
  "Lowe2017_MADDPG":"C_marl-algo/2017_Lowe_MADDPG.pdf","Rashid2020_QMIX":"C_marl-algo/2020_Rashid_QMIX_JMLR.pdf",

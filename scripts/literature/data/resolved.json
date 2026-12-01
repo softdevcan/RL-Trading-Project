@@ -5770,5 +5770,90 @@
   ],
   "topic": "Reinforcement Learning in Robotics",
   "openalex": "https://openalex.org/W4379473886"
+ },
+ "Schulman2016_GAE": {
+  "group": "J-TemelDRL",
+  "ident": "arxiv:1506.02438",
+  "note": "ICLR 2016",
+  "title": "High-Dimensional Continuous Control Using Generalized Advantage Estimation",
+  "year": 2015,
+  "authors": [
+   "John Schulman",
+   "Philipp Moritz",
+   "Sergey Levine",
+   "Michael I. Jordan",
+   "Pieter Abbeel"
+  ],
+  "venue_type": "repository",
+  "venue": "arXiv",
+  "issn_l": "2331-8422",
+  "all_venues": [
+   "arXiv",
+   "International Conference on Learning Representations"
+  ],
+  "cited_by": 6249,
+  "doi": "https://doi.org/10.48550/arxiv.1506.02438",
+  "oa_url": "https://arxiv.org/pdf/1506.02438",
+  "keywords": [
+   "generalized advantage estimation",
+   "policy gradient",
+   "continuous control",
+   "TD(lambda)",
+   "trust-region optimization",
+   "value function"
+  ],
+  "topic": "Reinforcement Learning in Robotics",
+  "openalex": "https://openalex.org/W1191599655"
+ },
+ "Holm1979": {
+  "group": "G-Degerlendirme",
+  "ident": "title:A Simple Sequentially Rejective Multiple Test Procedure",
+  "note": "Scand J Stat 6:65-70; DOI yok",
+  "title": "A Simple Sequentially Rejective Multiple Test Procedure",
+  "year": 1979,
+  "authors": [
+   "Sture Holm"
+  ],
+  "venue_type": "journal",
+  "venue": "Scandinavian Journal of Statistics",
+  "issn_l": "0303-6898",
+  "all_venues": [
+   "Scandinavian Journal of Statistics"
+  ],
+  "cited_by": 32462,
+  "doi": null,
+  "oa_url": null,
+  "keywords": [
+   "multiple comparisons",
+   "family-wise error rate",
+   "significance level control",
+   "statistical power",
+   "hypothesis testing"
+  ],
+  "topic": "Statistical Methods in Clinical Trials",
+  "openalex": "https://openalex.org/W2121044470"
+ },
+ "Sutton2018_RLBook": {
+  "group": "J-TemelDRL",
+  "ident": "title:Reinforcement Learning: An Introduction",
+  "note": "2. baski 2018, MIT Press, ISBN 9780262039246",
+  "title": "Reinforcement Learning: An Introduction (2nd ed.)",
+  "year": 2018,
+  "authors": [
+   "Richard S. Sutton",
+   "Andrew G. Barto"
+  ],
+  "venue_type": "book",
+  "venue": "MIT Press",
+  "issn_l": null,
+  "all_venues": [
+   "MIT Press"
+  ],
+  "cited_by": null,
+  "doi": null,
+  "oa_url": null,
+  "keywords": [],
+  "topic": null,
+  "openalex": null
  }
 }

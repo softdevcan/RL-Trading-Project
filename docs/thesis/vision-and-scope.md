@@ -764,7 +764,9 @@ Bu belge **yaşayan bir dokümandır**:
 - Mnih, V., Badia, A. P., Mirza, M., Graves, A., Lillicrap, T., Harley, T. vd. (2016). Asynchronous Methods for Deep Reinforcement Learning. *ICML 2016*. DOI 10.48550/arxiv.1602.01783 `[K2 konf. A*/A]`
 - Pippas, N., Ludvig, E. A. & Turkay, Ç. (2025). The Evolution of Reinforcement Learning in Quantitative Finance: A Survey. *ACM Computing Surveys*. DOI 10.1145/3733714 `[K1 SCIE/SSCI]`
 - Raffin, A., Hill, A., Gleave, A., Kanervisto, A., Ernestus, M. & Dormann, N. (2021). Stable-Baselines3: Reliable Reinforcement Learning Implementations. *Journal of Machine Learning Research*. `[K1 SCIE/SSCI]`
+- Schulman, J., Moritz, P., Levine, S., Jordan, M. I. & Abbeel, P. (2016). High-Dimensional Continuous Control Using Generalized Advantage Estimation. *ICLR 2016*. DOI 10.48550/arxiv.1506.02438 `[K2 konf. A*/A]`
 - Schulman, J., Wolski, F., Dhariwal, P., Radford, A. & Klimov, O. (2017). Proximal Policy Optimization Algorithms. *arXiv*. https://arxiv.org/abs/1707.06347 `[K4 hakemsiz]`
+- Sutton, R. S. & Barto, A. G. (2018). Reinforcement Learning: An Introduction (2nd ed.). *Kitap — MIT Press (Bradford), 2. baskı, ISBN 978-0-262-03924-6*. https://openlibrary.org/isbn/9780262039246 `[K3 hakemli]`
 - Théate, T. & Ernst, D. (2021). An application of deep reinforcement learning to algorithmic trading. *Expert Systems with Applications*. DOI 10.1016/j.eswa.2021.114632 `[K1 SCIE/SSCI]`
 - Towers, M., Kwiatkowski, A., Terry, J., Balis, J. U., De Cola, G., Deleu, T. vd. (2024). Gymnasium: A Standard Interface for Reinforcement Learning Environments. *arXiv*. DOI 10.48550/arxiv.2407.17032 `[K4 hakemsiz]`
 - Wang, F., Li, S., Niu, S., Yang, H., Li, X. & Deng, X. (2025). A Survey on recent advances in reinforcement learning for intelligent investment decision-making optimization. *Expert Systems with Applications*. DOI 10.1016/j.eswa.2025.127540 `[K1 SCIE/SSCI]`
@@ -860,6 +862,7 @@ Bu belge **yaşayan bir dokümandır**:
 - Harvey, C. R., Liu, Y. & Zhu, C. (2016). … and the Cross-Section of Expected Returns. *Review of Financial Studies*. DOI 10.1093/rfs/hhv059 `[K1 SCIE/SSCI]`
 - Harvey, D. I., Leybourne, S. J. & Newbold, P. (1997). Testing the equality of prediction mean squared errors. *International Journal of Forecasting*. DOI 10.1016/s0169-2070(96)00719-4 `[K1 SCIE/SSCI]`
 - Henderson, P. B., Islam, R., Bachman, P., Pineau, J., Precup, D. & Meger, D. (2018). Deep Reinforcement Learning That Matters. *AAAI 2018*. DOI 10.1609/aaai.v32i1.11694 `[K2 konf. A*/A]`
+- Holm, S. (1979). A Simple Sequentially Rejective Multiple Test Procedure. *Scandinavian Journal of Statistics 6, 65–70*. https://openalex.org/W2121044470 `[K1 SCIE/SSCI]`
 - Ledoit, O. & Wolf, M. (2008). Robust performance hypothesis testing with the Sharpe ratio. *Journal of Empirical Finance*. DOI 10.1016/j.jempfin.2008.03.002 `[K1 SCIE/SSCI]`
 - Newey, W. K. & West, K. D. (1987). A Simple, Positive Semi-Definite, Heteroskedasticity and Autocorrelation Consistent Covariance Matrix. *Econometrica*. DOI 10.2307/1913610 `[K1 SCIE/SSCI]`
 - Politis, D. N. & Romano, J. P. (1994). The Stationary Bootstrap. *Journal of the American Statistical Association*. DOI 10.1080/01621459.1994.10476870 `[K1 SCIE/SSCI]`

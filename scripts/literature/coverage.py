@@ -2,7 +2,7 @@
 # (bilesen, nerede kullanilir, [anahtarlar])
 COVERAGE = [
  ("Portföy kuramı ve klasik baseline'lar", "Bölüm 2, D1–D2", ["Markowitz1952","DeMiguel2009","Ledoit2004_Shrinkage","LopezdePrado2016_HRP","Millea2022_HRP"]),
- ("Tek-ajan DRL algoritmaları (kodda: PPO, A2C, TD3)", "env/, Faz 1–3, M0'", ["Schulman2017_PPO","Mnih2016_A3C","Fujimoto2018_TD3","Lillicrap2016_DDPG","Raffin2021_SB3","Towers2024_Gymnasium"]),
+ ("Tek-ajan DRL algoritmaları (kodda: PPO, A2C, TD3)", "env/, Faz 1–3, M0'", ["Sutton2018_RLBook","Schulman2017_PPO","Schulman2016_GAE","Mnih2016_A3C","Fujimoto2018_TD3","Lillicrap2016_DDPG","Raffin2021_SB3","Towers2024_Gymnasium"]),
  ("Finansta DRL — tek-ajan öncüller", "Bölüm 2, baseline", ["Ansari2024","Sattar2025_RMS","Jiang2017_DRLPortfolio","Deng2017_TNNLS","Theate2021_ESWA","Yang2020_Ensemble","Liu2021_FinRL","Zhang2020_DRLTrading"]),
  ("Finansta RL derlemeleri", "Bölüm 1–2", ["Hambly2023_MF","Pippas2025_CSUR","Wang2025_ESWAsurvey","Rout2026_Review"]),
  ("Risk-duyarlı ödül ve risk metrikleri", "env/reward_functions.py, G paketi", ["Moody2001","Sharpe1966","Sortino1994","Lo2002_SharpeStats","Ayari2025","Kritzman2010_Turbulence"]),
@@ -24,7 +24,7 @@ COVERAGE = [
  ("Makro verinin açıklanma tarihi (S3)", "B3", ["Croushore2001_RealTime","BIR2026_InflationSurprise"]),
  ("Rejim — AQ3 / G5", "B6, M6", ["Hamilton1989_Regime","Ang2002_RegimeAlloc","Nystrup2018_HMMPortfolio","Shi2025"]),
  ("Tahmin karşılaştırma testleri", "A2", ["Diebold1995_DM","Diebold2015_DM20","Harvey1997_HLN","NeweyWest1987"]),
- ("Strateji karşılaştırma ve çoklu test", "A1, A3–A7", ["Ledoit2008_SharpeTest","Politis1994_StatBoot","Bailey2014_DSR","Bailey2017_PBO","Hansen2011_MCS","White2000_RealityCheck","Hansen2005_SPA","Benjamini1995_FDR","Harvey2016_CrossSection"]),
+ ("Strateji karşılaştırma ve çoklu test", "A1, A3–A7", ["Ledoit2008_SharpeTest","Politis1994_StatBoot","Bailey2014_DSR","Bailey2017_PBO","Hansen2011_MCS","White2000_RealityCheck","Hansen2005_SPA","Benjamini1995_FDR","Holm1979","Harvey2016_CrossSection"]),
  ("RL'de tohum ve raporlama", "C1, A5", ["Henderson2018_Matters","Agarwal2021_Precipice"]),
  ("Model seçimi ve HPO protokolü (walk-forward kat, kontrol noktası, ayar/sınama tohumu)", "R1, evaluation/rl_folds.py, hyperopt", ["Varma2006_CVBias","Cawley2010_SelectionBias","Eimer2023_RLHPO"]),
  ("Veri yanlılıkları (hayatta kalma)", "E1, D5", ["Brown1992_Survivorship"]),
