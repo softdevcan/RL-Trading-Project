@@ -1,7 +1,9 @@
 """Seçilmiş kaynakçayı yeniden üretir.
 
 Girdi  : scripts/literature/data/ (resolved.json, s2.json, head.md, foot.md) + meta.py + coverage.py
-Çıktı  : docs/thesis/literature-table.md (tamamı) ve docs/thesis/vision-and-scope.md §9 (kaynakça listesi)
+Çıktı  : docs/thesis/literature-table.md (tamamı), docs/thesis/vision-and-scope.md §9 (kaynakça listesi)
+         ve docs/thesis/latex/kaynaklar.bib (tez LaTeX kaynakçası; yalnız bu klasör yerelde varsa —
+         tez metni repoda tutulmaz)
 
 Kullanım:
     python scripts/literature/build.py
@@ -23,12 +25,14 @@ DATA = HERE / "data"
 ROOT = HERE.parents[1]
 TABLE = ROOT / "docs" / "thesis" / "literature-table.md"
 VISION = ROOT / "docs" / "thesis" / "vision-and-scope.md"
+BIBTEX = ROOT / "docs" / "thesis" / "latex" / "kaynaklar.bib"
 
 
 def main() -> None:
     body, bib = DATA / "final_body.md", DATA / "bib.md"
+    extra = [str(BIBTEX)] if BIBTEX.parent.is_dir() else []  # tez LaTeX klasoru yalniz yerelde
     subprocess.run([sys.executable, "-I", "-X", "utf8", str(HERE / "gen_final.py"),
-                    str(HERE), str(DATA), str(body), str(bib)], check=True)
+                    str(HERE), str(DATA), str(body), str(bib), *extra], check=True)
 
     TABLE.write_text("".join(p.read_text(encoding="utf-8") for p in (DATA / "head.md", body, DATA / "foot.md")),
                      encoding="utf-8")

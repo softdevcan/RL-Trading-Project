@@ -4,7 +4,8 @@ Kullanim:  python .claude/hooks/guard.py pre    (PreToolUse,  Edit|Write)
            python .claude/hooks/guard.py post   (PostToolUse, Edit|Write)
 
 pre  : 1) Uretilen literatur dosyalarini elle duzenlemeyi engeller
-          (literature-table.md tamami, vision-and-scope.md §9 kaynakca listesi).
+          (literature-table.md tamami, vision-and-scope.md §9 kaynakca listesi,
+          docs/thesis/latex/kaynaklar.bib tamami).
        2) docs/thesis/ altina YENI bir "leakage/sizinti yok" iddiasi eklenirken onay ister
           (dosyada zaten olan arsiv ifadeleri sayilmaz — yalnizca artis).
 post : env/trading_env.py degisince RL env bekcilerini calistirir; kalirsa Claude'a geri bildirir.
@@ -19,6 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 TABLE = ROOT / "docs" / "thesis" / "literature-table.md"
 VISION = ROOT / "docs" / "thesis" / "vision-and-scope.md"
+BIBTEX = ROOT / "docs" / "thesis" / "latex" / "kaynaklar.bib"
 THESIS = ROOT / "docs" / "thesis"
 ENV_FILE = ROOT / "env" / "trading_env.py"
 ENV_TESTS = ["tests/test_env_lookup_equivalence.py", "tests/test_env_price_guards.py"]
@@ -75,7 +77,7 @@ def pre(data):
                "(seed.tsv -> resolve -> s2_batch -> meta.py -> coverage.py -> build.py).")
 
     # 1) Uretilen dosyalar
-    if path == TABLE:
+    if path in (TABLE, BIBTEX):
         pre_decision("deny", gen_msg)
     if path == VISION:
         cur = read(VISION)
