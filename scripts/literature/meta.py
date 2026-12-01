@@ -429,3 +429,10 @@ VENUE.update({
 INDEX.update({
  "1471-2105":("SCIE","B"),   # BMC Bioinformatics — MJL'de dogrulanmali
 })
+
+# BibTeX'e ozel alan duzeltmeleri (tablo metnini degistirmez). gen_final.py genel kurali
+# (dergi adindan cilt/sayi/sayfa, "Kitap — Yayinci, ..." -> yayinci) cozemeyen kayitlar icin.
+BIB = {
+ "Candar2022_Thesis": {"booktitle": "Intelligent and Fuzzy Systems (INFUS 2022), LNNS 505"},
+ "Hung2026_SelfAttn": {"booktitle": "IEA/AIE 2026, LNCS"},
+}

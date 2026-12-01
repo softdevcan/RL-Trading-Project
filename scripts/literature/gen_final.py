@@ -1,4 +1,4 @@
-import json, sys, importlib.util, collections
+import json, sys, importlib.util, collections, re
 
 tools, lit, out_path = sys.argv[1], sys.argv[2], sys.argv[3]
 spec = importlib.util.spec_from_file_location("meta", tools + "/meta.py")
@@ -324,6 +324,24 @@ if len(sys.argv) > 5:
         if vt == "kitap": return "book", "publisher"
         return "misc", "howpublished"
 
+    # Tablodaki yayin yeri metni okura yoneliktir ("Journal X 20(4)", "Kitap — Yayinci, ISBN ...").
+    # BibTeX'te alanlara ayrilir; tablo metni degismez.
+    JOURNAL_TAIL = re.compile(r"^(?P<name>.*?\D)\s+(?P<vol>\d+)(?:\((?P<num>\d+)\))?(?:,\s*(?P<p1>\d+)\s*[–-]\s*(?P<p2>\d+))?$")
+
+    def split_venue(typ, venue):
+        extra = {}
+        if typ == "article":
+            m = JOURNAL_TAIL.match(venue)
+            if m:
+                venue = m["name"].strip()
+                extra["volume"] = m["vol"]
+                if m["num"]: extra["number"] = m["num"]
+                if m["p1"]: extra["pages"] = f"{m['p1']}--{m['p2']}"
+        elif typ == "book":
+            parts = [p.strip() for p in re.sub(r"^Kitap\s*[—-]\s*", "", venue).split(",")]
+            venue = next((p for p in parts if p and not p.upper().startswith("ISBN") and not re.match(r"^\d+\.\s*bask", p)), "")
+        return venue, extra
+
     E = ["% URETILDI: python scripts/literature/build.py (kaynak: scripts/literature/data + meta.py).",
          "% ELLE DUZENLEME. Kaynak eklemek: /kaynak-ekle. Anahtarlar = literature-table anahtarlari.", ""]
     for r in sorted(sel, key=lambda r: r["key"]):
@@ -336,12 +354,20 @@ if len(sys.argv) > 5:
         f.append(("title", tex(r["title"])))
         venue = r["venue"] if r["venue"] and r["venue"] != "?" else ""
         if typ == "misc" and ident.startswith("arxiv:"): venue = "arXiv ön baskısı"
+        venue, extra = split_venue(typ, venue)
+        over = getattr(meta, "BIB", {}).get(r["key"], {})
+        venue = over.get(vfield, venue)
         if venue: f.append((vfield, tex(venue)))
+        for k in ("volume", "number", "pages"):
+            v = over.get(k, extra.get(k))
+            if v: f.append((k, v))
         if r["year"]: f.append(("year", str(r["year"])))
         if doi and not doi.startswith("10.48550"): f.append(("doi", doi))
         if ident.startswith("arxiv:"): f.append(("eprint", ident[6:]))
         url = (meta.MANUAL.get(r["key"], {}) or {}).get("url")
         if url and not any(k in ("doi", "eprint") for k, _ in f): f.append(("url", url))
+        leak = [k for k, v in f if k in ("journal", "booktitle", "publisher") and re.search(r"Kitap|ISBN|—|;", v)]
+        assert not leak, f"{r['key']}: tablo metni BibTeX alanina sizdi ({leak}); meta.BIB ile duzelt"
         E.append(f"@{typ}{{{r['key']},")
         E.extend(f"  {k} = {{{v}}}," for k, v in f)
         E.append("}\n")
