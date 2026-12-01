@@ -171,3 +171,6 @@ Bekaert1997_EMVol	I-BIST	doi:10.1016/S0304-405X(96)00889-6
 Varma2006_CVBias	G-Degerlendirme	doi:10.1186/1471-2105-7-91	R1 secim protokolu (BMC Bioinformatics 7:91)
 Cawley2010_SelectionBias	G-Degerlendirme	title:On Over-fitting in Model Selection and Subsequent Selection Bias in Performance Evaluation	JMLR 11 (2010) 2079-2107
 Eimer2023_RLHPO	G-Degerlendirme	arxiv:2306.01324	ICML 2023 (PMLR 202:9104-9149)
+Sutton2018_RLBook	J-TemelDRL	title:Reinforcement Learning: An Introduction	2. baski 2018, MIT Press, ISBN 9780262039246
+Schulman2016_GAE	J-TemelDRL	arxiv:1506.02438	ICLR 2016
+Holm1979	G-Degerlendirme	title:A Simple Sequentially Rejective Multiple Test Procedure	Scand J Stat 6:65-70; DOI yok

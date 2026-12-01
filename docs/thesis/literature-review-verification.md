@@ -257,3 +257,18 @@ Künyeler bellekten değil birincil kayıttan doğrulandı. Rol gerekçeleri yal
 | Eimer2023_RLHPO | `proceedings.mlr.press/v202/eimer23a.html` — ICML 2023, PMLR 202:9104–9149; arXiv API 2306.01324 | CORE A* konf. · Y | RL HPO'da ayar ve sınama tohumlarının ayrılması (`hpo_seed_reused`) |
 
 **Hat notu:** `resolve.py` her kaydı yeniden çözüyor. Toptan çözüm 2026-11-13'te diğer kayıtların atıf sayılarını değiştiriyor ve önceden hatalı 4 kaydı (GAT, IPPO, PPO, Transformer) dolduruyordu. Bu yüzden `resolved.json` ve `s2.json`'a yalnızca bu üç kayıt birleştirildi; geri kalanı 2026-10-07 anlık görüntüsünde kaldı. Toptan yenileme ayrı bir iş.
+
+
+### 8.6 Tez Yöntem ve Literatür taslaklarının eksik kaynakları (2026-12-01)
+
+Künyeler bellekten değil birincil kayıttan doğrulandı. Gerekçe: tez taslaklarında bu üç yöntem kullanılıyor ama kaynak tabanında yoktu.
+
+| Anahtar | Doğrulama | Seçim kuralı | Dayandırdığı karar |
+|---|---|---|---|
+| Sutton2018_RLBook | OpenLibrary `openlibrary.org/isbn/9780262039246` — *Reinforcement Learning: An Introduction*, Bradford Book (MIT Press), 13 Kasım 2018, 552 s. 2. baskı ayrıca 2. baskının hakemli bir incelemesiyle doğrulandı (*J. Exp. Anal. Behav.*, DOI 10.1002/jeab.587). OpenAlex'te 2. baskı kaydı yok, yalnız 1998 baskısı; atıf sayısı bu yüzden boş | Kitap K3 · Y | MDP, değer fonksiyonu ve politika gradyanı tanımları (tez Bölüm 2.1) |
+| Schulman2016_GAE | arXiv API `export.arxiv.org/api/query?id_list=1506.02438` (Schulman, Moritz, Levine, Jordan, Abbeel); yayın yeri ICLR 2016 (OpenAlex W1191599655 → DBLP `conf/iclr/iclr2016`) | CORE A* konf. · Y | MAPPO'da avantaj kestirimi (GAE λ 0,9; M3 §2) |
+| Holm1979 | OpenAlex `openalex.org/W2121044470` — *Scandinavian Journal of Statistics* 6, 65–70 (1979), Sture Holm; Crossref'te DOI yok | SCIE dergi (MJL teyidi bekliyor) · Y | M8 ikincil karşıtlıklarının (H2, H3) Holm düzeltmesi |
+
+**Hat notu:** `resolve.py` bu kez çalıştırılmadı (gizlilik denetimi betiğin dış servise kullanıcı iletişim bilgisi gönderdiğini bildirdi; onaysız gönderilmez). 2026-11-13 emsaliyle aynı yolla yalnız bu üç kayıt `resolved.json`'a birleştirildi: GAE ve Holm OpenAlex kaydından (genel istemci adıyla), Sutton & Barto `meta.MANUAL`'dan. `s2.json`'a kayıt eklenmedi (Semantic Scholar 429 verdi); atıf sütunu OpenAlex'ten. Toptan yenileme ayrı bir iş olarak kalır.
+
+**Kaynak tabanına alınmayanlar:** Borsa İstanbul 2020/20 sayılı duyurusu ve Pay Piyasası Prosedürü (Rev 54) hakemli kaynak değil, birincil düzenleyici belge; seçim kuralının dışında. Tezde ayrı bir "düzenleyici belgeler" kaynakça girdisi olarak verilir (kullanıcı kararı bekliyor); kaynak ve erişim tarihleri M2 tasarımı §2.5'te.
