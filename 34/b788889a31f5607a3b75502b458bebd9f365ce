@@ -1,0 +1,26 @@
+docs/development/review-panel.md
+  s_d78e74df53ebb5::t_40242514a40801 130
+docs/development/system-audit-plan.md
+  s_d78e74df53ebb5::t_40242514a40801 3,98,107
+docs/development/system-map.md
+  s_d78e74df53ebb5::t_40242514a40801 3
+docs/development/system-audit-report.md
+  s_d78e74df53ebb5::t_6c0f94ad44e78a 3,26,158,243,251,330,362-366
+  s_d78e74df53ebb5::t_40242514a40801 379-380
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.8",
+  "base_commit_sha": "34b788889a31f5607a3b75502b458bebd9f365ce",
+  "prompts": {},
+  "sessions": {
+    "s_d78e74df53ebb5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a7e3e105-ae02-43b3-9de5-f6d69bb5a6a5",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "softdevcan <akyildirimcan@gmail.com>"
+    }
+  }
+}
