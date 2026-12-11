@@ -1,0 +1,33 @@
+scripts/marl/audit_phase11.py
+  s_d78e74df53ebb5::t_765fbfd4d644b3 223-227,322,483-490,495
+docs/development/system-audit-report.md
+  s_d78e74df53ebb5::t_7d80c0deda5bd5 346-362
+  s_d78e74df53ebb5::t_3706f45ef4aa27 94,251
+  s_d78e74df53ebb5::t_69a89a1851446b 372
+  s_d78e74df53ebb5::t_a38a837acfa6c2 12,15-17,19-24,26,40,150-159,188,194-195,197-198,203,205,226
+  s_d78e74df53ebb5::t_c70713a5bd3395 309
+  s_d78e74df53ebb5::t_874f0b1a7b8ecc 232-241,243,260-261,271-272,299,301,306,330
+  s_d78e74df53ebb5::t_de243ed2af328c 117-122,125-129
+  s_d78e74df53ebb5::t_cfea600af4fe7a 3,284-287
+  s_d78e74df53ebb5::t_fde1923a0f7685 141-145,165-170
+docs/development/system-audit-literature.md
+  s_d78e74df53ebb5::t_3706f45ef4aa27 32
+docs/development/review-panel.md
+  s_d78e74df53ebb5::t_69a89a1851446b 125-129
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.8",
+  "base_commit_sha": "ddf4cc86c0cf326b90fa5a42b21fdea9ffe5e8f8",
+  "prompts": {},
+  "sessions": {
+    "s_d78e74df53ebb5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a7e3e105-ae02-43b3-9de5-f6d69bb5a6a5",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "softdevcan <akyildirimcan@gmail.com>"
+    }
+  }
+}
