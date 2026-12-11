@@ -1,0 +1,57 @@
+docs/development/system-audit-report.md
+  s_d78e74df53ebb5::t_4b5f09c9dc4ff1 1-202,204-332
+  s_d78e74df53ebb5::t_f6a76105a08278 203
+docs/development/system-audit-plan.md
+  s_d78e74df53ebb5::t_f64ca518ca744f 1,4-9,22-34,37-38,45-46,62,66-72,84-90,100
+docs/development/measurements/phase11-audit/rf_convention.json
+  s_d78e74df53ebb5::t_5472797dc49311 1-2,4-358
+docs/development/measurements/phase11-audit/open_gap_quality.json
+  s_d78e74df53ebb5::t_c1a1a5b1d9465b 1-162
+docs/development/measurements/phase11-audit/explore_turnover.json
+  s_d78e74df53ebb5::t_ab83261406e35a 1-2,4-479
+.claude/skills/sistem-denetimi/SKILL.md
+  s_d78e74df53ebb5::t_c3cbeca20b00b4 1-63
+scripts/marl/audit_phase11.py
+  s_d78e74df53ebb5::t_8b457efe0ee6a6 1-12,21-279,488-495,500,506-508,510-513
+  s_d78e74df53ebb5::t_646362090aca39 15-16,347-424,498-499,501
+  s_d78e74df53ebb5::t_c1a1a5b1d9465b 19-20,462-487,503-504,509
+  s_d78e74df53ebb5::t_5472797dc49311 17-18,425-461,502,505
+docs/development/measurements/phase11-audit/logit_health.json
+  s_d78e74df53ebb5::t_874e494d426d4d 1-2,4-1266
+.claude/agents/literatur-arastirmaci.md
+  h_a6c0dc4039e953 7,10,21
+  s_d78e74df53ebb5::t_d69ad43b01e8db 1-6,8-9,11-20,22-26
+docs/development/measurements/phase11-audit/log_scan.json
+  s_d78e74df53ebb5::t_8b457efe0ee6a6 1-58
+docs/development/review-panel.md
+  s_d78e74df53ebb5::t_03e9cc6b81e470 19-22
+docs/development/measurements/phase11-audit/d2_tests.json
+  s_d78e74df53ebb5::t_dce15ae2e4b8fd 1-400
+docs/development/system-audit-literature.md
+  s_d78e74df53ebb5::t_ca40becd5423cf 1-114
+docs/README.md
+  s_d78e74df53ebb5::t_a9025322d436b0 60
+.claude/agents/hakem-tahmin.md
+  s_d78e74df53ebb5::t_40f19935af1458 1-43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.8",
+  "base_commit_sha": "c10746a68a5fdb952d41098a6b5b48a03b167bb3",
+  "prompts": {},
+  "humans": {
+    "h_a6c0dc4039e953": {
+      "author": "softdevcan <akyildirimcan@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_d78e74df53ebb5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a7e3e105-ae02-43b3-9de5-f6d69bb5a6a5",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "softdevcan <akyildirimcan@gmail.com>"
+    }
+  }
+}
