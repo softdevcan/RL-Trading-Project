@@ -1,0 +1,27 @@
+.claude/skills/sistem-denetimi/SKILL.md
+  s_d78e74df53ebb5::t_008770b7b8d024 17-18,25-26,28-29,44-52
+docs/development/measurements/phase11-audit/r2_opentol.json
+  s_d78e74df53ebb5::t_979719817ef69a 2,264-271
+docs/development/measurements/phase11-audit/r2_selstep.json
+  s_d78e74df53ebb5::t_979719817ef69a 2
+scripts/marl/audit_round2.py
+  s_d78e74df53ebb5::t_979719817ef69a 176-181
+docs/development/measurements/phase11-audit/r2_valcurve.json
+  s_d78e74df53ebb5::t_979719817ef69a 2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.8",
+  "base_commit_sha": "0cc58c377919d1ac1e61564d818489d64175e54c",
+  "prompts": {},
+  "sessions": {
+    "s_d78e74df53ebb5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a7e3e105-ae02-43b3-9de5-f6d69bb5a6a5",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "softdevcan <akyildirimcan@gmail.com>"
+    }
+  }
+}
