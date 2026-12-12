@@ -1,0 +1,19 @@
+docs/development/measurements/phase11-audit/r2_coverage.json
+  s_d78e74df53ebb5::t_eb4b6bd2a33ed7 633,1489-2099
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.8",
+  "base_commit_sha": "d7e15fcb0a4871c9c40af5aa71246b8bd5de57f3",
+  "prompts": {},
+  "sessions": {
+    "s_d78e74df53ebb5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a7e3e105-ae02-43b3-9de5-f6d69bb5a6a5",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "softdevcan <akyildirimcan@gmail.com>"
+    }
+  }
+}
