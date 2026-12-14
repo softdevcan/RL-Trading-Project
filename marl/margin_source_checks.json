@@ -9,5 +9,19 @@
    "https://www.borsaistanbul.com/en/markets/viop/futures/single-stock-futures"
   ],
   "ref": "docs/development/phase-10-m2-design.md §2.5 (2026-11-20)"
+ },
+ {
+  "checked": "2026-12-14",
+  "schedule_unchanged": true,
+  "result": "Degisiklik yok: 2020/20 (13/03/2020'den 'ikinci bir duyuruya kadar' Yildiz ve Ana Pazar paylarinda fiyat marji %10) yururlukte; pazar ve isleyis sayfalari %10 yaziyor; 2026-11-20 sonrasi duyuru basliklarinda marj degisikligi yok. 30/11/2026 tarihli 53837 sayili duyuru yalniz pay bazinda yukari yonlu devre kesiciyi (%5, 01/12/2026'dan) baslatiyor, marji degistirmiyor.",
+  "sources": [
+   "https://borsaistanbul.com/piyasalar/pay-piyasasi/piyasa-isleyisi",
+   "https://borsaistanbul.com/piyasalar/pay-piyasasi/pazarlar",
+   "https://www.borsaistanbul.com/en/markets/viop/futures/single-stock-futures",
+   "https://borsaistanbul.com/duyurular",
+   "https://borsaistanbul.com/file/file-media/Duyuru-2020-20.pdf",
+   "https://borsaistanbul.com/files/duyuru-53837-TR.pdf"
+  ],
+  "ref": "docs/development/phase-10-m2-design.md §2.5 (2020/20 dayanak)"
  }
 ]
