@@ -12,6 +12,9 @@ Kontroller:
   4. Kurtarma ve bekciler: rows.csv'ye fazladan satir (cokme) atilir ve sonuc ayni; strateji kumesi farki, panelin
      geri gitmesi ve baslangic satirinin degismesi hata.
   5. Tek yazar (plan §3.12): depoda WRITER varsa farkli kimlik 'yazar_degil' doner, depoya dokunmaz.
+  6. Hata gizlenmez (denetim R2, plan §3.20; veri gerekmez): panel cekimi hata verince defter yine ilerler ama durum
+     'panel_hatasi' + hata metni (anahtar maskeli); status().alerts ve pano bandi uyariyi gosterir; sorunsuz calismada
+     uyari yok; durdurulan gun, marj suresi ve calismayan is de uyari uretir.
 
 ~30 sn.
     python tests/test_marl_forward_job.py
@@ -73,6 +76,59 @@ ok1 &= raises(lambda: A.limit_down_gaps(d_hist + ['2026-11-10']))
 ok1 &= np.array_equal(A.limit_down_gaps(d_hist + ['2026-11-10'], '2026-11-30')[:3], A.limit_down_gaps(d_hist))
 check("1. marj kapsami: min(panel, denetim + 31 gun); takvim degisikligi hata; limit_down_gaps varsayilani ayni, "
       "geriye gitmez, kapsam disi hata", ok1)
+
+# 6 ---------------------------------------------------------------------------------------------------------------
+from contextlib import ExitStack  # noqa: E402
+from datetime import datetime  # noqa: E402
+from unittest import mock  # noqa: E402
+
+AS_OF = datetime.fromisoformat('2026-12-11T19:01+03:00')
+
+
+def fake_run(update):
+    """run_daily, arsiv/panel/defter sahte; yalniz durum akisi gercek. Donus (rapor, status())."""
+    with tempfile.TemporaryDirectory() as root, ExitStack() as cm:
+        for obj, name, val in ((FP, 'FWD_ROOT', root), (FJ, '_update_panel', update),
+                               (FJ.FZ, 'verify_archive', lambda *a, **k: {'n_policies': 72}),
+                               (FJ.PN, 'load_npz', lambda p: {'dates': np.array(['2026-12-10', '2026-12-11'])}),
+                               (FJ, 'strategy_ids', lambda *a, **k: []),
+                               (FJ, 'advance', lambda *a, **k: {'status': 'yazildi', 'last_date': '2026-12-11'})):
+            cm.enter_context(mock.patch.object(obj, name, val))
+        rep = FJ.run_daily(AS_OF)
+        return rep, FJ.status(os.path.join(root, 'ledger'))
+
+
+def boom(as_of):
+    raise ConnectionError('https://evds/series=X&key=GIZLI123&type=json erisilemiyor')
+
+
+def codes(last, now=AS_OF):
+    return [a['code'] for a in FJ.run_alerts(last, now)]
+
+
+r_bad, s_bad = fake_run(boom)
+r_good, s_good = fake_run(lambda as_of: {'new_dates': ['2026-12-11'], 'n_patched': 0, 'stopped': []})
+ok6 = r_bad['status'] == 'panel_hatasi' and 'ConnectionError' in r_bad.get('error', '') and r_bad['ledger']['status'] == 'yazildi'
+ok6 &= 'GIZLI123' not in json.dumps(r_bad) and s_bad['last_run']['status'] == 'panel_hatasi'
+ok6 &= 'panel_hatasi' in [a['code'] for a in s_bad['alerts']] and s_bad['last_run']['error'] == r_bad.get('error')
+ok6 &= r_good['status'] == 'yazildi' and 'error' not in r_good
+base = {'as_of': AS_OF.isoformat(), 'status': 'yazildi'}
+ok6 &= codes(base) == [] and codes(None) == []
+ok6 &= codes({**base, 'status': 'hata', 'error': 'x'}) == ['hata']
+ok6 &= codes({**base, 'panel_update': {'stopped': [{'date': '2026-12-11', 'reason': 'isy_bekleniyor'}]}}) == ['gun_durdu']
+ok6 &= codes({**base, 'panel_update': {'stopped': [{'date': '2026-12-11', 'reason': 'kesim_saati_oncesi'}]}}) == []
+ok6 &= codes({**base, 'margin_coverage': {'limited_by': 'check', 'horizon_end': '2026-12-21'}}) == ['marj_suresi']
+ok6 &= codes(base, datetime.fromisoformat('2026-12-14T19:01+03:00')) == []                  # cuma -> pazartesi
+ok6 &= codes(base, datetime.fromisoformat('2026-12-16T19:01+03:00')) == ['is_calismiyor']
+from dashboard.pages import home as HP  # noqa: E402
+from dashboard.pages import simulation as SPG  # noqa: E402
+
+st_ui = {'n_sessions': 15, 'last_run': {'status': 'panel_hatasi'}, 'alerts': s_bad.get('alerts', [])[:1]}
+txt = (st_ui['alerts'] or [{'text': 'UYARI YOK'}])[0]['text']
+ok6 &= txt in str(SPG.banner('forward', st_ui)) and txt in str(HP._status_block(st_ui))
+ok6 &= 'uyarısı' not in str(SPG.banner('forward', {**st_ui, 'alerts': []})) and HP.status_values(st_ui)['run'] == 'veri alınamadı'
+check("6. hata gizlenmez: panel cekimi hatasi -> 'panel_hatasi' + maskeli metin, defter yine ilerler; uyari status, "
+      "ana sayfa ve simulasyon bandinda; durdurulan gun / marj suresi / calismayan is uyarir; sorunsuz calisma uyarisiz", ok6)
 
 # 2-4 -------------------------------------------------------------------------------------------------------------
 ARCH = FJ.ARCHIVE

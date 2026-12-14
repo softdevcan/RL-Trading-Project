@@ -49,7 +49,8 @@ def seeds_for(focus: str) -> list:
     return NULL_SEEDS if focus == "null" else SEEDS
 READ_SESSIONS = 126
 FORWARD_START = "2026-11-23"
-RUN_STATUS = {"yazildi": "yazıldı", "degisiklik_yok": "değişiklik yok"}     # forward_job durum kodu -> metin
+RUN_STATUS = {"yazildi": "yazıldı", "degisiklik_yok": "değişiklik yok", "baslamadi": "başlamadı",
+              "panel_hatasi": "veri alınamadı", "hata": "hata"}              # forward_job durum kodu -> metin
 RANGES = [{"label": "1A", "value": "1m"}, {"label": "3A", "value": "3m"}, {"label": "Tümü", "value": "all"}]
 RANGE_LEN = {"1m": 21, "3m": 63, "all": None}
 LINE_KEYS = ("orange", "purple", "cyan", "gold", "yellow")    # kıyas çizgileri; mavi incelenen portföyün
@@ -700,6 +701,16 @@ def diff_figure(view: dict, theme: str | None = None):
     return fig
 
 
+def job_alerts(status: dict) -> list:
+    """Günlük işin uyarıları (`forward_job.run_alerts`, §3.20); sorun yoksa boş liste. Ana sayfa da kullanır."""
+    items = (status or {}).get("alerts") or []
+    if not items:
+        return []
+    return [dbc.Alert([html.Strong("Günlük iş uyarısı"),
+                       html.Ul([html.Li(a["text"]) for a in items], className="mb-0")],
+                      color="warning", className="mb-3")]
+
+
 def banner(window: str, status: dict) -> list:
     s = status or {}
     if s.get("available") is False:
@@ -723,7 +734,7 @@ def banner(window: str, status: dict) -> list:
     else:
         title, text = "Geçmiş pencere — 2026 test", NOTE_TEST
         bar = html.Div(html.Div(meta, className="sim-muted small"), className="sim-banner-side")
-    return [html.Div([
+    return job_alerts(s) + [html.Div([
         html.Div([html.I(className="bi bi-info-circle sim-banner-icon"),
                   html.Div([html.Div(title, className="sim-banner-title"), html.Div(text, className="sim-muted small")])],
                  className="sim-banner-main"),

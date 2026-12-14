@@ -70,6 +70,25 @@
   - `tests/test_marl_frozen.py`: 3 kontrol.
 - **S4 için kural:** günlük iş her çalışmadan önce `verify_archive(..., forward=...)` çağırır; uyuşmazlıkta o gün yazılmaz.
 
+### 3.20 Günlük iş: görünür hata ve yarıda kesilmeye dayanıklı yazım (2026-12-14; sistem denetimi R2 ve D3, kullanıcı onayı; `tests/test_marl_forward_job.py` 6, `tests/test_marl_forward_panel.py` 7)
+
+- **Sorun 1 (R2).** Piyasa verisi çekimi hata verdiğinde günlük iş `degisiklik_yok` ve `error = None` döndürüyordu. Hata yalnız günlükteki `panel_update.error` alanında kalıyordu; pano "değişiklik yok" yazıyordu. İleri veri testi sessizce durabilirdi.
+- **Yapılan.**
+  - Çekim hatasında defter eldeki günlerle yine ilerler (bu davranış aynı), ama çalışmanın durumu `panel_hatasi` olur ve `error` dolar. Defterin kendi sonucu `ledger.status` alanındadır.
+  - yfinance kesintide hata yerine boş tablo döndürebiliyor; o zaman aday gün çıkmıyor ve durum yine `degisiklik_yok` oluyordu. Sembollerin yarısından fazlası boş gelirse `update()` hata verir (istenen aralık son yazılı günü de kapsar, sağlıklı yanıt tatilde bile boş olmaz).
+  - `status()` yanıtına `alerts` eklendi (`forward_job.run_alerts`): iş hatası, çekim hatası, gün kapısında duran gün ve sebebi, marj denetimi süresinin dolması, işin 4 günden uzun süredir çalışmaması. Kesim saatinden önceki duruş uyarı değildir.
+  - Uyarılar ana sayfada durum şeridinin üstünde, simülasyon sayfasında pencere bandının üstünde görünür. Uygulama günlüğüne `WARNING` düşer; `forward_daily_m8.py` çıkış kodu 1 olur.
+  - Hata metninde URL'deki anahtar değeri maskelenir (`key=***`), metin 300 karakterde kesilir.
+- **Sorun 2 (D3).** Panel güncellemesi önce `rows.csv`'yi doğrudan üstüne yazıyor, sonra paneli yazıyordu. Arada kesilirse `rows.csv` panelden ileride kalıyor, sonraki her çalışma aynı günü ikinci kez ekleyip çift satır hatası veriyordu.
+- **Yapılan (`forward_panel.commit`, `load_committed`).**
+  - İki dosya da önce geçici dosyaya yazılır, sonra `os.replace` ile sırayla yerine konur.
+  - Kesinleşme noktası paneldir: panel meta'sı `rows.csv`'nin SHA'sını taşır. Panelin son gününden ilerideki satırlar yarıda kalmış güncellemedir; hiçbir defter onları okumamıştır. Atılır, gün yeniden çekilir, günlüğe `rows_recovered` yazılır.
+  - Kalan satırların SHA'sı panelinkiyle aynı değilse ya da iki dosyadan biri eksikse bu kesilme değil bozulmadır: hata verir, hiçbir şey atılmaz.
+- **Değişmeyenler.** Veri kuralı, gün kapısı, defter, dondurulmuş politikalar ve ön kayıt eki aynı. `rows.csv` ve panel biçimi aynı.
+- **Test.** Kesilen ve sonradan kurtarılan depo, kesintisiz depoyla bit-eş (satırlar ve panel dizileri). İki düzeltme de geri alınınca testler düşüyor. Sunucu deposunun 2026-12-11 kopyasında: 720 satır, atılan gün 0, uyarı yok. Testler gerçek veriyle geçici kopyada koşuldu (bu makinede `risk_free.csv` yok).
+- **Sınırlılık.** yfinance yalnız yeni günü eksik verirse (önceki günler dolu) iş bunu tatilden ayıramaz ve uyarmaz. Uyarı yalnız panoda görünür; e-posta ya da bildirim yok. Sunucu tamamen kapalıysa uyarı da görünmez.
+- **Marj denetimi (aynı gün, ayrı commit).** 2020/20 (%10) yürürlükte; yeni ufuk 2027-01-14. 2026-12-01'den itibaren pay bazında yukarı yönlü devre kesici (%5) uygulanıyor (30/11/2026 tarihli 53837 sayılı duyuru). Marjı değiştirmez; simülasyon seans içi durmaları modellemez.
+
 ### 3.19 Performans: olay döngüsü, önbellek, sunucu tarafı veri (2026-11-27; kullanıcı isteği; `tests/test_api_async_guard.py` 1, `tests/test_marl_forward_api.py` 6, `tests/test_marl_sim_book.py` 7)
 
 - **Kullanıcı isteği.** "Performans odaklı, sorunsuz çalışan bir sistem."
@@ -528,6 +547,7 @@
 
 ## Versiyon geçmişi
 
+- **v0.19 (2026-12-14):** Günlük iş hatası artık görünür, panel yazımı yarıda kesilmeye dayanıklı (§3.20; sistem denetimi R2 ve D3). Marj denetimi yenilendi, ufuk 2027-01-14. Test 6 + 7.
 - **v0.18 (2026-11-26):** Veri sayfası veri haritası (§3.17; kullanıcı bildirimi): katalog ucu, dört grup (ham / referans / M8 ve ileri veri / evren), kapsam notu, tekrarlayan kartlar kaldırıldı. Test 2.
 - **v0.17 (2026-11-26):** Açılır listeler ve takvim koyu temada (§3.16; kullanıcı bildirimi): beyaz arama satırı, metin arkası kutu, seçili/hover ayrımı, takvim morları; Dropdown ve takvim Türkçe. Test 97.
 - **v0.16 (2026-11-25):** Arayüz metinleri ve kullanılabilirlik (§3.15; kullanıcı isteği): 9 sayfa Türkçe karakter (AST ile görünen dizeler), `fmt.py` Türkçe para/saat/durum, veri dosya listesi sayfalı tablo, boş durumlar, tek ajanlı sayfalara kapsam notu, hiperparametre durum rozeti hatası.

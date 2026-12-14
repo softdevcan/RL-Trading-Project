@@ -36,7 +36,7 @@ def main():
     as_of = datetime.fromisoformat(a.as_of).replace(tzinfo=tz) if a.as_of else datetime.now(tz)
     rep = FJ.run_daily(as_of, update_panel=not a.no_update)
     print(json.dumps({k: v for k, v in rep.items() if k != 'archive'}, indent=1, ensure_ascii=False, default=str))
-    sys.exit(1 if rep.get('status') == 'hata' else 0)
+    sys.exit(1 if rep.get('status') in ('hata', 'panel_hatasi') else 0)
 
 
 if __name__ == '__main__':

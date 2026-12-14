@@ -120,7 +120,8 @@ python tests/test_marl_baselines.py         # Faz 10/M8 A4 kural portfoyleri (ma
                                            #          HRP kosegende ters varyans, (e) kesilmis panelle ayni agirlik (gercek panel 2021), ay basi dengeleme (7, ~2 sn; ana venv)
 python tests/test_marl_forward_job.py       # Faz 11/S4 gunluk is (marl/forward_job.py) + marj kapsami (marl/margin_coverage.py): kapsam kurali,
                                            #          ilk ileri gun yokken depo yok, her gun = 4 gun bosluk sonrasi = tek seferde = dogrudan defter (bit-es),
-                                           #          idempotent (SHA), cokme kurtarma + strateji/panel/baslangic bekcileri, tek yazar WRITER (5, ~10 sn; ana venv, ag yok)
+                                           #          idempotent (SHA), cokme kurtarma + strateji/panel/baslangic bekcileri, tek yazar WRITER; §3.20 hata gizlenmez:
+                                           #          panel cekimi hatasi -> 'panel_hatasi' + pano uyarisi, anahtar maskeli (6, ~10 sn; ana venv, ag yok; veri yoksa 1 ve 6 kosar)
 python tests/test_marl_forward_api.py       # Faz 11/S4 /api/marl/forward/*: MARL_FORWARD_AUTORUN varsayilan kapali, status 401/200, run viewer 403 /
                                            #          admin 200 + denetim kaydi (tetik sahte), zamanlayici kurali; S5 view/product 401/200/422 + lot tablosu muhasebesi (lot x kapanis + nakit = deger) + /dash/simulation
                                            #          sayfa ve callback'leri; §3.14 ana sayfa: one cikan M-none (bos kol haric) + kurallar ustte, M8 grafigi = snapshot
@@ -133,7 +134,8 @@ python tests/test_marl_sim_ledger.py        # Faz 11/S3 sanal para defteri (marl
                                            #          mutasyon (maliyet, 1e-12 agirlik, kaydirilmis baslangic); ileri panelde marj kapsami hatasi; S5 tam sayi mod (5, ~5 sn; ana venv, torch)
 python tests/test_marl_forward_panel.py     # Faz 11/S1 M8 ileri paneli (marl/forward_panel.py): sifir satirla panel_m8 bit-es (rf dahil), zincir
                                            #          (temettu, kesik cubuk yamasi, %1 esik), gun kapisi sebepleri, rows.csv yaz/oku (round_trip) bit-es + varsayilan read_csv kaybi yakalanir, 3 sentetik gun: onceki satirlar bit-es + B0 +
-                                           #          mutasyon + marj kapsami hatasi; Is Yatirim eski yanit/hata yeniden istenir (sahte yanit) (6, ~15 sn; ana venv, ag yok)
+                                           #          mutasyon + marj kapsami hatasi; Is Yatirim eski yanit/hata yeniden istenir (sahte yanit); §3.20 rows.csv ile panel arasinda kesilen guncelleme
+                                           #          kurtarilir, kesintisiz calismayla bit-es (7, ~30 sn; ana venv, ag yok)
 python tests/test_marl_frozen.py            # Faz 11/S0 dondurulmus M8 arsivi (marl/frozen.py): kur + dogrula, tek bayt / agirlik degisimi
                                            #          (params_sha) / on kayit listesi farki yakalanir; gercek arsiv varsa 72/72; S2 sade ileri gecis (marl/frozen_policy.py)
                                            #          her kol turunden 6 politika venv-marl referansiyla bit-es + gat maskesi mutasyonu (referans varsa) (4, ~25 sn; ana venv, torch)

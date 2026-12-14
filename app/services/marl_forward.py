@@ -51,9 +51,12 @@ def run_now(reason: str = 'manual') -> bool:
         _state['last_report'] = rep
         day = datetime.now(TRT).date().isoformat()
         led = rep.get('ledger') or {}
-        if rep.get('status') in ('yazildi', 'degisiklik_yok') and str(led.get('last_date', '')) >= day:
+        if led.get('status') in ('yazildi', 'degisiklik_yok') and str(led.get('last_date', '')) >= day:
             _state['done'].add(day)
-        logger.info("MARL ileri veri isi (%s): %s", reason, rep.get('status'))
+        if rep.get('error'):
+            logger.warning("MARL ileri veri isi (%s): %s: %s", reason, rep.get('status'), rep['error'])
+        else:
+            logger.info("MARL ileri veri isi (%s): %s", reason, rep.get('status'))
 
     background_jobs.spawn_sync(_job, name=JOB_NAME)
     return True
