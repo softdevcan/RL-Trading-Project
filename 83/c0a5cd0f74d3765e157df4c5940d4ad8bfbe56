@@ -1,0 +1,19 @@
+marl/margin_source_checks.json
+  s_98f9d492e06162::t_b82d0f30f779ac 12-25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.8",
+  "base_commit_sha": "83c0a5cd0f74d3765e157df4c5940d4ad8bfbe56",
+  "prompts": {},
+  "sessions": {
+    "s_98f9d492e06162": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c8750d94-d27d-48a7-9632-d94a0fb49582",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "softdevcan <akyildirimcan@gmail.com>"
+    }
+  }
+}
