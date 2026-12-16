@@ -33,6 +33,8 @@ degistirirsen o belgeyi AYNI commit'te guncelle; belge ile kod ayrisirsa kod hat
   TEK YAZAR (plan §3.12, 2026-11-25'ten VDS): `forward/m8/WRITER` icerigi = `MARL_FORWARD_WRITER_ID` olmayan surec hicbir
   dosyaya dokunmaz ('yazar_degil'). Yereldeki kopya salt okunur ayna; makine devrinde once `scripts/marl/handover_parity.py`
   (defteri gecici dizinde bastan kurar, bit-es ister) iki makinede kosulur. Imajda git yok: commit `GIT_COMMIT` build-arg'indan.
+  HATA GIZLENMEZ (plan §3.20): panel cekimi hatasinda defter eldeki gunlerle ilerler ama durum `panel_hatasi`; pano uyarilari
+  `run_alerts` -> `status()['alerts']` (ana sayfa + simulasyon bandi). Yeni durma sebebi eklersen `GATE_TEXT`'e de ekle.
 - `margin_coverage.py` (Faz 11 S4): ileri marj kapsami = min(panel son gunu, son kaynak denetimi + 31 gun); denetim kaydi
   `margin_source_checks.json` (git'te, ELLE eklenir; aylik). `limit_down_gaps(verified_until=None)` varsayilani sabit (ortam/M8).
 - `sim_ledger.py` (Faz 11 S3): sanal para defteri, ANA venv. Ortamin AYNI cekirdegi (`step_fractional`, `fill_prices` +
@@ -43,6 +45,8 @@ degistirirsen o belgeyi AYNI commit'te guncelle; belge ile kod ayrisirsa kod hat
   (`data/bist` CSV'si OKUNMAZ; uygulama onu gunceller). Panel her seferinde bastan kurulur ve onceki panelle bit-es denetlenir;
   ileri satirlar append-only (`data/marl/forward/m8/rows.csv`; YALNIZ `forward_panel.read_rows` ile oku: varsayilan `read_csv` 1 ULP saptirir, prefix bekcisi reddeder). Kapanis capraz denetimi NEDENSEL getiri kurali (m8-v1 merkezi
   medyani ileriye bakar, ileri veride KULLANMA). rf ileri deponun kendi kopyasindan; ortak risk_free.csv'ye yazma.
+  Yazim YALNIZ `forward_panel.commit` (rows.csv, sonra panel; gecici dosya + os.replace), okuma `load_committed`: kesinlesme noktasi
+  panel (`meta.rows_sha256`); panelden ileri satirlar yarida kesilmedir, atilir; baska uyusmazlik hata (plan §3.20).
   Guncelleme `scripts/marl/forward_panel_m8.py --update` (gunluk is bunu cagirir). Ileri gun marj kapsami `margin_coverage` (S4).
 - `frozen_policy.py` (Faz 11 S2): dondurulmus politikanin sade ileri gecisi, ANA venv (duz torch; BenchMARL/TorchRL YOK).
   `FrozenPolicy(dizin).act(obs[N, d])` = egitimdeki deterministik eylem, 72/72 bit-es (`scripts/marl/s2_parity.py`). TEK
@@ -84,10 +88,10 @@ degistirirsen o belgeyi AYNI commit'te guncelle; belge ile kod ayrisirsa kod hat
   kontrol noktasiz kosuyla bit-es KALMALI); `eval_fold_m8.py` testi YALNIZ secilen noktayla BIR KEZ okur, cikti varsa
   durur. Secim `selection.py` = `evaluation/rl_folds.py` (parite testi); tanim degisirse ikisi birlikte degisir.
 - `python tests/test_marl_core.py` (63, ana venv)
-- `python tests/test_marl_forward_job.py` (5, ana venv; S4: marj kapsami, her gun = bosluk sonrasi = tek seferde bit-es, idempotent, cokme kurtarma + bekciler, tek yazar WRITER)
+- `python tests/test_marl_forward_job.py` (6, ana venv; S4: marj kapsami, her gun = bosluk sonrasi = tek seferde bit-es, idempotent, cokme kurtarma + bekciler, tek yazar WRITER, §3.20 hata gizlenmez)
 - `python tests/test_marl_sim_book.py` (7, ana venv, veri gerekmez; §3.13 gunluk defter ozdesligi, ort. maliyet, sayfa render)
 - `python tests/test_marl_sim_ledger.py` (5, ana venv; S3 defter: M8/rule_series bit-es, JSON durumla devam bit-es, mutasyon, ileri panelde marj kapsami hatasi, S5 tam sayi mod)
-- `python tests/test_marl_forward_panel.py` (6, ana venv; S1 ileri panel: sifir satirla bit-es, zincir, gun kapisi, rows.csv yaz/oku round_trip bit-es, append + B0 + mutasyon, Is Yatirim eski yanit/hata yeniden istenir)
+- `python tests/test_marl_forward_panel.py` (7, ana venv; S1 ileri panel: sifir satirla bit-es, zincir, gun kapisi, rows.csv yaz/oku round_trip bit-es, append + B0 + mutasyon, Is Yatirim eski yanit/hata yeniden istenir, §3.20 yarida kesilme kurtarma)
 - `python tests/test_marl_frozen.py` (4, ana venv; Faz 11 S0 arsivi: kur/dogrula, bozulma yakalanir, gercek arsiv 72/72; S2 sade ileri gecis referansla bit-es)
 - `python tests/test_marl_baselines.py` (7, ana venv; M8 A4 kural portfoyleri: LW/SLSQP paritesi, HRP, ileriye bakmama (e), ay basi dengeleme)
 - `python scripts/marl/analyze_forward_m8.py --self-test` (9, ana venv; S6 ileri veri okumasi; kural ek `phase-11-m8-forward-annex.md`, koda ustun)

@@ -13,14 +13,17 @@ Ozellikler (test_marl_forward_job):
   - Bosluk doldurma: k gun sonra tek calisma = her gun calisma (bit-es). Panel her gun bastan kurulsa da onceki satirlar
     bit-es (S1) ve ozellikler nedensel; defter durumdan devam eder (S3 testi 2).
   - Cokme kurtarma: rows.csv'de durumdan fazla satir varsa (rows yazildi, state yazilmadi) fazlasi atilir.
+  - Hata gizlenmez (plan §3.20): panel cekimi hata verirse defter eldeki gunlerle yine ilerler, ama calisma durumu
+    'panel_hatasi' olur; `status()['alerts']` panoda gosterilen uyarilari verir.
   - Depo YALNIZ ilk ileri gun (FORWARD_START) panelde olunca kurulur (ek §3: ilk defter kaydi dondurmadan sonra).
 """
 from __future__ import annotations
 
 import json
 import os
+import re
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import numpy as np
 import pandas as pd
@@ -225,6 +228,12 @@ def writer_check(root: str | None = None) -> dict:
     return {'ok': have == want, 'writer': want, 'this': have or None}
 
 
+def _err(e: Exception) -> str:
+    """Gunluge ve panoya giden hata metni: URL'deki anahtar degerleri maskelenir, uzun metin kesilir."""
+    msg = re.sub(r'(?i)\b((?:api_?)?key|token)=[^&\s\'"]+', r'\1=***', f'{type(e).__name__}: {e}')
+    return msg if len(msg) <= 300 else msg[:297] + '...'
+
+
 def run_daily(as_of: datetime | None = None, update_panel: bool = True, store_dir: str = LEDGER_DIR) -> dict:
     """Panel -> karar -> defter. as_of TRT (None = simdi). Ag: yalniz update_panel=True iken (S1 cekimi)."""
     from zoneinfo import ZoneInfo
@@ -242,7 +251,7 @@ def run_daily(as_of: datetime | None = None, update_panel: bool = True, store_di
                 try:
                     rep['panel_update'] = _update_panel(as_of)
                 except Exception as e:   # noqa: BLE001 — ag hatasi panelde zaten olan gunleri bekletmez
-                    rep['panel_update'] = {'error': f'{type(e).__name__}: {e}'}
+                    rep['panel_update'] = {'error': _err(e)}
             path = os.path.join(FP.FWD_ROOT, FP.PANEL_FWD)
             arrays = PN.load_npz(path if os.path.exists(path) else FP.PANEL_M8)
             cov = MC.coverage_until(str(arrays['dates'][-1]))
@@ -251,9 +260,11 @@ def run_daily(as_of: datetime | None = None, update_panel: bool = True, store_di
             rep['ledger'] = advance(arrays, store_dir, strategy_ids(), verified_until=cov['until'],
                                     meta_extra={'margin_last_check': cov['last_check']})
             rep['status'] = rep['ledger']['status']
+            if rep.get('panel_update', {}).get('error'):    # defter sonucu rep['ledger']'da; calisma basarili sayilmaz
+                rep['status'], rep['error'] = 'panel_hatasi', rep['panel_update']['error']
         except Exception as e:   # noqa: BLE001 — gunluge yazilir, cagirana da doner
             rep['status'] = 'hata'
-            rep['error'] = f'{type(e).__name__}: {e}'
+            rep['error'] = _err(e)
         rep['finished'] = datetime.now().isoformat(timespec='seconds')
         _log(rep)
     return rep
@@ -269,7 +280,43 @@ def _update_panel(as_of: datetime) -> dict:
     spec.loader.exec_module(mod)
     u = mod.update(as_of.replace(tzinfo=None) if as_of.tzinfo is None else as_of)
     return {'new_dates': u.get('new_dates', []), 'n_patched': u.get('n_patched', 0),
+            **({'rows_recovered': u['rows_recovered']} if u.get('rows_recovered') else {}),
             'stopped': [{'date': d['date'], 'reason': d.get('reason')} for d in u['days'] if not d['accept'] and not d['skip']]}
+
+
+STALE_RUN_DAYS = 4                    # is hafta ici her gun calisir; cuma -> pazartesi 3 gun
+GATE_WAIT = ('kesim_saati_oncesi', 'gelecek_gun')          # beklenen durus (gun ici calisma), uyari degil
+GATE_TEXT = {'isy_bekleniyor': 'İş Yatırım verisi henüz yok', 'rf_bayat': 'risksiz faiz verisi eski',
+             'yf_capa_yok': 'yfinance önceki günü vermiyor',
+             'marj_bandi_disi': 'fiyat hareketi marj bandının dışında, elle inceleme gerekir'}
+
+
+def run_alerts(last: dict | None, now: datetime | None = None) -> list:
+    """Son gunluk calismadan pano uyarilari [{'code', 'text'}]; bos liste = sorun yok. Saf (test edilebilir)."""
+    if not last:
+        return []
+    out = []
+    pu, mc = last.get('panel_update') or {}, last.get('margin_coverage') or {}
+    if last.get('status') == 'hata':
+        out.append({'code': 'hata', 'text': f"Günlük iş tamamlanamadı, defter ilerlemedi: {last.get('error')}"})
+    if pu.get('error'):
+        out.append({'code': 'panel_hatasi', 'text': f"Yeni piyasa verisi alınamadı: {pu['error']}"})
+    for d in pu.get('stopped') or []:
+        if d.get('reason') not in GATE_WAIT:
+            out.append({'code': 'gun_durdu', 'text': f"{d['date']} günü deftere yazılmadı: "
+                                                     f"{GATE_TEXT.get(d.get('reason'), d.get('reason'))}"})
+    if mc.get('limited_by') == 'check':
+        out.append({'code': 'marj_suresi', 'text': f"Fiyat marjı denetiminin süresi {mc.get('horizon_end')} günü doldu; "
+                                                   "yeni denetim kaydı eklenene kadar defter durur"})
+    try:
+        as_of = datetime.fromisoformat(last['as_of'])
+    except (KeyError, TypeError, ValueError):
+        as_of = None
+    if as_of is not None:
+        now = now or datetime.now(as_of.tzinfo)
+        if now - as_of > timedelta(days=STALE_RUN_DAYS):
+            out.append({'code': 'is_calismiyor', 'text': f"Günlük iş {as_of:%Y-%m-%d} gününden beri çalışmadı"})
+    return out
 
 
 def status(store_dir: str = LEDGER_DIR) -> dict:
@@ -290,4 +337,5 @@ def status(store_dir: str = LEDGER_DIR) -> dict:
                     last = d
     out['last_run'] = None if last is None else {k: last.get(k) for k in ('as_of', 'status', 'error', 'finished')} | {
         'stopped': (last.get('panel_update') or {}).get('stopped'), 'margin_coverage': last.get('margin_coverage')}
+    out['alerts'] = run_alerts(last)
     return out

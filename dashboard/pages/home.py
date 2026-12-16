@@ -34,7 +34,7 @@ from dashboard.components.state_block import create_state_block
 from dashboard.pages.simulation import ALL_KEYS as SIM_ALL_KEYS
 from dashboard.pages.simulation import LABELS as SIM_LABELS
 from dashboard.pages.simulation import (NOTE_FORWARD, NOTE_TEST, READ_SESSIONS, RUN_STATUS, _num, d_full, d_short,
-                                        select_view, spct)
+                                        job_alerts, select_view, spct)
 from dashboard.theme import (CARD2, GOLD, GREEN, RED, TEXT, TEXT_MUTED, YELLOW, algo_badge_class, apply_theme_template,
                              empty_figure, plot_palette, plot_rgba)
 
@@ -189,6 +189,11 @@ def status_values(st: dict) -> dict:
             "run": run, "run_sub": f"{fin} TRT" if fin else "",
             "margin": d_full(mc["horizon_end"]) if mc.get("horizon_end") else "—",
             "margin_sub": f"Son denetim {d_full(mc['last_check'])}" if mc.get("last_check") else ""}
+
+
+def _status_block(status: dict) -> list:
+    """Günlük iş uyarıları (varsa) + durum şeridi."""
+    return job_alerts(status) + [_strip(status_values(status))]
 
 
 def _strip(vals: dict) -> dbc.Row:
@@ -388,7 +393,7 @@ def layout():
             actions=html.Div(id="home-status-badge"),
         ),
         plain_summary(m8, status),
-        html.Div(_strip(status_values(status)), id="home-strip-wrap"),
+        html.Div(_status_block(status), id="home-strip-wrap"),
         dbc.Row([
             dbc.Col(dbc.Card([
                 dbc.CardHeader(html.Div([html.Span("Öne çıkan model · M8 nihai testi (2021–2026)", className="card-title-sm"),
@@ -438,7 +443,7 @@ def register_callbacks(app):
         badge = dbc.Badge([html.I(className="bi bi-circle-fill me-1", style={"fontSize": "8px"}),
                            "SAĞLIKLI" if status == "healthy" else status.upper()],
                           color="success" if status == "healthy" else "danger", pill=True)
-        return badge, _strip(status_values(api.get_marl_forward_status()))
+        return badge, _status_block(api.get_marl_forward_status())
 
     @app.callback(Output("home-m8-chart", "figure"), Input("home-interval", "n_intervals"))
     def update_m8(_n):

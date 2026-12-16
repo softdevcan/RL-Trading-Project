@@ -7,7 +7,8 @@ Kural ve kapi `marl/forward_panel.py`; plan `docs/development/phase-11-integrati
 
 --update: son yazili gunden sonraki seanslari sirayla dener; ilk engelde durur (sebep log.jsonl'a). Kabul edilen gunler
 rows.csv'ye EKLENIR (var olan satir degismez), panel bastan kurulur, onceki panelin tum satirlari bit-es denetlenir,
-`data/marl/forward/m8/panel_m8_fwd.npz` yazilir. Ham cekimler `fetch/<zaman>/` altinda SHA'lariyla saklanir.
+`data/marl/forward/m8/panel_m8_fwd.npz` yazilir (ikisi gecici dosya + os.replace; yarida kesilme kurtarmasi
+`forward_panel.load_committed`). Ham cekimler `fetch/<zaman>/` altinda SHA'lariyla saklanir.
 Ciktilarda yerel yol YAZILMAZ.
 """
 from __future__ import annotations
@@ -149,7 +150,7 @@ def update(as_of: datetime) -> dict:
     panel_path = os.path.join(root, FP.PANEL_FWD)
     rows_path = os.path.join(root, FP.ROWS)
     ref = PN.load_npz(panel_path if os.path.exists(panel_path) else FP.PANEL_M8)
-    old_rows = FP.read_rows(rows_path) if os.path.exists(rows_path) else None
+    old_rows, dropped = FP.load_committed(rows_path, panel_path)
     symbols = [str(s) for s in ref['symbols']]
     anc = FP.anchors(ref)
     d_prev = str(ref['dates'][-1])
@@ -159,6 +160,10 @@ def update(as_of: datetime) -> dict:
     start = (pd.Timestamp(min(v[0] for v in anc.values())) - timedelta(days=10)).strftime('%Y-%m-%d')
     end = (as_of + timedelta(days=1)).strftime('%Y-%m-%d')
     yf, yf_sha = fetch_yf(symbols, start, end, fdir)
+    # Aralik son yazili gunu de kapsar: saglikli yanit tatilde bile bos olmaz. yfinance kesintide hata yerine bos tablo
+    # dondurebiliyor; o zaman aday gun cikmaz ve is 'degisiklik_yok' derdi (plan §3.20).
+    if len(yf) < FP.SESSION_MIN_FRAC * len(symbols):
+        raise RuntimeError(f'yfinance {len(symbols)} sembolun {len(symbols) - len(yf)} tanesinde bos yanit verdi')
     cands = sorted({d for y in yf.values() for d in y.index if d > d_prev})
     today = as_of.strftime('%Y-%m-%d')
     want = max((d for d in cands if d <= today), default=None)
@@ -187,6 +192,8 @@ def update(as_of: datetime) -> dict:
            'days': [{k: v for k, v in g.items() if k != 'symbols_report'} for g in days],
            'fetch_sha256': {'yf': yf_sha, 'isy': isy_sha, 'rf': rf_sha},
            'isy_fetch': {'want': want, 'retried': {s: r for s, r in isy_rep.items() if r['tries'] > 1 or r['errors']}}}
+    if dropped:       # onceki calisma rows.csv ile panel arasinda kesilmis: yarim kalan gunler yeniden cekildi
+        out['rows_recovered'] = dropped
     if new_rows:
         add = pd.DataFrame(new_rows)
         allrows = add if old_rows is None else pd.concat([old_rows, add], ignore_index=True)
@@ -198,10 +205,9 @@ def update(as_of: datetime) -> dict:
         accepted = [g['date'] for g in days if g['accept']]
         if written != accepted:
             raise ValueError(f'kapidan gecen gunler panelde ayni degil: {accepted} vs {written}')
-        allrows.to_csv(rows_path, index=False)
-        meta = {'kind': 'm8_forward', 'source': src_man, 'rows_sha256': FP._sha(rows_path), 'rf_sha256': rf_sha,
+        meta = {'kind': 'm8_forward', 'source': src_man, 'rf_sha256': rf_sha,
                 'last_fetch': stamp, 'commit': out['commit'], 'base_panel_sha256': src_man['panel_sha256']}
-        info = PN.save_npz(arrays, panel_path, meta=meta)
+        info = FP.commit(arrays, allrows, rows_path, panel_path, meta)
         info['path'] = os.path.relpath(panel_path, ROOT).replace(os.sep, '/')
         out['panel'] = info
         out['new_dates'] = written

@@ -120,6 +120,47 @@ def read_rows(path: str) -> pd.DataFrame:
     return pd.read_csv(path, dtype={'date': str}, float_precision='round_trip')
 
 
+def _rows_bytes(rows: pd.DataFrame) -> bytes:
+    """rows.csv'nin diskteki hali (kayipsiz float, isletim sisteminden bagimsiz satir sonu)."""
+    return rows.to_csv(index=False, lineterminator='\n').encode('utf-8')
+
+
+def load_committed(rows_path: str, panel_path: str) -> tuple[pd.DataFrame | None, list]:
+    """Panelle birlikte kesinlesmis ileri satirlar ve atilan gunler (denetim D3, plan §3.20).
+
+    Kesinlesme noktasi PANELDIR: `commit` once rows.csv'yi, sonra paneli yerine koyar; panel meta'si rows.csv'nin
+    SHA'sini tasir. Arada cokme olursa rows.csv panelden ileridedir: panelin son gununden sonraki satirlar atilir (hicbir
+    defter onlari okumadi, gun yeniden cekilir). Kalan satirlarin SHA'si panelinkiyle ayni olmali; baska her uyusmazlik
+    cokme degil bozulmadir -> hata, hicbir sey atilmaz."""
+    has_rows, has_panel = os.path.exists(rows_path), os.path.exists(panel_path)
+    if not has_rows and not has_panel:
+        return None, []
+    if has_rows != has_panel:
+        raise ValueError(f"ileri depo eksik: {ROWS} {'var' if has_rows else 'yok'}, "
+                         f"{PANEL_FWD} {'var' if has_panel else 'yok'}; elle inceleme")
+    rows = read_rows(rows_path)
+    ref = PN.load_npz(panel_path)
+    want, last = ref['meta'].get('rows_sha256'), str(ref['dates'][-1])
+    if _sha(rows_path) == want:
+        return rows, []
+    kept = rows[rows['date'] <= last].reset_index(drop=True)
+    if len(kept) == len(rows) or hashlib.sha256(_rows_bytes(kept)).hexdigest() != want:
+        raise ValueError(f'{ROWS} panelle uyusmuyor (panel son gunu {last}); elle inceleme')
+    return kept, sorted(set(rows.loc[rows['date'] > last, 'date']))
+
+
+def commit(arrays: dict, rows: pd.DataFrame, rows_path: str, panel_path: str, meta: dict) -> dict:
+    """rows.csv + panel: ikisi de once gecici dosyaya yazilir, sonra sirayla yerine konur (bkz. `load_committed`)."""
+    raw = _rows_bytes(rows)
+    rows_tmp, panel_tmp = rows_path + '.tmp', panel_path + '.tmp.npz'      # savez .npz uzantisi ister
+    with open(rows_tmp, 'wb') as fh:
+        fh.write(raw)
+    info = PN.save_npz(arrays, panel_tmp, meta={**meta, 'rows_sha256': hashlib.sha256(raw).hexdigest()})
+    os.replace(rows_tmp, rows_path)
+    os.replace(panel_tmp, panel_path)
+    return {**info, 'path': panel_path}
+
+
 def rows_frame(rows: pd.DataFrame, columns) -> pd.DataFrame:
     """rows.csv (date, symbol, OHLCV, ...) -> kaynak df bicimi ((symbol, date) indeks, kaynak sutunlari; gostergeler NaN)."""
     if rows is None or not len(rows):

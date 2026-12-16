@@ -12,8 +12,11 @@ Kontroller:
      degeri degisirse hata. Fiyat marji dogrulanmis kapsam disindaki ileri gun hata verir (sessiz gecmez).
   5. Is Yatirim cekimi (sahte yanit): eski yanit ve hata yeniden istenir, en yeni yanit saklanir; hep eski / hep hata
      -> gun kapisi isy_bekleniyor; beklenen gun yoksa tek istek.
+  6. Yarida kesilme (denetim D3, plan §3.20; gercek kaynak, sahte cekim): rows.csv ile panel arasinda kesilen guncelleme
+     sonraki calismada kurtarilir ve sonuc kesintisiz calismayla bit-es (satirlar + panel); dosyalar yazilmadan kesilirse
+     eski depo aynen kalir; cokme olmayan uyusmazlik (degisen satir, eksik dosya) hata.
 
-~30 sn.
+~60 sn.
     python tests/test_marl_forward_panel.py
 """
 
@@ -214,6 +217,93 @@ data_p, _, rep_p = FPM.fetch_isy(['A.IS'], '2030-01-01', '2030-01-03', tempfile.
 ok5 &= rep_p['A.IS']['tries'] == 1
 check("5. Is Yatirim cekimi: eski yanit / hata yeniden istenir (yeniden denemede zaman damgasi), en yeni yanit saklanir; "
       "hep eski ya da hep hata -> gun kapisi isy_bekleniyor; want yoksa tek istek", ok5)
+
+# 6 ---------------------------------------------------------------------------------------------------------------
+if have_src:
+    from unittest import mock
+
+    fw = fwd.set_index(['symbol', 'date'])
+    a_day = str(REF['dates'][-1])
+    ya, ia = {}, {}
+    for s, (d0, c0) in FP.anchors(REF).items():       # zincir capasi = kendi kapanisi -> olcek 1
+        r6 = [(d0, c0, c0, c0, c0, 1e6)] + [(d, *fw.loc[(s, d), ['open', 'high', 'low', 'close', 'volume']]) for d in days]
+        ya[s] = yfdf(r6)
+        ia[s] = isydf([(x[0], x[4], x[4], x[3], x[2]) for x in r6])
+
+    def fake_rf(path):
+        pd.concat([base, ext]).to_csv(path)
+        return 'sha'
+
+    def upd(root, day):
+        cut = {s: y[y.index <= day] for s, y in ya.items()}
+        with mock.patch.object(FP, 'FWD_ROOT', root), mock.patch.object(FPM, 'fetch_yf', lambda *a: (cut, {})), \
+                mock.patch.object(FPM, 'fetch_isy', lambda *a, **k: (ia, {}, {})), mock.patch.object(FPM, 'fetch_rf', fake_rf):
+            return FPM.update(datetime.fromisoformat(f'{day}T20:00+03:00'))
+
+    def store(root):
+        return os.path.join(root, FP.ROWS), os.path.join(root, FP.PANEL_FWD)
+
+    def read(p):
+        with open(p, 'rb') as fh:
+            return fh.read()
+
+    def crash(root, day, obj, name, side):
+        try:
+            with mock.patch.object(obj, name, side):
+                upd(root, day)
+        except OSError:
+            return True
+        return False
+
+    real_replace = os.replace
+
+    def replace_rows_only(src, dst):
+        if str(dst).endswith('.npz'):
+            raise OSError('elektrik kesildi')
+        return real_replace(src, dst)
+
+    def no_disk(*a, **k):
+        raise OSError('disk dolu')
+
+    with tempfile.TemporaryDirectory() as tmp:
+        ok_dir, cr_dir = os.path.join(tmp, 'kesintisiz'), os.path.join(tmp, 'kesik')
+        for r in (ok_dir, cr_dir):
+            upd(r, days[0])
+        before = [read(p) for p in store(cr_dir)]
+        ok6 = crash(cr_dir, days[1], PN, 'save_npz', no_disk) and [read(p) for p in store(cr_dir)] == before
+        ok6 &= crash(cr_dir, days[1], os, 'replace', replace_rows_only)
+        ok6 &= read(store(cr_dir)[0]) != before[0] and read(store(cr_dir)[1]) == before[1]     # rows panelden ileride
+        rec = upd(cr_dir, days[1])
+        ok6 &= rec.get('rows_recovered') == [days[1]] and rec['new_dates'] == [days[1]]
+        ok6 &= 'rows_recovered' not in upd(ok_dir, days[1])
+        for r in (ok_dir, cr_dir):
+            ok6 &= upd(r, days[2])['new_dates'] == [days[2]]
+        ok6 &= read(store(ok_dir)[0]) == read(store(cr_dir)[0])
+        pa, pb = (PN.load_npz(store(r)[1]) for r in (ok_dir, cr_dir))
+        ok6 &= FP.check_prefix(pa, pb)['new_rows'] == 0 and len(pa['dates']) == len(REF['dates']) + 3
+        ok6 &= pa['meta']['rows_sha256'] == FP._sha(store(ok_dir)[0])
+        bad = FP.read_rows(store(cr_dir)[0])
+        bad.loc[0, 'close'] *= 1.0000001                                     # bozulma: cokme kurtarmasi sayilmaz
+        bad.to_csv(store(cr_dir)[0], index=False)
+        ok6 &= raises(lambda: FP.load_committed(*store(cr_dir)))
+        extra = pd.concat([bad, bad.tail(1).assign(date='2026-11-13')])      # bozuk gecmis + fazla gun
+        extra.to_csv(store(cr_dir)[0], index=False)
+        ok6 &= raises(lambda: FP.load_committed(*store(cr_dir)))
+        os.remove(store(cr_dir)[1])
+        ok6 &= raises(lambda: FP.load_committed(*store(cr_dir)))
+        ok6 &= FP.load_committed(*store(os.path.join(tmp, 'bos'))) == (None, [])
+        kept_before = [read(p) for p in store(ok_dir)]
+        saved, ya = ya, {}                                                   # yfinance kesintide bos tablo dondurur
+        try:
+            upd(ok_dir, days[2])
+            ok6 = False
+        except RuntimeError as e:
+            ok6 &= 'bos yanit' in str(e) and [read(p) for p in store(ok_dir)] == kept_before
+        ya = saved
+    check("6. yarida kesilme: rows.csv yazilip panel yazilmadan kesilen gun sonraki calismada kurtarilir, sonuc kesintisiz "
+          "calismayla bit-es; yazimdan once kesilirse depo aynen; degisen satir / eksik panel ve bos yfinance yaniti hata", ok6)
+else:
+    print("[ATLANDI] 6. dondurulmus kaynak yok")
 
 print(f"\n{'=' * 60}\nSonuc: {passed} gecti, {failed} kaldi")
 sys.exit(1 if failed else 0)
