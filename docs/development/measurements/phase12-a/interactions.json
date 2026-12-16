@@ -1,0 +1,94 @@
+{
+ "simulation_interactions_ms": {
+  "open": 105,
+  "capital_50000": 310,
+  "prev_day": 117,
+  "next_day": 113,
+  "range_1A": 31,
+  "window_2026": 1117,
+  "window_forward": 309
+ },
+ "simulation_payload": {
+  "open_cbKB": 203,
+  "prev_day_cbKB": 77,
+  "window_2026_cbKB": 334,
+  "window_2026_internal_product_KB": 1065
+ },
+ "a5_sample": {
+  "sid": "policy/M-none/s201",
+  "capital": 100000,
+  "ledger_last": 94802.36,
+  "card": "94.802 TL",
+  "day_pnl": -889.57,
+  "card_day": "-890 TL -%0,93",
+  "total": -5197.64,
+  "card_total": "-5.198 TL -%5,20",
+  "commission": 666.24,
+  "card_commission": "666 TL",
+  "match": true
+ },
+ "concurrency_during_20k_ppo_training": {
+  "simulation_open_ms": [
+   2541,
+   1263,
+   1257,
+   1213,
+   1171,
+   1117,
+   1105,
+   1125,
+   1157,
+   1048
+  ],
+  "home_open_ms": [
+   584,
+   445,
+   541,
+   494,
+   533,
+   537,
+   412,
+   453,
+   416,
+   539
+  ],
+  "train_status_api_ms": [
+   8,
+   7,
+   6,
+   7,
+   7,
+   14,
+   7,
+   8,
+   8,
+   7
+  ],
+  "idle_simulation_open_ms_ref": "~950-1100"
+ },
+ "idle_polling_45s": {
+  "/simulation": 0,
+  "/training": 0,
+  "/prediction": 0,
+  "/academic": 0,
+  "/hyperopt": 0,
+  "/": 0
+ },
+ "training_eta": {
+  "estimate": "~18 sn (30 sembol, 3000 adim)",
+  "actual": "0,3 dk"
+ },
+ "data_update": {
+  "incremental_s": 36,
+  "full_download_s": [
+   30,
+   33
+  ]
+ },
+ "prediction_training_cpu": {
+  "symbol": "GC=F",
+  "started": "16:35:56",
+  "still_running_at": "16:49",
+  "dashboard_post_returned": false
+ }
+}

@@ -1,0 +1,37 @@
+{
+ "method": "scripts/audit/fault_server.py; api_client yardimcilari surec icinde sarilir; rol: admin (arastirmaci)",
+ "none_all_api": {
+  "/": "Dashboard rozeti 'UNKNOWN' (Ingilizce); M8 ozeti snapshot.json'dan gelir, etkilenmez",
+  "/simulation": "kartlar 'Veri alinamadi' (DOGRU); canli pencere seciliyken '2026 test' bandi (YANLIS)",
+  "/models": "'Henuz tek ajanli model yok — Egitim sayfasindan egitin' (YANLIS: hata bos gibi)",
+  "/academic": "'Henuz degerlendirilmis tek ajanli model yok' (YANLIS)",
+  "/daily-trading": "'Portfoy okunamadi' (DOGRU); 'Portfoy gecmisi yok — ilk Uygula'dan sonra' (YANLIS)",
+  "/prediction": "'Altin verisi yok' (YANLIS)",
+  "/training": "'Egitim baslatilmadi' (YANLIS; calisan egitimi gizleyebilir)",
+  "/data": "'Veri haritasi alinamadi. Sunucuya ulasilamiyor olabilir.' + 'Durum alinamadi' (DOGRU)",
+  "/hyperopt": "'RL paneli yok — once Veri sayfasindan veri cekin' + 'Kayitli optimizasyon calismasi yok' (YANLIS)",
+  "/account": "'Kimlik dogrulama kapali (AUTH_ENABLED=False). Hesap kaydi yok' + 'oturum kaydi tutulmaz' (YANLIS, guvenlik durumu hakkinda)",
+  "/users": "'Kullanici bulunamadi veya yetkiniz yok' (BELIRSIZ)"
+ },
+ "empty_dict_all_api": {
+  "failed_callbacks": 0,
+  "server_tracebacks": 0,
+  "note": "sayfalar .get() ile savunmali"
+ },
+ "slow_6s_all_api": {
+  "/daily-trading": {
+   "first_content_ms": 188,
+   "loading_indicators": 6
+  },
+  "/simulation": {
+   "first_content_ms": 6575,
+   "loading_indicators_after": 3,
+   "note": "layout() forward/status'u eszamanli cagiriyor; bu surede icerik alani BOS"
+  },
+  "/prediction": {
+   "first_content_ms": 12235,
+   "loading_indicators_after": 3,
+   "note": "layout() iki cagri"
+  }
+ }
+}
