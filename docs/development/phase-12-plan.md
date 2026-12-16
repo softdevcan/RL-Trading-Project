@@ -215,6 +215,34 @@ strateji tanımı; A0b izleme, A2b hata enjeksiyonu, durum matrisi, A3 yoklama v
 akışları; B2 yetki anlamı ve güvenlik tuzakları (kendi kendine kayıt çıkarıldı); B0 erken karar; B1 iki ürüne indirildi;
 takvim yeniden sıralandı.
 
+## 9. Uygulama durumu
+
+### 9.1 Oturum 1 (2026-12-16)
+
+- **A0 bitti:** `scripts/audit/inventory_ui_api.py` → 88 uç, panonun kullandığı 65, 12 kullanılmayan istemci işlevi,
+  9 `dcc.Interval` (`measurements/phase12-a/inventory.json`).
+- **A0b bitti:** `app/core/trace.py` (yalnız `RLT_TRACE_DIR` ile açılır), `scripts/audit/trace_summary.py`,
+  `scripts/audit/fault_server.py`.
+- **A1 statik, A2, A2b, A3, A4, A5 büyük ölçüde yapıldı; rapor** [phase-12-ux-audit.md](phase-12-ux-audit.md) **v0.2**
+  (33 bulgu; Fable G-A: Küçük revizyon, işlendi). A'nın kalan işleri raporun §4'ünde (A1 sözleşme testi, dört durum
+  matrisi, kalan akışlar, A3 yeniden ölçüm).
+- **B1 bitti:** [phase-12-b1-benchmarks.md](phase-12-b1-benchmarks.md) (Freqtrade/FreqUI, QuantConnect, Alpaca; 15 kalıp).
+- **F0 betikleri yazıldı** (denetim dalındaki betik temiz biçimde yeniden yazıldı, güvenlik metni yok):
+  `scripts/marl/f0_lib.py` (saf; bekçi + metrikler), `scripts/marl/f0_untrained_reference.py` (venv-marl; eğitim ve
+  doğrulama penceresi, eğitimsiz / seçilen / son ağırlık), `scripts/marl/run_f0.py` (tek komut, kaldığı yerden, paralel,
+  kurulum denetimi, birleştirme), `tests/test_f0_lib.py` (18).
+- **F0 2026 arşivi denemesi (iş bilgisayarı, CPU):** tek tohumda doğrulama + eğitim penceresi 37 sn, seçilen politikanın kayıtlı
+  doğrulama Sharpe'ı ≤ 4,3e-7 farkla yeniden üretildi, test penceresi okunmadı. Tam koşu 18/72'de kaldı: 6 paralel süreç ve
+  aynı anda süren CPU tahmin eğitimi belleği tüketti (`MemoryError`), denetim sunucusu da çöktü. Ayrıca SARL kollarında
+  `SarlPortfolioEnv` ağırlığı `.inner`'da taşıdığı için hata vardı → düzeltildi, S-esm ile doğrulandı. Varsayılan paralellik 3.
+  **Sonuçlar okunmadı** (eksik koşu); tam koşu ev makinesinde ya da bu makinede başka iş yokken.
+- **Bekleyen kullanıcı kararları:** §7'deki üç soru (B0 öncelikli).
+- **Sıradaki adımlar:** (1) F0 PR'ı ve ev makinesi koşu talimatı; (2) A'nın kalan işleri (rapor §4: A1 sözleşme testi
+  önce); (3) F1 eğitim dinamiği betiği (kayıt kancaları: KL, kırpma oranı, açıklanan varyans, std, logit doygunluğu,
+  ~40 kontrol noktası); (4) B0 kararından sonra B2–B4 ve C.
+- **Yerel yan etkiler (git dışı):** denetim, Veri sayfası akışında `data/bist`'i (2013'ten 30 hisse), altın, makro ve
+  temel veri dosyalarını tazeledi; `data/macro/risk_free.csv` oluştu. Eski 5 hisselik `data/bist` yedeği geçici dizinde.
+
 ## Versiyon geçmişi
 
 - v0.2 (2026-12-16): G-P bulguları işlendi (§8).

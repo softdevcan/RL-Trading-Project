@@ -161,6 +161,9 @@ venv-marl\Scripts\python tests/test_marl_m5_msg.py  # Faz 10/M5 S-msg guvenle ag
 python scripts/marl/analyze_m5.py --self-test  # M5 mekanizma okumasi: H2 (i)-(v) etiket + tek okuma (karistirilmis guven, beta esigi, gurultu tabani, dogrulama), H3 sabit sira + KISMI, eksik kol ayrimi, m = ceil(2k/3) (10, ~10 sn; ana venv)
 python scripts/marl/analyze_m5real.py --self-test  # M5 gercek sinyal okumasi: O1-O4 oncelik sirasi, siralama tabani (b), tabansiz ikincil, boyut tanisi, O3 negatif notu, brut SR, eksik kol (9, ~10 sn; ana venv)
 python scripts/marl/analyze_m6sreg.py --self-test  # M6b S-reg kisa pilot okumasi: FARK_YOK / BOZULMA / IYILESME_ISARETI, ters isaretli tohum, dogrulama celiskisi, eksik tohum (6, ~5 sn; ana venv)
+python tests/test_f0_lib.py               # Faz 12/F0 egitimsiz politika referansi saf hesaplari (scripts/marl/f0_lib.py): test penceresi bekcisi
+                                           #          (test adi, kesisen pencere mutasyonu, dogrulamaya tasan egitim, bilinmeyen test satiri reddedilir), etkin hisse /
+                                           #          1/N uzakligi / nakit, maliyetsiz donusum, esli ozet, kat x kol birlestirme el hesabi (18, < 1 sn; ana venv)
 python tests/test_guide.py                 # K28 R1 sistem sozlugu: sema, ilgili + kisaltma baglantisi, kod/belge yollari, kaynak
                                            #          literature-table'da, yasakli ifade, docs/sozluk.md tazeligi; her biri mutasyonla; R2 Rehber sayfasi kurulus + arama + menu; R3 deney kartlari kaynaga esit + snapshot/harita bayatligi;
                                            #          kademeye gore rozet (M8 nihai), ana sayfa M8 ozeti (m8_ozet) kaynaga esit, bilinmeyen kademe mutasyonu (9, ~5 sn; ana venv)
