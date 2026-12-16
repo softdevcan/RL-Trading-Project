@@ -72,6 +72,11 @@ app.add_middleware(
     allow_headers=settings.CORS_HEADERS,
 )
 
+# Denetim izlemesi (Faz 12 A0b): yalniz RLT_TRACE_DIR verilirse; en distaki katman, her seyi olcer
+from app.core import trace as _trace
+if _trace.enabled():
+    app.add_middleware(_trace.RequestTraceMiddleware)
+
 # Include routers
 from app.auth.routes import router as auth_router
 from app.api.routes import admin as admin_routes

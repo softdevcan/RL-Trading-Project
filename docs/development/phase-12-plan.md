@@ -1,0 +1,221 @@
+# Faz 12 — Uçtan uca kullanılabilir sistem ve yeni MARL nesli: plan
+
+**Durum:** v0.2 TASLAK (2026-12-16) · kullanıcı kararları alındı (§1) · Fable plan kapısı G-P: Büyük revizyon → bu sürümde işlendi (§8)
+**Üst belgeler:** [phase-11-integration-plan.md](phase-11-integration-plan.md) (M8 ileri testi, sürüyor) ·
+[phase-10-m8-design.md](phase-10-m8-design.md) (M8 ön kaydı, DEĞİŞTİRİLMEZ) · [system-map.md](system-map.md)
+
+## 0. Özet
+
+Sistem iki ayrı dünyadan oluşuyor ve yeni bir kullanıcı ikisini birleştiren bir yol bulamıyor:
+- **Eski tek ajanlı hat** (Veri → Tahmin → Eğitim/HPO → Modeller → Günlük karar): kullanıcıya özel, "eski" notlu ve
+  bilinen ürün hataları taşıyor (yerel denetim belgesi E1–E3, C1–C3, P1–P9, T1, D4–D6).
+- **MARL M8 hattı** (Simülasyon): dondurulmuş tez politikaları ve tek yazarlı ileri defter. Herkes için ortak,
+  yeniden eğitilemez.
+
+Faz 12'nin dört hedefi var:
+1. Arayüzü, backend'i ve aralarındaki iletişimi **canlı** denetlemek: sayfalar, sayfa geçişleri, performans, raporlama,
+   veri çekme ve simülasyon ekranları. Önceki tur (2026-12-12) kodu satır satır okudu ama uygulamayı çalıştırarak gezmedi.
+2. Sistemi **iki rol** için uçtan uca anlaşılır hâle getirmek: standart kullanıcı ve araştırmacı. Kullanılmayan ya da
+   yanıltan ayrıntılar kaldırılacak.
+3. **Çoklu simülasyon:** M8 simülasyonu olduğu gibi sürerken kullanıcılar kendi sanal portföylerini başlatabilmeli
+   (D1). Yeni nesil yayımlanınca onun ileri testi de ikinci bir simülasyon olarak başlamalı (D2).
+4. **Yeni MARL nesli (M9):** M8 mimarisi daha iyi bir eğitim süreciyle yeniden eğitilir. Önce teşhis yapılır, sonra
+   ön kayıtlı deney merdiveni kurulur, en son hafta sonu uzun eğitim koşulur. **M9'u doğrulayan tek kanıt, dondurulduktan
+   sonraki kendi ileri penceresidir** (§4 F).
+
+## 1. Kullanıcı kararları (2026-12-16)
+
+| # | Karar |
+|---|---|
+| K-F12-1 | Geliştirilecek model **MARL** (M8'in gelişmiş hâli), daha iyi bir eğitim süreciyle yeniden eğitilir. M8'in dondurulmuş hâli ve ileri simülasyonu **aynen sürer**. İkinci bir simülasyon başlatılabilmeli; eski hiçbir şey kaybolmaz. |
+| K-F12-2 | **İki rol** olacak. **Standart kullanıcı** hazır stratejileri izler ve sanal parayla simülasyon yürütür. **Araştırmacı** (kullanıcının kendisi) daha kapsamlı ve ayrıntılı roldür: veri, eğitim, HPO, araştırma ekranları ve modeli yayımlama. Bugünkü rollerle eşleme §4 B2'de önerilir ve onaya sunulur. |
+| K-F12-3 | İş bilgisayarında (GPU yok) **yalnız arayüz akışını sınamak için** küçük CPU eğitimleri koşulabilir (birkaç bin adım). Bunlar bilimsel sonuç sayılmaz, deneme kaydına (DSR sayımı) girmez, ayrı bir çalışma alanında koşulur. Gerçek eğitim ev makinesinde (GPU) yapılır. |
+| K-F12-4 | Araştırma ekranları (Akademik, HPO, Rehber'in tez kısımları, MARL kol ve tohum ayrıntıları) menüde ayrı bir **"Araştırma"** bölümüne taşınır. Bölüm varsayılan olarak kapalıdır ve yalnız araştırmacıya açıktır. |
+
+## 2. Değişmezler
+
+- **M8 dokunulmaz:** dondurulmuş politikalar (`data/marl/frozen/`), ileri defter (`data/marl/forward/m8/`), ön kayıt
+  (`m8-prereg-v1`), ileri veri eki, M8'in tez metni ve etiketleri. Faz 12'de hiçbiri değişmez.
+- **M8 eşlik kapısı somut:** CI ileri iş testlerini koşmuyor ve `test_marl_sim_ledger`, M8 sonuçları yoksa politika
+  karşılaştırmasını atlıyor (denetim Q6). Bu yüzden ortak ileri koda dokunan her PR'ın kapısı:
+  (1) yerel aynada `scripts/marl/handover_parity.py` (ileri depo ve dondurulmuş arşiv bu makinede var);
+  (2) aynı betiğin dağıtımdan önce ve sonra VDS'te kullanıcı tarafından koşulması;
+  (3) eşlik testlerindeki "veri yok, atla" dalının bu PR'larda yüksek sesli hataya çevrilmesi.
+  Yerel ile VDS defteri arasında zaten bilinen fark var (Faz 11 §3.12). "Bit-eş" makine başına tanımlanır.
+  Ortak ileri koda dokunan hiçbir değişiklik 2026-12-21 dağıtımına (v2.31.3) eklenmez.
+- **VDS salt okunur** (kullanıcı kuralı). Dağıtımı kullanıcı yapar.
+- **Depo herkese açık:** düzeltilmemiş güvenlik bulgularının ayrıntısı gönderilen hiçbir dosyaya yazılmaz. Bu planda
+  yalnız kimlikleriyle anılır. Denetim dalı (`audit/system-check-2026-12`) gönderilmez. Oradan bir şey gerekiyorsa
+  yalnız o dosya, güvenlik metni olmadan, temiz bir PR'a alınır.
+- **İki makine:** iş bilgisayarında kod, arayüz ve CPU işleri; ev makinesinde GPU eğitimi. Ev makinesi kodu yalnız
+  birleşmiş PR'dan alır. Orada koşulacak her iş tek komutla başlar, kaldığı yerden sürer ve önce bir duman testinden geçer.
+- **Tez koruması:** F0'ın beş katlık sonucu, işareti ne olursa olsun, tezin sınırlılıklar bölümüne girer.
+- **Kanıt ve kapsam:** her bulgu bir ölçüm, ekran görüntüsü ya da kod satırıyla gösterilir. Kapsam defteri tutulur:
+  neyin gezildiği ve neyin gezilmediği yazılır (kullanıcı geri bildirimi 2026-12-12). Ajan bulguları ana oturumda
+  doğrulanır. İş bilgisayarındaki performans sayıları VDS'e genellenmez.
+- Paketler planlanan sırayla yapılır. Planda olmayan bir düzeltmeye girişilmez; önce plana eklenir.
+
+## 3. Yöntem ve danışma kapıları
+
+- **Fable** (`model: fable`) bu fazda danışman ve kapı hakemidir. Kapılar: plan (G-P, yapıldı), denetim raporu (G-A),
+  hedef yolculuk ve bilgi mimarisi (G-B), M9 teşhis ve deney tasarımı ile ön kaydı (G-F), kapanış (G-K). Aradaki
+  tasarım soruları da ona danışılır.
+- M9 protokolünde [review-panel.md](review-panel.md) akışı uygulanır: önce `hakem-rl` ve `hakem-finans` paralel
+  çalışır, son kapı Fable olur. Uzun ölçümleri ana oturum yapar ve `measurements/phase12-*/` altında arşivler.
+- Canlı denetim yerelde, ayrı bir kimlik veritabanı ve çalışma alanıyla yapılır (gerçek hesaplara ve ileri deftere
+  dokunmaz; ileri iş kapalı).
+
+## 4. İş paketleri
+
+### A. Canlı denetim (iş bilgisayarı)
+
+Pano, API'yi tarayıcıdan değil süreç içinden çağırıyor (`dashboard/api_client.py`, ASGI aktarımı). Bu yüzden tarayıcı
+yalnız `_dash-update-component` isteklerini görür. Ayrıca yardımcı işlevler her hatada `None` döndürüyor. Önceki turun
+P4–P7 hataları bu katmanda saklanıyordu. A paketi bu katmanı doğrudan izler.
+
+| Paket | İçerik | Çıktı |
+|---|---|---|
+| A0 Envanter | Sayfa × geri çağırma × `api_client` işlevi × API ucu matrisi, betikle (**yapıldı:** 88 uç, panonun kullandığı 65; 70 istemci işlevinin 12'si hiçbir sayfadan çağrılmıyor; 9 `dcc.Interval`). | `scripts/audit/inventory_ui_api.py`, `measurements/phase12-a/inventory.json` |
+| A0b İzleme | Geçici, yalnız denetim sunucusunda açılan izleme: `api_client` çağrılarının kaydı (yol, süre, durum, yanıt boyutu, hangi geri çağırmadan geldiği) ve sunucu tarafında uç süresi ölçen bir ara katman. Ortam değişkeniyle açılır, varsayılan kapalı. | kod + ölçüm JSON'u |
+| A1 Sözleşme | (1) Her çağrı noktasında `None` ve hata dönüşünün nasıl işlendiği statik olarak sayılır. (2) Gerçek, tohumlanmış yanıtlar kaydedilir; sayfanın okuduğu anahtarlar AST ile çıkarılır ve karşılaştırılır. Elle yazılmış beklentiye dayanılmaz. Sonuç kalıcı bir sözleşme testine dönüştürülür. | `tests/test_api_contract.py` (yeni) + bulgular |
+| A2 Canlı gezinti | Sıfırdan açılmış hesaplarla, iki rolde (bugünkü karşılıkları `user` ve `admin`; ayrıca `viewer`) her sayfa ve her düğme gezilir. Her sayfada dört durum tohumlanmış verilerle denenir: boş, dolu, iş çalışıyor, hata. Ek akışlar: ilk girişte zorunlu parola değişimi, sayfa açıkken oturum süresinin dolması (30 dk erişim belirteci), yanlış rolle doğrudan URL, iki sekme, geri/ileri ve yenileme. Tema ve dar ekran yalnız örneklem olarak gezilir. Her adımda ekran görüntüsü, konsol hataları ve A0b kaydı tutulur. | sayfa sayfa bulgu tablosu + görüntüler |
+| A2b Hata enjeksiyonu | Her `api_client` işlevi için 500, zaman aşımı, `None` ve yanlış biçim zorlanır, sayfanın ne gösterdiği kaydedilir (P6 sınıfı: hata geçerli durum gibi görünüyor mu?). | matris + görüntüler |
+| A3 Performans | Sayfa başına: ilk açılışta tetiklenen geri çağırma sayısı, geri çağırma süresi p50/p95, yük boyutu, API çağrı sayısı. Boşta 5 dakika yoklama yükü: her `Interval` dakikada kaç geri çağırma üretiyor, iş bitince duruyor mu? Tek işçili sunucuda eşzamanlılık: bir iş ya da giriş sürerken ikinci kullanıcının gecikmesi. Ölçüm soğuk ve sıcak önbellekle tekrarlanır. | `measurements/phase12-a/perf.json` |
+| A4 Uzun işler ve bayat kartlar | Veri çekme, tahmin eğitimi, küçük CPU RL eğitimi (K-F12-3), HPO, ileri iş durumu. Her biri için başlat → ilerleme → iptal → hata → sayfadan çıkıp dönme akışları denenir. Her değiştirici eylemden sonra ilgili kartların tazelenip tazelenmediğine bakılır. Ortak `data/bist` önce yedeklenir (veri güncelleme onu yeniden yazar). | bulgular |
+| A5 Raporlama | Simülasyon, tahmin ve portföy ekranlarındaki sayılar örneklem üzerinden API'nin ham değeriyle karşılaştırılır. Zaten bozuk olduğu bilinen eski rapor üretimi (G5) yeniden denetlenmez. | bulgular |
+| A6 Rapor | Bulgular U-kimlikleriyle tek belgede toplanır, önceki turun açık bulgularıyla birleştirilir, şiddete göre sıralanır. Fable kapısı **G-A**. Güvenlik ayrıntısı içeren kısım yerel kalır. | `phase-12-ux-audit.md` |
+
+### B. Hedef yolculuk ve bilgi mimarisi
+
+| Paket | İçerik |
+|---|---|
+| B0 Erken karar | **Eski tek ajanlı hattın (SB3) geleceği:** Araştırma bölümüne mi taşınır, arşive mi alınır? A2'deki gözlemlerle birlikte ilk karar olarak kullanıcıya sunulur. C'deki veri, tahmin ve eğitim düzeltmeleri bu karara bağlıdır. |
+| B1 Benzer ürünler | Freqtrade + FreqUI (geriye dönük test → kuru koşu → canlı) ve QuantConnect (araştırma → geriye dönük test → kâğıt işlem). Çıkarılacak kalıplar: ilk kurulum yönlendirmesi, "sıradaki adım", iş merkezi, hazır ayarlar, strateji kartı, kıyas çizgisi, yayımlama akışı. |
+| B2 Roller | Saklanan rol değerleri aynı kalır (`admin` = araştırmacı, `user` = standart kullanıcı). Yalnız `viewer` → `user` taşınır ve etiketler değişir. Şema değişmez. Yetki anlamı değişir: bugün `RequireWriter` user ve admin demek (`app/auth/deps.py`). Eğitim, HPO ve ortak veri yazan bütün çağrı noktaları araştırmacıya özel olur. Standart kullanıcının kendi portföyü için dar, yeni bir bağımlılık eklenir. Araştırma sayfalarının her birinde sayfa düzeyinde koruma ve API bağımlılığı olur: menüden gizlemek erişim denetimi değildir (bugün yalnız `/users` korunuyor). Rol erişim belirtecinde taşındığı için rol değişiminde oturumlar kapatılır. S1 ve P8 B2'den önce ya da onunla birlikte düzeltilir. Mevcut `user` çalışma alanlarına (eski modeller, kâğıt portföyler) ne olacağı kararlaştırılır. Kendi kendine kayıt eklenmez: hesabı araştırmacı açar. |
+| B3 Yolculuk | **Standart kullanıcı:** hesap (araştırmacı açar, ilk girişte parola değişir) → strateji vitrini (M8 stratejileri ve yanlarında her zaman kural portföyleri) → kendi sanal portföyünü başlat (strateji + sermaye + başlangıç günü) → günlük izleme. **Araştırmacı:** veri durumu ve çekme → tahmin hattı → MARL eğitimi (ev makinesinde betikle; pano sonuçları gösterir) → değerlendirme (kıyaslar, DSR/PBO) → yayımla → yayımlanan model vitrine ve ileri teste girer. Bilgi mimarisi (menü), kaldırılacaklar listesi ve tel çerçeve taslakları hazırlanır. |
+| B4 Onay | Fable kapısı **G-B**, ardından kullanıcı onayı. **Kaldırma listesi onaysız uygulanmaz.** |
+
+### C. Ürün hataları (yolculuk sırasıyla; yalnız kalan alanlarda)
+
+Önce **S1 ve P8** (B2'nin ön koşulu). Sonra B0 kararına göre: veri (D4–D6) → tahmin (T1) → eğitim (E1–E3; eski hat
+kalıyorsa) → değerlendirme ve kâğıt portföy (C1–C3, C7, P1, P2) → arayüz-API (P4–P7, A1/A2b bulguları) → kalan
+güvenlik paketi (G1–G4; yerel belgede, ayrıntı düzeltmeyle birlikte yayımlanır). Her düzeltme kendi küçük PR'ıdır ve
+hatayı yakalayan bir test içerir. Bugünkü testlerin bu hatalardan neden kaçtığı önceki turda gösterildi: büyük harf
+gönderen rota testi, her zaman yön başı olan model, bütün hisselerin aynı gün bitmesi. Kaldırılacak bir alandaki
+hata düzeltilmez, alanla birlikte kaldırılır.
+
+### D. Çoklu simülasyon
+
+**D1 Kullanıcı sanal portföyü (M8 üzerinde, M9'dan bağımsız; E'den önce).**
+- Standart kullanıcının asıl değeri bu. Kullanıcıya özel; çalışma alanında yalnız `(strateji, sermaye, başlangıç günü)`
+  saklanır. Ortak ileri defterin üzerine tam sayı lotla kurulan türetilmiş bir görünümdür (bugünkü
+  `/api/marl/forward/product` görünümünün kalıcı ve çoklu hâli). Araştırma deposuna asla yazmaz.
+- **"Strateji" tanımı:** bir kol 12 tohumdur ve ortalaması işlem görebilen bir portföy değildir. Sunulacak tohum ya da
+  topluluk, ileri penceredeki başarıma bakılarak seçilmez. Kural önceden yazılır.
+- Her öğrenen stratejinin yanında kural portföyleri durur. Vitrinde, 20 bps'de 6 kat ortalamasında hiçbir öğrenen
+  kolun kuralları geçmediği yazar (Faz 11 §0.3).
+- Bugünden önceki bir başlangıç günü "geriye dönük" diye etiketlenir.
+
+**D2 Nesil genellemesi (M9 dondurulmaya yaklaşınca).**
+- Nesil bugün her yerde modül sabiti: `forward_job.py` (`FORWARD_START`, `ARCHIVE`, `READING`, `LEDGER_DIR`),
+  `forward_panel.py`, `forward_views.py` (`ARMS`, `CACHE_DIR`, `PANEL_M8`), `app/api/routes/marl.py`, ayrıca kilit,
+  `WRITER` dosyası ve günlük. Açık bir nesil yapılandırma nesnesi geçirilir. M8 örneği bugünkü sabitleri ve yolları
+  bayt bayt üretir. Bunu dondurulmuş değerlerle karşılaştıran bir test eklenir.
+- **Hata yalıtımı:** önce M8 koşar, her nesil kendi `try` bloğunda koşar, durum ve uyarılar nesil başına raporlanır.
+  2. neslin çökmesi M8'in günlük ilerlemesini asla durdurmaz.
+- **Ortak panel:** sonraki nesiller M8'in kesinleşmiş ileri panelini salt okur. İkinci bir çekim farklı 19:00 geçici
+  değerleri verir (denetim D8) ve kaynağın yükünü ikiye katlar.
+- Yeni nesil yalnız dondurma commit'i ve **gönderilmiş** etiketinden sonraki ilk seanstan itibaren simüle edilir
+  (R3 dersi).
+- Arayüzde nesil karşılaştırması M9 var olana kadar yapılmaz.
+
+### E. Yeni yolculuğun uygulanması ve sadeleştirme
+
+B4'te onaylanan bilgi mimarisi uygulanır: rol bazlı menü ve sayfa korumaları, Araştırma bölümü (K-F12-4), ilk giriş
+yönlendirmesi ("sıradaki adım"), tek iş merkezi (bütün uzun işler tek yerde), tutarlı boş ve hata durumları, A3'ün
+performans düzeltmeleri ve kaldırma listesi. İki rolün yolculuğu uçtan uca bir Playwright testine bağlanır; ileride
+kırılırsa yakalanır. `system-map.md`, Rehber (`build_guide.py`) ve sözlük güncellenir.
+
+### F. Yeni MARL nesli (M9)
+
+Önceki turun R1 bulgusu bu paketi biçimlendiriyor: 2026 katının doğrulama yılında eğitim, eğitimsiz politikaya göre
+maliyet sonrası Sharpe'ı iyileştirmedi ve bütçeyi artırmanın yardım ettiğine dair işaret yok. Bu yüzden **uzun eğitim
+ilk adım değil.** Önce politikanın öğrenip öğrenmediği ve neyin işe yaradığı ölçülür.
+
+**Pencere kuralları (bu paketin en önemli kuralı).** wf-v1'de her katın doğrulama yılı, bir önceki katın test yılıdır
+(`phase-10-m8-design.md` §1). M9'un tasarımını 2021–2025 doğrulama yıllarına bakarak seçmek, altı test yılının
+beşine bakarak seçmek demektir. M8 de altı yılın hepsini zaten okudu; R1 ve §9 da M9 tasarımını etkiliyor. Bu yüzden:
+- M9'un wf-v1 sayıları **doğrulayıcı değildir** (keşif olarak raporlanır).
+- Tasarım seçimi (F1–F3) yalnız **2021 katının eğitim penceresi (2013-06..2019) ve doğrulama yılı (2020)** üzerinden,
+  ya da eğitim verisinin iç bölmesiyle yapılır. Bu, M8 boyut ölçümünün kuralıyla aynıdır.
+- **M9'u doğrulayan tek kanıt dondurulduktan sonraki kendi ileri penceresidir.** M9 ile M8 yalnız M9'un dondurulmasından
+  sonraki seanslarda karşılaştırılır. M9, M8'in ileri penceresindeki verilerle eğitilebilir; o seanslar M9 için
+  örneklem içidir.
+- Hiçbir F betiği test dosyası, ileri defter ya da kol sıralaması okumaz. Betikler test penceresini reddeden bir bekçi
+  taşır.
+
+| Paket | İçerik | Nerede |
+|---|---|---|
+| F0 Teşhis | `scripts/marl/audit_init_policy.py` denetim dalından **tek başına** temiz bir PR'la alınır. Tek komutluk, kaldığı yerden süren bir sarmalayıcı, duman testi ve test penceresi bekçisi eklenir. Okunan pencereler yalnız **doğrulama yılı ve eğitim penceresi** (M8 §6.8; denetim §9 da yalnız doğrulamayı okudu). Çıktı (kat, kol, tohum) başına, eğitimsiz ve seçilmiş politika için, eğitim ve doğrulama pencerelerinde: maliyetsiz ve 20 bps Sharpe, devir, etkin hisse sayısı, 1/N'e uzaklık. Ayrıca her katta eğitimsiz H1/H2/H3 farkları. | ev, CPU |
+| F1 Eğitim dinamiği | Kapsam: 2021 katı (doğrulama 2020), 3–4 tohum, yalnız M-none ve S-esm. Kayıt: epoch başına açıklanan varyans, yaklaşık KL ve kırpma oranı; politika std'si; `5 + ln N` sınırına göre logit doygunluğu; gradyan normu; ödül ayrışımı (fazla getiri, α terimi, maliyet); yoğun eğitim penceresi ve doğrulama eğrisi (~40 nokta). **Önceden yazılan karar tablosu:** eğitim Sharpe'ı artıyor, doğrulama düz kalıyorsa aşırı uyum ya da durağan olmama; ikisi de kıpırdamıyorsa optimizasyon ya da sinyal sorunu. | ev, GPU |
+| F1b Ek teşhisler | (1) **Seçim gürültüsü:** tek yıllık Sharpe'la (SE ~0,1–0,2) 10 kontrol noktasından seçim çoğunlukla gürültü (ilk nokta 72'de 20 kez seçildi). Yarıya bölünmüş doğrulama ya da bootstrap ile seçim güvenilirliği ölçülür. (2) **Optimizasyon:** 6000 karelik bölünmemiş toplu üzerinde 10 epoch, lr 5e-4 (M8 §1: "varsayılan, kanıt değil"); KL ve kırpma oranı. (3) **Gözlem sinyali:** gözlemden ertesi günün fazla getirisini tahmin eden denetimli bir sonda. Hiçbir şey bulmazsa hiçbir eğitim süreci yardım etmez; bu da bir bulgudur. (4) **Öğrenilen tek davranış devir mi?** (S-esm devri 0,23 → 0,75). | ev + iş |
+| F2 Aday havuzu | **1. kademe (eğitim süreci; çıkarım yoluna dokunmaz):** mini toplu, lr ve entropi takvimi, KL ile erken durdurma, çok yıllı ya da blok bootstrap seçim ölçütü, kontrol noktası ortalaması, tohum topluluğu. **2. kademe (ortam; yalnız F0/F1 oraya işaret ederse):** eylem biçimi, ödül ölçeği, gözlem normalizasyonu. Bunlar `marl/` çekirdeğine, `frozen_policy.py`'ye ve `sim_ledger`'a dokunur; M8 için bit-eş kalmaları gerekir. Bu yüzden nesil sürümlü kod ve yeni S2/S3 eşliği ister. | iş + Fable + hakem-rl |
+| F3 Tarama | Seçilen adaylarla kısa, az tohumlu tarama, yalnız §F pencere kurallarıyla. Keşif olarak beyan edilir. Atılanlar dahil **her yapılandırma M9'un DSR'ı için deneme sayılır**; kayıt K-F12-3 duman koşularından ayrı tutulur. | ev, GPU |
+| F4 Ön kayıt | M9 v1.0: kollar, bütçe, tohumlar, seçim kuralı, hipotezler. Ön kayıtlı kollar arasında **eğitimsiz referans** ve **M8'in birebir yapılandırmasının yeniden koşusu** (kontrol) bulunur. Aynı panel düzeltmesi, maliyet, kol başına tohum ve boş kol. Güç beyanı: 126 seansta en küçük saptanabilir etki ~0,25 Sharpe. İleri başlangıç: dondurma commit'i ve gönderilmiş etiket `m9-prereg-v1`'den sonraki ilk seans. Kapılar: hakem-rl + hakem-finans → Fable **G-F**. | iş |
+| F5 Uzun eğitim | Ön kayda göre nihai koşular: kaldığı yerden süren koşucu, kontrol noktaları, sağlık kaydı. Bütçe ölçüsü: M8 432 koşuyu ~16,5 saatte bitirdi (kat başına 162–166 dk, 3 eş zamanlı koşu). Bir hafta sonu bunun ~2–2,5 katı GPU süresi verir. | ev, GPU |
+| F6 Yayımlama | Önce dondurulmuş politikanın VDS'in CPU torch'unda eşliği (S2), sonra yayımlama. Model dondurulur, kendi ileri testi D2 ile yayımlandığı günden başlar. Geçmeyen model de raporlanır. | iş + ev |
+
+### G. Kapanış
+
+`system-map.md`, Rehber, sözlük, `tests/CLAUDE.md` ve sürüm güncellenir; Fable kapanış kapısı **G-K** yapılır; kalan
+açıklar ve sınırlılıklar beyan edilir.
+
+## 5. Takvim (öneri)
+
+| Ne zaman | Nerede | Ne |
+|---|---|---|
+| Çar 16.12 | iş | Plan v0.1 → G-P → v0.2. A0 (yapıldı), A0b izleme, A1 başlar. |
+| Per 17.12 | iş | **B0 kararı (eski SB3 hattı) kullanıcıya sunulur.** **F0/F1 betikleri PR'ı** (denetim dalından temiz alım, sarmalayıcı, bekçi, duman testi). A2/A2b gezinti. |
+| Cum 18.12 | iş | A3–A5 ölçüm. F betikleri birleşir; ev makinesi için tek sayfalık koşu talimatı yazılır. |
+| Cmt–Paz 19–20.12 | ev | **F0 teşhis ve F1 kısa koşular** (kullanıcı başlatır). Nihai uzun eğitim değil; nihai koşu ön kayıttan sonra gelir. |
+| ≤ Pzt 21.12 | VDS | v2.31.3 dağıtımı (kullanıcı). |
+| Pzt 21.12 → | iş | A6 raporu (A gecikirse buraya kayar) + G-A. B1–B4. C (önce S1, P8). D1. |
+| Sonraki oturumlar | iş | E. F0/F1 sonuçlarıyla F2–F4. D2 (M9 dondurulmaya yaklaşınca). |
+| Cmt–Paz 26–27.12 (en erken) | ev | F3 tarama ya da ön kayıt hazırsa F5 uzun eğitim. |
+
+## 6. Riskler
+
+| Risk | Önlem |
+|---|---|
+| Ortak kodu genellerken M8 ileri işinin davranışı değişir | §2 eşlik kapısı (yerel + VDS `handover_parity`, yüksek sesli atlama), nesil yapılandırma testi, hata yalıtımı |
+| Uzun eğitim yine kazanç getirmez (R1) | F0/F1/F1b teşhisi önce yapılır; olumsuz sonuç da raporlanır; hedef "daha uzun" değil "daha iyi süreç" |
+| M9 seçimi test yıllarını görür | §F pencere kuralları: seçim yalnız 2021 katı eğitim/doğrulamasıyla; wf-v1 sayıları keşif; doğrulama yalnız ileri pencere |
+| Kapsam şişer | B0 erken karar, kaldırma listesi ve B4 onayı; planda olmayan iş önce plana eklenir |
+| Rol değişimi yetki açığı açar | B2: yazma çağrı noktaları araştırmacıya özel, sayfa düzeyinde koruma, rol değişiminde oturum kapatma, S1/P8 önce |
+| Güvenlik ayrıntısı herkese açık depoya sızar | Ayrıntı yerel belgede kalır; denetim dalı gönderilmez; düzeltme PR'ları ayrıntıyı düzeltmeyle birlikte yayımlar |
+
+## 7. Açık sorular (kullanıcı)
+
+1. **B0:** eski tek ajanlı hat (SB3; Eğitim, HPO, Modeller, Günlük karar sayfaları) Araştırma bölümüne mi taşınır,
+   arşive mi alınır?
+2. B2 rol eşlemesi: `admin` → araştırmacı, `user` → standart kullanıcı, `viewer` → `user`. Kabul mü?
+3. Mevcut `user` çalışma alanlarındaki eski modeller ve kâğıt portföyler: korunur mu, arşive mi alınır?
+
+## 8. Plan kapısı G-P (Fable, 2026-12-16): Büyük revizyon → v0.2
+
+Dört engelleyici bulgu ve işlenişi:
+1. F0 betiği main'de yok, yalnız gönderilmeyecek denetim dalında → F0: tek dosya temiz PR, sarmalayıcı, duman testi (Per).
+2. wf-v1'de doğrulama yılı = önceki katın test yılı; "test yılı açılmaz" yazıldığı gibi sağlanamaz → §F pencere kuralları.
+3. F0 okunacak pencereleri adlandırmıyordu → yalnız doğrulama ve eğitim penceresi + test bekçisi.
+4. Eşlik kapısı bu makinede boş geçiyordu (CI ileri testleri koşmuyor, Q6 atlaması) → §2 somut eşlik kapısı.
+
+Diğer işlenenler: F1 kapsamı, kaydı ve önceden yazılan karar tablosu; F1b teşhisleri; F2'nin iki kademesi; F4 sayım,
+adalet ve güç kuralları; F6 CPU eşliği; D'nin D1/D2'ye bölünmesi, nesil yapılandırması, hata yalıtımı, ortak panel,
+strateji tanımı; A0b izleme, A2b hata enjeksiyonu, durum matrisi, A3 yoklama ve eşzamanlılık yöntemi, A2'nin eksik
+akışları; B2 yetki anlamı ve güvenlik tuzakları (kendi kendine kayıt çıkarıldı); B0 erken karar; B1 iki ürüne indirildi;
+takvim yeniden sıralandı.
+
+## Versiyon geçmişi
+
+- v0.2 (2026-12-16): G-P bulguları işlendi (§8).
+- v0.1 (2026-12-16): ilk taslak; kullanıcı kararları K-F12-1…4.

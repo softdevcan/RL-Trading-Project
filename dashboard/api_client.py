@@ -66,7 +66,29 @@ def _forward_auth() -> tuple[Dict[str, str], Dict[str, str]]:
         return {}, {}
 
 
+def _trace_headers() -> Dict[str, str]:
+    """Denetim izlemesi acikken (RLT_TRACE_DIR, Faz 12 A0b) ic cagriya onu tetikleyen geri cagirmanin
+    ciktisini ekler; kapaliyken bos. app/core/trace.py sunucu kaydinda `from_callback` olarak yazar."""
+    if not os.environ.get("RLT_TRACE_DIR"):
+        return {}
+    try:
+        from dash import callback_context as _ctx
+
+        outs = _ctx.outputs_list
+        first = outs[0] if isinstance(outs, list) and outs else outs
+        if isinstance(first, list):
+            first = first[0] if first else {}
+        oid = first.get("id") if isinstance(first, dict) else None
+        label = f"{oid}.{first.get('property')}" if oid is not None else "?"
+        return {"X-RLT-Trace": str(label)[:200]}
+    except Exception:
+        return {"X-RLT-Trace": "(geri-cagirma-disi)"}
+
+
 def _client(cookies: Dict[str, str], headers: Dict[str, str]) -> httpx.AsyncClient:
+    tr = _trace_headers()
+    if tr:
+        headers = {**headers, **tr}
     return httpx.AsyncClient(
         transport=_asgi_transport(),
         base_url="http://dash-internal/api",
