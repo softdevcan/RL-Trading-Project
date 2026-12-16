@@ -1,0 +1,35 @@
+scripts/audit/fault_server.py
+  s_cb452edb2c43bf::t_e6d7c0304b4fe0 1-92
+app/main.py
+  s_cb452edb2c43bf::t_5f2430833665de 75-79
+docs/development/phase-12-plan.md
+  s_cb452edb2c43bf::t_158d7a167f6032 1-2,4-19,22,25-30,32-37,47,57-59,63-64,67-71,76-77,87-91,131-133,138-143,156-158,165,167-176,181,184-189,196-197,211,217-219,221
+  s_cb452edb2c43bf::t_c4d44e3ad43778 3,20-21,23-24,31,38-46,48-56,60-62,65-66,72-75,78-86,92-130,134-137,144-155,159-164,166,177-180,182-183,190-195,198-210,212-216,220
+dashboard/api_client.py
+  s_cb452edb2c43bf::t_7c16b46e6e19cf 69-87,89-91
+scripts/audit/trace_summary.py
+  s_cb452edb2c43bf::t_12219388e0f6e2 1-89
+app/core/trace.py
+  s_cb452edb2c43bf::t_1b7bddec2508c5 1-97
+docs/development/measurements/phase12-a/inventory.json
+  s_cb452edb2c43bf::t_28f2bff6912b23 1-2439
+scripts/audit/inventory_ui_api.py
+  s_cb452edb2c43bf::t_28f2bff6912b23 133
+  s_cb452edb2c43bf::t_178bbf52c73a2c 1-132,134-187
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.8",
+  "base_commit_sha": "56da23d994c8f3c7eb12511aa5db89c2a9a079f2",
+  "prompts": {},
+  "sessions": {
+    "s_cb452edb2c43bf": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "401d0421-8f13-4990-a534-f76d7c9fff04",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "softdevcan <akyildirimcan@gmail.com>"
+    }
+  }
+}
