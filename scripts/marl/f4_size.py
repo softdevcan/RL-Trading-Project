@@ -15,7 +15,8 @@ Ic ice benzetim:
     temel     p = pay(T* >= 2 T^)                                (pivot; yanlilik duzeltmeli)
     bc        p = Phi(Phi^-1(pay(T* <= 0)) - 2 z0), z0 = Phi^-1(pay(T* < T^))   (yanlilik duzeltmeli yuzdelik)
 - Olculen: her hucre (havuz x L) ve senaryoda yordam basina red orani (p <= 0,05); bos senaryoda p'lerin %5 yuzdeligi
-  ve T^'nin ortalamasi (yanlilik).
+  ve T^'nin ortalamasi (yanlilik). Betimsel (secime girmez; ilk tam kosudan sonra eklendi, ayni tohumlar): 'celisir' orani
+  = T^ < 0 ve yuzdelik bootstrap'in tek yonlu %95 ust siniri < 0 (p_yuzdelik > 0,95).
 
 SECIM KURALI (tam kosudan once yazildi, 2026-12-17; 40 pencerelik duman denemesinden SONRA bu bicime cevrildi: ilk taslak
 yalniz nominal 0,05'te gecerli yordamlari sayiyordu, deneme yuzdelik yordamin fazla, temel yordamin az reddettigini
@@ -140,6 +141,8 @@ def summarize(res: dict, raw: dict) -> dict:
     for p, n in cells:
         res[p][n] = {sc: {'reject_05': {m: float(np.mean(raw[p][n][sc]['p'][m] <= ALPHA)) for m in METHODS},
                           'reject_calibrated': {m: float(np.mean(raw[p][n][sc]['p'][m] <= astar[m])) for m in METHODS},
+                          'contradict_rate': float(np.mean((raw[p][n][sc]['p']['yuzdelik'] > 1 - ALPHA)
+                                                           & (raw[p][n][sc]['That'] < 0))),
                           'mean_That': float(np.mean(raw[p][n][sc]['That'])),
                           'sd_That': float(np.std(raw[p][n][sc]['That'], ddof=1))}
                      for sc in SCENARIOS}
