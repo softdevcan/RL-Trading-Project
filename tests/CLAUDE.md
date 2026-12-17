@@ -166,7 +166,9 @@ python tests/test_f0_lib.py               # Faz 12/F0 egitimsiz politika referan
                                            #          1/N uzakligi / nakit, maliyetsiz donusum, esli ozet, kat x kol birlestirme el hesabi (18, < 1 sn; ana venv)
 python tests/test_f1_lib.py               # Faz 12/F1 egitim dinamigi saf hesaplari (scripts/marl/f1_lib.py): yalniz 2021 kati bekcisi (baska kat reddedilir),
                                            #          onceden yazilan karar tablosu A-D + belirsiz + Tablo 5 (yalniz devir), secim gurultusu (bootstrap + yari bolme),
-                                           #          odul ayrisimi kimligi, optimizasyon bayraklari (KL eylem boyutuna bolunur) (12, < 5 sn; ana venv)
+                                           #          v0.2 capraz yari secim kazanci el hesabi + >= 3/4 tohum kurali, odul ayrisimi kimligi, optimizasyon bayraklari
+                                           #          (KL eylem boyutuna bolunur; ortak eylemde kirpma kurala girmez), sabit hedefli portfoy = rule_series('ew')
+                                           #          bit-es (tum hisseler gecerli pencere; panel yoksa atlanir) (17, < 10 sn; ana venv)
 python tests/test_api_contract.py         # Faz 12/A1 pano <-> API sozlesmesi (U26 sinifi): kalan sayfalarin (K-F12-5: training/hyperopt/models/daily_trading
                                            #          HARIC) api.* sonucundan okudugu anahtar yollari (AST, scripts/audit/contract_keys.py; yardimci isleve 2 duzey,
                                            #          yedek zinciri = grup) <-> OpenAPI semasi (response_model'li uclar) ya da kayitli sema (tests/fixtures/api_contract_schema.json);

@@ -1,8 +1,8 @@
 """Faz 12 F1 (egitim dinamigi): bir (kol, tohum) icin M8 yapilandirmasiyla egitim + tani kaydi + yogun egri. YALNIZ venv-marl.
 
-Soru (plan phase-12-plan.md §4 F1): politika egitim penceresinde ogreniyor mu, ogrendigini dogrulama yilina tasiyor mu, ve
+Soru (plan phase-12-plan.md Â§4 F1): politika egitim penceresinde ogreniyor mu, ogrendigini dogrulama yilina tasiyor mu, ve
 ogrenmiyorsa neden (optimizasyon mu, elestirmen mi, eylem doygunlugu mu, sinyal mi)? Karar tablosu KOSUDAN ONCE yazildi:
-`docs/development/phase-12-f1-design.md` §3.
+`docs/development/phase-12-f1-design.md` Â§3.
 
 Egitim M8'in `train_m3.py` kat kosusuyla AYNI (panel_m8, 600k kare, 6000/parti, 10 epoch, lr 5e-4, 20 bps, toplu ortam,
 `build_experiment`); yalniz kontrol noktasi 40 (M8'in 10 noktasi bu izgaranin alt kumesi) ve pasif bir tani geri cagirmasi
@@ -56,7 +56,7 @@ def _sha(path: str) -> str:
 
 def train_args(arm: str, seed: int, frames: int, device: str) -> argparse.Namespace:
     """train_m3.py'nin M8 kat kosusundaki argumanlari (run_m8.train_cmd); yalniz F1'in kullandigi alanlar."""
-    sarl = 'esmimari' if arm == 'S-esm' else 'none'
+    sarl = L1.SARL.get(arm, 'none')
     return argparse.Namespace(panel=PANEL, alpha=0.25, cost_bps=COST, episode_len=252, use_state=False, pred_path=None,
                               extras_path=None, batched_env=True, sarl=sarl, comm='none', hidden=110, seed=seed,
                               frames=frames, train_device=device)
@@ -260,6 +260,7 @@ def evaluate(run: str, windows: tuple) -> None:
                                                         float(tc['alpha']), float(tc['reward_scale']))
             m['sat_det'] = float(r['sat'].mean())
             m['act_abs_over_B'] = float(r['act_abs'].mean())
+            m['w_mean'] = [float(x) for x in r['W'].mean(axis=0)]        # Tablo 6: sabit yogunlasma portfoyu (v0.2)
             m['seconds'] = round(time.time() - t0, 2)
             rec[w] = m
             series[w] = r
@@ -280,6 +281,43 @@ def n_symbols(tr: dict) -> int:
     return len(PN.load_npz(tr['task_cfg']['panel_path'])['symbols'])
 
 
+_REF_CACHE: dict = {}
+
+
+def references(tr: dict, p_init: dict, p_final: dict) -> dict:
+    """Tablo 6 (v0.2, betimsel): her pencerede 1/N (rule_series 'ew', M8 ile ayni) ve ilk/son politikanin zaman ortalamali
+    agirliklarinin SABIT portfoyu (ortamin muhasebesi, `f1_lib.static_series`). Okuma: son politika - sabit_son = dinamik
+    pay (zamanlama/gunluk sinyal); sabit_son - sabit_ilk = sabit yogunlasma payi."""
+    from marl import panel as PN
+    from marl.rule_baselines import rule_series
+
+    if 'arr' not in _REF_CACHE:
+        _REF_CACHE['arr'] = PN.load_npz(tr['task_cfg']['panel_path'])
+    arr = _REF_CACHE['arr']
+    rows = tr['rows']
+    out = {}
+    for w in ('train', 'val'):
+        if w not in rows or not p_init.get(w) or not p_final.get(w):
+            continue
+        L0.window_rows(w, tuple(rows['train']), tuple(rows['val']), tuple(rows['test_refused']))   # bekci
+        s, e = int(rows[w][0]), int(rows[w][1])
+        key = (w, s, e)
+        if key not in _REF_CACHE:
+            ew = rule_series(arr, s, e, 'ew', cost_bps_roundtrip=float(tr['task_cfg']['cost_bps_roundtrip']))
+            _REF_CACHE[key] = L0.score_series(ew['R'], ew['X'], ew['turnover'])
+        o = {'ew': _REF_CACHE[key], 'policy_init': p_init[w]['sr'], 'policy_final': p_final[w]['sr']}
+        for name, p in (('static_init', p_init[w]), ('static_final', p_final[w])):
+            if p.get('w_mean'):
+                st = L1.static_series(arr, s, e, np.asarray(p['w_mean']) / np.sum(p['w_mean']),
+                                      cost_bps_roundtrip=float(tr['task_cfg']['cost_bps_roundtrip']))
+                o[name] = L0.score_series(st['R'], st['X'], st['turnover'])
+        if 'static_init' in o and 'static_final' in o:
+            o['dynamic_part_final'] = o['policy_final'] - o['static_final']['sr']
+            o['static_concentration_part'] = o['static_final']['sr'] - o['static_init']['sr']
+        out[w] = o
+    return out
+
+
 def summarize(run: str) -> dict:
     with open(os.path.join(run, 'train.json'), encoding='utf-8') as fh:
         tr = json.load(fh)
@@ -295,17 +333,25 @@ def summarize(run: str) -> dict:
         Z = [np.load(v) for v in vals]
         Rm, rfm = np.vstack([z['R'] for z in Z]), np.vstack([z['rf'] for z in Z])
         m8grid = [i for i, c in enumerate(tr['checkpoints']) if c['iter'] and c['iter'] % 10 == 0]
-        sel = {'all': {'split_half': L1.split_half(Rm, rfm), 'bootstrap': L1.block_bootstrap_selection(Rm, rfm)}}
+        # v0.2 (Fable): birincil izgara M8'in 10 noktasi; 41 noktalik izgara betimsel (komsu noktalar neredeyse ayni politika)
+        sel = {'all_descriptive': {'split_half': L1.split_half(Rm, rfm), 'bootstrap': L1.block_bootstrap_selection(Rm, rfm)}}
         if len(m8grid) >= 2:                                 # duman kosusunda M8 izgarasi yok
             sel['m8_grid10'] = {'split_half': L1.split_half(Rm[m8grid], rfm[m8grid]),
                                 'bootstrap': L1.block_bootstrap_selection(Rm[m8grid], rfm[m8grid])}
     it = [p['iter'] for p in pts]
     curve = {w: {m: [p.get(w, {}).get(m) for p in pts] for m in ('sr', 'sr_0bps', 'turnover', 'cash', 'eff_n', 'sat_det')}
              for w in ('train', 'val')}
+    rows = tr['rows']
+    budget = {'iterations': len(diag), 'epochs': tr['build']['epochs'], 'minibatches_per_epoch': 1,
+              'grad_steps': len(diag) * int(tr['build']['epochs']), 'frames': tr.get('frames'),
+              'train_days': int(rows['train'][1] - rows['train'][0]),
+              'frames_per_train_day': (None if not tr.get('frames') else
+                                       round(tr['frames'] / max(1, rows['train'][1] - rows['train'][0]), 1))}
     s = {'arm': tr['arm'], 'seed': tr['seed'], 'iters': it, 'curve': curve,
          'trend_spearman': {w: L1.spearman(it, [np.nan if v is None else v for v in curve[w]['sr']]) for w in curve},
          'init': {w: pts[0].get(w) for w in ('train', 'val')}, 'final': {w: pts[-1].get(w) for w in ('train', 'val')},
          'opt_flags': L1.optimization_flags(diag, act_dims=(n_symbols(tr) if tr['task_cfg'].get('single_agent') else 1)),
+         'budget': budget, 'reference': references(tr, pts[0], pts[-1]),
          'selection_noise': sel, 'm8_parity': tr.get('m8_parity'),
          'train_wall_seconds': tr['wall_seconds'], 'n_diag_rows': len(diag),
          'script_sha256': {fn: _sha(os.path.join(HERE, fn)) for fn in ('f0_lib.py', 'f1_lib.py', 'f1_dynamics.py')}}

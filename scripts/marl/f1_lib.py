@@ -14,7 +14,9 @@ from f0_lib import C1, WindowGuardError, window_rows  # noqa: F401  (yeniden ihr
 
 FOLD = '2021'
 FOLD_DATES = {'train_end': '2019-12-31', 'val_start': '2020-01-01', 'test_start': '2021-01-01', 'test_end': '2022-01-01'}
-ARMS = {'M-none': [], 'S-esm': ['--sarl', 'esmimari']}     # run_m8.ARMS ile ayni bayraklar (yalniz bu iki kol)
+ARMS = {'M-none': [], 'S-esm': ['--sarl', 'esmimari'], 'S-agr': ['--sarl', 'agirlik']}   # run_m8.ARMS ile ayni bayraklar
+SARL = {'S-esm': 'esmimari', 'S-agr': 'agirlik'}
+CONTROL_ARMS = ('S-agr',)   # tasarim v0.2 (F0 sonrasi): yalniz Tablo 2 kontrolu; Tablo 1 ve 3'e girmez
 
 
 def decision_rows(dates, start: str, end: str) -> tuple[int, int]:
@@ -80,7 +82,21 @@ def split_half(Rmat, rfmat) -> dict:
     a1 = np.array([np.nan if v is None else v for v in s1])
     a2 = np.array([np.nan if v is None else v for v in s2])
     same = bool(np.isfinite(a1).any() and np.isfinite(a2).any() and np.nanargmax(a1) == np.nanargmax(a2))
-    return {'spearman_h1_h2': spearman(a1, a2), 'argmax_same': same, 'n_ckpt': int(Rmat.shape[0]), 'half_days': h}
+    K = Rmat.shape[0]
+
+    def cross(sel, score):
+        """Bir yarida sec (argmax, esitlikte en erken), obur yarida puanla. Son nokta = izgaranin son satiri."""
+        if not (np.isfinite(sel).any() and np.isfinite(score[[int(np.nanargmax(sel)), K - 1]]).all()):
+            return None
+        k = int(np.nanargmax(sel))
+        return {'k': k, 'vs_final': float(score[k] - score[K - 1]), 'vs_mean': float(score[k] - np.nanmean(score)),
+                'regret': float(np.nanmax(score) - score[k])}
+    c = {'h1_to_h2': cross(a1, a2), 'h2_to_h1': cross(a2, a1)}
+    both = [v for v in c.values() if v]
+    for key in ('vs_final', 'vs_mean', 'regret'):         # iki yonun ortalamasi (tasarim v0.2 Tablo 3 birincil olcut)
+        c[key] = float(np.mean([v[key] for v in both])) if len(both) == 2 else None
+    return {'spearman_h1_h2': spearman(a1, a2), 'spearman_last_half': spearman(a1[K // 2:], a2[K // 2:]),
+            'argmax_same': same, 'cross': c, 'n_ckpt': int(K), 'half_days': h}
 
 
 def block_bootstrap_selection(Rmat, rfmat, n_boot: int = 2000, block: int = 10, seed: int = 0) -> dict:
@@ -107,6 +123,57 @@ def block_bootstrap_selection(Rmat, rfmat, n_boot: int = 2000, block: int = 10, 
     ent = float(-(nz * np.log2(nz)).sum())
     return {'freq': [float(v) for v in p], 'observed_argmax': obs, 'p_observed_argmax': float(p[obs]),
             'entropy_bits': ent, 'effective_choices': float(2 ** ent), 'n_boot': n_boot, 'block': block}
+
+
+def selection_reading(per_seed: list, min_share: float = 0.75) -> dict:
+    """Tablo 3 (tasarim v0.2), kol duzeyi: tohum basina M8 10 noktali izgarada capraz yari secim kazanci (`split_half`
+    ['cross']['vs_final']). 'secim_yararsiz': tohumlarin >= %75'inde kazanc <= 0; 'secim_yararli': >= %75'inde > 0;
+    aksi 'belirsiz'. Gurultu olcutleri (Spearman < 0,3, bootstrap p < 0,3, etkin secenek > K/2) betimsel sayilir."""
+    g = [s.get('split_half', {}).get('cross', {}).get('vs_final') for s in per_seed]
+    g = [v for v in g if v is not None and np.isfinite(v)]
+    n = len(g)
+    if n < 2:
+        return {'label': 'belirsiz', 'n': n, 'n_pos': sum(v > 0 for v in g), 'mean_vs_final': None}
+    npos = sum(v > 0 for v in g)
+    label = ('secim_yararli' if npos >= min_share * n else
+             'secim_yararsiz' if (n - npos) >= min_share * n else 'belirsiz')
+    noise = []
+    for s in per_seed:
+        sh, bs = s.get('split_half', {}), s.get('bootstrap', {})
+        k = sh.get('n_ckpt') or 0
+        noise.append({'spearman_lt_0_3': None if sh.get('spearman_h1_h2') is None else sh['spearman_h1_h2'] < 0.3,
+                      'p_argmax_lt_0_3': None if bs.get('p_observed_argmax') is None else bs['p_observed_argmax'] < 0.3,
+                      'eff_gt_half': None if bs.get('effective_choices') is None else bs['effective_choices'] > k / 2})
+    return {'label': label, 'n': n, 'n_pos': int(npos), 'mean_vs_final': float(np.mean(g)), 'noise_flags': noise}
+
+
+def static_series(arrays: dict, start_row: int, end_row: int, u_fixed, cost_bps_roundtrip: float = 20.0) -> dict:
+    """Sabit hedefli portfoy (her gun ayni hedefe dengelenir) ORTAMIN muhasebesiyle: `rule_baselines.rule_series`
+    dongusunun aynisi, hedef sabit. u_fixed [N+1] (0 = nakit). O gun gecerli olmayan hissenin hedef payi nakde gecer.
+    Tasarim v0.2 Tablo 6 (sabit yogunlasma ayrisimi; betimsel)."""
+    from marl import accounting as A
+    from marl import weights as W
+
+    ldg = A.limit_down_gaps(arrays['dates'])
+    px = A.fill_prices(arrays['open'], arrays['close'], A.LISTING_LOCKOUT, ldg)
+    cost = A.one_way_cost(cost_bps_roundtrip)
+    N = arrays['open'].shape[1]
+    u0 = np.asarray(u_fixed, dtype=float)
+    if u0.shape != (N + 1,) or not np.isclose(u0.sum(), 1.0) or (u0 < -1e-12).any():
+        raise ValueError('u_fixed [N+1], negatif olmayan, toplam 1 olmali')
+    w = np.r_[1.0, np.zeros(N)]
+    out = {k: [] for k in ('R', 'X', 'turnover')}
+    for t in range(start_row, end_row):
+        g_on, g_day, tradable = A.step_growth(px, t)
+        rf = float(arrays['rf'][t + 1])
+        u = u0.copy()
+        u[1:][~px['valid'][t]] = 0.0
+        u[0] = 1.0 - u[1:].sum()
+        res = A.step_fractional(w, u, g_on, g_day, tradable, rf, cost, W.Constraints(), None, px['no_sell'][t + 1])
+        w = res.w_next
+        for k, val in (('R', res.R), ('X', res.X), ('turnover', res.turnover)):
+            out[k].append(val)
+    return {k: np.asarray(v, dtype=float) for k, v in out.items()}
 
 
 def change_state(d: dict, thr: float = 0.3) -> str:
@@ -154,7 +221,10 @@ def optimization_flags(rows: list[dict], act_dims: int = 1) -> dict:
     rows: {'kl_last','clip_last','ev','scale_mean','sat_act','grad_pi_mean'} anahtarli dict listesi ('sat_act': toplanan
     olasilikli eylemlerin |a| > 0,95 B orani; parametrizasyon varsayimi yok). Esikler ikinci
     yarinin medyani uzerinden (ilk yari gecis). `act_dims`: olasilik oranini olusturan eylem boyutu (M-none ajan basina 1,
-    S-esm ortak eylem N); KL esigi eylem boyutu basina uygulanir (kirpma orani normalize edilmez)."""
+    S-esm/S-agr ortak eylem N); KL esigi eylem boyutu basina uygulanir.
+    Tasarim v0.2 (hakem-rl, F0 sonrasi): ortak eylemde (act_dims > 1) kirpma orani N oranin carpimina uygulandigi icin
+    yapisal olarak yuksek; bayraklar YALNIZ KL/boyut ile, kirpma raporlanir. Aciklanan varyans yalniz raporlanir (finansal
+    odulde gurultu baskin, esik ayirt etmez)."""
     def med(k):
         xs = [r.get(k) for r in rows[len(rows) // 2:] if r.get(k) is not None and np.isfinite(r.get(k))]
         return float(np.median(xs)) if xs else None
@@ -162,8 +232,13 @@ def optimization_flags(rows: list[dict], act_dims: int = 1) -> dict:
     kl = None if kl is None else kl / max(1, int(act_dims))
     g = [r.get('grad_pi_mean') for r in rows if r.get('grad_pi_mean') is not None]
     spikes = int(sum(1 for x in g if x > 10 * np.median(g))) if g else None
-    return {'kl_med_per_dim': kl, 'act_dims': int(act_dims), 'clip_med': clip, 'ev_med': ev, 'sat_med': sat, 'grad_spikes': spikes,
-            'adim_kucuk': None if kl is None or clip is None else bool(kl < 1e-3 and clip < 0.02),
-            'adim_buyuk': None if kl is None or clip is None else bool(kl > 0.05 or clip > 0.3),
-            'elestirmen_zayif': None if ev is None else bool(ev < 0.1),
+    joint = int(act_dims) > 1
+    if kl is None or (clip is None and not joint):
+        small = big = None
+    elif joint:
+        small, big = bool(kl < 1e-3), bool(kl > 0.05)
+    else:
+        small, big = bool(kl < 1e-3 and clip < 0.02), bool(kl > 0.05 or clip > 0.3)
+    return {'kl_med_per_dim': kl, 'act_dims': int(act_dims), 'clip_med': clip, 'clip_in_rule': not joint, 'ev_med': ev,
+            'sat_med': sat, 'grad_spikes': spikes, 'adim_kucuk': small, 'adim_buyuk': big,
             'doygun': None if sat is None else bool(sat > 0.5)}

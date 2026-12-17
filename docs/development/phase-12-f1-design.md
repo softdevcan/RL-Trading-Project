@@ -1,7 +1,8 @@
 # Faz 12 F1/F1b — Eğitim dinamiği teşhisi: tasarım ve önceden yazılan karar tablosu
 
-**Durum:** v0.1 (2026-12-17) · F1 koşusundan ÖNCE yazıldı · üst belge [phase-12-plan.md](phase-12-plan.md) §4 F1, F1b ·
-hakem-rl ve Fable danışması §7'de
+**Durum:** v0.2 (2026-12-17) · F1 koşusundan ÖNCE yazıldı · v0.1 → v0.2 değişiklikleri F0 sonuçları görüldükten sonra,
+hakem-rl ve Fable danışmasıyla yapıldı; her biri §5'te beyanlı · üst belge [phase-12-plan.md](phase-12-plan.md) §4 F1, F1b ·
+danışma §7'de
 
 ## 0. Soru ve pencere kuralı
 
@@ -15,12 +16,14 @@ Test yılı 2021 okunmaz. Betikler başka katı reddeder (`f1_lib.fold_rows` →
 
 | | |
 |---|---|
-| Kollar | M-none (MARL, paylaşımlı MLP), S-esm (SARL, satır paylaşımlı eş mimari) |
-| Tohumlar | 201–204 (M8 ana tohumları; F1 koşusu aynı tohumla M8 koşusunu yeniden üretmeye çalışır) |
+| Kollar | M-none (MARL, paylaşımlı MLP), S-esm (SARL, satır paylaşımlı eş mimari). **Kontrol (v0.2):** S-agr (SARL düz MLP, 30 boyutlu ortak eylem), yalnız Tablo 2 için; Tablo 1 ve 3'e girmez |
+| Tohumlar | 201–204 (M8 ana tohumları; F1 koşusu aynı tohumla M8 koşusunu yeniden üretmeye çalışır); S-agr 201–202 |
+| Tablo 1'in yeri (v0.2) | **İkincil.** F1'in politikaları, eşlik tutarsa, F0'daki 2021 politikalarının alt kümesidir. 2021'in birincil okuması F0'dır: M-none + null (aynı yapılandırma, 24 tohum) ve S-esm (12 tohum). F1 Tablo 1 tutarlılık denetimidir; kural ve eşik değişmedi |
 | Yapılandırma | M8 kat koşusunun aynısı: `panel_m8`, 600 bin kare, 6000 kare/parti, 10 epoch, bölünmemiş mini parti, lr 5e-4, 20 bps, α 0,25, toplu ortam, GPU eğitim |
 | Fark | 40 kontrol noktası (M8'in 10 noktası bu ızgaranın alt kümesi) + iterasyon 0 (eğitimsiz) ve pasif tanı geri çağırması (RNG kullanmaz) |
 | Sağlık denetimi | Aynı tohumda M8'in 10 kontrol noktasının `params_sha`'sı ve son politika özeti yeniden üretilir mi (`m8_parity`). Eşleşirse F1 eğrileri M8'in kendi koşularını anlatır. Eşleşmezse (GPU belirlenimciliği) eğriler yine geçerlidir ama "aynı koşu" denmez |
-| Sağlık denetimi 2 (F0 görüldükten sonra eklendi, karar tablosunu değiştirmez) | F0'ın "ilk" noktası M8'in gerçek başlangıç ağırlıkları değil: F0 politikayı CPU'da kuruyor, M8 `--train-device cuda` ile kurulmuştu ve BenchMARL modeli eğitim aygıtında başlatıyor; aynı tohumda ağırlıklar farklı (2021 M-none s201: CPU `93af4552…`, CUDA `24f7bbcb…`; `n_envs` 1 ya da 10 fark etmiyor). F1'in iterasyon 0'ı CUDA'da kurulur; `m8_parity` tutarsa M8'in gerçek başlangıcıdır. Aynı 8 politikada F0'ın CPU çekilişiyle F1'in iterasyon 0'ının eğitim ve doğrulama Sharpe'ı karşılaştırılır: fark, F0'daki "son − ilk" farklarının yanında küçükse F0 okuması başlatma çekilişine duyarsızdır |
+| Sağlık denetimi 2 (F0 görüldükten sonra eklendi, karar tablosunu değiştirmez) | F0'ın "ilk" noktası M8'in gerçek başlangıç ağırlıkları değil: F0 politikayı CPU'da kuruyor, M8 `--train-device cuda` ile kurulmuştu ve BenchMARL modeli eğitim aygıtında başlatıyor; aynı tohumda ağırlıklar farklı (2021 M-none s201: CPU `93af4552…`, CUDA `24f7bbcb…`; `n_envs` 1 ya da 10 fark etmiyor). F1'in iterasyon 0'ı CUDA'da kurulur; `m8_parity` tutarsa M8'in gerçek başlangıcıdır. Aynı politikalarda (M-none, S-esm × 4, S-agr × 2) F0'ın CPU çekilişi − F1 iterasyon 0, pencere başına eşli fark. **Kural (v0.2, koşudan önce):** `change_state` 0,15 eşiğiyle iki pencerede de "düz" → F0 okuması başlatma çekilişine duyarsız; değilse F0'ın 2021 farkları F1'in gerçek başlangıcıyla yeniden raporlanır. `m8_parity` bütün politikalarda tutmazsa sonuç yalnız betimseldir (`run_f1.health2`) |
+| Bütçe kaydı (v0.2) | İterasyon, epoch, gradyan adımı (100 × 10 = 1000, bölünmemiş mini parti), kare ve eğitim günü başına kare. Bütçe kolu eklenmedi: kat yılıyla düşen örneklem içi kazanç 2022+ katlarında görüldü, pencere kuralı gereği M9 tasarımına giremez; bütçe F3 adayıdır |
 | Betikler | `scripts/marl/run_f1.py` (tek komut, kaldığı yerden), `f1_dynamics.py`, `f1_lib.py`, `f1_probe.py` |
 
 ## 2. Ne kaydedilir
@@ -31,6 +34,8 @@ Test yılı 2021 okunmaz. Betikler başka katı reddeder (`f1_lib.fold_rows` →
 - **Kontrol noktası başına** (41 nokta, eğitim ve doğrulama penceresinde deterministik tek geçiş): 20 bps ve maliyetsiz
   fazla getiri Sharpe'ı, devir, etkin hisse sayısı, 1/N'e uzaklık, nakit, ödül ayrışımı (brüt fazla getiri payı, maliyet
   payı, α terimi), deterministik doygunluk. Doğrulama günlük serisi seçim gürültüsü için saklanır.
+- **v0.2:** her kontrol noktasında ağırlıkların zaman ortalaması (`w_mean`, Tablo 6) ve her pencerede 1/N referansı
+  (M8'in `rule_series('ew')`'si, aynı maliyet).
 
 ## 3. Önceden yazılan karar tablosu
 
@@ -38,37 +43,50 @@ Test yılı 2021 okunmaz. Betikler başka katı reddeder (`f1_lib.fold_rows` →
 tohumların en az %75'i pozitif. **Düşüş:** simetrik. Gerisi **düz**. Eşik 0,3, M8 güç beyanındaki en küçük saptanabilir etkinin
 (~0,25) yukarı yuvarlanmışıdır. Kural `f1_lib.classify`'da koddur.
 
-**Tablo 1: öğrenme × genelleme** (kol başına)
+**Dil (v0.2, iki danışmadan):** eğitim penceresindeki artış "öğreniyor" diye değil **"eğitim verisine uyuyor"** diye
+okunur: örneklem içi Sharpe tanım gereği yukarı yanlıdır, eğitim amacı Sharpe değil ödüldür ve artış hisse yoğunlaşmasından
+mekanik olarak gelebilir (Tablo 6 ayırır). Tablodaki F2 etkileri **aday hipotezdir**: F1 gözlemseldir, nedensellik kurmaz.
 
-| Satır | Eğitim penceresi | Doğrulama 2020 | Okuma | F2'ye etkisi |
+**Tablo 1: eğitim verisine uyum × genelleme** (kol başına; v0.2'de ikincil, §1)
+
+| Satır | Eğitim penceresi | Doğrulama 2020 | Okuma | F2'ye etkisi (aday hipotez) |
 |---|---|---|---|---|
-| A | artış | artış | Öğreniyor ve 2020'ye taşıyor | R1 ile gerilim: neden diğer yıllarda taşımadığı F0 kat tablosuyla okunur; 1. kademe (seçim, topluluk) öncelikli |
-| B | artış | düz ya da düşüş | **Öğreniyor, genellemiyor** (aşırı uyum ya da durağan olmama) | 1. kademe: erken durdurma, düzenlileştirme, çok yıllı/bootstrap seçim, kontrol noktası ortalaması, topluluk. Daha uzun eğitim yok |
-| C | düz | herhangi | **Öğrenmiyor** | Tablo 2'ye bakılır: optimizasyon, eleştirmen, doygunluk; hepsi sağlıklıysa Tablo 4 (sinyal) |
+| A | artış | artış | Eğitim verisine uyuyor ve 2020'ye taşıyor | 1. kademe (seçim, topluluk) öncelikli. Diğer yıllar bu karara girmez (pencere kuralı); yalnız sınırlılık beyanında anılır |
+| B | artış | düz ya da düşüş | **Uyuyor, genellemiyor** (aşırı uyum ya da durağan olmama; 2020 tek rejim) | 1. kademe: erken durdurma, düzenlileştirme, çok yıllı/bootstrap seçim, kontrol noktası ortalaması, topluluk. Daha uzun eğitim yok |
+| C | düz | herhangi | **Uymuyor** | Tablo 2'ye bakılır: optimizasyon, doygunluk; hepsi sağlıklıysa Tablo 4 (sinyal) |
 | D | düşüş | herhangi | Eğitim, ölçülen Sharpe'ı düşürüyor: ödül ile ölçüt uyumsuz (α terimi, maliyet, ödül ölçeği) | Ödül ayrışımı okunur; 2. kademe (ödül) adayı |
 
 **Tablo 2: optimizasyon bayrakları** (iterasyon 51–100 medyanı; `f1_lib.optimization_flags`)
 
 | Bayrak | Eşik | Okuma |
 |---|---|---|
-| adım küçük | KL/boyut < 1e-3 VE kırpma < 0,02 | Güncelleme etkisiz; lr ya da epoch artışı adayı |
-| adım büyük | KL/boyut > 0,05 YA DA kırpma > 0,3 | Politika her iterasyonda fazla değişiyor; mini parti, KL ile erken durdurma, lr düşürme adayı |
-| eleştirmen zayıf | açıklanan varyans < 0,1 | Avantaj tahmini gürültü; değer normalizasyonu, eleştirmen lr'si adayı |
+| adım küçük | KL/boyut < 1e-3 VE kırpma < 0,02 (ortak eylemde yalnız KL/boyut, v0.2) | Güncelleme etkisiz; lr ya da epoch artışı adayı |
+| adım büyük | KL/boyut > 0,05 YA DA kırpma > 0,3 (ortak eylemde yalnız KL/boyut, v0.2) | Politika her iterasyonda fazla değişiyor; mini parti, KL ile erken durdurma, lr düşürme adayı |
+| ~~eleştirmen zayıf~~ (v0.2: yalnız raporlanır) | açıklanan varyans | Finansal ödülde gürültü baskın; 0,1 eşiği hemen her zaman tetiklenir, ayırt etmez. Tohumlar ve iterasyonlar arası eğri betimsel okunur |
 | doygun | toplanan olasılıklı eylemlerde \|a\| > 0,95 B oranı > 0,5 (parametrizasyon varsayımı yok; eğri ayrıca deterministik oranı verir) | Eylem sınırda; eylem biçimi (2. kademe) adayı |
 | gradyan sıçraması | gradyan normu > 10 × medyan olan iterasyon sayısı | Bilgi amaçlı |
 
-KL, olasılık oranının kurulduğu eylem boyutuna bölünür: M-none'da ajan başına 1, S-esm'de ortak eylem N = 30. Kırpma oranı
-bölünmez, çünkü kırpmanın kendisi ortak orana uygulanır.
+KL, olasılık oranının kurulduğu eylem boyutuna bölünür: M-none'da ajan başına 1, S-esm ve S-agr'da ortak eylem N = 30.
+**v0.2:** ortak eylemde kırpma, 30 boyutun oranlarının çarpımına uygulanır; boyut başına KL 0,01 bile ortak KL'yi ~0,3'e
+taşır. Kırpma bu yüzden kollar arasında karşılaştırılamaz: ortak eylemli kollarda bayraklar yalnız KL/boyutla kurulur, kırpma
+raporlanır. S-esm'in "adım büyük" sonucu duman koşusunda görüldüğü için kör sınama değildir; yorum, aynı ortak eylemi taşıyan
+ve eğitim verisine güçlü uyan **S-agr kontrolüyle** yapılır. S-agr da aynı bayrağı yakarsa bayrak S-esm'in uymamasını açıklamaz.
+Bütçe bağlamı: 1000 gradyan adımı; "adım küçük" bu bütçeyle beklenen bir sonuç olabilir.
 
-**Tablo 3: seçim gürültüsü** (F1b-1; doğrulama 2020 günlük serisi, 41 nokta ve M8'in 10 noktalık ızgarası ayrı)
+**Tablo 3: seçim** (F1b-1; doğrulama 2020 günlük serisi). **v0.2:** birincil ızgara M8'in 10 noktasıdır; 41 noktalık
+ızgara betimseldir (komşu kontrol noktaları neredeyse aynı politika, eşikler mekanik tutar).
 
-| Ölçüt | Eşik | Okuma |
+| Ölçüt | Kural | Okuma |
 |---|---|---|
-| Yarıya bölünmüş Spearman (2020 1. yarı vs 2. yarı) | < 0,3 | Kontrol noktası sıralaması yarılar arasında tutarsız: seçim çoğunlukla gürültü |
-| Blok bootstrap (blok 10 gün, 2000 tekrar): gözlenen en iyinin seçilme olasılığı | < 0,3 | Aynı |
-| Etkin seçenek sayısı (2^entropi) | > ızgaranın yarısı | Aynı |
+| **Birincil (v0.2): çapraz yarı seçim kazancı** (`split_half` → `cross`): 2020'nin bir yarısında argmax seç, öbür yarısında puanla, iki yönün ortalaması; seçilen − son nokta (ayrıca − ızgara ortalaması, pişmanlık) | Kol düzeyi: tohumların ≥ %75'inde kazanç ≤ 0 → `secim_yararsiz`; ≥ %75'inde > 0 → `secim_yararli`; aksi `belirsiz` (`f1_lib.selection_reading`) | "Seçim, son noktayı almaktan iyi mi?" sorusunun doğrudan ölçüsü |
+| Yarıya bölünmüş Spearman (2020 1. yarı vs 2. yarı; ayrıca ızgaranın son yarısında, eğilimden arındırmak için) | < 0,3 | Betimsel: sıralama yarılar arasında tutarsız |
+| Blok bootstrap (blok 10 gün, 2000 tekrar): gözlenen en iyinin seçilme olasılığı | < 0,3 | Betimsel |
+| Etkin seçenek sayısı (2^entropi) | > ızgaranın yarısı | Betimsel |
 
-İkisi birden gürültü derse F2'de tek yıllık argmax seçimi yerine çok yıllı ya da topluluk seçimi aday olur.
+`secim_yararsiz` ise F2'de tek yıllık argmax yerine son nokta, kontrol noktası ortalaması ya da çok yıllı/topluluk seçimi aday
+olur. Eşikler keyfidir ve öyle beyan edilir. **Rejim notu:** 2020'nin ilk yarısı Mart çöküşünü içerir; yarılar arası düşük uyum
+gürültü kadar rejim farkı da olabilir. Seçilen iterasyonun erken noktalarda toplanması (F0: S-agr'da ilk nokta 72'de 32 kez)
+gürültü değil erken durdurma işareti olarak okunur (betimsel).
 
 **Tablo 4: gözlem sinyali sondası** (F1b-3; `f1_probe.py`)
 
@@ -85,6 +103,13 @@ HGB ikincildir; ridge ile çelişirse yalnız not edilir.
 sınıfları maliyetsiz Sharpe'ın (son − ilk) farkına da uygulanır. 20 bps Sharpe değişip maliyetsiz Sharpe düz kalıyorsa
 `yalniz_devir`: öğrenilen şey yalnız devir düzeyidir. Maliyetsiz Sharpe de değişiyorsa `brut_getiri_degisiyor`. İkisi de düzse
 `degisim_yok`. Eğri ayrıca devir, nakit ve etkin hisse sayısını kontrol noktası başına verir.
+
+**Tablo 6 (v0.2, betimsel; karar tablosuna girmez): 1/N ve sabit yoğunlaşma ayrışımı** (`f1_dynamics.references`). Her
+pencerede: 1/N (M8'in `rule_series('ew')`'si, 20 bps), ilk ve son politikanın günlük ağırlıklarının zaman ortalamasıyla
+kurulan **sabit portföy** (her gün aynı hedefe dengelenir; ortamın muhasebesi, `f1_lib.static_series`, 1/N hedefte
+`rule_series('ew')` ile bit-eş). Okuma: son politika − sabit_son = **dinamik pay** (günlük sinyal ya da zamanlama);
+sabit_son − sabit_ilk = **sabit yoğunlaşma payı** (örneklem içinde iyi gitmiş hisselere sabit ağırlık). Eğitim penceresindeki
+artış çoğunlukla sabit yoğunlaşmadansa "uyum" dinamik sinyal değildir.
 
 ## 4. Sonda tasarımı (F1b-3)
 
@@ -103,6 +128,20 @@ taşmasın diye bir gün geri çekilir (betikte assert). İki hedef var: kesitse
 - F0 sonuçları (eğitimsiz politika referansı) bu tablo yazılırken henüz okunmamıştı. **Bu sürümden (v0.1) sonra**
   F0'ın kısmi sonuçları okuyucu betiğin (`scripts/marl/read_f0.py`) denemesinde görüldü (2026-12-17 11:2x, 24/36 iş);
   F0'ın tam okuması plan §9.2'de. Bundan sonraki her tasarım değişikliği §7'de "F0 görüldükten sonra" diye işaretlenir.
+- **v0.2 değişiklikleri (hepsi F0 görüldükten sonra, F1 koşusundan önce; danışma §7):**
+  1. Tablo 1 F0'ın 2021 okumasına ikincil sayıldı; eşik ve kural değişmedi.
+  2. Satır A'nın F2 etkisi pencere kuralına uyduruldu; diğer katlar yalnız sınırlılık beyanında.
+  3. S-agr, eğitim verisine güçlü uyan 30 boyutlu ortak eylemli kol olduğu F0'da görüldüğü için Tablo 2 kontrolü olarak
+     eklendi; Tablo 1 ve 3'e girmez.
+  4. Tablo 3'e çapraz yarı seçim kazancı, ≥ 3/4 tohum kuralı ve rejim notu eklendi; birincil ızgara 10 nokta; mevcut
+     eşikler değişmedi, betimsel sayıldı.
+  5. Sağlık 2'nin eşiği (0,15) koşudan önce sabitlendi.
+  6. Sabit yoğunlaşma ayrışımı ve 1/N referansı eklendi (F0'da etkin hisse düşüşü görüldü); betimsel.
+  7. Tablo 2: açıklanan varyans yalnız raporlanır; ortak eylemde bayrak yalnız KL/boyut; "öğreniyor" yerine "eğitim
+     verisine uyuyor"; F2 etkileri aday hipotez.
+- **v0.2 kodunun duman koşusu** (2 iterasyon, CPU, bilimsel değil; Tablo 6 metni bundan sonra yazıldı): eğitimsiz politika
+  eğitim penceresinde kendi sabit portföyünün ~0,4–0,5 Sharpe altında (M-none s201: politika −0,04, sabit 0,45, 1/N 0,43;
+  S-agr s201: 0,02, 0,39, 0,43). Günlük ağırlık dalgalanmasının devri pahalı.
 
 ## 6. Sonuçlar
 
@@ -110,4 +149,26 @@ taşmasın diye bir gün geri çekilir (betikte assert). İki hedef var: kesitse
 
 ## 7. Danışma
 
-(hakem-rl ve Fable.)
+**2026-12-17, F1 koşusundan önce, ortak paket** (F0 okuması + bu tasarımın v0.1'i). hakem-rl (sonnet): **Küçük revizyon**
+(3 BÜYÜK, 5 KÜÇÜK, 2 öneri). Fable: **"F1 şu değişikliklerle koşulabilir"** (1–5 zorunlu, 6–7 önerilen). İkisi de pencere
+sızıntısı görmedi betiklerde; Fable okuma katmanında üç nokta buldu.
+
+| # | Kaynak | Bulgu | Karar |
+|---|---|---|---|
+| 1 | hakem-rl BÜYÜK, Fable | Eğitim penceresindeki Sharpe artışı "öğrenme" kanıtı değil: amaç ödül, artış maruziyet/yoğunlaşmadan mekanik gelebilir (2021 M-none: etkin hisse 23,8 → 14,6) | Kabul: dil "eğitim verisine uyuyor"; Tablo 6 (1/N + sabit yoğunlaşma ayrışımı) eklendi; F0'a 1/N referansı okuyucuda |
+| 2 | hakem-rl BÜYÜK | "Her katta artıyor" M-none 2024–26 C etiketleriyle çelişir; S-agr +3,85 ezber | Kabul: plan §9.2.1 okuması kol ve kat bazında daraltıldı |
+| 3 | hakem-rl BÜYÜK, Fable | F1 Tablo 1, F0'ın 2021 okumasının alt kümesi; 4 tohumda kural gevşek | Kabul (Fable'ın yolu): Tablo 1 ikincil, birincil F0 M-none + null 24 tohum. 12 tohuma çıkarma reddedildi (Tablo 1 ikincil olunca dinamik için 4 yeter) |
+| 4 | hakem-rl KÜÇÜK | Açıklanan varyans eşiği finansal ödülde ayırt etmez | Kabul: yalnız raporlanır |
+| 5 | hakem-rl KÜÇÜK | Ortak eylemde kırpma yapısal yüksek | Kabul: ortak eylemde bayrak yalnız KL/boyut. Boyut başına log-oran kaydı eklenmedi; yerine S-agr kontrolü (Fable) |
+| 6 | hakem-rl KÜÇÜK, Fable | Seçim ölçütleri 41 noktada mekanik; asıl karar ölçülmüyor | Kabul: çapraz yarı kazancı birincil, 10 nokta, ≥ 3/4 tohum, rejim notu |
+| 7 | hakem-rl KÜÇÜK | Tablo 2 → F2 eşlemesi nedensel | Kabul: "aday hipotez" |
+| 8 | hakem-rl KÜÇÜK | 2020 tek yıl, tek rejim | Kabul: sınırlılık; adım ödülü eğriyle yan yana |
+| 9 | hakem-rl öneri | Gradyan adımı ve veri üzerinden geçiş kaydı | Kabul: bütçe kaydı |
+| 10 | hakem-rl öneri | Eşlik tutmazsa "ilk = M8 başlangıcı" düşer | Kabul: sağlık 2'de yazılı |
+| 11 | Fable | Satır A'nın F2 etkisi test yıllarını F2 kararına bağlıyor | Kabul: düzeltildi |
+| 12 | Fable | S-agr'ı 2 tohumla Tablo 2 kontrolü olarak ekle | Kabul |
+| 13 | Fable | Sağlık 2'ye önceden eşik | Kabul: 0,15 |
+| 14 | hakem-rl (Fable karşı) | Bütçe kolu (0,5× / 2× kare) | Ret: kat yılıyla düşüş yalnız 2022+ katlarında görüldü, pencere kuralı; F3 adayı (Fable) |
+| 15 | Fable | Okuma katmanında sızıntı: 2022–2026 katlarına dayanan okuma ve eğitimsiz kol farkları F2 gerekçesine ve M9 kol seçimine giremez | Kabul: plan §9.2.1'de ayrıldı (sınırlılık beyanı ↔ M9 tasarım girdisi) |
+
+hakem-rl BÜYÜK bulgular düzeltmeden sonra aynı hakemle ikinci okumaya gider (review-panel.md).
