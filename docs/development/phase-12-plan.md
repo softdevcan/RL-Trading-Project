@@ -368,6 +368,38 @@ takvim yeniden sıralandı.
 - **Kapsam defteri:** tarayıcı aracı bu makinede yok. Dört durum matrisi, akışlar ve A3 yeniden ölçüm yapılmadı; çağrı düzeyi
   sınıflama tarayıcıyla doğrulanmadı.
 
+#### 9.2.4 F1 ve F1b sonucu (2021 katı; tam metin [F1 tasarımı](phase-12-f1-design.md) §6)
+
+- **Koşu:** 10 iş (M-none ve S-esm 4'er tohum, S-agr kontrolü 2), 3 paralel, 32 dk, hata yok. Okuma kuralları sonuçlardan
+  önce commit edildi. Arşiv [measurements/phase12-f1/](measurements/phase12-f1/); okuyucu arşivden aynı okumayı üretir.
+  Test yılı okunmadı.
+- **Sağlık:** M8'in 2021 koşuları birebir yeniden üretildi (10/10 koşu, 10/10 kontrol noktası + son politika). Eğriler M8'in
+  kendi koşularını anlatır. Sağlık 2 eşiğin altında: F0 okuması başlatma çekilişine duyarsız.
+- **Önceden yazılan tablolarla okuma:**
+  - **M-none: B** (eğitim +0,73 ± 0,05; 2020 +0,298 ± 0,069, eşiğin 0,002 altı). F0'ın birincil 2021 okumasıyla tutarlı.
+  - **S-esm: C.** Kararlı bölgede optimizasyon bayrağı yok. Sondada bu gözlemle anlamlı kesitsel sinyal saptanamadı
+    (ridge IC t 1,65 / 1,60); beşli fark maliyeti karşılamıyor; zamanlama sinyali yok → "eğitim süreci iyileştirmesinin üst
+    sınırı düşük".
+  - **Seçim iki kolda da yararsız:** çapraz yarı seçim son noktayı geçmiyor.
+- **Betimsel:**
+  - M-none'un 2020'ye taşınan kazancının tamamı ortalama ağırlık eğiliminden geliyor (sabit yoğunlaşma payı, ileriye
+    bakmayan sürüm +0,39).
+  - Ağırlıkların günlük değişimi 2020'de değer kaybettiriyor: maliyetle −0,44, maliyetsiz −0,21. Yılda ~%6 maliyet
+    doğuruyor.
+  - Üç kolda da yön aynı.
+- **Koşudan sonra görülen, önceden yazılmış tabloda olmayan gözlem:**
+  - Ortak eylemli kollarda (S-esm, S-agr) ilk PPO güncellemesi güven bölgesinin çok dışına çıkıyor: S-esm'de KL 293–359,
+    kırpma 1,00.
+  - S-esm, M-none ile aynı başlangıç ve aynı ilk partiden yola çıkıp kalıcı yüksek devir durumuna geçiyor (devir 0,30 → 0,79).
+  - S-agr aynı sıçramaya rağmen eğitim verisine uyuyor. Bu yüzden gözlem S-esm'in uymamasını tek başına açıklamaz.
+  - M8'in 2021 koşuları için de geçerli. Sınırlılık beyanına aday not; M8'e dokunulmaz.
+- **F2'ye girdi (aday hipotez, sonuç değil):**
+  - 1. kademe: son nokta ya da kontrol noktası ortalaması, tohum topluluğu, erken durdurma ve düzenlileştirme. Daha uzun
+    eğitim yok.
+  - Devir denetimi: kısmi uyarlama, işlem yapmama bandı, seyrek dengeleme.
+  - SARL karşılaştırma kolu tutulursa güven bölgesi denetimi.
+  - Aday listesi ve eleme protokolü danışmayla ayrı yazılır.
+
 ## Versiyon geçmişi
 
 - v0.2 (2026-12-16): G-P bulguları işlendi (§8).

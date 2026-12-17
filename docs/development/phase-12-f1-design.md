@@ -1,6 +1,6 @@
 # Faz 12 F1/F1b — Eğitim dinamiği teşhisi: tasarım ve önceden yazılan karar tablosu
 
-**Durum:** v0.2-r1 (2026-12-17) · F1 koşusundan ÖNCE yazıldı (r1 okuma notları §3.1 koşu sürerken, sonuçlar okunmadan) · v0.1 → v0.2 değişiklikleri F0 sonuçları görüldükten sonra,
+**Durum:** v0.3 (2026-12-17) · §0–§5 F1 koşusundan ÖNCE yazıldı (r1 okuma notları §3.1 koşu sürerken, sonuçlar okunmadan) · **§6 sonuçlar** koşudan sonra · v0.1 → v0.2 değişiklikleri F0 sonuçları görüldükten sonra,
 hakem-rl ve Fable danışmasıyla yapıldı; her biri §5'te beyanlı · üst belge [phase-12-plan.md](phase-12-plan.md) §4 F1, F1b ·
 danışma §7'de
 
@@ -164,7 +164,144 @@ taşmasın diye bir gün geri çekilir (betikte assert). İki hedef var: kesitse
 
 ## 6. Sonuçlar
 
-(F1 koşusundan sonra doldurulur.)
+Koşu 2026-12-17, `run_f1.py --workers 3`: 10 iş, 1928 sn, hata yok. Koşan kod `20b6800`; birleştirme dört betiğin SHA'sını
+kaydetti (`f1_summary.json` → `provenance`). §3.1 okuma kuralları sonuçlar okunmadan `28667dd`'de commit edildi. Arşiv
+[measurements/phase12-f1/](measurements/phase12-f1/): `f1_summary.json`, `f1_reading.json` (okuyucu arşivden aynı okumayı
+üretir; `--in-dir` arşiv dizini, panel gerekir), `probe.json`, koşu başına `summary.json`, `train.json`, `diag.jsonl`.
+Sayılar tohum ortalaması ± tohum SE'si (standart hata); parantezde pozitif tohum sayısı.
+
+### 6.1 Sağlık
+
+- **`m8_parity`:** 10 koşunun hepsinde M8'in 10 kontrol noktası ve son politika birebir yeniden üretildi. Eğriler M8'in kendi
+  2021 koşularını anlatır.
+- **Sağlık 2** (`health2_init_draw`): F0'ın CPU çekilişi − F1 iterasyon 0, eşli, 10 politika. Eğitim penceresi +0,136 ± 0,046
+  (9/10), doğrulama −0,001 ± 0,042. İkisi de 0,15 eşiğinin altında → kural: F0 okuması başlatma çekilişine duyarsız.
+  Betimsel: eğitim penceresindeki fark eşiğe yakın ve yönü F0'ın eğitim penceresi kazancını küçük gösterir; doğrulama
+  etkilenmiyor.
+- **Bütçe:** 100 iterasyon × 10 epoch = 1000 gradyan adımı; eğitim günü başına 377 kare.
+
+### 6.2 Önceden yazılan tablolar
+
+**Tablo 1 (ikincil;** 20 bps Sharpe, son − ilk; `f1_summary.json` → `arms.<kol>`)
+
+| Kol | n | Eğitim penceresi | Doğrulama 2020 | Maliyetsiz: eğitim / 2020 | Etiket |
+|---|---|---|---|---|---|
+| M-none | 4 | +0,73 ± 0,05 (4/4) | +0,298 ± 0,069 (4/4) | +0,68 / +0,27 | B |
+| S-esm | 4 | −0,30 ± 0,16 (0/4) | −0,05 ± 0,11 (1/4) | −0,03 / +0,14 | C |
+| S-agr (kontrol) | 2 | +5,10 ± 0,10 | −0,51 ± 0,03 | +5,35 / −0,26 | Tablo 1'e girmez |
+
+M-none'un doğrulama ortalaması eşiğin 0,002 altında; kural B verir ve öyle kalır. İki kol da F0'ın birincil 2021
+okumasıyla tutarlı: M-none + null 24 tohumda B (+0,25 ± 0,07), S-esm 12 tohumda C.
+
+**Tablo 2** (iterasyon 51–100 medyanı; `opt_flags`): **hiçbir kolda bayrak yanmadı.** KL/boyut: M-none 0,0024–0,016
+(kırpma 0,02–0,18), S-esm 0,0012–0,0021, S-agr 0,0020–0,0032. Ortak eylemli kollarda kırpma 0,43–0,54 ve 0,81–0,82; yalnız
+raporlanır (§3). Toplanan eylemlerde doygunluk medyanı en çok 0,031 (S-esm). Açıklanan varyans ≥ 0,99 (yalnız rapor). Gradyan sıçraması
+M-none'da tohum başına 0–12, SARL kollarında 0.
+
+**Tablo 3** (`selection_reading`, M8'in 10 noktalık ızgarası, çapraz yarı): iki kol da `secim_yararsiz`. M-none'da seçim
+kazancı 0/4 tohumda pozitif (seçilen − son ortalaması −0,045), S-esm'de 1/4 (−0,10).
+
+**Tablo 4** (`probe.json`; §5: sonda bir kez, eşikten önce koşuldu):
+
+| Ölçüt | İç sınama 2019 | Doğrulama 2020 |
+|---|---|---|
+| Ridge kesitsel IC (t) | 0,023 (1,65) | 0,025 (1,60) |
+| Beşli fark Sharpe: brüt / 20 bps sonrası (günlük devir) | 0,48 / −2,07 (2,0) | −0,67 / −1,98 (1,8) |
+| Zamanlama, örneklem dışı R² | −0,0035 | −0,039 |
+| HGB kesitsel IC (t), ikincil | 0,012 (0,86) | −0,020 (−1,40) |
+
+HGB uydurma bölümünde aşırı uyuyor (IC 0,12, t 20). Ridge ile çelişmiyor. Okuma, önceden yazılan satırlarla:
+- t < 2: bu gözlemle anlamlı kesitsel sinyal saptanamadı;
+- beşli fark maliyeti karşılamıyor;
+- zamanlama sinyali yok.
+
+**Tablo 5** (`turnover_reading`):
+- M-none: eğitim penceresinde `brut_getiri_degisiyor` (maliyetsiz +0,68); 2020'de `degisim_yok` (maliyetsiz +0,27, eşik altı).
+  Devir değişmiyor: eğitim 0,30 → 0,30, 2020 0,31 → 0,32.
+- S-esm: iki pencerede de `degisim_yok`. Devir ise 0,30 → 0,73, etkin hisse 21,5 → 6,5.
+
+### 6.3 Betimsel ekler (karar tablosuna girmez)
+
+**Tablo 6, M-none** (`f1_reading.json` → `arms.M-none.table6`). Dinamik pay = politika − sabit portföy. Sabit yoğunlaşma
+payı = sabit_son − sabit_ilk. 2020 satırlarında eğik çizginin solu ileriye bakan sürüm (pencerenin kendi ağırlık ortalaması),
+sağı ileriye bakmayan sürüm (eğitim penceresi ağırlığı, `val_trainw`).
+
+| Pencere | 1/N | Politika ilk → son | Sabit ilk → son | Dinamik pay ilk → son | Sabit yoğunlaşma payı |
+|---|---|---|---|---|---|
+| Eğitim, 20 bps | 0,43 | 0,04 → 0,76 | 0,47 → 0,89 | −0,44 → −0,12 | +0,41 |
+| Eğitim, maliyetsiz | 0,44 | 0,39 → 1,07 | 0,49 → 0,90 | −0,10 → +0,17 | +0,41 |
+| 2020, 20 bps | 0,93 | 0,67 → 0,97 | 1,15 → 1,48 / 1,02 → 1,41 | −0,48 → −0,52 / −0,35 → −0,44 | +0,33 / +0,39 |
+| 2020, maliyetsiz | 0,95 | 0,94 → 1,21 | 1,17 → 1,50 / 1,04 → 1,42 | −0,23 → −0,29 / −0,09 → −0,21 | +0,33 / +0,39 |
+
+- Eğitim penceresindeki +0,73'ün +0,41'i sabit yoğunlaşmadan gelir (üst sınır), +0,31'i dinamik payın küçülmesinden.
+- 2020'deki +0,30'un tamamı sabit yoğunlaşmadan gelir; ileriye bakmayan sürümde bu pay +0,39.
+- 2020'de dinamik pay iyileşmiyor. İleriye bakmayan sürümde maliyetsiz bile kötüleşiyor (−0,09 → −0,21). Eğitim
+  penceresinde ağırlıkların günlük değişimiyle elde edilen kazanç 2020'ye taşınmıyor.
+- Eğitilmiş politikanın eğitim penceresi ağırlık ortalamasıyla kurulan sabit portföy 2020'de 1,41 Sharpe veriyor. Kıyas:
+  1/N 0,93, eğitimsiz politikanın aynı sürümü 1,02. Bu tek yıl, 4 tohum ve tek piyasa yoludur. Sabit portföy önceden
+  belirlenmiş bir kol değil, ayrışım ölçüsüdür.
+- S-esm ve S-agr'da 2020'nin yönü aynı (ileriye bakmayan sürüm):
+  - sabit yoğunlaşma payı: S-esm +0,28, S-agr +0,27;
+  - dinamik pay, 20 bps: S-esm −0,68, S-agr −0,93;
+  - dinamik pay, maliyetsiz: S-esm −0,23, S-agr −0,32.
+  S-agr eğitim penceresindeki uyumunu dinamik payla kuruyor: +4,37, ileriye bakan sürüm.
+
+**Ödül ayrışımı** (koşu `summary.json` → `init/final.<pencere>.reward_parts`; günlük, tohum ortalaması):
+- M-none:
+  - Eğitim penceresinde ödül artışının tamamı brüt fazla getiriden: 2,5e-4 → 7,8e-4.
+  - Maliyet payı sabit: −2,2e-4, yıllık ~%5,6.
+  - α terimi ihmal edilebilir: < 1e-5.
+  - 2020'de brüt 8,1e-4 → 1,17e-3; maliyet −2,4e-4 → −2,4e-4.
+- S-esm:
+  - Maliyet payı 2,5 katına çıkıyor: −2,2e-4 → −5,5e-4.
+  - 2020'deki brüt fazla getirisi M-none'unkinden yüksek (1,25e-3), ama maliyet bunu yiyor.
+
+**Eğriler, M-none:**
+- Eğitim Sharpe'ı ilk ~10 iterasyonda düz kalıyor (0,04 → −0,02), sonra 100'e kadar yükseliyor (0,76; 80 → 100 arası
+  +0,05).
+- 2020 eğrisi önce düşüyor (0,67 → 0,53, iterasyon 10); ~60'tan sonra 0,91–0,96'da yatay.
+- Etkin hisse 21,5 → 11,8.
+- Tanh öncesi politika std'si 0,12 → 0,02–0,04: keşif koşu sonunda neredeyse kapanıyor.
+
+### 6.4 Koşudan sonra görülen, önceden yazılmış tabloda olmayan gözlem (betimsel; karar değil)
+
+Tablo 2 kararlı bölgeye (iterasyon 51–100) bakar. İlk güncellemeler `diag.jsonl`'da:
+- **Ortak başlangıç.** Aynı tohumda M-none ve S-esm aynı başlangıç politikası ve aynı ilk partiyle başlıyor: iterasyon 0
+  değerlendirmesi ve avantaj std'si birebir aynı. İki kol arasındaki tek fark, olasılık oranının ajan başına mı yoksa
+  30 boyutlu ortak eylemde mi kurulduğu.
+- **İterasyon 0, son epoch:**
+
+  | Kol | KL | Kırpma | ESS |
+  |---|---|---|---|
+  | M-none | 0,02–0,06 | 0,20–0,33 | 0,81–0,95 |
+  | S-esm (ortak KL) | 293–359 | 1,00 | ~0,0002 |
+  | S-agr | 6,9–29 | 0,99 | 0,0003–0,001 |
+
+  ESS, etkin örneklem oranıdır. Ortak eylemli kollarda ilk güncelleme güven bölgesinin çok dışına çıkıyor. S-esm'in iki
+  tohumunda bu iterasyon 1'de de sürüyor (KL 85 ve 96); iterasyon 3'te dört tohumda 0,2–0,5.
+- **S-esm'in sonrası.** İterasyon 2 kontrol noktasında devir 0,30 → 0,79, etkin hisse 21,5 → 7,1. Koşu boyunca bu düzeyde
+  kalıyor. M-none aynı noktada: 0,38 ve 19,3.
+- **S-agr kontrolü.** S-agr aynı sıçramayı gösteriyor, ama eğitim verisine yine güçlü uyuyor. §3'teki kontrol mantığıyla bu
+  gözlem S-esm'in uymamasını tek başına açıklamaz. Yalnız S-esm'in kalıcı yüksek devir durumuna geçişiyle zamanda çakışıyor.
+  Neden-sonuç kurulmaz.
+- **M8'e etkisi.** F1, M8 koşularını birebir ürettiği için gözlem M8'in 2021 S-esm koşuları için de geçerli. M8'e
+  dokunulmaz. Sınırlılık beyanına aday not: M8'deki M-none ↔ S-esm farkı, ortak oranlı ilk PPO güncellemesinin davranışıyla
+  çakışıyor. Güven bölgesi denetimi olan bir SARL'ın bu farkı kapatıp kapatmadığı açık soru.
+
+### 6.5 Okuma ve F2'ye girdi (aday hipotezler)
+
+- **M-none: B** (ikincil; birincil F0 okumasıyla tutarlı) ve Tablo 3 `secim_yararsiz`. Önceden yazılan F2 etkisi 1.
+  kademedir: erken durdurma, düzenlileştirme, çok yıllı/bootstrap seçim, kontrol noktası ortalaması, topluluk. Daha uzun
+  eğitim yok. Seçim için tek yıllık argmax yerine son nokta, kontrol noktası ortalaması ya da topluluk.
+- **S-esm: C.** Tablo 2 kararlı bölgede sağlıklı. Tablo 4'te bu gözlemle anlamlı sinyal saptanamadı. Önceden yazılan okuma:
+  eğitim süreci iyileştirmesinin üst sınırı düşük.
+- **Tablo 6 + Tablo 4 + ödül ayrışımı** (betimsel): 2020'ye taşınan, ortalama ağırlık eğilimi. Günlük değişim taşınmıyor ve
+  yılda ~%6 maliyet doğuruyor. Aday hipotezler:
+  - devir denetimi: kısmi uyarlama, işlem yapmama bandı, daha seyrek dengeleme;
+  - günlük oynaklığı ortalayan tohum topluluğu ve kontrol noktası ortalaması.
+- **§6.4** (betimsel): M9'da SARL karşılaştırma kolu tutulursa, güven bölgesi denetimi (KL ile erken durdurma) adil
+  karşılaştırma koşulu adayıdır. MARL kolu için ayrı bir gösterge yok.
+- Bunların hiçbiri sonuç değildir. F2 aday listesi ve eleme protokolü danışmayla ayrı yazılır.
 
 ## 7. Danışma
 
@@ -203,4 +340,4 @@ hakem-rl BÜYÜK bulgular düzeltmeden sonra aynı hakemle ikinci okumaya gider 
 | 19 | "Aynı yapılandırma" gerekçesini sınayan satır yok | Kabul: `same_config_2021.groups` + `group_difference` (betimsel; yapılandırma tasarım gereği aynı) |
 | 20 | Devir hipotezinin kaynağı ve 1/N cümlesi (M8 test yılları) M9'a girmemeli | Kabul: plan §9.2.2'de "yalnız 2021" ve "yalnız beyan" işaretleri |
 | 21 | 4 tohumda ≥ 3/4; sağlık 2 tutmazsa ek not | Kabul: §3.1-4, §3.1-5 |
-| 22 | `f1_dynamics.py` belge dizesinde karakter bozulması | Koşudan ve arşivden sonra düzeltilir (SHA kaydı) |
+| 22 | `f1_dynamics.py` belge dizesinde karakter bozulması | Koşudan ve arşivden sonra düzeltildi (yalnız belge dizesi, iki karakter). Arşivdeki SHA koşan sürümündür; dosyanın bugünkü SHA'sı farklıdır |

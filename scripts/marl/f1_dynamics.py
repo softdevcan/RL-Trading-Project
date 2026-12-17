@@ -1,8 +1,8 @@
 """Faz 12 F1 (egitim dinamigi): bir (kol, tohum) icin M8 yapilandirmasiyla egitim + tani kaydi + yogun egri. YALNIZ venv-marl.
 
-Soru (plan phase-12-plan.md Â§4 F1): politika egitim penceresinde ogreniyor mu, ogrendigini dogrulama yilina tasiyor mu, ve
+Soru (plan phase-12-plan.md §4 F1): politika egitim penceresinde ogreniyor mu, ogrendigini dogrulama yilina tasiyor mu, ve
 ogrenmiyorsa neden (optimizasyon mu, elestirmen mi, eylem doygunlugu mu, sinyal mi)? Karar tablosu KOSUDAN ONCE yazildi:
-`docs/development/phase-12-f1-design.md` Â§3.
+`docs/development/phase-12-f1-design.md` §3.
 
 Egitim M8'in `train_m3.py` kat kosusuyla AYNI (panel_m8, 600k kare, 6000/parti, 10 epoch, lr 5e-4, 20 bps, toplu ortam,
 `build_experiment`); yalniz kontrol noktasi 40 (M8'in 10 noktasi bu izgaranin alt kumesi) ve pasif bir tani geri cagirmasi
