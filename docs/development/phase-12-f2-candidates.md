@@ -367,7 +367,7 @@ Test `tests/test_f3_lib.py`, 9 kontrol.
 | Denetim | Sonuç | Kaynak |
 |---|---|---|
 | Bekçinin olumsuz testi | Şunlar reddedilir: 'test' adı, kat sınırı ötesi satır (iç katta 2020, 2021 katında test satırı), bilinmeyen kat, başka katın politikası, yanlış maliyet. Kesilmiş panelde defter sınır ötesine adım atamaz | `test_f3_lib` 2 |
-| Değerlendirici eşliği | Kimlik sarmalayıcılarıyla AD1, 2021 katında F0 arşiviyle 24/24 bit-eş: 20 bps ve maliyetsiz Sharpe, gün sayısı, iki pencere. Eğitimsiz ağırlıklar F0'ın "init" değerleriyle 24/24 bit-eş. Temiz ağaçtan yeniden koşuldu (commit 88a36fe) | `measurements/phase12-f3/parity.json` |
+| Değerlendirici eşliği | Kimlik sarmalayıcılarıyla AD1, 2021 katında F0 arşiviyle 24/24 bit-eş: 20 bps ve maliyetsiz Sharpe, gün sayısı, iki pencere. Eğitimsiz ağırlıklar F0'ın "init" değerleriyle 24/24 bit-eş. Temiz ağaçtan yeniden koşuldu (commit a9cb0ff; kod SHA kümesi genişletildikten sonra) | `measurements/phase12-f3/parity.json` |
 | İç kat eşliği | Eğitim sarmalayıcısı tohum 101'de M8 boyut ölçümünün 10 kontrol noktasını bit-eş üretti (`params_sha` 10/10, son politika, panel). Değerlendirici iç kat penceresinde boyut ölçümünün kayıtlı 2019 Sharpe'larını 20/20 bit-eş üretti (iki dizin × 10 nokta) | `train_manifest.json`, `parity.json` |
 | AD6 | Eğitim komutu M8 komutuyla birebir aynı, yalnız `--cost-bps` farklı. Değerlendirme maliyeti eğitimden bağımsız: defter 20 bps'de kurulur, 40 bps D4 yeniden fiyatlamasıyla | `test_f3_lib` 1a |
 | Bootstrap ve Holm | Ekilmiş etki yakalanır, Holm el hesabı tutar. **Boş durumda yöntem temkinli, Holm eşiğinde gücü düşük** (aşağıda) | `test_f3_lib` 4, `boot_null_sim.json` |
@@ -502,8 +502,9 @@ Güç: adaya yıllık Sharpe cinsinden sabit etki eklenir, oranlar 0,10 / 0,0167
     - birleşim işleri ilk okumanın birleşim kararına eşittir;
     - ana ve birleşim commit'leri arasında `marl/` ve `scripts/marl/` altında değişiklik yoktur. Defter ve politika kodu
       SHA denetiminin dışında kaldığı için bu koşul gerekir.
-12. **Eşlik yeniden** (Fable zorunlu 4): temiz ağaçtan, commit 88a36fe; 24/24, 24/24 ve 20/20 bit-eş
-    (`measurements/phase12-f3/parity.json`).
+12. **Eşlik yeniden** (Fable zorunlu 4): temiz ağaçtan; 24/24, 24/24 ve 20/20 bit-eş
+    (`measurements/phase12-f3/parity.json`). İlk yenileme commit 88a36fe'den; kod SHA kümesi genişletilince (netleştirme
+    11) commit a9cb0ff'den bir kez daha, aynı sonuçla. Değerlendirme bu kod kümesiyle koşulur.
 
 ## 4. F4'e notlar (bilgi)
 
