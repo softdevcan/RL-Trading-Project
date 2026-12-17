@@ -593,7 +593,18 @@ Betimsel tutarlılık (kapı değil):
 - üç grubun üçü de iki pencerede pozitif: 2019'da +0,116, +0,158, +0,156; 2020'de +0,119, +0,086, +0,119;
 - boş kolun bağımsız üç grubu (s213–224, 2020) aynı yönde: +0,057, +0,122, +0,121;
 - mekanizma yapısal: dört tohumun hedeflerini ortalamak, günlük değişimlerin bir kısmını birbirine götürür. Devir 2019'da
-  0,278'den 0,181'e, 2020'de 0,320'den 0,216'ya iniyor.
+  0,278'den 0,181'e, 2020'de 0,320'den 0,216'ya iniyor;
+- sonradan denetim (ön kayıtlı değil; Fable okuması önerisi, §7 #50): üç grubun 2019 farkları üzerinde tek örneklem
+  t-testi (serbestlik 2) tek yönlü p 0,0046 verir, Holm × 6 ile 0,028; 2020'de p 0,0051. Grup yayılımı sayılsa da AD4
+  eşiği geçerdi. Bu test gün belirsizliğini taşımaz ve üç gözlemle normallik varsayımına dayanır; kapı değildir.
+
+**AD4 ile AD5 arasındaki yöntem farkı** (Fable okuması, §7 #46).
+- AD5'in nokta tahmini AD4'ünkinden büyük: 2019'da +0,229 (12/12 birim pozitif), 2020'de +0,193. AD4'te +0,143 ve
+  +0,108.
+- AD5'in kapısı iki düzeyli bootstrap'la, AD4'ünki yalnız gün bloklarıyla hesaplandı. AD5'in yalnız gün p'si 2019'da
+  0,0104. AD4'ün yöntemiyle Holm'da 0,0104 × 5 = 0,052 olurdu ve AD5 de geçerdi (arşivdeki p'lerden hesap, betimsel).
+- "AD4 geçti, AD5 geçmedi" ayrımı kanıt gücünü değil, örnekleme yöntemini yansıtıyor olabilir. **Bu tur AD4'ün AD5'ten
+  iyi olduğunu göstermez.**
 
 **AD5** (dağılım dışı aday): Holm p 0,103, eşik 0,10; geçmedi, okuma "bu yolla sınanamadı".
 - §3'teki güç beyanı, AD5'in maliyet kaynaklı farkının mekanik olarak geçmesini **beklenti** diye yazmıştı.
@@ -608,10 +619,14 @@ Betimsel tutarlılık (kapı değil):
 
 1. **Sabit portföy neredeyse her hücrede üstte.**
    - AD1'in 20 bps Sharpe'ı 2019'da 0,382, 2020'de 0,874; kendi sabit portföyününki 0,601 ve 1,261.
+   - Maliyetsiz: AD1 0,707 ve 1,137; sabit portföy 0,621 ve 1,278 (`trials.jsonl`, `sabit-AD1` satırları).
+   - Pencereye göre okuma (Fable okuması, §7 #48):
+     - 2019'da günlük karar maliyetten önce sabit portföyün üstünde, maliyetten sonra altında. F1'in betimsel bulgusu
+       burada tutuyor: kazanç ortalama ağırlık eğiliminden geliyor, günlük değişim maliyet doğuruyor.
+     - 2020'de sabit portföy maliyetsiz de üstte: günlük karar maliyetten önce de geride.
    - Aday × pencere hücrelerinin 12'sinin 11'inde sabit portföy adayın üstünde. Tek istisna AD5'in 2019'u: 0,611'e
-     karşı 0,601.
-   - F1'in betimsel bulgusu 2019'da da görülüyor: 2020'ye taşınan kazanç ortalama ağırlık eğiliminden geliyor, günlük
-     değişim maliyet doğuruyor.
+     karşı 0,601. Bu 12 hücre bağımsız gözlem değildir (aynı tohumlar, aynı politikalardan türeyen adaylar, iki pencere);
+     sayım belirsizlik taşımaz.
    - Veri notu (§3): `m8-v1` yaması mutlak düzeyleri ve sabit portföyü etkileyebilir; aday − taban farkına etkisi
      ölçülmedi.
 
@@ -642,15 +657,18 @@ Betimsel tutarlılık (kapı değil):
    | AD3, 2019 | 0,696 | 0,697 | 0,707 |
    | AD3, 2020 | 1,154 | 1,153 | 1,137 |
 
-   AD4'ün maliyetsiz kazancının tamamına yakını salt ortalama etkisiyle açıklanıyor. 20 bps kazancını devir düşüşü
-   taşıyor.
+   Nokta tahmininde, AD4'ün maliyetsiz kazancının 2019'da yaklaşık üçte ikisi (0,041'in 0,027'si), 2020'de tamamı
+   (0,030'a karşı 0,032) salt ortalama etkisiyle açıklanıyor. Maliyetsiz farkın kendisi saptanmadı (p 0,148 ve 0,169);
+   bu ayrıştırma belirsizlik taşımaz (§7 #47). 20 bps kazancını devir düşüşü taşıyor.
 
 4. **AD5 eğitimsiz politikada.**
    - Sarmalayıcı eğitimsiz politikaya uygulandığında fark 2019'da +0,285 (12/12 birim pozitif), 2020'de +0,172 (11/12).
      Eğitimli politikada +0,229 ve +0,193.
    - Kazanç aynı büyüklükte: AD5'in faydası eğitimden değil, sarmalayıcıdan geliyor.
-   - Eğitimsiz politikanın 20 bps Sharpe'ı 2019'da 0,450, 2020'de 0,722; AD1'inki 0,382 ve 0,874. Bu, F0 bulgusuyla
-     tutarlı: eğitim, doğrulama yılında maliyet sonrası Sharpe'ı tutarlı biçimde artırmıyor.
+   - Eğitimsiz politikanın 20 bps Sharpe'ı 2019'da 0,450, 2020'de 0,722 (maliyetsiz 0,751 ve 0,952); AD1'inki 0,382 ve
+     0,874 (maliyetsiz 0,707 ve 1,137).
+   - Nokta tahmininde bu, F0 bulgusuyla tutarlı: eğitim, doğrulama yılında maliyet sonrası Sharpe'ı tutarlı biçimde
+     artırmıyor (§7 #51).
 
 5. **Blok uzunluğu duyarlılığı** (20 bps, 2019, düzeltmesiz p; blok 5 / 10 / 20 seans):
    - AD4: < 1e-4 / < 1e-4 / 0,0001;
@@ -689,6 +707,7 @@ Betimsel tutarlılık (kapı değil):
   - başarım okunmadı.
 - Dizi, F1'in ilk iterasyon kaydını yeniden üretiyor: ortalama 132,8; F1'de ilk 0, ortalama 133, son 293.
 - **Okuma:**
+  - sonda tek tohum ve tek iterasyondur (§7 #52);
   - sıçrama, tek bir tam parti gradyan adımının kendisinde; epoch düzeyinde durdurma onu önleyemez;
   - F1 §6.4'teki M8 sınırlılık notu açık kalır;
   - sonda, adım boyunu küçültmenin (AD9: `init_std`/lr) işe yarayacağını göstermez. Yalnız epoch düzeyindeki
@@ -702,6 +721,11 @@ Betimsel tutarlılık (kapı değil):
   - Katman: yürütme.
   - Taşınan şey adıyla: "günlük karar katkısı saptanmadı; kazanç maliyet/yürütme bileşeninden".
   - Bu bir öneridir, kanıt değil. Doğrulayıcı kanıt yalnız M9'un kendi ileri penceresidir.
+- **K-F12-1 ile ilişki** (Fable okuması, §7 #49):
+  - M9 = AD4'ün eğitim süreci M8'inkiyle aynıdır (aynı yapılandırma, son kontrol noktası). Fark yeniden eğitim
+    penceresi ve 4 tohumluk topluluktur.
+  - K-F12-1'in "daha iyi bir eğitim süreci" hedefi bu turda karşılanmadı.
+  - M9 yalnız K-F12-8 kapsam notuyla (yürütme katmanı) tanımlanabiliyor.
 - **Sabit portföy:** F4'te betimsel referans kolu olur (O3, §2.4).
 - **§4 notları geçerli:**
   - çıkarım birimi topluluk;
@@ -709,11 +733,37 @@ Betimsel tutarlılık (kapı değil):
   - M9 bu kontrolden yalnız yeniden eğitimle ayrılır (beyan);
   - F4 güç beyanı topluluk birimiyle yeniden hesaplanır.
 - **Eğitim katmanında öneri çıkmadı:** AD2, AD6a ve AD6b saptanmadı; AD7 sınanamadı.
+- **F4 ön kaydına geçecek beyanlar** (Fable okuması, §7 #55):
+  1. M9'un eğitim süreci M8 ile aynıdır; fark yeniden eğitim penceresi ve 4 tohumluk topluluktur. K-F12-1 hedefi bu
+     turda karşılanmadı; M9 K-F12-8 ile tanımlıdır.
+  2. "M9 ↔ M8'in aynı büyüklükte topluluğu" karşılaştırması AD4'ü sınamaz, yalnız yeniden eğitimi ölçer. AD4'ün ileri
+     sınaması F3'teki ölçüyle (topluluk − üyelerin ortalaması) ayrıca tanımlanır. Tanımlanmazsa "AD4 ileri pencerede
+     doğrulanmıyor" yazılır.
+  3. Grup bileşimi (hangi tohum hangi grupta) eğitimden önce sabitlenir.
+  4. Çıkarım birimi üç topluluktur; güç bu birimle yeniden hesaplanır. Yalnız gün yöntemi kullanılırsa koşullu boş durum
+     beyanı tekrarlanır.
+  5. AD4'ün F3 kapısı diğer adaylarınkinden zayıf kanıttır; AD5'e üstünlüğü gösterilmedi (§6.2).
+  6. O3 etiketi taşınır: "günlük karar katkısı saptanmadı". Sabit portföy referans koludur; M9 yine altında kalırsa
+     okuma koşudan önce yazılır.
+  7. Kazanç maliyet varsayımına bağlıdır: 20 bps'de saptandı, maliyetsiz saptanmadı.
+  8. N ≥ 169 alt sınırdır, DSR iyimser yöndedir. DSR `evaluation/sharpe.py::deflated_sharpe_ratio` ile hesaplanır
+     (Faz 9 A1: makale örneği 0,9004 ±1e-4, `test_eval_stats`). Fable'ın notundaki 0,4031 sapması eski sürüme aitti;
+     Faz 9 A9'dan beri `prediction/evaluator.py` bu işleve yönlenir.
+  9. 2019 ve 2020 görülmüş pencerelerdir; `m8-v1` yaması notu ve AD7'nin sınanamadığı taşınır.
+- **F4 tasarımına öneri** (Fable, §7 #54): AD5 sarmalayıcısı M8 ve M9 politikalarında ön kayıtlı betimsel kol olsun
+  (CPU, K-F12-8 ile uyumlu). Karar F4 tasarımında verilir.
 - **İkinci tur** varsayılan değildir (tur sınırı, §3). Açılırsa:
   - ayrı bir belge sürümü ve danışmayla açılır;
   - yalnız adı önceden yazılmış adaylarla sınırlıdır: AD8, AD9, ağırlık azaltma, gözlem gürültüsü, işlem yapmama bandı,
     seyrek dengeleme;
   - sonucu "görülmüş pencerede öneri" diye etiketlenir.
+- **Fable'ın yön önerisi** (§7 #53): ikinci tur açmadan F4.
+  - Güç yok: AD6'nın %90 güven aralıklarının yarı genişliği 0,25–0,33 Sharpe; yöntem en sıkı eşikte 0,25'lik etkiyi
+    ~%40 yakalıyor (§3.1).
+  - Yön işareti yok: AD2, AD6a ve AD6b'nin nokta tahminleri negatif.
+  - Listenin kalanı yürütme katmanı (AD8 dışında); K-F12-1 sorusuna yanıt vermez.
+  - Kullanıcı yine de eğitim katmanında bir deneme isterse tek aday AD8 olur; gerekçesi "AD5 sınırda kaldı" diye açık
+    beyan edilir.
 
   Karar kullanıcınındır.
 
@@ -808,3 +858,20 @@ kendisi koştu (9/9), ağaç temizdi. Kalan notlar koşudan önce işlendi:
 | 43 | Fable, kapanış | Örtüşmede M8b eşleşmesi farklı tohum kümeleri arasında; "tohum deneme kimliğinin parçası sayılmaz" yazılsın | Kabul (netleştirme 2) |
 | 44 | Fable, kapanış | Birleşim işleri ayrı commit'ten gelebilir, iki koşulla: okuyucu SHA'sı ilk okumayla aynı ve ilk okuma önceden arşivlenmiş; iki commit arasında `marl/` ve `scripts/marl/` değişmemiş | Kabul: okuyucu dört koşulu denetler (netleştirme 11); `test_f3_lib` 6 ihlalleri reddeder |
 | 45 | Fable, kapanış | "15 / O4'te 18" sayımı AD7'yi içerdiği için karışık | Kabul: sayımlar ayrı yazıldı (netleştirme 2) |
+
+**Sonuç okuması (Fable, 2026-12-17, F3'ten sonra).** Karar **"şu değişikliklerle kabul"**. Kapı, okuma tablosu, mekanizma
+etiketi, AD7 kuralı ve N cümlesi ön kayda sadık; sonuç değişmedi. Fable rakamları arşivle nokta denetimle karşılaştırdı;
+`read_f3.py`'yi yeniden koşmadı. Dört zorunlu madde yorum cümleleriyle ilgiliydi:
+
+| # | Kaynak | Bulgu | Karar |
+|---|---|---|---|
+| 46 | Fable ZORUNLU | AD5'in nokta tahmini AD4'ünkinden büyük; AD4'ün yöntemiyle (yalnız gün) AD5'in Holm p'si 0,052 olurdu. "AD4 geçti, AD5 geçmedi" ayrımı örnekleme yöntemini yansıtıyor olabilir | Kabul: §6.2'ye yöntem farkı ve "bu tur AD4'ün AD5'ten iyi olduğunu göstermez" |
+| 47 | Fable ZORUNLU | §6.3 madde 3 "tamamına yakını" aşırı: 2019'da üçte iki; maliyetsiz fark saptanmadı | Kabul: nokta tahmini kaydıyla üçte iki / tamamı |
+| 48 | Fable ZORUNLU | §6.3 madde 1'in nedensel cümlesi 2020'de tutmuyor (sabit portföy maliyetsiz de üstte); 12 hücre bağımsız değil | Kabul: maliyetsiz sayılar, pencereye göre okuma, bağımsızlık notu; plan §9.2.6 de |
+| 49 | Fable ZORUNLU | §6.5 K-F12-1 ile ilişkiyi söylemiyor: M9 = AD4'ün eğitim süreci M8'inkiyle aynı | Kabul: §6.5 ve plan §9.2.6 |
+| 50 | Fable öneri | Sonradan denetim: üç grup üzerinde t-testi (tohum yayılımıyla) | Kabul, "sonradan" etiketiyle (§6.2); değerler kendi hesabımla doğrulandı |
+| 51 | Fable öneri | §6.3 madde 4 nokta tahmini diye yazılsın, maliyetsiz sayılar eklensin | Kabul (`trials.jsonl` `U` satırlarıyla doğrulandı) |
+| 52 | Fable öneri | §6.4: sonda tek tohum ve tek iterasyon | Kabul |
+| 53 | Fable yön | İkinci tur açmadan F4; istenirse tek aday AD8 | Kullanıcı kararı (§6.5) |
+| 54 | Fable öneri (F4) | AD5 sarmalayıcısı M8 ve M9'da ön kayıtlı betimsel kol | F4 tasarımına not (§6.5) |
+| 55 | Fable (F4 beyanları) | F4 ön kaydına geçecek 9 beyan; 8'inci madde eski DSR sapmasını (0,4031) açık sayıyordu | Kabul: §6.5'e işlendi. 8'inci madde düzeltildi: sapma Faz 9 A1/A9'da kapandı (`evaluation/sharpe.py`, makale örneği 0,9004 ±1e-4; eski işlev oraya yönlenir) |

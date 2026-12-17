@@ -443,16 +443,25 @@ takvim yeniden sıralandı.
   - Mekanizma "maliyet/yürütme bileşeni": maliyetsiz fark +0,04 ve +0,03, p 0,15.
   - AD4 beyanı okumanın yanında yazıldı: bu adayın kapısı yalnız gün bloklarıyla örneklenir, diğerlerinden gevşektir.
 - **Betimsel:**
-  - sabit portföy, aday × pencere hücrelerinin 12'sinin 11'inde adayın üstünde;
+  - sabit portföy, aday × pencere hücrelerinin 12'sinin 11'inde adayın üstünde (hücreler bağımsız değil, sayım
+    belirsizlik taşımaz); 2019'da günlük karar maliyetten önce sabit portföyün üstünde, 2020'de maliyetten önce de
+    altında;
   - eğitimde maliyeti yükseltmek devri düşürmedi;
   - AD5'in kazancı eğitimsiz politikada da aynı büyüklükte, yani sarmalayıcıdan geliyor;
   - boş kol replikasyonu ana birimlerle aynı yönde.
+- **AD4 ile AD5:** AD5'in nokta tahmini daha büyük; AD4'ün yöntemiyle (yalnız gün blokları) sınansaydı Holm p'si 0,052
+  olurdu. Bu tur AD4'ün AD5'ten iyi olduğunu göstermez.
 - **AD7:** ön sonda geçmedi. İlk güncellemeden sonra ortak KL 10,08, sınır 1,5. Sonuç "bu yolla sınanamadı"; dört
   tohumluk koşu yapılmadı.
 - **Deneme kaydı:** 40 satır, N ≥ 169. N alt sınır olduğu için DSR iyimser yöndedir.
 - **M9 önerisi (F4 girdisi):** AD4; sabit portföy betimsel referans kolu olur. Eğitim katmanında öneri çıkmadı. İkinci tur
   varsayılan değil; karar kullanıcıda.
-- **Sırada:** kullanıcı kararı (ikinci tur ya da doğrudan F4), Fable okuması, F4 ön kaydı (M9 v1.0, kapı G-F).
+- **K-F12-1 ile ilişki:** M9 = AD4'ün eğitim süreci M8'inkiyle aynı (aynı yapılandırma, son kontrol noktası); fark yeniden
+  eğitim penceresi ve 4 tohumluk topluluk. "Daha iyi bir eğitim süreci" hedefi bu turda karşılanmadı; M9 yalnız K-F12-8
+  kapsam notuyla (yürütme katmanı) tanımlanıyor.
+- **Danışma:** Fable sonuç okuması "şu değişikliklerle kabul". 4 zorunlu madde yorum cümleleriyle ilgiliydi, işlendi
+  (F2 §7 #46–#55). Fable'ın önerisi ikinci tur açmadan F4; istenirse tek eğitim katmanı adayı AD8.
+- **Sırada:** kullanıcı kararı (ikinci tur ya da doğrudan F4), F4 ön kaydı (M9 v1.0, kapı G-F).
 
 ## Versiyon geçmişi
 
