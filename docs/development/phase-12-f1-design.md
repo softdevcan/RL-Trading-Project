@@ -246,15 +246,20 @@ sağı ileriye bakmayan sürüm (eğitim penceresi ağırlığı, `val_trainw`).
   - dinamik pay, maliyetsiz: S-esm −0,23, S-agr −0,32.
   S-agr eğitim penceresindeki uyumunu dinamik payla kuruyor: +4,37, ileriye bakan sürüm.
 
-**Ödül ayrışımı** (koşu `summary.json` → `init/final.<pencere>.reward_parts`; günlük, tohum ortalaması):
+**Ödül ayrışımı** (koşu `summary.json` → `init/final.<pencere>.reward_parts`; günlük, tohum ortalaması). Kayıttaki brüt
+ve maliyet payları, ajan ödülündeki takım teriminin ağırlığıyla, (1 − α) = 0,75 ile çarpılmıştır
+(`f1_lib.reward_decomposition`). Aşağıdakiler portföy düzeyine çevrilmiş değerlerdir (÷ 0,75). Maliyet, devir × tek yön
+maliyetle uyuşuyor.
 - M-none:
-  - Eğitim penceresinde ödül artışının tamamı brüt fazla getiriden: 2,5e-4 → 7,8e-4.
-  - Maliyet payı sabit: −2,2e-4, yıllık ~%5,6.
+  - Eğitim penceresinde ödül artışının tamamı brüt fazla getiriden: 3,3e-4 → 1,05e-3.
+  - Maliyet sabit: günde ~3,0e-4, yılda ~%7,5 (× 252).
   - α terimi ihmal edilebilir: < 1e-5.
-  - 2020'de brüt 8,1e-4 → 1,17e-3; maliyet −2,4e-4 → −2,4e-4.
+  - 2020'de brüt 1,08e-3 → 1,56e-3; maliyet 3,1e-4 → 3,2e-4 (yılda ~%8).
 - S-esm:
-  - Maliyet payı 2,5 katına çıkıyor: −2,2e-4 → −5,5e-4.
-  - 2020'deki brüt fazla getirisi M-none'unkinden yüksek (1,25e-3), ama maliyet bunu yiyor.
+  - Maliyet 2,5 katına çıkıyor: günde 3,0e-4 → 7,3e-4 (yılda ~%18).
+  - 2020'deki brüt fazla getirisi M-none'unkinden yüksek (1,66e-3), ama maliyet bunu yiyor.
+- **Düzeltme** (2026-12-17, F2 danışması sırasında): bu bölümün ilk sürümü kayıttaki payları portföy düzeyi diye okumuş,
+  maliyeti "yılda ~%5,6" yazmıştı. Doğrusu ~%7,5–8.
 
 **Eğriler, M-none:**
 - Eğitim Sharpe'ı ilk ~10 iterasyonda düz kalıyor (0,04 → −0,02), sonra 100'e kadar yükseliyor (0,76; 80 → 100 arası
@@ -296,7 +301,7 @@ Tablo 2 kararlı bölgeye (iterasyon 51–100) bakar. İlk güncellemeler `diag.
 - **S-esm: C.** Tablo 2 kararlı bölgede sağlıklı. Tablo 4'te bu gözlemle anlamlı sinyal saptanamadı. Önceden yazılan okuma:
   eğitim süreci iyileştirmesinin üst sınırı düşük.
 - **Tablo 6 + Tablo 4 + ödül ayrışımı** (betimsel): 2020'ye taşınan, ortalama ağırlık eğilimi. Günlük değişim taşınmıyor ve
-  yılda ~%6 maliyet doğuruyor. Aday hipotezler:
+  yılda ~%8 maliyet doğuruyor (portföy düzeyi, §6.3). Aday hipotezler:
   - devir denetimi: kısmi uyarlama, işlem yapmama bandı, daha seyrek dengeleme;
   - günlük oynaklığı ortalayan tohum topluluğu ve kontrol noktası ortalaması.
 - **§6.4** (betimsel): M9'da SARL karşılaştırma kolu tutulursa, güven bölgesi denetimi (KL ile erken durdurma) adil

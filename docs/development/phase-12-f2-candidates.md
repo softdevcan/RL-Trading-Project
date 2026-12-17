@@ -1,0 +1,435 @@
+# Faz 12 F2 — M9 aday havuzu ve F3 eleme protokolü
+
+**Durum:** v0.4 (2026-12-17) · F0 ve F1 okunduktan sonra, F3 koşusundan ÖNCE yazıldı · v0.1 → v0.2: hakem-rl
+(Büyük revizyon) ve hakem-finans (Küçük revizyon) bulguları işlendi · v0.2 → v0.3: ikinci okumalar (hakem-rl Küçük
+revizyon, hakem-finans Kabul), KÜÇÜK notlar işlendi · v0.3 → v0.4: son kapı Fable **"şu değişikliklerle koşulabilir"**;
+5 zorunlu ve 3 önerilen değişiklik ile ek onaydaki 4 küçük değişiklik işlendi (§7) · koşudan önce kalan: kapsam notu
+(§2, K-F12-1) ve takvim kararı kullanıcıda, §3 Sıra'daki denetimler · üst belge [phase-12-plan.md](phase-12-plan.md) §4
+F2, F3 · kanıt [F1 tasarımı](phase-12-f1-design.md) §6, plan §9.2.2 ve §9.2.4
+
+## 0. Soru ve pencere kuralı
+
+M9, M8'in MARL kolunun daha iyi bir eğitim süreciyle yeniden eğitilmiş hâlidir (K-F12-1). Bu belge, F3'te hangi
+adayların hangi kuralla eleneceğini koşudan önce sabitler. **F3'ün çıktısı kanıt değil, öneridir.** M9'u doğrulayan tek
+kanıt, dondurulduktan sonraki kendi ileri penceresidir (plan §4 F).
+
+Pencere kuralı (plan §4 F) şöyle uygulanır:
+- **Tasarım kanıtı** yalnız iki pencereden gelir:
+  - **2021 katı:** eğitim 2013-06..2019, doğrulama 2020;
+  - **iç kat** (eğitim verisinin iç bölmesi): eğitim 2013-06..2018, iç doğrulama 2019.
+
+  Gösterge ısınması yüzünden etkin ilk eğitim günü ikisinde de 2013-08-27'dir (F1 tasarımı §0).
+- Test yılları, ileri defter ve kol sıralaması okunmaz. İç kat için ayrı bir pencere bekçisi yazılır: iç kat koşusu 2019
+  sonrasını, 2021 katı koşusu test satırlarını reddeder.
+
+**İki pencere bağımsız tekrar değildir.**
+- Aynı tohumları ve eğitim verisinin ~%85'ini paylaşırlar.
+- Bağımsız olan yalnız piyasa yılıdır. 2020, F0 ve F1'de okundu; adayların bir kısmı oradaki betimsel gözlemlerden
+  türedi.
+- **2019 da görülmüş bir yıldır** (v0.3'teki "hiçbir RL politikasıyla okunmadı" beyanı yanlıştı; Fable kapısı, §7):
+  - M8 boyut ölçümü aynı iç katı aynı yapılandırmayla koştu ve 2019'u doğrulama yılı olarak okudu (tohum 101–106,
+    [M8 tasarımı](phase-10-m8-design.md) §3.1–3.2);
+  - 2019 ve 2020, M2–M7'nin geliştirme penceresiydi (aynı yer);
+  - F1b sondası 2019'u gözlem sinyali için okudu (bulgu 3).
+- Adaylar bu 2019 okumalarından türemedi. Bu yüzden 2019 kapıdır, 2020 tutarlılık denetimidir (§3). Kapı, adayların
+  türediği gözlemlerden bağımsız bir yıldır; okunmamış bir yıl değildir.
+- Her pencerede tek bir piyasa yolu vardır. Tohum yayılımı bu yolun şansını ölçmez. Belirsizlik bu yüzden günleri ve
+  tohumları birlikte yeniden örnekleyerek ölçülür (§3).
+
+## 1. Kanıt tabanı (yalnız 2021 katı)
+
+| # | Bulgu | Kaynak | Tür |
+|---|---|---|---|
+| 1 | M-none B: eğitim verisine uyuyor; 2020 kazancı eşik altında (+0,25 ± 0,07, 24 tohum) | F0 birincil, F1 ikincil | önceden yazılan kural |
+| 2 | Tek yıllık argmax seçimi son noktadan iyi değil (`secim_yararsiz`, iki kol) | F1 Tablo 3 | önceden yazılan kural |
+| 3 | Gözlemde anlamlı kesitsel sinyal saptanmadı (t 1,65 / 1,60); beşli fark maliyeti karşılamıyor; zamanlama yok | F1 Tablo 4 | önceden yazılan kural (eşik sonradan, §5 beyanı) |
+| 4 | S-esm C; kararlı bölgede optimizasyon bayrağı yok | F1 Tablo 1–2 | önceden yazılan kural |
+| 5 | 2020'ye taşınan kazanç sabit ağırlık eğiliminden (+0,39, ileriye bakmayan); günlük değişim −0,44 (maliyetsiz −0,21); maliyet yılda ~%8 (portföy düzeyi) | F1 Tablo 6, ödül ayrışımı | betimsel |
+| 6 | Ortak eylemli kollarda ilk PPO güncellemesi güven bölgesinin çok dışında; M-none'da değil (KL 0,02–0,06) | F1 §6.4 | betimsel, koşudan sonra görüldü |
+| 7 | Keşif std'si 0,02–0,04'e iniyor; eğitim eğrisi 100. iterasyonda hâlâ yükseliyor, 2020 ~60'tan sonra yatay | F1 §6.3 | betimsel |
+
+Betimsel bulgudan (5–7) türeyen adaylar ve parametreleri deneme kaydında **"betimsel kaynaklı"** diye işaretlenir.
+
+## 2. Aday havuzu
+
+Kod etkisi sınıfları:
+- **yapılandırma:** mevcut eğitici seçeneği; kod değişmez.
+- **çıkarım sarmalayıcısı:** M9 nesline ait yeni kod; M8'in `frozen_policy`/`sim_ledger` yolu bit-eş kalır.
+- **eğitim kancası:** `m3_runner`'a varsayılanı kapalı seçenek; M8 koşusu bit-eş kalmalı (`test_marl_m3`).
+- **ortam:** `marl/` çekirdeği. Nesil sürümlü kod, S2/S3 eşliği ve `phase-10-m2-design.md` güncellemesi ister (plan §4
+  F2, 2. kademe).
+
+**Katmanlar** (Fable kapısı, §7). Aile bölünmez: 6 aday, tek Holm düzeltmesi (§3). Adlandırma iki katmanlıdır:
+- **Eğitim katmanı:** AD2, AD6a, AD6b. Politikanın kendisini değiştirir.
+- **Yürütme katmanı:** AD3, AD4, AD5. Çıkarım sarmalayıcısıdır; M8'in dondurulmuş politikalarına da aynen uygulanabilir.
+
+**Kapsam notu (K-F12-1; kullanıcı kararı, F3 koşusundan önce §7'ye yazılır).** K-F12-1 "daha iyi bir eğitim süreci" der.
+M9'un bir yürütme katmanı içerip içeremeyeceğini kullanıcı belirler. Önerilen not: "M9 yürütme katmanı da içerebilir;
+ileri sınamada M8 politikaları aynı sarmalayıcıyla da raporlanır." Karar "içeremez" olursa AD3–AD5 aileden çıkar
+(betimsel raporlanır) ve Holm ailesi 3 aday olur.
+
+### 2.1 Taban
+
+**AD1, son nokta** (iterasyon 100; doğrulamada seçim yapılmaz) elemeye girmez, ortak tabandır. Dayanağı F1 Tablo 3'ün
+önceden yazılan sonucudur: `secim_yararsiz` ise tek yıllık argmax yerine son nokta. F3, M8 seçim kuralıyla
+karşılaştırmayı 12 tohum ve iki pencereyle tekrarlar. Bu karşılaştırma betimseldir ve çapraz yarı ölçüsüyle yapılır.
+
+### 2.2 Eğitimsiz adaylar (F3a; mevcut politikalarla, yeniden eğitim yok)
+
+| Aday | Ne | Dayanak | Kod etkisi |
+|---|---|---|---|
+| AD2 | **Sabit erken nokta:** iterasyon 50 (bütçenin yarısı), seçimsiz | 1 (B satırı: erken durdurma), 7 | seçim kuralı |
+| AD3 | **Kontrol noktası ortalaması:** son 5 noktanın (60–100) hedef ağırlıklarının günlük ortalaması | 1 (B satırı), 2, 5 | çıkarım sarmalayıcısı |
+| AD4 | **Tohum topluluğu:** 4 tohumun son nokta politikalarının hedef ağırlıklarının günlük ortalaması; ayrık gruplar koşudan önce sabit: {201–204}, {205–208}, {209–212} | 1 (B satırı: topluluk), 5 | çıkarım sarmalayıcısı |
+| AD5 | **Uygulama yumuşatması:** yürütülen hedef = w̃ + η (politika hedefi − w̃), η = 0,25; son nokta politikasına sonradan | 3, 5 | çıkarım sarmalayıcısı (M9 nesli; ortam değişmez) |
+
+Notlar:
+- **Betimsel kaynak.** AD2'nin "50"si ve AD3'ün "son 5"i 2020 eğrisi (bulgu 7) görüldükten sonra seçildi. Bu yüzden
+  ikisinin 2019 sonucu daha değerlidir.
+- **Dağılım dışı girdi.** AD3–AD5'te gözlem, gerçekte yürütülen ağırlığı taşır. Politika bu durumları eğitimde görmedi.
+  Bu yüzden okuma asimetriktir:
+  - olumlu sonuç bilgi verir;
+  - olumsuz sonuç "bu yolla sınanamadı" diye yazılır, "atıldı" diye değil (§3).
+- **AD4 birimi, tabanı ve maliyeti.** Çıkarım birimi tek tohum değil, gruptur. Grubun tabanı, dört üyesinin AD1
+  Sharpe'larının ortalamasıdır; eşli fark = topluluk Sharpe'ı − bu ortalama. Topluluğun portföyü ortamda kendi devriyle
+  yürütülür; maliyet üyelerin maliyet ortalamasından değil, topluluğun kendi devrinden hesaplanır.
+- **AD3 ve AD4'te ortalama etkisi.** Hedef ağırlıkların ortalamasının maliyetsiz getirisi, üyelerin maliyetsiz
+  getirilerinin ortalamasına yaklaşık eşittir. Ortalama getiri aynı kalıp oynaklık düşerse maliyetsiz Sharpe da mekanik
+  olarak yükselir (akıl yürütme, ölçülmedi). Bu, konuşlandırılan portföyün gerçek bir faydasıdır ama "daha iyi öğrenme"
+  değildir. Maliyetsiz test bunu ayırmaz; bu iki aday ayrı bir etiket alır (§3, "ortalama/çeşitlenme bileşeni").
+- **AD5 sırası.**
+  1. Kaymış ağırlık w̃ açılışta bilinir (`marl/accounting.py`). η-karışımı tam orada yapılır.
+  2. Karışıma tek bir `weights.project` uygulanır: bant, taban açılışta satış engeli, sınırlar.
+
+  Bu sıra ortamın kendi yürütme noktasıyla aynıdır; ileriye bakma yolu yoktur. Bantla ve satış engeliyle etkileşim
+  ölçülür: engelli hücre sayısı ve bant içi kalan işlem payı betimsel raporlanır.
+- **η'nın gerekçesi** (koşudan önce). Politika hedefleri günden güne ilişkisizse, η = 0,25 günlük devri M8'in ~0,30'undan
+  ~0,07'ye indirir. Bu, 1/N'in ~0,012'sine logaritmik ölçekte yaklaşık yarı yoldur. Tek değer, tek denemedir.
+- **Hedef ağırlıklar.** `weights.target_weights` ile kurulur, ortalaması alınır, `weights.project` bir kez uygulanır.
+  Muhasebe `accounting.step_fractional`'dır.
+
+### 2.3 Eğitimli adaylar (F3b)
+
+| Aday | Ne | Dayanak | Kod etkisi |
+|---|---|---|---|
+| AD6a / AD6b | **Eğitimde maliyet şişirme:** eğitim `--cost-bps 40` / `60`; değerlendirme 20 bps (birincil) ve 40 bps (duyarlılık, betimsel) | 3, 5 | yapılandırma |
+| AD7 | **KL ile erken durdurma:** bir iterasyonun epoch döngüsü ortak KL hedefi aşılınca kesilir | 6 | eğitim kancası |
+| AD8 | **Ortamda yumuşatmayla eğitim** (AD5'in eğitilmiş hâli) | 5 | ortam |
+
+- **AD6 gerekçesi** (koşudan önce).
+  - 60 bps'de M8 politikasının bugünkü devriyle (~0,30) günlük maliyeti ~9e-4 olur. Bu, eğitim penceresindeki brüt fazla
+    getirisinin (~1,05e-3, portföy düzeyi) %85'idir; 20 bps'de %29. Böylece devir azaltmak ödülde birinci dereceden önem
+    kazanır.
+  - 40 bps ara değerdir. İkisi iki ayrı denemedir.
+- **AD6'nın nakit köşesi riski.** Ödül fazla getiridir, nakdin fazla getirisi 0'dır. Maliyet baskınsa politika nakde ya da
+  hareketsizliğe kayabilir. Nakit ağırlığı ve devir her iki pencerede raporlanır.
+- **AD7 M9 ana kolu için gerekli değil.** M-none'un ilk güncellemesi güven bölgesi içinde (bulgu 6). AD7, F3'te bir kez
+  aile dışı **betimsel teşhis** olarak koşulur (Fable kapısı, §7). Amacı F1 §6.4'teki M8 sınırlılık notunu kapatmaktır:
+  - 2021 katı, S-esm, F1'in S-esm tohumları (s201–204), F1 dinamik kaydıyla. Kontrol, F1'in aynı tohumlu kayıtlarıdır.
+  - Okuma F1 Tablo 1 etiketiyle (eğitim verisine uyum, 2020) ve ilk iterasyonun KL'siyle yapılır.
+  - S-esm'i belirgin değiştirirse (etiket C'den başka) M9'a yalnız betimsel kol olarak girer; doğrulayıcı kol olmaz.
+  - **Kural** (ortak KL, 30 boyutlu ortak eylem üzerinden): hedef 0,10. Bir gradyan adımından sonra yaklaşık ortak KL
+    0,15'i aşarsa o iterasyonun kalan adımları atlanır. İterasyon başına atlanan adım payı kaydedilir.
+  - **Eşiğin gerekçesi.** F1 Tablo 2, S-esm'in kararlı bölgesinde iterasyon sonu KL'sini boyut başına 0,0012–0,0021 verir
+    (`f1_lib.optimization_flags`: `kl_last` / eylem boyutu, iterasyon 51–100 medyanı). Bu, ortak KL olarak 0,036–0,063
+    eder. 0,15 bunun 2,4–4 katıdır ve sıçramanın (30–300) çok altındadır. Böylece teşhis kararlı bölgeyi kısmadan yalnız
+    sıçramayı ayırır. Tek değer, tek deneme. (v0.4 ilk yazımında hedef 0,03 / durdurma 0,045'ti: kararlı bölgede de sürekli
+    bağlardı. Gerekçesi de M-none'un ajan başına tek boyutlu KL'sini S-esm'in ortak KL'siyle kıyaslıyordu; Fable onayında
+    düzeltildi, §7.)
+  - **Ön sonda.** F1 kaydında S-esm'in ilk iterasyon KL'si adım adım büyür (ilk 0, ortalama 133, son 293; 10 tam parti
+    adımı). Tek adımın KL'si kayıtlı değil. Önce tek iterasyonluk bir sonda, erken durdurma olmadan, adım başına KL'yi
+    ölçer. Sonda s201 tohumuyla koşulur, yalnız KL okur, başarım okumaz; bu yüzden deneme sayılmaz.
+    - İlk güncellemeden sonraki KL durdurma eşiğinin 10 katını (1,5) aşarsa epoch düzeyinde durdurma sıçramayı
+      önleyemez. Bu durumda AD7 "bu yolla sınanamadı" yazılır ve dört tohumluk koşu yapılmaz.
+    - Aşmazsa dört tohumluk teşhis koşulur.
+- **AD8 koşulu.** AD8 ikinci tur adayıdır (ortam değişikliği, ayrı danışma; tur sınırı §3). AD5 öneri çıkarsa ikinci
+  turda ilk sıradadır. AD5 "sınanamadı" çıkarsa AD8 kanıtsız sayılmaz, ikinci tur listesinde kalır.
+
+### 2.4 Referanslar
+
+- **F3'te ikincil taban: politikadan türetilmiş sabit portföy.** Her tohum için, kendi katının eğitim penceresi ağırlık
+  ortalaması her gün aynı hedefe dengelenir. Aynı maliyet ve pencerede kurulur, ileriye bakmaz, betimseldir.
+  - Bütün adaylar (AD2–AD6) kendi sabit portföylerine karşı da raporlanır (okuma tablosu O2/O3, §3).
+  - Bir aday sabit portföyü geçemiyorsa, politikanın günlük kararı ortalama eğilimin üstüne bir şey eklemiyor demektir.
+- **F4 için zorunlu** (plan F4): M8 yapılandırmasının yeniden koşusu (kontrol), eğitimsiz referans, boş kol.
+- **Kural portföyleri** (1/N, minvar, HRP): M8'deki gibi.
+- **Sabit portföy F4'te betimsel referans kolu olur** (Fable kapısı, §7; v0.3'te açık soruydu). Yürütme katmanı adayları
+  ona yakınsadığı için M9'un en dürüst kıyası odur. Koşulları:
+  - (a) 2019'da da aynı yönde olmalı;
+  - (b) tohum ya da grup başına kendi eğitim penceresinden kurulmalı ve dondurma tarihinde sabitlenmeli;
+  - (c) aynı maliyet ve pencerede ölçülmeli;
+  - (d) betimsel kalmalı.
+
+  **Beyan:** evren geriye dönük sabit bir listedir (M2 bilinen sınırlılığı). Örneklem içi kazanan hisselere eğilim, bu
+  evrende hayatta kalma yanlılığıyla şişebilir.
+- **SARL karşılaştırma kolu M9'da doğrulayıcı kol olmaz** (Fable kapısı; v0.3'te açık soruydu). 126 seansta ~0,25
+  Sharpe'lık güç bir kol farkını daha taşımaz; MARL ↔ SARL sorusu M8'e aittir. AD7 teşhisi (§2.3) S-esm'i belirgin
+  değiştirirse M9'a betimsel kol olarak girer.
+
+### 2.5 Aday olmayanlar (ilk tur)
+
+- **Daha uzun eğitim, daha çok epoch, mini parti** (daha çok optimizasyon): B satırına göre daha uzun eğitim yok. F1
+  eğitim eğrisi yükselirken 2020 yatay kalıyor.
+- **lr, `init_std`, entropi ya da std tabanı:**
+  - Bulgu 6'nın göstergesi yalnız ortak eylemli kollarda; M-none'da yok.
+  - Bulgu 7 betimsel ve keşfin daralması 2020 kazancını sınırlıyor diye bir işaret yok.
+  - "Daha az uyum" yönünü AD2 eğitimsiz sınıyor; daha küçük lr büyük ölçüde onunla örtüşür.
+  - İkinci tur adayıdır (hakem-rl önerisi AD9; §7).
+- **Ödül ölçeği ve α:** ödül ayrışımında α terimi ihmal edilebilir (< 1e-5 günlük).
+- **Ağırlık azaltma, gözlem gürültüsü:** B satırının "düzenlileştirme" adayı. İkisi de kod ister ve F1'de doğrudan bir
+  gösterge yok. İkinci tur adayı.
+- **İşlem yapmama bandı ve seyrek dengeleme** (F1 §6.5'in saydığı üç devir denetiminden ikisi): AD5 ile aynı mekanizmanın
+  (devir denetimi) başka parametrizasyonlarıdır. Bant genişliği ya da dengeleme aralığı için kanıta dayalı bir değer yok
+  ve her değer ayrı bir deneme olur; AD5'in η'sı ise devir hedefinden önceden türetildi (§2.2). Bant `weights.Constraints`
+  içinde zaten var (varsayılanı kapalı). AD5 "maliyet/yürütme" etiketiyle geçerse ikisi ikinci tur alternatifidir.
+- **Yeni gözlem öznitelikleri:** sonda sinyal bulmadı. Yeni gözlem "daha iyi eğitim süreci" değil, başka bir araştırma
+  sorusudur (K-F12-1 kapsamı dışında).
+
+## 3. Eleme protokolü (F3; koşudan önce)
+
+**Birimler ve politikalar**
+- **Birincil birim:** M-none tohumları s201–212, iki pencerede de 12 tohum.
+  - 2021 katında M8 koşuları kullanılır (10 kontrol noktası diskte).
+  - İç katta M8 yapılandırması `--train-end 2018-12-31` ile eğitilir (12 koşu). Norm istatistikleri koşunun kendi eğitim
+    penceresinden kurulur (`marl/env.py:74–79`, B9).
+- **Replikasyon (betimsel):** 2021 katında boş kol (s213–224). Yapılandırması M-none ile aynıdır (M8 tasarımı K-M8-3),
+  ayrı raporlanır, kapıya girmez.
+- **AD4 birimi:** 4 tohumluk ayrık gruplar, her pencerede 3 grup. Üç birimle birim örneklemesi dejenere olur (az sayıda
+  ayrık sonuç, kaba p). Bu yüzden AD4'ün bootstrap'ı yalnız gün bloklarını örnekler, gruplar sabit kalır; tohum yayılımı
+  bu adayın p'sine girmez (beyan).
+- **Eğitimli adaylar:** AD6a ve AD6b iki pencerede s201–212 ile eğitilir. Kontrolü, aynı tohumla 20 bps'de eğitilmiş
+  koşunun son noktasıdır: 2021 katında M8 koşusu, iç katta iç kat kontrolü.
+
+**Ölçü.** Pencere başına, birimler üzerinden ortalama eşli Sharpe farkı (aday − taban). Taban AD1'dir; AD6'da aynı
+tohumun 20 bps kontrolüdür. Fazla getiri Sharpe'ı:
+- birincil 20 bps;
+- maliyetsiz, mekanizma etiketi için.
+
+**Belirsizlik: iki düzeyli bootstrap.**
+- Pencerenin günleri 10 seanslık bloklar hâlinde yerine koyarak örneklenir; aynı bloklar bütün birimlere ve iki
+  stratejiye uygulanır, eşleme korunur.
+- Birimler yerine koyarak örneklenir (AD4 hariç; yukarıda).
+- Her yeniden örneklemde her birimin iki stratejisinin Sharpe'ı örneklenen günlerden **yeniden hesaplanır**. İstatistik,
+  örneklenen birimler üzerinden ortalama eşli farktır.
+- **Bütün adaylar aynı örnekleme indekslerini kullanır** (aynı gün blokları, aynı birim çekilişleri). p'ler bu yüzden
+  ilişkilidir; Holm bağımlılık altında da geçerlidir.
+- B = 10.000, tohum 0. Holm'un en sıkı eşiği 0,10 / 6 ≈ 0,0167; p çözünürlüğü 1e-4.
+- Blok uzunluğu 10 seanstır. 5 ve 20 seanslık bloklarla p ayrıca hesaplanır ve betimsel raporlanır; kapı 10 seansla
+  kalır.
+- Tek yönlü p = bootstrap istatistiklerinin ≤ 0 payı (yüzdelik yöntemi; merkezleme yok).
+
+Bu, piyasa yolunun yıl içi şansını ve tohum yayılımını birlikte taşır. Yıllar arası şansı taşımaz: her pencerede tek yıl
+vardır.
+
+**Kapı (öneri, kanıt değil)**
+- Aile: AD2, AD3, AD4, AD5, AD6a, AD6b (6 aday).
+- Bir aday M9 ön kaydına **öneri** olarak taşınır, ancak:
+  1. **2019'da**, 20 bps farkının tek yönlü p'si Holm düzeltmesiyle (6 aday) ≤ 0,10;
+  2. **VE 2020'de** nokta tahmini > 0.
+- **Mekanizma etiketi:**
+  - etiket betimseldir, kapı değildir;
+  - aynı test maliyetsiz Sharpe'ta 2019'da düzeltmesiz p ≤ 0,10 ise AD2, AD5, AD6a ve AD6b için **"getiri bileşeni"**;
+    AD3 ve AD4 için **"ortalama/çeşitlenme bileşeni"** (§2.2: ortalama almak maliyetsiz Sharpe'ı mekanik olarak
+    yükseltebilir, bu iki adayda "getiri bileşeni" "daha iyi öğrenme" diye okunamaz);
+  - değilse **"maliyet/yürütme bileşeni"**;
+  - AD3 ve AD4 için betimsel ek: üyelerin maliyetsiz günlük getirilerinin ortalamasından kurulan serinin Sharpe'ı. Salt
+    ortalama etkisinin kazancın ne kadarını açıkladığını gösterir.
+
+  Taşınan şey ne olduğuyla adlandırılır.
+- **Betimsel raporlananlar:**
+  - pozitif birim payı;
+  - devir, nakit, etkin hisse;
+  - kendi sabit portföyüne karşı fark (bütün adaylar);
+  - AD5'in eğitimsiz politikaya (F0'ın eğitimsiz referansı) uygulanmış hâli: kazanç aynıysa fayda eğitimden değil,
+    sarmalayıcıdan gelir (CPU; deneme kaydında betimsel satır);
+  - AD6'da 40 bps değerlendirmesi;
+  - 2019 ve 2020'nin risksiz faiz düzeyi. Panel `rf`'ine göre 2019 yıllık ~%19, 2020 ~%10; yüksek faizli yılda fazla
+    getiri Sharpe'ları küçüktür.
+- **Beklenen yanlış öneri:** bütün adayların etkisi sıfırsa, 2019 kapısının aile hata oranı ≤ 0,10'dur. 2020 koşulu
+  ek korumadır, ama sayısal sınır verilmez: iki pencere tohumları ve eğitim verisinin ~%85'ini paylaşır, AD2/AD3'ün
+  parametreleri 2020 eğrisinden seçildi ve adaylar aynı politikalardan türer. İşaretler ilişkilidir.
+- **Güç beyanı** (iki tür fark):
+  - **getiri kaynaklı** farklarda belirsizlik çoğunlukla piyasa yolundan gelir; her pencerede tek piyasa yılı var. ~0,3
+    Sharpe'tan küçük etkilerin geçmesi beklenmez;
+  - **maliyet kaynaklı** farklarda (devir düşüşü) eşli belirsizlik çok daha dardır, çünkü maliyet tasarrufu günden güne
+    neredeyse sabittir. AD5'in mekanik olarak geçmesi beklenir (beklenti, ölçüm değil). Bu yüzden AD5'te asıl bilgi
+    veren ölçüler maliyetsiz fark ve sabit portföye farktır;
+  - geçmeyen aday için "saptanmadı" yazılır, "yok" değil.
+- **Dağılım dışı adaylar** (AD3–AD5) için olumsuz sonuç "bu yolla sınanamadı" diye yazılır.
+- **Birleşik yapılandırma.** Birden çok aday öneri çıkarsa, birleşimleri aynı kapıyla bir kez daha elenir ve bu ayrı bir
+  deneme sayılır. Etkilerin toplanabilir olduğu varsayılmaz.
+- **M8 seçim kuralı ↔ AD1:** çapraz yarı ölçüsüyle, iki pencerede, betimsel. Kapıya girmez.
+
+**Okuma tablosu (koşudan önce; Fable kapısı).** "Geçer" = 2019 Holm kapısı ve 2020 işareti. "Kendi sabit portföyü":
+adayın politikasından (AD3'te noktaların, AD4'te grubun ortalanmış hedefleriyle) eğitim penceresinde kurulan sabit
+portföy (§2.4, F1 Tablo 6 ile aynı kurulum); AD5'te politika değişmediği için AD1'inkidir.
+
+| # | Durum | Okuma | M9 ön kaydına |
+|---|---|---|---|
+| O1 | Hiçbir aday geçmez | "Bu turda öneri saptanmadı"; dağılım dışı adaylarda "bu yolla sınanamadı" | M9 = AD1 (M8 yapılandırması, son nokta). İkinci tur varsayılan değildir (tur sınırı) |
+| O2 | Aday geçer; 20 bps Sharpe'ı iki pencerede de kendi sabit portföyünün üstünde | Etiket mekanizma kuralından | Öneri olarak taşınır |
+| O3 | Aday geçer ama en az bir pencerede kendi sabit portföyünün altında | Etiket **"günlük karar katkısı saptanmadı"**: günlük karar ortalama eğilimin üstüne bir şey eklemiyor. Katman adı §2'den gelir (eğitim ya da yürütme) | Öneri olarak taşınır; sabit portföy F4'te betimsel referans kolu olur (§2.4) |
+| O4 | Birden çok aday geçer | Birleşim aynı kapıyla bir kez elenir ve ayrı deneme sayılır. Bileşenler aynı pencerede seçildiği için birleşimin kapısı bağımsız değildir (beyan) | Birleşim geçerse birleşim; geçmezse tercih sırasıyla tek aday (aşağıda) |
+
+- **O2/O3 ayrımı nokta tahminine dayanır**, belirsizlik taşımaz (beyan). Temkinli yöndedir ve kapı değildir.
+- **Tercih sırası** (O4): önce O2'deki aday O3'tekine tercih edilir; eşitlikte Holm p'si en küçük olan. Yalnız p'ye
+  bakmak öngörülebilir biçimde AD5'i seçerdi, çünkü maliyet kaynaklı farkın p'si mekanik olarak dardır (güç beyanı).
+- **Birleşim tanımı:** AD2 ile AD3 (ikisi de kontrol noktası seçimi) ve AD6a ile AD6b (iki eğitim maliyeti) birlikte
+  uygulanamaz. Birbirini dışlayan bir çiftin ikisi de geçerse, aynı tercih sırasıyla biri alınır. Birleşim tek bir
+  yapılandırmadır.
+
+**Tur sınırı.** İlk tur okunduktan sonra 2019 ve 2020 görülmüş pencerelerdir; ikinci turun kapısı ilk turla aynı güçte
+sayılamaz.
+- İkinci tur varsayılan değildir. Açılırsa en çok bir kez açılır ve yalnız bu belgede ilk turdan önce adı yazılmış
+  adaylarla sınırlıdır: AD8, AD9 (`init_std`/lr), ağırlık azaltma, gözlem gürültüsü, işlem yapmama bandı, seyrek
+  dengeleme (§2.3, §2.5).
+- Aday başına tek değer; ikinci tur en çok 6 yapılandırmadır. "Bir tur" parametre ızgarasıyla şişirilmez.
+- Ayrı bir belge sürümü ve danışmayla açılır. Kapı kuralı aynıdır ama sonuç **"görülmüş pencerede öneri"** diye
+  etiketlenir.
+- DSR'ın N'i iki turu birlikte sayar. Üçüncü tur yoktur; ikinci turdan sonra M9 dondurulur.
+
+**Deneme kaydı (M9 DSR'ı için)** `measurements/phase12-f3/trials.jsonl` (yalnız eklenir):
+- **Satır = yapılandırma × pencere.** Alanlar:
+  - yapılandırma;
+  - pencere;
+  - birimler;
+  - birim başına 20 bps ve maliyetsiz Sharpe;
+  - ortalama;
+  - "betimsel kaynaklı" işareti;
+  - günlük getiri serisinin dosyası ve SHA'sı.
+
+  Seriler `results/` altında tutulur, özetleri arşivlenir. DSR'ın V'si (denemeler arası Sharpe varyansı) bu satırlardan
+  hesaplanır.
+- **Önceki denemeler** ayrı alanda sayılır (`prior`), değerleriyle (`f0_reading.json`, `f1_summary.json`, `probe.json`):
+  - F0'ın 2021 katında 2020'yi okuyan kolları: 6 kol, eğitilmiş ve eğitimsiz;
+  - F1'in seçim ızgaraları (10 ve 41 nokta, çapraz yarı);
+  - F1b sondasının beşli fark stratejileri (ridge, HGB; 2019 ve 2020).
+  - M8'in kendi denemeleri: ön kayıtlı yapılandırmalar × seçim kuralı (M8 tasarımı §6, DSR N tanımı). Aynı veri
+    üzerindedir; M9'un DSR'ında sayılır.
+  - M8 boyut ölçümü: tohum 101–106 × 10 kontrol noktası; 2019 doğrulama Sharpe'ları ve seçilen noktanın 2020 Sharpe'ı
+    (`measurements/phase10-m8/noise_size.json` ve koşuların `eval/fold_eval.json`'u). Aynı iç kat, aynı yapılandırma.
+- **DSR'ın N'i** önceki denemeleri ve F3 satırlarını birlikte sayar. **N bir alt sınırdır** (M8 tasarımı §6.5'teki
+  ilkeyle): M2–M7 geliştirmesi 2019 ve 2020'yi okudu, ama bu denemeler tek bir kayıtlı kaynakta sayılı değil. `prior`'a
+  giremezler; beyan edilir. Sonuç metnine (§6) şu cümle girer: "N alt sınır olduğu için DSR iyimser yöndedir."
+- K-F12-3 duman koşuları ayrı tutulur.
+- İlk tur F3: 6 aday × 2 pencere, + AD1 ↔ M8 seçimi × 2, + sabit portföy × 2 = 16 satır. Betimsel ek satırlar:
+  AD5-eğitimsiz × 2 ve AD7 teşhisi × 1 (ön sondada durursa yazılmaz). Betimsel satırlar da N'e girer.
+
+**Veri notları (beyan)**
+- `m8-v1` panel yamasının kesik çubuk adımı yıl sınırı koymaz (M2 tasarımı §6.1, KARAR madde 3). Yama yerel ölçeği
+  merkezi medyanla kurar ve birkaç gün ileriye bakar. Bu bütün adaylarda ve tabanlarda ortaktır; aday − taban farkına
+  etkisi ölçülmedi. Mutlak Sharpe düzeyleri ve sabit portföy de bundan etkilenebilir.
+- 2018'in kur şoku, iç katın eğitim penceresinin sonundadır. 2019 tek rejimdir.
+
+**Bütçe**
+- İç kat kontrolü 12 koşu + AD6 2 değer × 2 pencere × 12 tohum = 48 koşu. Toplam 60 koşu, M8 hızında ~2,3 saat GPU.
+- İç kat eşlik koşusu (tohum 101) 1 koşu. AD7 ön sondası tek iterasyon; sondadan geçerse AD7 teşhisi 4 koşu, ~1 saat.
+- Eğitimsiz eleme CPU'da, ~1 saat (B = 10.000 bootstrap dahil).
+
+**Sıra**
+1. Kod: pencere bekçisi, eleme kodu, bootstrap ve Holm, deneme kaydı, okuyucu betik.
+2. Koşu öncesi denetimler (Fable kapısı; hepsi geçmeden koşu yok):
+   - **bekçinin olumsuz testi:** iç katta 2020 satırı, 2021 katında test satırı istenince hata;
+   - **değerlendirici eşliği:** kimlik sarmalayıcılarla (η = 1, tek üyeli topluluk, tek noktalı ortalama) AD1'in 2021
+     katındaki Sharpe'ları F0 arşivindekilerle bit-eş (20 bps ve maliyetsiz, iki pencere);
+   - **iç kat eşliği:** eğitim sarmalayıcısı tohum 101 ile M8 boyut ölçümünün koşusunu yeniden üretir (kontrol noktaları
+     bit-eş);
+   - **AD6:** değerlendirme maliyeti eğitim maliyetinden bağımsız; `--cost-bps 20` ile M8 yapılandırması bit-eş;
+   - **bootstrap ve Holm:** sentetik veride boş durumda reddetme oranı nominal düzeye yakın, ekilmiş etki yakalanır;
+   - duman yalnız eğitim penceresinde ya da sentetik veride.
+3. Bu belge, okuyucu betik ve doldurulmuş `prior` commit'lenir; koşular temiz ağaçtan yapılır, commit SHA'sı kaydedilir.
+4. GPU: iç kat kontrolü ve AD6; AD7 ön sondası, geçerse AD7 teşhisi.
+5. CPU: eğitimsiz eleme iki pencerede; AD5-eğitimsiz.
+6. Okuma: önce kapı, sonra okuma tablosu, sonra betimsel.
+7. İkinci tur yalnız tur sınırıyla.
+
+## 4. F4'e notlar (bilgi)
+
+- **AD4 öneri çıkarsa** M9'un çıkarım birimi topluluk olur. İleri sınamada M8 ile karşılaştırma, M8'in aynı tohumlarından
+  kurulmuş aynı büyüklükte toplulukla yapılmalıdır; tohum ortalamasıyla değil. İleri defter için tek bir lot portföyü
+  kurulur. Bu ayrı bir defterdir; M8 defteri ve ileri okuma eki değişmez.
+- **AD5 öneri çıkarsa**, ileri sürümde karar kapanışta `no_sell=None` ile verilir. Karışım ve projeksiyon defterin
+  açılıştaki yürütme adımında yapılır (M9 nesli `sim_ledger`).
+- **Güç:** topluluk birimi tohum sayısını gruplara böler. F4 güç beyanı, 126 seansta ~0,25 Sharpe'lık en küçük
+  saptanabilir etkiyi bu birimle yeniden hesaplar.
+- **M9 bir yürütme katmanı içerirse** (§2 kapsam notu), ileri sınamada M8 politikaları da aynı sarmalayıcıyla betimsel
+  raporlanır. Kazancın eğitimden mi sarmalayıcıdan mı geldiği böyle ayrılır. Yalnız AD4 öneri çıkarsa M9, "M8'in aynı
+  büyüklükte topluluğu" kontrolünden yalnız yeniden eğitimle ayrılır; bu beyan edilir.
+
+## 5. Bu belge yazılmadan önce görülenler (beyan)
+
+- F0'ın bütün katları ve F1'in bütün çıktıları okundu (plan §9.2.2, §9.2.4). Aday seçimi yalnız 2021 katı bulgularına
+  dayanır. 2022–2026 katlarına (M8 test yılları) dayanan hiçbir gözlem gerekçe olarak kullanılmadı.
+- 2019 iç doğrulama yılı daha önce okundu: M8 boyut ölçümü (tohum 101–106, aynı iç kat ve yapılandırma) onu doğrulama
+  yılı olarak, M2–M7 geliştirmesi geliştirme penceresi olarak, F1b sondası gözlem sinyali için okudu. v0.1–v0.3 bunu
+  yanlışlıkla "okunmadı" diye beyan etti; Fable kapısı yakaladı (§7). Aday seçimi bu okumalardan türemedi.
+- v0.2'de eklenen iki veri gerçeği (2018–2020 panel `rf` ortalaması, yamanın yıl kapsamı) başarım okumadan, panelden ve
+  M2 tasarımından alındı.
+
+## 6. Sonuçlar
+
+(F3'ten sonra doldurulur.)
+
+## 7. Danışma
+
+**2026-12-17, v0.1, ortak paket.** hakem-rl: **Büyük revizyon** (3 BÜYÜK, 4 KÜÇÜK). hakem-finans: **Küçük revizyon**
+(2 BÜYÜK, 7 KÜÇÜK). İkisi de pencere disiplinini sağlam buldu.
+
+| # | Kaynak | Bulgu | Karar |
+|---|---|---|---|
+| 1 | hakem-rl BÜYÜK, hakem-finans BÜYÜK | "Havuzda > 2 SE" yalnız tohum yayılımını ölçüyor. Her pencerede tek piyasa yılı var. İki pencere tohum ve verinin ~%85'ini paylaşıyor, havuzlama sahte tekrar. Çoklu aday düzeltmesi yok | Kabul: iki düzeyli bootstrap (gün blokları + birimler), kapı 2019 Holm (6 aday) + 2020 işaret, "öneri, kanıt değil", beklenen yanlış öneri ve güç beyanı (§3). Pencereler arası havuzlama kaldırıldı |
+| 2 | hakem-rl BÜYÜK, hakem-finans BÜYÜK | AD3–AD6 devri mekanik düşürür; kural maliyet azaltmayı "daha iyi eğitim" diye okuyabilir. Sabit portföy tabanı eksik; η gerekçesiz | Kabul: maliyetsiz Sharpe'la mekanizma etiketi, sabit portföy F3'te ikincil taban, η ve AD6 için koşudan önce gerekçe (§2.2, §2.3). Devir eşleşmiş kontrol yerine maliyetsiz karşılaştırma kullanıldı (beyan) |
+| 3 | hakem-rl BÜYÜK, hakem-finans KÜÇÜK | Deneme sayımı yetersiz: F0/F1/sonda sayılmıyor, DSR'ın V'si için Sharpe saklanmıyor | Kabul: `prior` alanı, satır başına birim Sharpe'ları ve günlük seri; AD2/AD3 "betimsel kaynaklı" (§3) |
+| 4 | hakem-rl KÜÇÜK | Dağılım dışı adaylarda olumsuz sonuç asimetrik; AD8'in koşulu fazla sıkı | Kabul: "bu yolla sınanamadı"; AD5 sınanamazsa AD8 ikinci tur adayı (§2.3) |
+| 5 | hakem-rl KÜÇÜK, hakem-finans KÜÇÜK | AD4 kazancı çeşitlenmeden ve devirden gelebilir; null tohumları M-none ile havuzlanmış, pencereler arası birim sayısı eşitsiz | Kabul: AD4 notu ve kendi devrinden maliyet; birincil birim iki pencerede M-none 12 tohum, null ayrı ve betimsel |
+| 6 | hakem-rl KÜÇÜK | "lr/entropi: gösterge yok" bulgu 6–7 ile çelişiyor; AD9 (`init_std`/lr) ekle; AD2'nin 2020'ye dayandığını yaz; AD7'nin ana kolla ilgisini yaz | Kısmen: AD2 ve AD7 notları eklendi. AD9 ilk tura alınmadı: bulgu 6 M-none'da yok, 7 betimsel, "daha az uyum" yönü AD2'yle eğitimsiz sınanıyor, her ek değer bir deneme. İkinci tur adayı (§2.5) |
+| 7 | hakem-rl KÜÇÜK | İç kat mekaniği doğru; norm istatistiği ve panel hazırlığı doğrulansın, bekçi yazılsın | Kabul: `marl/env.py:74–79` kendi penceresinden kuruyor; yamanın merkezi medyanı beyan edildi; iç kat bekçisi §3 sırası 1 |
+| 8 | hakem-finans KÜÇÜK | AD6 60 bps gerekçesiz, nakit köşesi riski; 40 bps değerlendirme duyarlılığı ve ikinci eğitim maliyeti | Kabul: AD6a 40 ve AD6b 60 (iki deneme), gerekçe, nakit raporu, 40 bps değerlendirme (§2.3) |
+| 9 | hakem-finans KÜÇÜK | AD5'te karışım ve `project` sırası, bant ve satış engeliyle etkileşim; ileri sürüm `no_sell=None` | Kabul: sıra yazıldı, etkileşim betimsel raporlanır, ileri sürüm F4 notu (§2.2, §4) |
+| 10 | hakem-finans KÜÇÜK | Sabit portföy referansı yalnız koşullarla; evren hayatta kalma yanlılığı | Kabul: koşullar (a)–(d) ve evren beyanı (§2.4); F4 açık sorusu |
+| 11 | hakem-finans KÜÇÜK | F4'te topluluk ↔ M8'in aynı büyüklükte topluluğu; maliyet topluluğun kendi devrinden; ayrı lot defteri | Kabul (§4) |
+| 12 | hakem-finans KÜÇÜK | 2019 yüksek faiz, küçük Sharpe'ta "≥ %75" yazı-tura; panel yamasının 2013–2019 kapsamı | Kabul: ≥ %75 kapıdan çıktı (betimsel); rf düzeyi raporlanır; yama kapsamı doğrulandı (§3 veri notları) |
+
+**İkinci okuma (2026-12-17, v0.2; aynı ajanlar).** hakem-rl **Küçük revizyon**, hakem-finans **Kabul**. İlk turun BÜYÜK
+bulguları kapandı, yeni BÜYÜK yok. KÜÇÜK notlar v0.3'te işlendi:
+
+| # | Kaynak | Bulgu | Karar |
+|---|---|---|---|
+| 13 | hakem-rl, hakem-finans | AD4'te 3 birimle bootstrap dejenere, p kaba; Holm eşiği ulaşılamayabilir | Kabul: AD4 yalnız gün bloklarını örnekler, gruplar sabit (beyan); olumsuz sonuç zaten "sınanamadı" (§3) |
+| 14 | hakem-rl, hakem-finans | "Aile hatası ≈ 0,05" bağımsızlık varsayıyor | Kabul: "2019 için ≤ 0,10; 2020 ek koruma, sayısal sınır yok" (§3) |
+| 15 | hakem-rl | 10 seanslık blok gerekçesiz | Kabul: 5 ve 20 seansla p betimsel raporlanır; kapı 10'da (§3) |
+| 16 | hakem-rl | Mekanizma etiketi kapı gibi okunabilir | Kabul: "betimsel" işareti (§3) |
+| 17 | hakem-finans | "Yama farkı yanlılamaz" fazla güçlü | Kabul: "ortak; farka etkisi ölçülmedi" (§3 veri notları) |
+| 18 | hakem-finans | `prior` M8'in kendi denemelerini saymıyor; pencereler arası tohum paylaşımı beyan edilsin | Kabul: M8 yapılandırmaları × seçim kuralı `prior`'a eklendi; paylaşım §0'da ve §3'teki yanlış öneri maddesinde |
+
+**Son kapı (2026-12-17, v0.3; Fable).** **"Şu değişikliklerle koşulabilir."** Pencere disiplini, Holm ailesi ve iki
+düzeyli bootstrap sağlam bulundu; sızıntı ya da yanlı taban bulunmadı. Değişiklikler metin düzeyindeydi, koşu tasarımı
+aynı kaldı. Test yılı çıktıları, ileri defter ve kol sıralaması okunmadı. v0.4'te işlenenler:
+
+| # | Kaynak | Bulgu | Karar |
+|---|---|---|---|
+| 19 | Fable ZORUNLU | "2019 hiçbir RL politikasıyla okunmadı" yanlış: M8 boyut ölçümü aynı iç katı aynı yapılandırmayla okudu (tohum 101–106); 2019–2020 M2–M7 geliştirme penceresi | Kabul: beyan düzeltildi (§0, §5); boyut ölçümü `prior`'a, N alt sınır beyanı (§3). Adaylar bu okumalardan türemediği için kapı ayakta |
+| 20 | Fable ZORUNLU | AD3/AD4'te ortalama almak maliyetsiz Sharpe'ı mekanik yükseltir; "getiri bileşeni" etiketi bunu ayırmaz | Kabul: üçüncü etiket "ortalama/çeşitlenme bileşeni"; üye getiri ortalaması serisi betimsel (§2.2, §3) |
+| 21 | Fable ZORUNLU | AD4'ün grupları ve tabanı tanımsız | Kabul: {201–204}, {205–208}, {209–212}; taban üyelerin AD1 Sharpe ortalaması (§2.2) |
+| 22 | Fable ZORUNLU | Okuma tablosu yok; hiçbir aday geçmezse ne olacağı ve tur sınırı yazılmamış; AD5 mekanik geçebilir | Kabul: okuma tablosu O1–O4, tur sınırı (en çok bir ikinci tur, adayları önceden yazılı), AD5 beklentisi güç beyanında (§3) |
+| 23 | Fable ZORUNLU | İşlem yapmama bandı ve seyrek dengeleme dışlanmış ama kayıtsız | Kabul: dışlama gerekçesi (§2.5) |
+| 24 | Fable önerisi | Bootstrap p'si açık tanımlansın; B = 10.000 | Kabul (§3) |
+| 25 | Fable önerisi | Güç beyanı getiri ve maliyet kaynaklı farklar için ayrılsın | Kabul (§3) |
+| 26 | Fable önerisi | AD5 eğitimsiz politikaya da uygulansın (betimsel) | Kabul (§3) |
+| 27 | Fable, çerçeve | "Daha iyi eğitim süreci" aday setiyle örtüşmüyor; AD3–AD5 yürütme sarmalayıcısı | Kabul: iki katman adlandırması, aile bölünmedi; K-F12-1 kapsam notu kullanıcıda (§2); F4 notu (§4) |
+| 28 | Fable, referanslar | Sabit portföy F4'te betimsel referans kolu; SARL doğrulayıcı kol değil, AD7 aile dışı teşhis | Kabul (§2.3, §2.4) |
+| 29 | Fable, duman | Değerlendirici ve iç kat eşliği, bekçinin olumsuz testi, AD6 maliyet bağımsızlığı, sentetik bootstrap/Holm sınaması; belge, okuyucu ve `prior` koşudan önce commit | Kabul (§3 Sıra) |
+
+**Ek onay (2026-12-17, aynı ajan, SendMessage).** v0.4'te Fable'a danışılmadan eklenen 7 öğe ayrıca okutuldu: AD7
+kuralı ve ön sondası, "kendi sabit portföyü" tanımı, O1, O3, O4, tur sınırı, N alt sınır beyanı. Üçü onaylandı, dördü
+küçük değişiklikle; yeniden okuma istenmedi, "şu değişikliklerle koşulabilir" kararı geçerli:
+
+| # | Kaynak | Bulgu | Karar |
+|---|---|---|---|
+| 30 | Fable, ek onay | AD7 eşiği (hedef 0,03, durdurma 0,045) kararlı bölgede de sürekli bağlar: S-esm iterasyon sonu KL'si boyut başına 0,0012–0,0021, ortak KL olarak 0,036–0,063. Gerekçe tek boyutlu ajan KL'sini 30 boyutlu ortak KL'yle kıyaslıyor | Kabul: hedef 0,10, durdurma 0,15 (ortak KL); atlanan adım payı kaydedilir. Fable'ın açık bıraktığı nokta doğrulandı: Tablo 2 `kl_last` / eylem boyutu kullanıyor (§2.3) |
+| 31 | Fable, ek onay | Ön sondada "eşiğin çok üstünde" sayıyla yazılsın; sonda tohumu ve deneme sayılmadığı yazılsın | Kabul: ilk güncellemeden sonraki KL > 1,5 (durdurma eşiğinin 10 katı) → "sınanamadı"; s201, başarım okumaz, deneme değil (§2.3) |
+| 32 | Fable, ek onay | Sabit portföy kıyası yalnız AD3–AD5 diyor, O2/O3 bütün adaylara uygulanıyor; O3'ün "yürütme katmanı" adı §2'deki katman sınıflamasıyla çakışıyor; O2/O3 nokta tahmini | Kabul: bütün adaylar kendi sabit portföyüyle; O3 etiketi "günlük karar katkısı saptanmadı", katman adı §2'den; nokta tahmini beyanı (§2.4, §3) |
+| 33 | Fable, ek onay | O4'te yalnız p'ye bakmak öngörülebilir biçimde AD5'i seçer; birbirini dışlayan çiftler tanımsız; ikinci tur ızgarayla şişebilir; DSR'ın iyimser yönü yazılsın | Kabul: tercih sırası (O2 > O3, eşitlikte p), AD2/AD3 ve AD6a/AD6b dışlama kuralı, ikinci turda aday başına tek değer ve en çok 6 yapılandırma, "N alt sınır olduğu için DSR iyimser yöndedir" cümlesi (§3) |
+
+**Takvim.** Fable'a göre bu denetimler tamamsa 19–20.12'de koşmaya yöntemsel engel yok. Plan §5 "en erken 26–27.12"
+diyor; karar kullanıcının.

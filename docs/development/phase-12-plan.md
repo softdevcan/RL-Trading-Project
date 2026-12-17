@@ -102,7 +102,7 @@ P4–P7 hataları bu katmanda saklanıyordu. A paketi bu katmanı doğrudan izle
 
 Önce **S1 ve P8** (B2'nin ön koşulu). Sonra B0 kararına göre: veri (D4–D6) → tahmin (T1) → eğitim (E1–E3; eski hat
 kalıyorsa) → değerlendirme ve kâğıt portföy (C1–C3, C7, P1, P2) → arayüz-API (P4–P7, A1/A2b bulguları) → kalan
-güvenlik paketi (G1–G4; yerel belgede, ayrıntı düzeltmeyle birlikte yayımlanır). Her düzeltme kendi küçük PR'ıdır ve
+güvenlik paketi (G1–G4, GY1, GY2; yerel belgede, ayrıntı düzeltmeyle birlikte yayımlanır). Her düzeltme kendi küçük PR'ıdır ve
 hatayı yakalayan bir test içerir. Bugünkü testlerin bu hatalardan neden kaçtığı önceki turda gösterildi: büyük harf
 gönderen rota testi, her zaman yön başı olan model, bütün hisselerin aynı gün bitmesi. Kaldırılacak bir alandaki
 hata düzeltilmez, alanla birlikte kaldırılır.
@@ -363,8 +363,8 @@ takvim yeniden sıralandı.
 - **Yeni bulgular:** U36 (kullanılmayan `/items` şablon ucu → sadeleştirmede kaldırılır), U37, U38, U39 (durum çağrısı
   başarısızken ana sayfa "arşiv yok" diyor, günlük iş uyarıları kayboluyor).
 - **U24 tekrarı doğrulandı** (süreç içi, geçici kimlik veritabanı, belirleyici): erişim çerezi dolduktan sonraki ilk geri
-  çağırmada iç çağrı 401 alıyor, sayfa geçerli durum gösteriyor. Kök neden güvenlik konusuna değdiği için ayrıntı yerel
-  notta (aday GY1, GY2; laptoptaki listeye taşınacak). C'de S1 ve P8 ile birlikte ele alınır.
+  çağırmada iç çağrı 401 alıyor, sayfa geçerli durum gösteriyor. Kök neden ve düzeltme önerisi yerel notta; C'de ele
+  alınır.
 - **Kapsam defteri:** tarayıcı aracı bu makinede yok. Dört durum matrisi, akışlar ve A3 yeniden ölçüm yapılmadı; çağrı düzeyi
   sınıflama tarayıcıyla doğrulanmadı.
 
@@ -384,8 +384,8 @@ takvim yeniden sıralandı.
 - **Betimsel:**
   - M-none'un 2020'ye taşınan kazancının tamamı ortalama ağırlık eğiliminden geliyor (sabit yoğunlaşma payı, ileriye
     bakmayan sürüm +0,39).
-  - Ağırlıkların günlük değişimi 2020'de değer kaybettiriyor: maliyetle −0,44, maliyetsiz −0,21. Yılda ~%6 maliyet
-    doğuruyor.
+  - Ağırlıkların günlük değişimi 2020'de değer kaybettiriyor: maliyetle −0,44, maliyetsiz −0,21. Yılda ~%8 maliyet
+    doğuruyor (portföy düzeyi; ilk sürümde ödül ağırlığıyla karışıp ~%6 yazılmıştı, F1 tasarımı §6.3).
   - Üç kolda da yön aynı.
 - **Koşudan sonra görülen, önceden yazılmış tabloda olmayan gözlem:**
   - Ortak eylemli kollarda (S-esm, S-agr) ilk PPO güncellemesi güven bölgesinin çok dışına çıkıyor: S-esm'de KL 293–359,
@@ -399,6 +399,31 @@ takvim yeniden sıralandı.
   - Devir denetimi: kısmi uyarlama, işlem yapmama bandı, seyrek dengeleme.
   - SARL karşılaştırma kolu tutulursa güven bölgesi denetimi.
   - Aday listesi ve eleme protokolü danışmayla ayrı yazılır.
+
+#### 9.2.5 F2 aday havuzu ve F3 eleme protokolü (danışma bitti; F3 koşusundan önce)
+
+- **Belge:** [phase-12-f2-candidates.md](phase-12-f2-candidates.md) v0.4. F0 ve F1 okunduktan sonra, F3 koşusundan önce
+  yazıldı. Tasarım kanıtı yalnız 2021 katından (eğitim ..2019, doğrulama 2020) ve iç kattan (eğitim 2013-06..2018, iç
+  doğrulama 2019) gelir. Test yılları, ileri defter ve kol sıralaması okunmaz.
+- **Aday ailesi** (6 aday, tek Holm düzeltmesi); taban AD1 = son kontrol noktası:
+  - eğitim katmanı: AD2 (sabit erken nokta), AD6a/AD6b (eğitimde maliyet 40/60 bps);
+  - yürütme katmanı: AD3 (kontrol noktası ortalaması), AD4 (4 tohumluk topluluk), AD5 (kısmi uyarlama, η = 0,25);
+  - aile dışı, betimsel: AD7 (S-esm'de KL ile erken durdurma, ön sondalı), AD5'in eğitimsiz politikaya uygulanışı, sabit
+    portföy.
+- **Kapı (öneri, kanıt değil):** 2019'da Holm düzeltmeli tek yönlü p ≤ 0,10 VE 2020 nokta tahmini > 0. Belirsizlik iki
+  düzeyli bootstrap'la ölçülür (10 seanslık gün blokları + birimler, B = 10.000). Okuma tablosu ve tur sınırı koşudan önce
+  yazıldı.
+- **Danışma:**
+  - hakem-rl Büyük rev. → Küçük rev.; hakem-finans Küçük rev. → Kabul;
+  - son kapı Fable: "şu değişikliklerle koşulabilir" (5 zorunlu, 3 öneri; hepsi v0.4'te).
+  - Fable'ın yakaladığı yanlış beyan: 2019, M8 boyut ölçümünde zaten okunmuştu. Beyan düzeltildi, o ölçüm `prior`'a
+    eklendi. Adaylar o okumadan türemediği için kapı ayakta kalıyor.
+- **Koşudan önce kalan:**
+  - kapsam notu (K-F12-1): M9 bir yürütme katmanı içerebilir mi? Kullanıcı kararı;
+  - takvim: F3 19–20.12'de mi, 26–27.12'de mi (§5)? Kullanıcı kararı;
+  - F3 kodu ve koşu öncesi denetimler: bekçinin olumsuz testi, değerlendirici ve iç kat eşliği, AD6 maliyet
+    bağımsızlığı, sentetik bootstrap/Holm sınaması. Belge, okuyucu ve `prior` koşudan önce commit'lenir.
+- **Bütçe:** ~61 GPU koşusu (~2,3 sa), AD7 teşhisi (ön sondadan geçerse ~1 sa) ve ~1 sa CPU.
 
 ## Versiyon geçmişi
 

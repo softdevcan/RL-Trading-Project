@@ -176,7 +176,7 @@ arşive gidecek dört sayfa sınıflanmadı. Madde 2–4 (dört durum matrisi, a
 için yapılmadı. **Madde 5 (U24 tekrarı) süreç içi yapıldı, doğrulandı:** geçici kimlik veritabanında erişim çerezinin süresi
 geçirilip Dash geri çağırması tetiklendi; iç API çağrısı her denemede 401 aldı, sayfa geçerli bir durum gösterdi (Hesabım:
 "Aktif oturum bilgisi yok"); sonraki istek düzeldi. Belirleyici (zamanlamaya bağlı değil). Kök neden ve düzeltme önerisi
-yerel güvenlik notunda (aday GY1, GY2); ayrıntı düzeltmeyle yayımlanır. GY2 düzeltilmeden GY1 düzeltilmez.
+yerel notta; düzeltme C'de yapılır.
 
 **Zorunlu:**
 1. **A1 sözleşme testi** (`tests/test_api_contract.py`; iki yarısı da yukarıda yapıldı, ikincisi statik): tohumlanmış gerçek yanıtlar kaydedilir, sayfanın okuduğu anahtarlar
