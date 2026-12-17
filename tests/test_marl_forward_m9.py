@@ -16,12 +16,15 @@ Kontroller:
      code_sha256 (LF) tasir; satirlarda eff_n.
   5. Okumanin butunluk denetimleri (analyze_forward_m9.integrity) bu depoda gecer; eksik satir ve degistirilmis meta
      yakalanir (D2 <-> okuma sozlesmesi; Fable uygunluk notu 10).
+  7. Ikinci simulasyon gorunumu (`forward_views.m9_*`, `/api/marl/forward/m9/*`, `dashboard/pages/simulation_m9.py`):
+     sabit sira, M8-son-nokta (m8final) yok (on kayit §4), urun portfoyunun kesirli esi arastirma defteriyle bit-es,
+     sayfa kurulur. (Numara 6'dan sonra degil 5'ten sonra kosar: ayni sentetik depoyu kullanir.)
   6. Hata yalitimi: M9 cokerse ya da modulu yuklenemezse M8 ayni ilerler, M8 gunluk kaydi degismez, rapor M9 hatasini
      'generations' altinda tasir; ileri kok yonlendirilmisse (test, gecici kurulum) M9 atlanir ve gercek M9 deposu
      olusmaz; servis durumu M9 uyarisini ortak listeye ekler; M9 arsivi yoksa ilk gunden once 'baslamadi' + uyari,
      sonra 'hata'.
 
-~60 sn. Dondurulmus kaynak / arsivler yoksa 2-5 ATLANIR.
+~30 sn. Dondurulmus kaynak / arsivler yoksa 2-5 ve 7 ATLANIR.
     python tests/test_marl_forward_m9.py
 """
 
@@ -302,6 +305,59 @@ else:
     ok5 &= 'window' in f5r and f5m == ['config'] and 'window' in f5n
     check("5. okuma butunluk denetimleri bu M9 deposunda gecer (arsivler, strateji kumesi, pencere, ilk gun, yapilandirma, "
           "dondurmadan sonra kurulus, gunluk sayaci, kod); atlanan satir, degismis meta ve eksik pencere yakalanir", ok5)
+
+    # 7 -------------------------------------------------------------------------------------------------------------
+    from fastapi import HTTPException  # noqa: E402
+
+    from app.api.routes import marl as MR  # noqa: E402
+    from dashboard.pages import simulation_m9 as P9  # noqa: E402
+    from marl import forward_views as V  # noqa: E402
+    with ExitStack() as cm:
+        cm.enter_context(mock.patch.object(FM9, 'LEDGER_DIR', os.path.join(tmp, 'daily', 'ledger')))
+        cm.enter_context(mock.patch.object(FM9, 'forward_market', lambda: (FJ.truncate(FULL, DAYS[-1]), VU, '2026-11-20')))
+        cm.enter_context(mock.patch.object(V, 'm8_read', lambda: False))
+        va = V.m9_view(V.m9_keys())
+        pr = V.m9_product(FM9.PRODUCT_SID, 100_000.0)
+        api_v = MR.forward_m9_view(user=None, keys='')
+        api_p = MR.forward_m9_product(user=None, sid='', capital=100_000.0)
+        rej = []
+        for call in (lambda: V.m9_product('policy/m8final/s201', 1e5), lambda: V.m9_view(('ensemble/m8final',))):
+            try:
+                call()
+                rej.append(False)
+            except ValueError:
+                rej.append(True)
+        try:
+            MR.forward_m9_product(user=None, sid='ensemble/m8final/g201', capital=1e5)
+            rej.append(False)
+        except HTTPException as e:
+            rej.append(e.status_code == 422)
+        st7 = FM9.status(os.path.join(tmp, 'daily', 'ledger'), os.path.join(tmp, 'daily', 'log.jsonl'))
+        cm.enter_context(mock.patch.object(P9.api, 'get_marl_forward_status', lambda: {'generations': {'m9': st7}, 'alerts': []}))
+        lay = P9.layout()
+    ok7 = va['dates'] == DAYS[1:] and va['n_sessions'] == 5 and all(rej)
+    ok7 &= [r['key'] for r in va['table']] == V.m9_keys() == P9.ALL_KEYS and 'm8final' not in json.dumps(va)
+    n_by = {r['key']: r['n'] for r in va['table']}
+    ok7 &= n_by['ensemble/m9'] == n_by['static/m9'] == n_by['ensemble/m9null'] == 3 and n_by['policy/m9'] == 12
+    ok7 &= {m['unit'] for r in va['table'] if r['key'] == 'ensemble/m9' for m in r['members']} == {'grup'}
+    research = A_[1][A_[1]['sid'] == FM9.PRODUCT_SID]
+    ok7 &= pr['dates'] == DAYS[1:] and np.array_equal(pr['value_fractional'], research['value'].to_numpy())
+    ok7 &= pr['generation'] == 'm9' and pr['book']['capital'] == 100_000.0 and len(pr['book']['lots']) == 5
+    ok7 &= set(api_v['lines']) == set(V.M9_DEFAULT_VIEW) and 'm8final' not in json.dumps(api_v['labels'])
+    ok7 &= api_p['sid'] == FM9.PRODUCT_SID and api_p['value_integer'] == pr['value_integer']
+    opts = P9.focus_options(P9.relabel(va))
+    ok7 &= opts[0]['value'] == FM9.PRODUCT_SID and len(opts) == len({o['value'] for o in opts}) == len(V.m9_strategy_ids()) == 64
+    book, sub = P9._book_from(pr), P9.select_view(P9.relabel(va), P9.DEFAULT_KEYS)
+    panels = P9.render_panels(book, sub, None, FM9.PRODUCT_SID, P9.focus_label(FM9.PRODUCT_SID, opts))
+    fig = P9.main_figure(book, sub, 4, 'all', 'urun')
+    tab = P9.compare_table(P9.relabel(va), P9.DEFAULT_KEYS, unit_note=P9.UNIT_NOTE)
+    ban = json.dumps(P9.banner({'generations': {'m9': st7}}).__repr__())
+    ok7 &= len(panels) == 9 and panels[-1] is True and len(fig.data) >= 4 and '5 / 252' in ban and tab is not None
+    ok7 &= sub['lines']['ensemble/m9']['label'] == P9.plain.m9_name('ensemble/m9') and lay is not None
+    ok7 &= not os.path.exists(G.M9.root) or REAL_M9_BEFORE
+    check("7. ikinci simulasyon gorunumu (D2): gorunum sabit sirada, m8final yok (veri, etiket, API 422), gruplar 3 / tohumlar "
+          "12; urun portfoyunun kesirli esi arastirma defteriyle bit-es; API uclari gorunumle ayni; sayfa (secenekler 64, "
+          "paneller, grafik, tablo, serit 5/252, yerlesim) kurulur", ok7)
     patches.close()
 
 # 6 ---------------------------------------------------------------------------------------------------------------

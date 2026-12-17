@@ -90,6 +90,9 @@ docs/
 # Faz 12 D2: M9 ileri defteri (ikinci simulasyon) arsivleri on kayitli bu listeye karsi dogrular (marl/forward_m9.py).
 !docs/development/measurements/phase12-f5/archives.json
 !docs/development/measurements/phase12-f6/vds_ref.json
+# Faz 12 D2: ikinci simulasyon M8-son-nokta (m8final) stratejilerini YALNIZ M8 ileri okumasi varsa gosterir (on kayit §4;
+# marl/forward_views.py m8_read). Dosya okumadan once yok; listede olmazsa imajda okuma sonrasi da hic gorunmezdi.
+!docs/development/measurements/phase11-forward/forward_reading.json
 *.ipynb
 .ipynb_checkpoints/
 reviews/

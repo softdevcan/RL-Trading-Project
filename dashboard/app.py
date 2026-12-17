@@ -113,7 +113,7 @@ def create_dash_app(prefix: str = "/dash/") -> Dash:
     # Lazy-import pages to avoid circular imports at module load time
     from dashboard.pages import (
         home, training, data as data_page, models,
-        daily_trading, prediction, academic, hyperopt, users, account, guide, simulation,
+        daily_trading, prediction, academic, hyperopt, users, account, guide, simulation, simulation_m9,
     )
     from dashboard.auth_context import is_admin
 
@@ -189,6 +189,8 @@ def create_dash_app(prefix: str = "/dash/") -> Dash:
             return guide.layout()
         elif path == "/simulation":
             return simulation.layout()
+        elif path == "/simulation-m9":
+            return simulation_m9.layout()
         elif path == "/users":
             # Kullanici yonetimi yalnizca admin. URL'i elle yazan kullanici
             # icin de kapali — API tarafi ayrica RequireAdmin ile korunur.
@@ -222,6 +224,7 @@ def create_dash_app(prefix: str = "/dash/") -> Dash:
     account.register_callbacks(dash_app)
     guide.register_callbacks(dash_app)
     simulation.register_callbacks(dash_app)
+    simulation_m9.register_callbacks(dash_app)
     topbar.register_callbacks(dash_app)
 
     return dash_app

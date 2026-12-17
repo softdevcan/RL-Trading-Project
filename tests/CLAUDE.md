@@ -127,10 +127,13 @@ python tests/test_marl_forward_m9.py        # Faz 12/D2 nesil genellemesi + M9 i
                                            #          (M9 normal / cokmus); M9 sozlesmesi = okuyucu (91 strateji, arsiv SHA, sabit portfoy = archives.json); 91 stratejili defter:
                                            #          gunluk = bosluk sonrasi = tek sefer, urun toplulugu dogrudan sim_ledger ile esit, idempotent, gunlukte code_sha256 (LF);
                                            #          okuyucu butunlugu sentetik depoda + 3 mutasyon; hata yalitimi (M9 cokmesi / modul yuklenemezse M8 ayni; ileri kok
-                                           #          yonlendirilmisse M9 atlanir, gercek M9 deposu olusmaz; servis uyarilari) (6, ~20 sn; ana venv; arsivler yoksa 2-5 atlanir)
+                                           #          yonlendirilmisse M9 atlanir, gercek M9 deposu olusmaz; servis uyarilari); ikinci simulasyon gorunumu (forward_views.m9_*,
+                                           #          /api/marl/forward/m9/*, pages/simulation_m9.py) sentetik depoda: sabit sira, m8final yok (veri, etiket, API 422), urun
+                                           #          portfoyunun kesirli esi arastirma defteriyle bit-es, sayfa kurulur (7, ~25 sn; ana venv; arsivler yoksa 2-5 ve 7 atlanir)
 python tests/test_marl_forward_api.py       # Faz 11/S4 /api/marl/forward/*: MARL_FORWARD_AUTORUN varsayilan kapali, status 401/200, run viewer 403 /
                                            #          admin 200 + denetim kaydi (tetik sahte), zamanlayici kurali; S5 view/product 401/200/422 + lot tablosu muhasebesi (lot x kapanis + nakit = deger) + /dash/simulation
-                                           #          sayfa ve callback'leri; §3.14 ana sayfa: one cikan M-none (bos kol haric) + kurallar ustte, M8 grafigi = snapshot
+                                           #          sayfa ve callback'leri; Faz 12 D2 M9 uclari 401 / 200 (arsiv yoksa 409) / M8-son-nokta 422 + /dash/simulation-m9 sayfa ve
+                                           #          callback zinciri (gercek M9 deposu); §3.14 ana sayfa: one cikan M-none (bos kol haric) + kurallar ustte, M8 grafigi = snapshot
                                            #          m8_ozet, 2026 test kutusu, son calisma TRT damgasi (6, ~25 sn; arsiv yoksa 5-6 atlanir)
 python tests/test_marl_sim_book.py          # Faz 11 §3.13 simulasyon sayfasi gunluk defteri (forward_views.daily_book): gercek step_integer ile sentetik gunler;
                                            #          sum(katki)+faiz-komisyon = dV, lot x fiyat + nakit = deger, ort. maliyet bagimsiz denetim, islem goremeyen hissede emir yok,
@@ -194,6 +197,8 @@ python tests/test_api_contract.py         # Faz 12/A1 pano <-> API sozlesmesi (U
                                            #          HARIC) api.* sonucundan okudugu anahtar yollari (AST, scripts/audit/contract_keys.py; yardimci isleve 2 duzey,
                                            #          yedek zinciri = grup) <-> OpenAPI semasi (response_model'li uclar) ya da kayitli sema (tests/fixtures/api_contract_schema.json);
                                            #          KNOWN triyaj listesi (yeni bulgu ve bayat KNOWN kirar), sentetik sayfa mutasyonu (4, ~15 sn; ana venv, veri gerekmez).
+                                           #          D2 ikinci simulasyon sayfasi (simulation_m9) taranir; M9 uclarinin semasi M8 karsiliginin kaydindan (SAME_SHAPE: ayni
+                                           #          cekirdek, M9 deposu 2027-01-04'ten once bos, kayit ondan sema cikaramaz).
                                            #          `--record`: semayi tohumlanmis surec ici uygulamadan yeniden uretir (gecici kimlik + calisma alani, yalniz okuma; yerel veri gerekir)
 python tests/test_guide.py                 # K28 R1 sistem sozlugu: sema, ilgili + kisaltma baglantisi, kod/belge yollari, kaynak
                                            #          literature-table'da, yasakli ifade, docs/sozluk.md tazeligi; her biri mutasyonla; R2 Rehber sayfasi kurulus + arama + menu; R3 deney kartlari kaynaga esit + snapshot/harita bayatligi;

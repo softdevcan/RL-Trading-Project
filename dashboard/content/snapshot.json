@@ -553,7 +553,7 @@
    "ad": "Faz 12 denetim, sadeleştirme, M9 yeniden eğitim",
    "durum": "sürüyor (plan v0.2; 2026-12-17)",
    "sinif": "suruyor",
-   "siradaki": "D2 ikinci simülasyon görünümü (M9 ürün portföyü + kurallar; M8-son-nokta karşılaştırması yok) → VDS (kullanıcı, 2027-01-04'ten önce): M9 arşivlerinin kopyası, D2'li sürümün dağıtımı, F6 eşliği m9_f6_parity.py vds; B3 tasarımı"
+   "siradaki": "VDS (kullanıcı, 2027-01-04'ten önce): D2'li sürümün (2.32.0) main'e birleşmesi ve dağıtımı, M9 arşivlerinin kopyası, F6 eşliği m9_f6_parity.py vds; B3 tasarımı"
   },
   {
    "ad": "Sunucu dağıtımı (VDS, CI/CD)",
@@ -698,7 +698,7 @@
    "uretim_commit": "0e9d374"
   },
   "docs/development/system-map.md": {
-   "tablo_sha256": "88e7e9ad666be01a85afd264835d46f033386865716914f3e5fd373655a39781",
+   "tablo_sha256": "c9541aa1363dbf767f8309fc50954c1d13c36d9bb4055158b8087488587bd654",
    "uretim_commit": null
   }
  }

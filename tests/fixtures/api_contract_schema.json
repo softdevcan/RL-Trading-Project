@@ -1,6 +1,6 @@
 {
  "note": "Faz 12 A1: yalniz anahtar yollari (deger yok); --record ile uretilir.",
- "git_head": "2a6a086df81bf418f2ff35c5c315f3f9d883b91b",
+ "git_head": "4d0163f1a85fde3e911bd6c048d47b5a75f31927",
  "seeded_prediction_model": "AKBNK_IS",
  "funcs": {
   "get_account": {
@@ -915,6 +915,68 @@
     ],
     [
      "forward_start"
+    ],
+    [
+     "generations"
+    ],
+    [
+     "generations",
+     "m9"
+    ],
+    [
+     "generations",
+     "m9",
+     "alerts"
+    ],
+    [
+     "generations",
+     "m9",
+     "available"
+    ],
+    [
+     "generations",
+     "m9",
+     "forward_start"
+    ],
+    [
+     "generations",
+     "m9",
+     "generation"
+    ],
+    [
+     "generations",
+     "m9",
+     "label"
+    ],
+    [
+     "generations",
+     "m9",
+     "last_date"
+    ],
+    [
+     "generations",
+     "m9",
+     "last_run"
+    ],
+    [
+     "generations",
+     "m9",
+     "n_sessions"
+    ],
+    [
+     "generations",
+     "m9",
+     "n_strategies"
+    ],
+    [
+     "generations",
+     "m9",
+     "product_sid"
+    ],
+    [
+     "generations",
+     "m9",
+     "read_sessions"
     ],
     [
      "last_date"

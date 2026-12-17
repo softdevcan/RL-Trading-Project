@@ -656,6 +656,61 @@ commit mesajında (101f5b3).
     (Faz 11 §3.10); M9 üyelerinin hepsi iletişimsiz MLP, M8'de bit-eş çıkan mimari.
 - İş parçacığı sayısı üretimdeki gibi sabitlenmedi (günlük iş sabitlemiyor); kullanılan değer sonuç dosyasına yazılır.
 
+#### 9.2.12 D2 ikinci simülasyon görünümü; D2 paketi kapandı (2026-12-17, sürüm 2.32.0)
+
+- **Veri katmanı** (`marl/forward_views.py`, M9 bölümü):
+  - `m9_view`: 12 strateji anahtarı sabit sırada: topluluk, tek eğitim, yumuşatılmış, sabit portföy, eğitimsiz
+    topluluk ve tek politika, kontrol topluluğu ve tek eğitim (M9-boş), 4 kural. Gruplarda üyelerin ortalaması ± std
+    (topluluk ve sabit portföy 3 grup, tek eğitimler 12 tohum).
+  - `m9_product`: seçilen stratejinin tam sayı lotlu defteri ve kesirli araştırma defterine göre farkı. Ön kayıt
+    §2: ürün tablosu "araştırma defterinden farklıdır" notunu taşır. İlk yürütme gününden önce yalnız not döner.
+  - **M8-son-nokta (m8final)**, M8 ileri okuması (`measurements/phase11-forward/forward_reading.json`) var olana kadar
+    görünümde, üründe, seçeneklerde ve API'de yoktur (ön kayıt §4, Fable G-F K3). İncelenebilir strateji: 64.
+    İmaj bu okuma dosyasını da içerir (`.dockerignore` beyaz listesi; dosya okumadan önce yok). Liste olmasaydı imaj
+    `docs/`'u dışarıda bıraktığı için bu stratejiler VDS'te okumadan sonra da hiç görünmezdi.
+  - **Ortak çekirdek:** M8 görünümü ve ürün portföyü M9 ile aynı fonksiyonlardan kurulur (`_view_from`,
+    `_product_book`). Yeniden düzenlemeden önce alınan M8 çıktısı, sonrasıyla bayt bayt aynı. Bu çıktı ileri pencereyi
+    (bu makinede 2 seans), 2026 test penceresini (207 seans), görünümleri ve iki ürün portföyünü kapsar.
+  - **Plandan sapma, beyan:** D2'nin ilk maddesi ("açık bir nesil yapılandırma nesnesi geçirilir") görünüm
+    katmanında ortak çekirdekle karşılandı. M8'in görünüm sabitleri (`ARMS`, `CACHE_DIR`, `PANEL_M8`) nesil nesnesine
+    taşınmadı. Gerekçe: iki neslin strateji yapısı farklı (kol × 12 tohum ↔ 91 strateji ve gruplar). M8 görünümünün
+    bayt eşliği de taşımadan korunuyor. M9 bölümü kendi değerlerini nesil nesnesinden (`generations.M9`) ve M9
+    defterinden okur.
+- **API** (oturum gerekir, `CurrentUser`):
+  - `GET /api/marl/forward/m9/view?keys=` ve `GET /api/marl/forward/m9/product?sid=&capital=`;
+  - arşiv yoksa 409; bilinmeyen ya da gizli strateji 422.
+  - Durum ucu `generations.m9`'u zaten veriyordu (§9.2.10).
+- **Pano:** `/dash/simulation-m9`, "İkinci Simülasyon (M9)" sayfası (`dashboard/pages/simulation_m9.py`; çizim
+  fonksiyonları M8 sayfasınınki).
+  - **"M9 nedir?" kartı:** dört sade cümle, sayı yok. F3 sonucu nitel; sabit portföy kıyası "betimsel" diye
+    işaretli. Ayrıca strateji listesi ve terimler.
+  - **İlerleme şeridi:** n / 252 seans, ilk gün, son çalışma (TRT), "Ara görünüm — sonuç değildir" (ön kayıt §9).
+  - **Ürün portföyü:** varsayılanı 1. grup topluluğu (K-F4-2). Lot, gün özeti, kâr/zarar ve ağırlıklar gösterilir;
+    araştırma defterine göre fark tablo başlığında.
+  - **Karşılaştırma tablosu:** sabit sıra; sıralama ve "en iyi" yok; Sharpe 20 seanstan önce "—".
+  - Nesil karşılaştırması yok; M8 sayfasına yalnız bağlantı var.
+  - İlk yürütme gününden önce sayfa "Henüz ileri veri seansı yok: ilk yürütme günü 4 Ocak 2027" der.
+  - Menüde "İkinci simülasyon" maddesi Simülasyon'un altında. Menü düzeni E paketinde değişecek.
+  - Strateji adları ve açıklamalar tek yerde: `components/plain.py` (`M9_STRATEGIES`, `M9_EXPLAIN`).
+- **Testler:**
+
+  | Test | Sonuç |
+  |---|---|
+  | `test_marl_forward_m9` | 7/7. Yeni 7. kontrol sentetik M9 deposunda görünümü, ürünü, API işlevlerini ve sayfa çizimini birlikte sınar; ürünün kesirli eşi araştırma defteriyle bit-eş, m8final reddedilir |
+  | `test_marl_forward_api` | 6/6. 5. kontrole M9 eklendi: oturumsuz 401, 200, m8final 422; sayfa ve callback zinciri HTTP üzerinden, gerçek boş M9 deposuyla |
+  | `test_api_contract` | 4/4. Yeni sayfa taranıyor; kayıtlı şema yenilendi, yalnız durum yanıtına `generations.m9.*` eklendi. M9 uçlarının şeması M8 karşılığından alınıyor (aynı çekirdek; M9 deposu ilk yürütme gününden önce boş) |
+  | `test_marl_sim_book`, `test_topbar`, `test_theme_contrast`, `test_dash_props`, `test_guide`, `test_api_async_guard` | 7/7, 43/43, 97/97, 4/4, 9/9, 1/1 |
+
+  - **Bozma denetimi:** dört bozma, ilgili kontrolü kırdı: sayfa başlığı, ürün seçeneği, oturumsuz 401 ve ürün
+    değerinde 1e-15 göreli fark.
+  - Testler sırasında gerçek M9 deposu oluşmadı.
+- **Yapılmadı:** tarayıcıda görsel denetim (bu makinede tarayıcı aracı yok). Denetim raporu §4'ün tarayıcı
+  maddeleriyle birlikte laptopta yapılacak.
+- **D2 paketi kapandı; sürüm 2.32.0.** İlk yürütme gününden (2027-01-04) önce kullanıcı adımları (değişmedi):
+  - D2'yi içeren sürümün main'e birleşmesi ve VDS'e dağıtımı;
+  - M9 arşivlerinin kopyası;
+  - `m9_f6_parity.py vds` (§9.2.11, `docs/deployment/ci-cd.md` §4).
+
 ## Versiyon geçmişi
 
 - v0.2 (2026-12-16): G-P bulguları işlendi (§8).

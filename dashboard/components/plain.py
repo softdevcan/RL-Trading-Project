@@ -55,6 +55,46 @@ RULE_KEYS = [k for k, v in STRATEGIES.items() if v[2] == "rule"]
 SEED_NOTE = ("Her yapay zekâ modeli 12 kez, 12 farklı rastgele başlangıçla (tohum) eğitildi; aksi yazmadıkça "
              "12'sinin ortalaması gösterilir.")
 
+# Faz 12 D2: ikinci simülasyon (M9; ön kayıt phase-12-m9-prereg.md §2). Anahtar = görünüm grubu (strateji öneki);
+# parantezde ön kayıttaki kol adı. Kurallar STRATEGIES'ten. M8-son-nokta grupları M8'in ileri okumasından önce
+# gösterilmez (API vermez); burada da yok.
+M9_STRATEGIES = {
+    "ensemble/m9": ("M9 topluluk (M9-topluluk)",
+                    "Aynı modelin 4 ayrı eğitiminin her gün verdiği hedef ağırlıkların ortalaması. Önerilen portföy "
+                    "1. gruptur (eğitim 201–204).", "ai_multi"),
+    "policy/m9": ("M9 tek eğitim (M9-üye)",
+                  "Topluluğun üyeleri tek tek: aynı model, 12 farklı rastgele başlangıç (tohum).", "ai_multi"),
+    "smooth/m9": ("M9 tek eğitim · yumuşatılmış (AD5)",
+                  "Tek eğitimin hedefine her gün yalnız dörtte bir yaklaşır; alım satımı azaltmanın başka bir yolu.",
+                  "ai_multi"),
+    "static/m9": ("Sabit portföy",
+                  "Topluluğun eğitim dönemindeki ortalama ağırlıklarını hiç değiştirmeden tutar. Günlük kararların "
+                  "bir şey katıp katmadığını ayırmak için.", "control"),
+    "ensemble/untrained": ("Eğitimsiz topluluk",
+                           "Eğitime hiç başlamamış başlangıç politikalarının topluluğu. Ortalama almanın tek başına "
+                           "ne kazandırdığını ayırmak için.", "control"),
+    "policy/untrained": ("Eğitimsiz tek politika", "Eğitime hiç başlamamış başlangıç politikası.", "control"),
+    "ensemble/m9null": ("Kontrol topluluğu (M9-boş)",
+                        "M9 ile aynı ayarlarla, yalnız farklı tohumlarla eğitilmiş ikinci kopyaların topluluğu. Aday "
+                        "değildir: iki kopya arasındaki fark, sonuçların şansa ne kadar bağlı olduğunu gösterir.",
+                        "control"),
+    "policy/m9null": ("Kontrol tek eğitim (M9-boş)", "Kontrol kolunun eğitimleri tek tek.", "control"),
+}
+M9_ORDER = list(M9_STRATEGIES) + RULE_KEYS     # sabit sıra (SIRALAMA DEĞİL)
+M9_GROUPS = {"ai_multi": "Yapay zekâ · M9", "control": "Kontrol grubu", "rule": "Basit kurallar (öğrenme yok)"}
+# Sayfanın üstündeki sade anlatım; sonuç SAYISI yok (eleme turu nitel, plan §9.2.6; sabit portföy kıyası betimsel)
+M9_EXPLAIN = [
+    "M9, birinci simülasyondaki çok ajanlı iletişimsiz modelin 9 Kasım 2026'ya kadarki verilerle yeniden eğitilmiş "
+    "hâlidir. Aynı ayarlarla, farklı rastgele başlangıçlarla 12 kez eğitildi.",
+    "Önerilen portföy, 4 eğitimin her gün verdiği hedef ağırlıkların ortalamasıdır (topluluk). Ortalama, tek tek "
+    "eğitimlerin gün gün oynayan kararlarını yumuşatır: daha az alım satım, daha az işlem maliyeti.",
+    "Eleme turunda (2019 ve 2020 verisi) topluluk tek eğitimlerden daha az işlem yaptı ve maliyet sonrası daha iyi "
+    "sonuç verdi. Aynı topluluğun ortalama ağırlıklarını hiç değiştirmeden tutan sabit portföy ise betimsel olarak "
+    "daha iyiydi. İleri test topluluğun tek eğitimlere göre farkını daha önce görülmemiş veride sınar.",
+    "Yanında karşılaştırma için tek tek eğitimler, kontrol grupları ve basit kurallar durur. Hepsi aynı günlerde, aynı "
+    "işlem maliyetiyle işlem yapar.",
+]
+
 
 # ⓘ okuma notları: nasıl okunur, sonuç sayısı YOK (sayılar ekranda kaynağından gelir)
 NOTES = {
@@ -76,6 +116,10 @@ NOTES = {
     "run": "Sunucu her işlem günü akşam (19:00 TRT sonrası) günün kapanış fiyatlarıyla defteri günceller.",
     "margin": ("Borsa'nın günlük fiyat sınırı her ay birincil kaynaktan yeniden denetlenir; bu tarihten sonrası için "
                "defter yeni bir denetim olmadan yazılmaz."),
+    "m9_product": ("Burada portföy gerçek lot sayılarıyla (tam sayı) tutulur. İleri testin okuduğu araştırma defteri "
+                   "ise kesirli ağırlıkla tutulur; ikisi biraz farklıdır, fark portföy tablosunun başlığında yazar."),
+    "m9_col_n": "Kaç seri: topluluk ve sabit portföyde 3 grup, tek eğitimlerde 12 tohum, kurallarda 1.",
+    "m9_col_ret": "Pencere başından bugüne toplam getiri; gruplarda üyelerin ortalaması ± std.",
 }
 
 
@@ -91,6 +135,21 @@ def name(key: str) -> str:
 
 def group(key: str) -> str:
     return STRATEGIES.get(key, ("", "", "rule"))[2]
+
+
+def m9_name(key: str) -> str:
+    """İkinci simülasyon (M9) strateji grubu ya da kural adı."""
+    return M9_STRATEGIES.get(key, STRATEGIES.get(key, (key,)))[0]
+
+
+def m9_strategy_list(cls: str = "sim") -> html.Div:
+    """M9 sayfasının stratejileri: sade açıklama, gruplu ve sabit sırada (kurallar STRATEGIES'ten)."""
+    allv = {**M9_STRATEGIES, **{k: STRATEGIES[k] for k in RULE_KEYS}}
+    out = []
+    for gkey, glabel in M9_GROUPS.items():
+        rows = [html.Li([html.Strong(v[0]), html.Span(" — " + v[1])]) for k, v in allv.items() if v[2] == gkey]
+        out += [html.Div(glabel, className=f"{cls}-explain-group"), html.Ul(rows, className=f"{cls}-explain-list")]
+    return html.Div(out)
 
 
 _GLOSSARY: dict | None = None

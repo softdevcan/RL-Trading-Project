@@ -577,3 +577,12 @@ def get_marl_forward_view(window: str, keys: List[str]) -> Dict:
 def get_marl_product(sid: str, capital: float, window: str) -> Dict:
     return _get("/marl/forward/product", params={"sid": sid, "capital": capital, "window": window}, timeout=120) or {}
 
+
+def get_marl_m9_view(keys: List[str]) -> Dict:
+    """Ikinci simulasyon (M9) gorunumu (Faz 12 D2)."""
+    return _get("/marl/forward/m9/view", params={"keys": ",".join(keys)}, timeout=120) or {}
+
+
+def get_marl_m9_product(sid: str, capital: float) -> Dict:
+    return _get("/marl/forward/m9/product", params={"sid": sid, "capital": capital}, timeout=120) or {}
+

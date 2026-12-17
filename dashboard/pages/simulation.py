@@ -500,9 +500,10 @@ HEADER_TIPS = {"plot": plain.note_text("col_plot"), "n": plain.note_text("col_n"
                "cash": plain.note_text("col_cash")}
 
 
-def compare_table(view: dict, shown=None):
+def compare_table(view: dict, shown=None, unit_note: str = "kollar 12 tohumun ortalaması ± std", tips: dict | None = None):
     """Tüm stratejiler SABİT sırada (kollar, sonra kurallar). Sıralama yok: ileri veri ara görünümünde 'en iyi'
-    seçilmez (ek §9, dashboard/CLAUDE.md ana sayfa kuralı). Grafikte çizilenler vurgulanır."""
+    seçilmez (ek §9, dashboard/CLAUDE.md ana sayfa kuralı). Grafikte çizilenler vurgulanır. `unit_note`: grup
+    ortalamasının ne olduğu (M9 sayfası kendi notunu verir)."""
     def pm(m, s, fmt):
         if m is None:
             return "—"
@@ -529,10 +530,10 @@ def compare_table(view: dict, shown=None):
         data=rows, sort_action="none", **TABLE_STYLES,
         style_cell_conditional=numeric_columns("n", "ret", "sharpe", "dd", "turn", "cash"),
         style_data_conditional=hl + _sign_rules("ret"),
-        tooltip_header=HEADER_TIPS, tooltip_delay=0, tooltip_duration=None,
+        tooltip_header={**HEADER_TIPS, **(tips or {})}, tooltip_delay=0, tooltip_duration=None,
     )
     foot = html.P(f"{view['n_sessions']} seans · maliyet {view['cost_bps_roundtrip']:.0f} bps gidiş-dönüş · kesirli "
-                  "defter (sermaye getiriyi değiştirmez) · kollar 12 tohumun ortalaması ± std · fazla getiri Sharpe: "
+                  f"defter (sermaye getiriyi değiştirmez) · {unit_note} · fazla getiri Sharpe: "
                   "TL risksiz faiz üstü, yıllık" + (f" ({MIN_SHARPE_SESSIONS} seanstan önce gösterilmez: bu kadar kısa "
                                                     "seriden yıllık sayı gürültüdür)" if short else "") +
                   " · sıra sabittir, sıralama değildir", className="sim-muted small mt-2 mb-0")

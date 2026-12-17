@@ -5,8 +5,8 @@ Soru: sayfanin API yanitindan okudugu anahtar, API'nin gercekten dondurdugu bici
 kartlari `price_try`, `usd_per_oz` ... ariyor; yanit `{prices: [...], fetched_at}` -> kartlar hep "—".)
 
 Kontroller:
-  1. Kapsam: kalan sayfalarin (K-F12-5 sonrasi: academic, account, data, guide, home, prediction, simulation, users + ust
-     cubuk) her `api.*` cagri noktasi siniflanir: okunan yol var / statik izlenemiyor (Store'a, secenek listesine gidiyor).
+  1. Kapsam: kalan sayfalarin (K-F12-5 sonrasi: academic, account, data, guide, home, prediction, simulation,
+     simulation_m9 (Faz 12 D2), users + ust cubuk) her `api.*` cagri noktasi siniflanir: okunan yol var / statik izlenemiyor (Store'a, secenek listesine gidiyor).
      Arsive gidecek dort sayfa (training, hyperopt, models, daily_trading) KAPSAM DISI.
   2. Sema kaynagi: response_model'li uclarda OpenAPI semasi (statik, ag yok); digerlerinde kayitli sema
      `tests/fixtures/api_contract_schema.json` (`--record`: tohumlanmis surec ici uygulama, gecici kimlik + calisma alani,
@@ -65,6 +65,9 @@ KNOWN: dict[tuple[str, str, str], str] = {
                                                      "None'a cevirir; 'detail' hic gelmez (C: tipli sonuc)"),
     ("simulation.py", "get_marl_product", "note"): ("isteğe bagli, bulgu degil: yalniz bos pencerede gelir "
                                                     "(marl/forward_views.py 'note'); kayit dolu pencereden"),
+    ("simulation_m9.py", "get_marl_m9_product", "note"): ("isteğe bagli, bulgu degil: yalniz ilk yurutme gununden "
+                                                          "(2027-01-04) once ya da bos pencerede gelir (forward_views."
+                                                          "m9_product 'note'); sema M8 urun kaydindan (SAME_SHAPE)"),
 }
 
 passed = failed = 0
@@ -183,8 +186,16 @@ def openapi_schemas() -> dict:
     return out
 
 
+# Ayni cekirdekten ayni bicim (marl/forward_views.py `_view_from`, `_product_book`): M9 uclarinin (Faz 12 D2) semasi M8
+# karsiliginin kaydidir. M9 deposu ilk yurutme gununden (2027-01-04) once bos oldugu icin --record M9 yanitindan sema
+# cikaramaz; gercek M9 yaniti tests/test_marl_forward_m9.py 7. kontrolde sentetik depoda sayfa islevleriyle cizilir.
+SAME_SHAPE = {"get_marl_m9_view": "get_marl_forward_view", "get_marl_m9_product": "get_marl_product"}
+
+
 def schema_for(func: str, shapes: dict, oa: dict, rec: dict) -> tuple[set | None, str]:
     """api islevinin sayfaya verdigi degerin semasi ve kaynagi ('openapi' | 'kayit' | 'yok')."""
+    if func in SAME_SHAPE and func not in rec:
+        func = SAME_SHAPE[func]
     if func in rec and not rec[func].get("empty"):
         return {tuple(p) for p in rec[func]["paths"]}, "kayit"
     sh = shapes.get(func)

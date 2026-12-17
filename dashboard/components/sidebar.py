@@ -18,6 +18,8 @@ NAV_GROUPS = [
     ("Analiz", [
         {"label": "Dashboard", "icon": "bi bi-speedometer2", "href": "/dash/"},
         {"label": "Simülasyon", "icon": "bi bi-cash-coin", "href": "/dash/simulation"},
+        # Faz 12 D2: ikinci simülasyon (M9); menünün yeniden düzeni E paketinde (K-F12-4)
+        {"label": "İkinci simülasyon", "icon": "bi bi-cash-stack", "href": "/dash/simulation-m9"},
         {"label": "Rehber", "icon": "bi bi-book", "href": "/dash/guide"},
         {"label": "Modeller", "icon": "bi bi-diagram-3", "href": "/dash/models"},
         {"label": "Akademik", "icon": "bi bi-journal-bookmark", "href": "/dash/academic"},

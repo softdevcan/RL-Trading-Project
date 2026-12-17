@@ -7,6 +7,12 @@ Iki pencere (karsilastirma YALNIZ ayni pencere ve ayni maliyetteki defterler ara
 Kol ozeti 12 tohumun ortalamasi +- std (N gosterilir). Urun portfoyu (`product`): secilen strateji, kullanicinin
 sermayesiyle TAM SAYI lot (orders.step_integer; ortamla ayni fonksiyon) ve kesirli es; fark gosterilir. Urun portfoyu
 ileri teste girmez.
+
+Faz 12 D2, ikinci simulasyon (M9; on kayit phase-12-m9-prereg.md): `m9_view` / `m9_product` M9 ileri defterini
+(`forward_m9`, ilk yurutme gunu 2027-01-04) ayni cekirdekle gosterir. Yalniz ileri pencere (M9 2026-11-09'a kadar
+egitildi; gecmis pencere orneklem icidir, gosterilmez). M8-son-nokta stratejileri (m8final) M8'in ileri okumasindan
+once GOSTERILMEZ (on kayit §4, Fable G-F K3); nesil karsilastirmasi yok (plan §4 D2). Pano gorunumu ara gorunumdur
+(on kayit §9): okuma sayilmaz, hicbir karar ona gore degismez.
 """
 from __future__ import annotations
 
@@ -154,18 +160,26 @@ def view(window: str, keys=DEFAULT_VIEW) -> dict:
 
 def _view(window: str, keys) -> dict:
     raw = raw_series(window)
-    dates, ser = raw['dates'], raw['series']
+    return _view_from(window, raw['dates'], raw['series'], keys, _m8_members, ARM_LABELS, ARMS)
+
+
+def _m8_members(key: str, ser: dict) -> list:
+    return [s for s in ser if s.startswith(f'policy/{key}/')] if key in ARMS else ([key] if key in ser else [])
+
+
+def _view_from(window: str, dates: list, ser: dict, keys, members_of, labels: dict, groups) -> dict:
+    """Ortak gorunum cekirdegi (M8 `_view` ve M9 `m9_view`): grup = uyelerin ortalamasi +- std, kural tek seri."""
     out = {'window': window, 'dates': dates, 'n_sessions': len(dates), 'lines': {}, 'table': [],
            'cost_bps_roundtrip': SL.COST_BPS_ROUNDTRIP, 'capital': SL.INITIAL_CAPITAL}
     if not dates:
         return out
     for key in keys:
-        sids = [s for s in ser if s.startswith(f'policy/{key}/')] if key in ARMS else ([key] if key in ser else [])
+        sids = members_of(key, ser)
         if not sids:
             continue
         V = np.array([ser[s]['value'] for s in sids])
         m = [_metrics(ser[s]) for s in sids]
-        line = {'label': ARM_LABELS.get(key, key), 'n': len(sids), 'mean': V.mean(axis=0).tolist(),
+        line = {'label': labels.get(key, key), 'n': len(sids), 'mean': V.mean(axis=0).tolist(),
                 'std': (V.std(axis=0, ddof=1) if len(sids) > 1 else np.zeros(V.shape[1])).tolist()}
         if 'rule/ew' in ser:    # esli fark (ayni gunler): tohum basina deger - 1/N degeri; yalniz goruntu, okumaya girmez
             D = V - np.asarray(ser['rule/ew']['value'], float)[None, :]
@@ -178,7 +192,7 @@ def _view(window: str, keys) -> dict:
             row[f] = float(np.nanmean(vals)) if np.isfinite(vals).any() else None
             row[f + '_std'] = float(np.nanstd(vals, ddof=1)) if len(sids) > 1 and np.isfinite(vals).sum() > 1 else None
         row['n_undefined_sharpe'] = int(sum(x['excess_sharpe'] is None for x in m))
-        if key in ARMS:     # tohum dagilimi (plan §3.13): ortalama +- std'nin arkasindaki tek tek sonuclar
+        if key in groups:   # tohum dagilimi (plan §3.13): ortalama +- std'nin arkasindaki tek tek sonuclar
             row['members'] = [{'sid': s, 'seed': s.rsplit('/', 1)[-1], 'cum_return': x['cum_return'],
                                'excess_sharpe': x['excess_sharpe']} for s, x in zip(sids, m)]
         out['table'].append(row)
@@ -260,8 +274,13 @@ def _product(sid: str, capital: float, window: str) -> dict:
         mk = SL.Market(PN.load_npz(PANEL_M8))
     if te <= r0:
         return {'sid': sid, 'window': window, 'dates': []}
-    _, fr = SL.run(mk, FJ.make_strategy(sid), SL.LedgerState.start(r0, mk.N, capital), te)
-    _, it = SL.run(mk, FJ.make_strategy(sid), SL.LedgerState.start(r0, mk.N, capital, integer=True), te)
+    return _product_book(mk, r0, te, lambda: FJ.make_strategy(sid), sid, ARM_LABELS.get(sid, sid), capital, window)
+
+
+def _product_book(mk, r0: int, te: int, make, sid: str, label: str, capital: float, window: str) -> dict:
+    """Ortak urun portfoyu cekirdegi (M8 `_product`, M9 `m9_product`): tam sayi lot + kesirli es, lot tablosu, defter."""
+    _, fr = SL.run(mk, make(), SL.LedgerState.start(r0, mk.N, capital), te)
+    _, it = SL.run(mk, make(), SL.LedgerState.start(r0, mk.N, capital, integer=True), te)
     vf, vi = np.array([r['value'] for r in fr]), np.array([r['value'] for r in it])
     dR = np.array([a['R'] - b['R'] for a, b in zip(it, fr)])
     # Lot tablosu: son gun kapanisinda eldeki adet (1 lot = 1 pay), kapanis fiyati, piyasa degeri, agirlik; kesirli
@@ -275,7 +294,7 @@ def _product(sid: str, capital: float, window: str) -> dict:
                  'traded_lots': int(h_last[i] - h_prev[i])}
                 for i, s in enumerate(mk.symbols) if h_last[i] != 0 or h_prev[i] != 0 or w_frac[i] > 1e-4]
     holdings.sort(key=lambda x: -x['market_value'])
-    return {'sid': sid, 'label': ARM_LABELS.get(sid, sid), 'window': window, 'capital': capital,
+    return {'sid': sid, 'label': label, 'window': window, 'capital': capital,
             'dates': [r['date'] for r in fr], 'value_fractional': vf.tolist(), 'value_integer': vi.tolist(),
             'final_diff_pct': float(vi[-1] / vf[-1] - 1), 'tracking_error_ann': float(dR.std(ddof=1) * np.sqrt(252))
             if dR.size > 1 else 0.0, 'mean_weight_gap': float(np.mean([r['weight_gap'] for r in it])),
@@ -284,3 +303,147 @@ def _product(sid: str, capital: float, window: str) -> dict:
             'holdings_date': str(it[-1]['date']), 'holdings': holdings, 'cash_integer_tl': float(it[-1]['cash']),
             'cash_weight_frac': float(fr[-1]['w'][0]),
             'book': daily_book(it, [s.replace('.IS', '') for s in mk.symbols], capital)}
+
+
+# ── Faz 12 D2: ikinci simulasyon (M9) ─────────────────────────────────────────
+M9_LABELS = {'ensemble/m9': 'M9 topluluk (4 eğitimin ortalaması)', 'policy/m9': 'M9 tek eğitim',
+             'smooth/m9': 'M9 tek eğitim, yumuşatılmış', 'static/m9': 'Sabit portföy (topluluğun ortalama ağırlığı)',
+             'ensemble/untrained': 'Eğitimsiz topluluk (kontrol)', 'policy/untrained': 'Eğitimsiz tek politika (kontrol)',
+             # M9-bos: M9-uye ile ayni yapilandirma, yalniz tohum farkli (on kayit §2; gurultu tabani, negatif kontrol degil)
+             'ensemble/m9null': 'Kontrol topluluğu (M9-boş: aynı yapılandırma, farklı tohum)',
+             'policy/m9null': 'Kontrol tek eğitim (M9-boş)',
+             **{k: v for k, v in ARM_LABELS.items() if k.startswith('rule/')}}
+# M8-son-nokta stratejileri yalniz M8'in ileri okumasindan sonra (on kayit §4, Fable G-F K3)
+M9_LABELS_AFTER_M8 = {'ensemble/m8final': 'M8 son nokta topluluğu', 'policy/m8final': 'M8 son nokta tek eğitim',
+                      'smooth/m8final': 'M8 son nokta tek eğitim, yumuşatılmış'}
+M9_DEFAULT_VIEW = ('ensemble/m9', 'rule/ew', 'rule/minvar')
+M8_FORWARD_READING = os.path.join('docs', 'development', 'measurements', 'phase11-forward', 'forward_reading.json')
+_M9_UNIT = {'ensemble': ('g', 'grup'), 'static': ('g', 'grup'), 'policy': ('s', 'tohum'), 'smooth': ('s', 'tohum')}
+
+
+def m8_read() -> bool:
+    """M8'in ileri okumasi yapildi mi (okuma dosyasi var mi)."""
+    return os.path.exists(M8_FORWARD_READING)
+
+
+def m9_labels() -> dict:
+    return {**M9_LABELS, **(M9_LABELS_AFTER_M8 if m8_read() else {})}
+
+
+def m9_keys() -> list:
+    """Gorunum anahtarlari: gruplar (sid oneki) ve kurallar; m8final yalniz M8 okumasindan sonra."""
+    return list(m9_labels())
+
+
+def m9_visible(sid: str) -> bool:
+    return m8_read() or '/m8final/' not in sid
+
+
+def m9_strategy_ids() -> list:
+    from marl import forward_m9 as FM9
+    return [s for s in FM9.strategy_ids() if m9_visible(s)]
+
+
+def m9_label(sid: str) -> str:
+    """Tek strateji etiketi: grup etiketi + grup / tohum (ör. 'M9 topluluk ... · grup 201–204')."""
+    from marl import forward_m9 as FM9
+    labels = m9_labels()
+    if sid in labels:
+        return labels[sid]
+    kind, arm, rest = (sid.split('/') + ['', ''])[:3]
+    base = labels.get(f'{kind}/{arm}', sid)
+    if kind in ('ensemble', 'static'):
+        g = next((g for g in FM9.GROUPS.get(arm, ()) if f'g{g[0]}' == rest), None)
+        return f"{base} · grup {g[0]}–{g[-1]}" if g else f"{base} · {rest}"
+    return f"{base} · tohum {rest[1:]}" if rest.startswith('s') else base
+
+
+def _m9_stamp() -> tuple:
+    from marl import forward_m9 as FM9
+    from marl import forward_panel as FP
+    from marl import margin_coverage as MC
+    paths = [os.path.join(FM9.LEDGER_DIR, FJ.ROWS), os.path.join(FM9.LEDGER_DIR, FJ.STATE),
+             os.path.join(FM9.ARCHIVE_M9, 'manifest.json'), os.path.join(FM9.ARCHIVE_M8F, 'manifest.json'),
+             os.path.join(FP.FWD_ROOT, FP.PANEL_FWD), MC.CHECKS_PATH, M8_FORWARD_READING]
+    out = []
+    for p in paths:
+        try:
+            st = os.stat(p)
+            out.append((p, st.st_mtime_ns, st.st_size))
+        except OSError:
+            out.append((p, None, None))
+    return tuple(out)
+
+
+def m9_raw_series() -> dict:
+    """M9 ileri defterinin gorunur stratejileri: {'dates', 'series': {sid: {R, X, value, turnover, cash_weight}}}."""
+    return _memo(('m9raw', _m9_stamp()), _m9_raw_series)
+
+
+def _m9_raw_series() -> dict:
+    from marl import forward_m9 as FM9
+    rows = FJ.read_rows(FM9.LEDGER_DIR)
+    if rows.empty:
+        return {'dates': [], 'series': {}}
+    out, dates = {}, []
+    for sid, g in rows.groupby('sid'):
+        if not m9_visible(sid):
+            continue
+        g = g.sort_values('row')
+        out[sid] = {k: g[k].astype(float).tolist() for k in ('R', 'X', 'value', 'turnover', 'cash_weight')}
+        dates = list(g['date'])
+    return {'dates': dates, 'series': out}
+
+
+def _m9_members(key: str, ser: dict) -> list:
+    if key.startswith('rule/'):
+        return [key] if key in ser else []
+    return [s for s in ser if s.startswith(f'{key}/')]
+
+
+def m9_view(keys=M9_DEFAULT_VIEW) -> dict:
+    """M9 gruplari (uyelerin ortalamasi +- std; topluluk 3 grup, tek egitim 12 tohum) ve kurallar; ayni pencere,
+    ayni maliyet. Ust duzey kopya: cagiran anahtar ekleyebilir."""
+    keys = tuple(keys)
+    bad = set(keys) - set(m9_keys())
+    if bad:
+        raise ValueError(f'bilinmeyen strateji: {sorted(bad)}')
+    return dict(_memo(('m9view', keys, _m9_stamp()), lambda: _m9_view(keys)))
+
+
+def _m9_view(keys) -> dict:
+    raw = m9_raw_series()
+    groups = tuple(k for k in m9_keys() if not k.startswith('rule/'))
+    out = _view_from('forward', raw['dates'], raw['series'], keys, _m9_members, m9_labels(), groups)
+    for row in out['table']:        # uye etiketi: topluluk ve sabit portfoy grup, digerleri tohum
+        for mem in row.get('members') or []:
+            kind = mem['sid'].split('/')[0]
+            mem['unit'] = _M9_UNIT.get(kind, ('', ''))[1]
+    out['generation'] = 'm9'
+    return out
+
+
+def m9_product(sid: str, capital: float) -> dict:
+    """M9 urun portfoyu: secilen gorunur M9 stratejisi tam sayi lotla (kullanici sermayesi) ve kesirli es. Urun
+    portfoyu (on kayit K-F4-2: `ensemble/m9/g201`) arastirma deposuna yazilmaz; bu gorunum de kayit tutmaz."""
+    if capital <= 0:
+        raise ValueError('sermaye pozitif olmali')
+    if sid not in m9_strategy_ids():
+        raise ValueError(f'bilinmeyen strateji: {sid}')
+    return _memo(('m9product', sid, float(capital), _m9_stamp()), lambda: _m9_product(sid, capital))
+
+
+def _m9_product(sid: str, capital: float) -> dict:
+    from marl import forward_m9 as FM9
+    arrays, until, _ = FM9.forward_market()
+    r0 = FJ.start_row(arrays['dates'], FM9.FORWARD_START)
+    base = {'sid': sid, 'label': m9_label(sid), 'window': 'forward', 'generation': 'm9', 'dates': []}
+    if r0 is None:
+        return {**base, 'note': f'ileri veri {FM9.FORWARD_START} itibariyle'}
+    mk = SL.Market(arrays, verified_until=until)
+    te = len(arrays['dates']) - 1
+    if te <= r0:
+        return base
+    out = _product_book(mk, r0, te, lambda: FM9.make_strategy(sid), sid, m9_label(sid), capital, 'forward')
+    out['generation'] = 'm9'
+    return out
