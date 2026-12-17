@@ -543,6 +543,36 @@ okunmadı: hiçbir adım ileri defteri, test pencerelerini ya da kol sıralamas�
     İlk yürütme gününden sonra kurulursa geriye doldurma kuralı geçerli (§4).
   - VDS dağıtımı (kullanıcı).
 
+#### 9.2.9 M9 okuma kodunun ön kayda uygunluk denetimi (Fable, 2026-12-17)
+
+Fable, okuma betiğini, yeni defter sınıflarını, arşiv ve eşlik betiklerini dondurulmuş ön kayda (v1.0) karşı okudu.
+Hüküm: **"şu düzeltmelerle uygun"**. Hesap hatası yok; bir büyük (usul) ve altı küçük bulgu, beş not. Benim verdiğim on iki
+uygulama kararının (tanımsız Sharpe'ın yeniden örneklerde 0 alınması, çelişir sınırı, betimsel aralıklar, DSR kurulumu
+vb.) hepsi uygun bulundu. İleri defter henüz yok; düzeltmeler ön kayıt §7'nin "okumadan önce" iznine girer ve gerekçeleri
+commit mesajında (101f5b3).
+
+- **Büyük bulgu, denetim sırası:** denetimler sonuçtan sonra koşuyordu. Bütünlük bozuksa "düzeltilebilir veri olayı mı"
+  sorusu (§7) ancak tek okumayı harcayarak öğrenilebiliyordu.
+  - Şimdi bütünlük denetimleri Sharpe'tan önce koşar. Biri bozuksa okuma hiçbir şey hesaplamadan ve yazmadan durur.
+  - Düzeltilemiyorsa açık bir bayrakla (`--accept-integrity`) okuma UYARILI yapılır. Girdi kayması okumayı durdurmaz,
+    UYARILI yapar.
+  - Yeni ön denetim kipi (`--preflight`): yalnız bütünlük, başarım yok, dosya yok. D2 defteri kurulunca bir kez ve
+    okumadan önce koşulur. Bu makinede: arşivler, panel zinciri ve topluluk yolu eşliği tamam; defter henüz yok.
+- **Küçük bulgular:**
+  - pencere bütünlüğü: ardışık satır ve panel tarihi denetlenir; başlangıç yalnız ileri kayabilir (öne alınmaz);
+  - tek okuma bekçisi: çıktı yolu sabit, başka yol reddedilir;
+  - yan testlerin (boş kol, M8-son-nokta) etiket satırları kendi önekiyle; UYARILI eki üçüne de;
+  - beyanlar alanı (pano ara görünümü, ortak piyasa yolu, yama farkı, DSR'nin iyimser yönü, AD5 aralığının tohuma
+    koşullu olması) ve okuma sonrası adım (deneme kaydı);
+  - tanımsız yeniden örnekleri atan p, betimsel duyarlılık olarak; etiket değişmez;
+  - defteri üreten kodun SHA'sı günlükten denetlenir (D2 sözleşmesine eklendi).
+- **Not:** betimsel devir F3 tanımına çekildi (pencerenin ilk günü, tam nakitten alım, hariç). K1 hesabı değişmedi.
+- **Öz-test 17/17** (`measurements/phase12-f5/reader_selftest.json` yenilendi; commit 101f5b3, temiz ağaç). F3'ün 2020
+  topluluk sonucu yine birebir üretiliyor. Dördüncü koşul yeni commit'le de ilk yürütme gününden önce sağlanıyor.
+- **D2 sözleşmesine eklenenler:** M9 günlük kaydı `code_sha256` taşır; deponun kuruluş damgası saat dilimlidir; ürün
+  portföyü (tam sayı lot) araştırma deposuna yazılmaz.
+- **Sırada:** D2.
+
 ## Versiyon geçmişi
 
 - v0.2 (2026-12-16): G-P bulguları işlendi (§8).
