@@ -141,6 +141,12 @@ python tests/test_marl_frozen.py            # Faz 11/S0 dondurulmus M8 arsivi (m
                                            #          her kol turunden 6 politika venv-marl referansiyla bit-es + gat maskesi mutasyonu (referans varsa) (4, ~25 sn; ana venv, torch)
 python scripts/marl/analyze_forward_m8.py --self-test  # Faz 11/S6 ileri veri okumasi (ek phase-11-m8-forward-annex.md): vektor SR = excess_sharpe, pencere tam 126,
                                            #          karar kurallari, sema, gun bloklu GA ortak indis, tanimsiz/EKSIK, cikarim yolu M8 ile bit-es, tek okuma (9, ~15 sn; ana venv)
+python scripts/marl/analyze_forward_m9.py --self-test  # Faz 12/F6 M9 ileri okumasi (on kayit phase-12-m9-prereg.md v1.0, koda ustun): SR ve tanimsiz -> 0,
+                                           #          91 strateji sozlesmesi, pencere tam 252, etiket (esik 0,001) ve okuma cumleleri, ortak gun indisleri, celisir /
+                                           #          belirsiz (negatif), rejim kosullu, tanimsiz / eksik grup, F3 2020 AD4 yeniden uretimi (T, T0, T_g, p blok 10/5/20,
+                                           #          grup t-testi, bos kol), tek okuma (13, ~10 sn; ana venv; 12. kontrol F3 serileri olan makinede, yoksa atlanir)
+python scripts/marl/m9_ledger_parity.py    # Faz 12/F5 defter M9 siniflari (sim_ledger Ensemble / Static / Smooth) F3 2020 serileriyle bit-es (3 + 3 + 12;
+                                           #          ~5 sn; ana venv; F3 serileri olan makinede)
 python scripts/marl/analyze_m8.py --self-test  # M8 okuma: etiketler, Holm, eksik -> EKSIK, kirli agac -> UYARILI, tanimsiz uyarisi, --status test acmaz, deneme kaydi (11, ~40 sn; ana venv)
 venv-marl\Scripts\python tests/test_marl_env.py  # Faz 10/M2 PettingZoo ortami: parallel_api_test, acik hatalar, tohum,
                                            #          K2 60 adim, deger = prod(1+R), eksik hucre, held-out olcek, tam sayi <-> kesirli,
