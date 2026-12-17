@@ -164,6 +164,14 @@ python scripts/marl/analyze_m6sreg.py --self-test  # M6b S-reg kisa pilot okumas
 python tests/test_f0_lib.py               # Faz 12/F0 egitimsiz politika referansi saf hesaplari (scripts/marl/f0_lib.py): test penceresi bekcisi
                                            #          (test adi, kesisen pencere mutasyonu, dogrulamaya tasan egitim, bilinmeyen test satiri reddedilir), etkin hisse /
                                            #          1/N uzakligi / nakit, maliyetsiz donusum, esli ozet, kat x kol birlestirme el hesabi (18, < 1 sn; ana venv)
+python tests/test_f1_lib.py               # Faz 12/F1 egitim dinamigi saf hesaplari (scripts/marl/f1_lib.py): yalniz 2021 kati bekcisi (baska kat reddedilir),
+                                           #          onceden yazilan karar tablosu A-D + belirsiz + Tablo 5 (yalniz devir), secim gurultusu (bootstrap + yari bolme),
+                                           #          odul ayrisimi kimligi, optimizasyon bayraklari (KL eylem boyutuna bolunur) (12, < 5 sn; ana venv)
+python tests/test_api_contract.py         # Faz 12/A1 pano <-> API sozlesmesi (U26 sinifi): kalan sayfalarin (K-F12-5: training/hyperopt/models/daily_trading
+                                           #          HARIC) api.* sonucundan okudugu anahtar yollari (AST, scripts/audit/contract_keys.py; yardimci isleve 2 duzey,
+                                           #          yedek zinciri = grup) <-> OpenAPI semasi (response_model'li uclar) ya da kayitli sema (tests/fixtures/api_contract_schema.json);
+                                           #          KNOWN triyaj listesi (yeni bulgu ve bayat KNOWN kirar), sentetik sayfa mutasyonu (4, ~15 sn; ana venv, veri gerekmez).
+                                           #          `--record`: semayi tohumlanmis surec ici uygulamadan yeniden uretir (gecici kimlik + calisma alani, yalniz okuma; yerel veri gerekir)
 python tests/test_guide.py                 # K28 R1 sistem sozlugu: sema, ilgili + kisaltma baglantisi, kod/belge yollari, kaynak
                                            #          literature-table'da, yasakli ifade, docs/sozluk.md tazeligi; her biri mutasyonla; R2 Rehber sayfasi kurulus + arama + menu; R3 deney kartlari kaynaga esit + snapshot/harita bayatligi;
                                            #          kademeye gore rozet (M8 nihai), ana sayfa M8 ozeti (m8_ozet) kaynaga esit, bilinmeyen kademe mutasyonu (9, ~5 sn; ana venv)

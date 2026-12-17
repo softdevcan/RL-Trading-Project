@@ -9,7 +9,7 @@
 Sistem iki ayrı dünyadan oluşuyor ve yeni bir kullanıcı ikisini birleştiren bir yol bulamıyor:
 - **Eski tek ajanlı hat** (Veri → Tahmin → Eğitim/HPO → Modeller → Günlük karar): kullanıcıya özel, "eski" notlu ve
   bilinen ürün hataları taşıyor (yerel denetim belgesi E1–E3, C1–C3, P1–P9, T1, D4–D6).
-- **MARL M8 hattı** (Simülasyon): dondurulmuş tez politikaları ve tek yazarlı ileri defter. Herkes için ortak,
+- **MARL M8 hattı** (Simülasyon): dondurulmuş araştırma politikaları ve tek yazarlı ileri defter. Herkes için ortak,
   yeniden eğitilemez.
 
 Faz 12'nin dört hedefi var:
@@ -30,12 +30,15 @@ Faz 12'nin dört hedefi var:
 | K-F12-1 | Geliştirilecek model **MARL** (M8'in gelişmiş hâli), daha iyi bir eğitim süreciyle yeniden eğitilir. M8'in dondurulmuş hâli ve ileri simülasyonu **aynen sürer**. İkinci bir simülasyon başlatılabilmeli; eski hiçbir şey kaybolmaz. |
 | K-F12-2 | **İki rol** olacak. **Standart kullanıcı** hazır stratejileri izler ve sanal parayla simülasyon yürütür. **Araştırmacı** (kullanıcının kendisi) daha kapsamlı ve ayrıntılı roldür: veri, eğitim, HPO, araştırma ekranları ve modeli yayımlama. Bugünkü rollerle eşleme §4 B2'de önerilir ve onaya sunulur. |
 | K-F12-3 | İş bilgisayarında (GPU yok) **yalnız arayüz akışını sınamak için** küçük CPU eğitimleri koşulabilir (birkaç bin adım). Bunlar bilimsel sonuç sayılmaz, deneme kaydına (DSR sayımı) girmez, ayrı bir çalışma alanında koşulur. Gerçek eğitim ev makinesinde (GPU) yapılır. |
-| K-F12-4 | Araştırma ekranları (Akademik, HPO, Rehber'in tez kısımları, MARL kol ve tohum ayrıntıları) menüde ayrı bir **"Araştırma"** bölümüne taşınır. Bölüm varsayılan olarak kapalıdır ve yalnız araştırmacıya açıktır. |
+| K-F12-4 | Araştırma ekranları (Akademik, HPO, Rehber'in araştırma kısımları, MARL kol ve tohum ayrıntıları) menüde ayrı bir **"Araştırma"** bölümüne taşınır. Bölüm varsayılan olarak kapalıdır ve yalnız araştırmacıya açıktır. |
+| K-F12-5 (2026-12-17, §7.1) | **B0: eski tek ajanlı SB3 hattı arşive alınır.** Eğitim, HPO, Modeller ve Günlük karar sayfaları ile uçları menüden ve API'den kalkar; kod ve modeller diskte kalır. Bu alanlardaki hatalar (E1–E3, U14, U15, U19 ve SB3'e özgü D4–D6) düzeltilmez, alanla birlikte kalkar (§4 C). Veri ve tahmin sayfalarının yeri B3'te belirlenir. |
+| K-F12-6 (2026-12-17, §7.2) | **B2 rol eşlemesi kabul:** `admin` → araştırmacı, `user` → standart kullanıcı, `viewer` → `user`. |
+| K-F12-7 (2026-12-17, §7.3) | Mevcut `user` çalışma alanlarındaki eski modeller ve kâğıt portföyler **arşive alınır** (silinmez, arayüzde görünmez); D1 sanal portföyü temiz başlar. |
 
 ## 2. Değişmezler
 
 - **M8 dokunulmaz:** dondurulmuş politikalar (`data/marl/frozen/`), ileri defter (`data/marl/forward/m8/`), ön kayıt
-  (`m8-prereg-v1`), ileri veri eki, M8'in tez metni ve etiketleri. Faz 12'de hiçbiri değişmez.
+  (`m8-prereg-v1`), ileri veri eki, M8'in okuma metni ve etiketleri. Faz 12'de hiçbiri değişmez.
 - **M8 eşlik kapısı somut:** CI ileri iş testlerini koşmuyor ve `test_marl_sim_ledger`, M8 sonuçları yoksa politika
   karşılaştırmasını atlıyor (denetim Q6). Bu yüzden ortak ileri koda dokunan her PR'ın kapısı:
   (1) yerel aynada `scripts/marl/handover_parity.py` (ileri depo ve dondurulmuş arşiv bu makinede var);
@@ -49,7 +52,7 @@ Faz 12'nin dört hedefi var:
   yalnız o dosya, güvenlik metni olmadan, temiz bir PR'a alınır.
 - **İki makine:** iş bilgisayarında kod, arayüz ve CPU işleri; ev makinesinde GPU eğitimi. Ev makinesi kodu yalnız
   birleşmiş PR'dan alır. Orada koşulacak her iş tek komutla başlar, kaldığı yerden sürer ve önce bir duman testinden geçer.
-- **Tez koruması:** F0'ın beş katlık sonucu, işareti ne olursa olsun, tezin sınırlılıklar bölümüne girer.
+- **Sınırlılık beyanı:** F0'ın katlar boyunca sonucu, işareti ne olursa olsun, sınırlılıklar beyanına girer.
 - **Kanıt ve kapsam:** her bulgu bir ölçüm, ekran görüntüsü ya da kod satırıyla gösterilir. Kapsam defteri tutulur:
   neyin gezildiği ve neyin gezilmediği yazılır (kullanıcı geri bildirimi 2026-12-12). Ajan bulguları ana oturumda
   doğrulanır. İş bilgisayarındaki performans sayıları VDS'e genellenmez.
@@ -196,6 +199,8 @@ açıklar ve sınırlılıklar beyan edilir.
 
 ## 7. Açık sorular (kullanıcı)
 
+**Üçü de 2026-12-17'de yanıtlandı → K-F12-5…7 (§1).**
+
 1. **B0:** eski tek ajanlı hat (SB3; Eğitim, HPO, Modeller, Günlük karar sayfaları) Araştırma bölümüne mi taşınır,
    arşive mi alınır?
 2. B2 rol eşlemesi: `admin` → araştırmacı, `user` → standart kullanıcı, `viewer` → `user`. Kabul mü?
@@ -242,6 +247,65 @@ takvim yeniden sıralandı.
   ~40 kontrol noktası); (4) B0 kararından sonra B2–B4 ve C.
 - **Yerel yan etkiler (git dışı):** denetim, Veri sayfası akışında `data/bist`'i (2013'ten 30 hisse), altın, makro ve
   temel veri dosyalarını tazeledi; `data/macro/risk_free.csv` oluştu. Eski 5 hisselik `data/bist` yedeği geçici dizinde.
+
+### 9.2 Oturum 2 (2026-12-17, ev makinesi: RTX 4060 8 GB, 31 GB bellek, 16 iş parçacığı)
+
+- **Kararlar:** §7'nin üç sorusu yanıtlandı → K-F12-5 (B0: eski SB3 hattı arşive), K-F12-6 (B2 eşlemesi kabul), K-F12-7
+  (eski çalışma alanları arşive).
+- **Kurulum denetimi (U2, bu makine):** `venv-marl` ↔ `requirements-marl.txt` tam uyumlu (6/6). `venv` ↔
+  `requirements.txt`: 90 uyumlu, 4 eksik (`email-validator`, `nvidia-ml-py`, `black`, `flake8`), 3 sürüm farkı (`torch`
+  2.6.0+cu124 ↔ 2.9.0, `sympy` 1.13.1 ↔ 1.14.0, `psutil` 7.1.3 ↔ 6.1.1). **Engelleyici değil:** `app.main` bu
+  makinede içe aktarılıyor; `email-validator` ve `nvidia-ml-py` kodda içe aktarılmıyor (`app/`, `dashboard/`, `scripts/`,
+  `prediction/`, `env/`, `evaluation/`, `data/`, `marl/` taraması boş); `black`/`flake8` geliştirme aracı; torch'un CUDA
+  derlemesi bu makinede bilinçli (sympy sürümü torch'a bağlı). Giriş akışı bu makinede denenmedi. Kurulum kullanıcı
+  kararı (proje kuralı: `venv/`'e dokunulmaz).
+- **F0 duman testi geçti** (2021 M-none s201, yalnız doğrulama, 7,1 sn, kayıtlı doğrulama Sharpe'ı farksız yeniden
+  üretildi). Tam koşu: 6 kat × 6 kol, 3 paralel → sonuç §9.2.1.
+- **F1/F1b betikleri yazıldı** (koşulmadı, yalnız duman): `scripts/marl/f1_lib.py`, `f1_dynamics.py`, `run_f1.py`,
+  `f1_probe.py`, `tests/test_f1_lib.py` (12). Tasarım ve önceden yazılan karar tablosu
+  [phase-12-f1-design.md](phase-12-f1-design.md). `marl/` çekirdeğine ve `m3_runner`'a dokunulmadı: tanı geri çağırması
+  kurulmuş deneye eklenir.
+- **Açık depo metni:** plan (4) ve denetim raporundaki (2) altı ifade nötrleştirildi (anlam değişmedi).
+- **A1 sözleşme testi** (rapor §4, ilk yarısı): [tests/test_api_contract.py](../../tests/test_api_contract.py) (4 kontrol;
+  sentetik sayfa mutasyonu dahil) + [scripts/audit/contract_keys.py](../../scripts/audit/contract_keys.py). Kapsam K-F12-5'e
+  göre daraltıldı (arşive gidecek dört sayfa taranmadı). 49 çağrı noktası, 224 okunan yol; 14 kalem triyaj edildi:
+  U26 doğrulandı, **yeni U34** (altın geçmişi grafiği, API başarılıyken de boş) ve **U35** (tahmin "gerçek vs tahmin" ve
+  doğruluk grafikleri hep boş: servis `{chart, trend}` döndürüyor, sayfa üst düzeyde arıyor). İkisi de C'de düzeltilir;
+  KNOWN listesindeki gerekçeyle test yeşil, düzelince KNOWN'dan silinmezse test kırılır. Kapsam defteri raporda.
+- **Sistem haritası:** Faz 12 aşama diyagramına ve durum tablosuna eklendi; Rehber anlık görüntüsü yeniden üretildi
+  (`test_guide` 9/9).
+
+#### 9.2.1 F0 sonucu (eğitimsiz politika referansı; betimsel)
+
+- **Koşu:** 36 iş (6 kat × 6 kol), 432 politika, 3 paralel, ~57 dk; hata yok, okunamayan kayıt 0. Seçilen politikaların
+  kayıtlı doğrulama Sharpe'ı birebir yeniden üretildi (en büyük hata 0,0). Test penceresi okunmadı. Okuma
+  `python scripts/marl/read_f0.py --in-dir results/phase12_f0`: F1'in koşudan önce yazılan karar tablosu (Tablo 1 ve 5,
+  [phase-12-f1-design.md](phase-12-f1-design.md) §3) betimsel uygulandı. Arşiv
+  [measurements/phase12-f0/](measurements/phase12-f0/): `f0_summary.json`, `f0_reading.json`, `f0_policies.json` (432
+  kayıt; okuyucu arşivden aynı okumayı üretir).
+- **Beyan, "ilk" nokta:** F0'ın eğitimsiz politikası M8'in gerçek başlangıç ağırlıkları değil. F0 politikayı CPU'da
+  kuruyor; M8 `--train-device cuda` ile eğitildi ve BenchMARL ağırlıkları eğitim aygıtında başlatıyor. Aynı tohumda
+  ağırlıklar farklı (2021 M-none s201; `n_envs` etkisiz). "Son − ilk" bu yüzden eğitilmiş politika ile aynı başlatma
+  dağılımından bağımsız bir eğitimsiz çekilişin farkıdır. Eğitimsiz politikaların Sharpe'ı tohumlar arasında yayılıyor
+  (M-none doğrulamada std ~0,22). F1 iterasyon 0'ı gerçek başlangıçla 8 politikada karşılaştırır (F1 tasarımı §1).
+- **Sonuç** (20 bps Sharpe, son − ilk, tohum başına 6 katın ortalaması, n 12; `f0_reading.json` → `pooled_over_folds`):
+  eğitim penceresinde (örneklem içi) M-none +0,33 ± 0,04, null +0,41 ± 0,07, M-gat +0,55 ± 0,10, M-self +0,51 ± 0,11,
+  S-agr +3,85 ± 0,04, S-esm −0,25 ± 0,05. Doğrulama yılında M-none +0,11 ± 0,08, null −0,05 ± 0,10, M-gat +0,01 ± 0,14,
+  M-self −0,07 ± 0,12, S-agr −0,33 ± 0,07, S-esm −0,45 ± 0,09. Kat etiketleri (`decision_counts`): M-gat ve S-agr 6/6 B;
+  M-self 5 B + 1 C; M-none 2 B + 1 A + 3 C (2024–2026'da örneklem içi kazanç eşiğin altında); null 2 A + 2 B + 2 C;
+  S-esm 4 C + 2 D.
+- **Okuma (danışma öncesi):** Ana soruya cevap kola göre değişiyor. MARL kolları ve S-agr örneklem içinde öğreniyor
+  (her katta eğitim Sharpe'ı artıyor; S-agr'da ezber düzeyinde), doğrulama yılında genellemiyor. S-esm örneklem içinde
+  de öğrenmiyor: maliyetsiz Sharpe yerinde (+0,04 ± 0,04), devir 0,24 → 0,64 ve etkin hisse 24 → 6; Tablo 5'e göre
+  doğrulamada öğrenilen yalnız devir. Betimsel ekler: örneklem içi kazanç kat yılıyla düşüyor (M-none 0,51 → 0,14; bütçe
+  sabit, pencere uzuyor; neden ayrılmadı); seçilen − son doğrulamada +0,16 (M-none) … +0,33 (S-agr), seçimin yapıldığı
+  yılda ölçüldüğü için yukarı yanlı; S-agr'da 72 politikanın 32'sinde ilk kontrol noktası seçilmiş; eğitimsiz S-agr
+  eğitimsiz M-none'dan çok işlem yapıyor (devir 0,39 ↔ 0,24), eğitimsiz H2 eğitim penceresinde 6/6 katta pozitif.
+- **M9 için kullanılabilen tek kat (2021):** M-none eğitim +0,51 ± 0,06 (11/12), doğrulama +0,15 ± 0,09 (7/12) → B;
+  S-esm −0,01 ± 0,17 / −0,44 ± 0,21 → C. Aynı yapılandırmanın ikinci tohum grubu (null) doğrulamada +0,35 ± 0,09 → A:
+  eşiğe yakın etiketler tohum grubuna duyarlı.
+- **Sınırlılık beyanı** (§2): bu sonuç, işaretiyle birlikte sınırlılıklar beyanına girer. Danışma (hakem-rl + Fable)
+  sürüyor; sonuç ve metin aşağıya eklenecek.
 
 ## Versiyon geçmişi
 

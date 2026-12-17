@@ -1,6 +1,6 @@
 # Faz 12 A — Canlı arayüz ve API denetimi (rapor)
 
-**Durum:** v0.2 (2026-12-16) · Fable kapısı G-A: **Küçük revizyon** → bu sürümde işlendi (§5) · A'nın kalan işleri §4'te ·
+**Durum:** v0.3 (2026-12-17; v0.2 2026-12-16) · Fable kapısı G-A: **Küçük revizyon** → v0.2'de işlendi (§5) · A'nın kalan işleri §4'te ·
 plan [phase-12-plan.md](phase-12-plan.md) §4 A
 **Ortam:** iş bilgisayarı (GPU yok), yerel sunucu, ayrı kimlik veritabanı ve çalışma alanı, ileri iş kapalı, izleme açık
 (`RLT_TRACE_DIR`, [app/core/trace.py](../../app/core/trace.py)). Gerçek hesaplara ve ileri deftere dokunulmadı.
@@ -26,7 +26,7 @@ Uygulamanın çekirdeği sağlam. Sayfalar yanlış biçimli veride çökmüyor;
    kullanıyor, pano API'yi süreç içinden çağırıyor; "202 hemen döner" sözü panoda bozuk. Başlatma onayı ve ilerleme hiç
    görünmüyor. Kod tabanı bu tuzağı iki yerde düzeltmiş, ikisinde unutmuş.
 4. **Sözleşme uyuşmazlığı var:** tahmin sayfasındaki altın kartları API'nin döndürdüğü biçimi tanımıyor, hep "—" (U26).
-5. **Yolculuk yok.** Ana sayfa bir tez vitrini; standart kullanıcıya "buradan başla" yok, araştırmacı ekranları herkese
+5. **Yolculuk yok.** Ana sayfa bir araştırma vitrini; standart kullanıcıya "buradan başla" yok, araştırmacı ekranları herkese
    görünüyor (U3, U5). Bu B paketinin işi.
 6. **Bu makinede sistem kurulmadan çalışmıyor:** yerel `venv` `requirements.txt`'ten kaymış, giriş 500 veriyor (U2). Ev
    makinesi hafta sonu aynı dosyalardan kurulacağı için F0'dan önce kurulum denetimi gerekiyor.
@@ -65,6 +65,8 @@ Kanıt: dosya:satır, ölçüm JSON'u ya da yerel ekran görüntüsü (`.playwri
 | U13 | BÜYÜK | "Eğitimi Başlat" 400 ("BIST verisi bayat: son tarih 2026-05-12") döndüğünde açıklama gösterilmiyor; kart "Eğitim başlatılmadı" | [training.py:385-396](../../dashboard/pages/training.py#L385-L396); izleme |
 | U28 | BÜYÜK | Tahmin eğitimini başlatan geri çağırma eğitim boyunca askıda: `/api/prediction/train` `BackgroundTasks` kullanıyor. Starlette arka plan görevini yanıt gövdesinden sonra aynı ASGI çağrısında bekliyor; `httpx.ASGITransport` (0.28.1) uygulama çağrısı bitene kadar dönmüyor. Başlatma onayı ve ilerleme görünmüyor (`pred-train-poll` hiç açılmıyor); bir iş parçacığı kilitli. Süre ≥16 dk (alt sınır: izleme kaydı yanıt bitince yazılır). Diğer sayfaların donup donmadığı ölçülmedi. Aynı tuzak [hyperopt.py:350](../../app/api/routes/hyperopt.py#L350) ve [trading.py:316](../../app/api/routes/trading.py#L316)'da bilinip düzeltilmiş; `app/` içinde kalan iki `add_task`: [prediction.py:161](../../app/api/routes/prediction.py#L161) ve [trading.py:2755](../../app/api/routes/trading.py#L2755) (rapor, bilinen bozuk G5) | izleme: ilk `POST` kaydı yok, ikincisi 202 "zaten sürüyor" |
 | U26 | BÜYÜK (sözleşme) | Tahmin sayfasında altın kartları hep "—": API `{"prices": [{symbol, close, change_pct, …}], "fetched_at"}` döndürüyor, sayfa düz `try_per_gram`/`usd_per_oz`/`change_pct` anahtarları arıyor | [prediction.py:822-842](../../dashboard/pages/prediction.py#L822-L842); `GET /api/prediction/gold/prices` yanıtı |
+| U34 | ORTA (sözleşme; A1) | Tahmin sayfasında altın geçmişi grafiği, API başarılıyken de "Altın geçmişi yok" gösterir: yanıt `GoldHistoryResponse` `{symbol, dates, open, high, low, close, volume}` (sütun dizileri), sayfa `history`/`data` altında `date`/`price` kayıt listesi arıyor | [prediction.py:945-963](../../dashboard/pages/prediction.py#L945-L963); `app/schemas/prediction.py` `GoldHistoryResponse`; `tests/test_api_contract.py` |
+| U35 | ORTA (sözleşme; A1) | Tahmin sayfasında "tahmin vs gerçek" ve doğruluk grafikleri her zaman boş: servis `{'chart': {actual, dates, predicted, …}, 'trend': {dates, direction_accuracy, mape}}` döndürüyor, sayfa `actual`/`predicted`/`accuracy` anahtarlarını üst düzeyde arıyor | [prediction.py:1099-1125](../../dashboard/pages/prediction.py#L1099-L1125); `app/services/prediction_service.py` `get_chart_data`; `tests/test_api_contract.py` |
 | U33 | ORTA (= P7) | Zaman aşımı uygulanmıyor: `ASGITransport` zaman aşımı kullanmıyor, `api_client`'taki `timeout=30/60/90/120` ölü. Sonuç: "zaman aşımı" diye bir hata sınıfı yok, yavaş bir uç geri çağırmayı süresiz bekletir. VDS'te vekilin istek sınırı uzun eşzamanlı çağrıları (veri güncelleme 30–36 sn) kesebilir; vekil sınırı doğrulanmadı | `api_client.py:84, 99`; httpx `_transports/asgi.py` |
 | U23 | ORTA | İzleyici bütün menüyü görüyor; yazma düğmeleri etkin (yetki modeli B2'de yeniden kurulur; bkz. P8). (a) "Eğitimi Başlat": API 403, arayüz susuyor. (b) Veri "Güncelle": API 403, arayüz **yanlış gerekçe** gösteriyor ("Güncelleme başarısız: Sunucu yanıt vermedi") | izleme `POST /api/trading/train 403`; veri sayfası uyarısı |
 | U24 | BÜYÜK (standart kullanıcı) | Oturum tamamen dolunca (iki çerez yok) geri çağırmalar 401; sayfa olduğu gibi kalıyor, girişe yönlendirme ya da uyarı yok. Açık bırakılan sekme sessizce bayatlar. Erişim çerezi tek başına silinince sessiz yenileme çalıştı ve izleme kaydında iç 401 görülmedi (tek deneme) | oturum denemesi; izleme |
@@ -88,7 +90,7 @@ Kanıt: dosya:satır, ölçüm JSON'u ya da yerel ekran görüntüsü (`.playwri
 
 | # | Şiddet | Bulgu | Kanıt |
 |---|---|---|---|
-| U3 | ORTA | Ana sayfa tez vitrini; yeni kullanıcıya "buradan başla" ya da sıradaki adım yok. Operasyonel uyarı ("Günlük iş 11 Ara'dan beri çalışmadı") ve marj kartı standart kullanıcıya da gösteriliyor | ana sayfa |
+| U3 | ORTA | Ana sayfa araştırma vitrini; yeni kullanıcıya "buradan başla" ya da sıradaki adım yok. Operasyonel uyarı ("Günlük iş 11 Ara'dan beri çalışmadı") ve marj kartı standart kullanıcıya da gösteriliyor | ana sayfa |
 | U5 | ORTA | Standart kullanıcı araştırmacı eylemlerini görüyor (yetki modeli B2'de yeniden kurulur; bkz. P8) | yapı çıkarımı |
 | U17 | ORTA | Eğitim sonuç kartı: 5 uzun uyarı (Türkçe karaktersiz, iç atıflı: "Faz 9 §9.9", "K26", "deneme kaydında açık: obs_health"); metrik etiketleri İngilizce ("Cumulative Return", "Sharpe Ratio"); değerler biçimsiz (0.0468; 104680.7390) | eğitim kartı |
 | U27 | ORTA | Tahmin model listesinde "MAPE" sütunu log-getiri hedefinde anlamsız (%175, %190, %334); "Yön" %47–51. Başarım ölçüsü gibi sunuluyor | tahmin sayfası |
@@ -139,8 +141,20 @@ Kanıt: dosya:satır, ölçüm JSON'u ya da yerel ekran görüntüsü (`.playwri
 
 ## 4. A'nın kalan işleri (B ve C'den önce)
 
+**Yapıldı (2026-12-17, ev makinesi): A1 sözleşme testi** [tests/test_api_contract.py](../../tests/test_api_contract.py)
+(4 kontrol) + statik çözümleyici [scripts/audit/contract_keys.py](../../scripts/audit/contract_keys.py). Kapsam K-F12-5'e
+göre daraltıldı: arşive gidecek dört sayfa (Eğitim, HPO, Modeller, Günlük karar) taranmadı. Şema kaynağı: `response_model`'li
+11 uçta OpenAPI (statik), diğerlerinde tohumlanmış süreç içi uygulamadan kayıt (geçici kimlik veritabanı ve çalışma alanı,
+gerçek oturum çerezi, yalnız okuma; kayıt dosyası yalnız anahtar yollarını tutar). Sonuç: 49 çağrı noktası, 224 okunan
+yol; 14 kalem triyaj edildi: U26 (3 anahtar grubu), **yeni U34 ve U35**, U25 sınıfından `make_prediction` `detail`'i ve
+bir isteğe bağlı anahtar. **Kapsam defteri, doğrulanamayanlar:** yazma uçları kayda alınmadı (yan etki; C'deki tipli
+sonuç taşımasında her biri kendi testini alır); ağa çıkan `get_earliest_date` ve şemasız `get_price_history`
+kaydedilmedi; `get_notifications` boş durumda kaydedildi (iş yok); 13 çağrı noktasının sonucu `dcc.Store`'a ya da
+seçenek listesine gittiği için statik izlenemedi. Üç durumlu sınıflama ve 404 envanteri (aşağıdaki maddenin ikinci yarısı)
+yapılmadı.
+
 **Zorunlu:**
-1. **A1 sözleşme testi** (`tests/test_api_contract.py`): tohumlanmış gerçek yanıtlar kaydedilir, sayfanın okuduğu anahtarlar
+1. **A1 sözleşme testi** (`tests/test_api_contract.py`; ilk yarısı yukarıda yapıldı): tohumlanmış gerçek yanıtlar kaydedilir, sayfanın okuduğu anahtarlar
    AST ile çıkarılır, karşılaştırılır (U26 sınıfı). Çağrı noktaları görünen sonuca göre üç sınıfa ayrılır: sunucunun gerekçesi
    gösteriliyor / genel hata gösteriliyor / geçerli durum gibi görünüyor (`fault_matrix.json` ile birleştirilir). 404'ü boş
    anlamında kullanan uçlar envantere girer (U32). C'deki arayüz–API taşımasının güvenlik ağı budur.
@@ -166,5 +180,6 @@ eşzamanlılıktaki ilk 2,5 sn'lik ölçüm notlandı; U5/U23 "bkz. P8"e kısalt
 
 ## Versiyon geçmişi
 
+- v0.3 (2026-12-17): A1 sözleşme testi (§4); yeni U34, U35 (§2.1).
 - v0.2 (2026-12-16): G-A bulguları işlendi (§5); U32, U33 eklendi; U26 kök neden; §4 kalan işler.
 - v0.1 (2026-12-16): ilk taslak; canlı gezinti, hata enjeksiyonu, A1 statik taraması, A3/A5 ölçümleri.

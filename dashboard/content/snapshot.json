@@ -550,6 +550,12 @@
    "siradaki": "S6 ekinin dondurulması (kullanıcı onayı, 2026-11-23 akşamından önce); ileri okuma 126. seansta (~2027-05); açık ürün işi K13 canlı ölçek"
   },
   {
+   "ad": "Faz 12 denetim, sadeleştirme, M9 yeniden eğitim",
+   "durum": "sürüyor (plan v0.2; 2026-12-17)",
+   "sinif": "suruyor",
+   "siradaki": "F0 okuması, F1 koşusu, B3 tasarımı; M9 ön kaydı F sonuçlarından sonra"
+  },
+  {
    "ad": "Sunucu dağıtımı (VDS, CI/CD)",
    "durum": "çalışıyor (v2.24.0, 2026-11-25)",
    "sinif": "planli",
@@ -698,7 +704,7 @@
    "uretim_commit": "0e9d374"
   },
   "docs/development/system-map.md": {
-   "tablo_sha256": "31a53a9408eaa5f347c5756f67e5ab0b24666bb35d3a9920249ff0aed2aa3a12",
+   "tablo_sha256": "b9911ef9688dfa14990e16fc065d248b5e90e5a8c7d7826bb26313a3423f454c",
    "uretim_commit": null
   }
  }

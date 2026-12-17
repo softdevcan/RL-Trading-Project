@@ -9,7 +9,7 @@ Yalniz birlestirme:
 
 Is birimi (kat, kol): `f0_untrained_reference.py` ayri surecte; tohum dosyasi varsa atlanir (kaldigi yerden). Gunlukler
 `<out-dir>/logs/`. Birlestirme `<out-dir>/f0_summary.json` (kat x kol ozeti + egitimsiz kol farklari + saglik + kaynak).
-TEST OKUNMAZ: pencere bekcisi f0_lib.window_rows. Sonucun teze girisi: plan §2 (isareti ne olursa olsun sinirliliklar).
+TEST OKUNMAZ: pencere bekcisi f0_lib.window_rows. Sonuc, isareti ne olursa olsun sinirlilik beyanina girer (plan §2).
 """
 from __future__ import annotations
 
@@ -100,7 +100,7 @@ def merge(out_dir: str) -> dict:
         'max_reproduction_error_val_sr': max(errs) if errs else None,
         'test_read': False,
     }
-    summary['provenance'] = {'git_head': git_head(), 'host': platform.node(), 'python': sys.version.split()[0],
+    summary['provenance'] = {'git_head': git_head(), 'machine': platform.machine(), 'python': sys.version.split()[0],
                              'created': time.strftime('%Y-%m-%d %H:%M:%S'),
                              'script_sha256': {fn: L_sha(os.path.join(HERE, fn))
                                                for fn in ('f0_lib.py', 'f0_untrained_reference.py', 'run_f0.py')}}
