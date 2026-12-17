@@ -613,6 +613,9 @@ commit mesajında (101f5b3).
   | `test_marl_frozen` | 4/4 |
   | `test_api_contract` | 4/4 |
 
+- **Okuma betiği öz-test kaydı 18/18** (`measurements/phase12-f5/reader_selftest.json`; commit a83d319, temiz ağaç).
+  Kayıt izlenen yola doğrudan yazılırsa köken "kirli" görünür, çünkü öz-test dosyayı kökeni hesaplamadan önce açıyor.
+  Kayıt bu yüzden geçici dizine yazılıp kopyalandı. Nihai okuma kökeni dosyayı açmadan önce hesaplar; etkilenmez.
 - **VDS için.** İmaj ön kayıtlı arşiv listesini (`archives.json`) içerir (`.dockerignore` beyaz listesi). İlk yürütme
   gününden (2027-01-04) önce iki adım gerekir, ikisi de kullanıcının:
   - M9 arşivleri (`data/marl/frozen/m9`, `data/marl/frozen/m8-2026-final`) VDS'e kopyalanır;

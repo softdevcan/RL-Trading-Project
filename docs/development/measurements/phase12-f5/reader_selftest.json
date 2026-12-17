@@ -1,6 +1,6 @@
 {
  "protocol": "phase-12-m9-prereg.md v1.0 §7 (okuma kodu; ilk yurutme gunu oncesi kosul 4)",
- "n_ok": 17,
+ "n_ok": 18,
  "n_fail": 0,
  "checks": [
   {
@@ -70,12 +70,16 @@
   {
    "name": "17. devir: pencerenin ilk gunu haric (F3 tanimi), tanim ciktida",
    "ok": true
+  },
+  {
+   "name": "18. kod denetimi: penceredeki satir yazan kayitlarin kod SHA'si tek ve esligin kodu; pencere disi kayit ve satir yazmayan kayit sayilmaz; ikinci kod surumu ya da farkli sim_ledger bozuk; referans git nesnesi (LF) = calisma kopyasi",
+   "ok": true
   }
  ],
  "provenance": {
-  "commit": "1425974522700c54c86ee58f38c964791c5de37b",
+  "commit": "a83d3191f694e0f9227b0ba3cc2e5c7b65c8fff2",
   "git_dirty": false,
-  "script_sha256": "b81f3575fa60abd84e0c0b8aae81a581cbb91d3b9ee33b7b38f1068140667db3",
+  "script_sha256": "c626bd1eb365d95009b861c08186369eb6d7e6eb784b61924858e3e49793fd00",
   "f3_lib_sha256": "312eafb61ee1031207900d84e7f109f3c4960321ca3969becde4e09f6606d9f3",
   "prereg_sha256": "861e4f68f05789a6e22532e6922d647865cf72e0f349b5b338a8ec974af2a3c2",
   "prereg_tag": "decc586e971ea475e99f2bc638c410b9267f94f9"
