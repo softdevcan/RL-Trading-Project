@@ -7,7 +7,10 @@ Ne dogrular (ag yok; is tetigi sahte fonksiyonla degistirilir):
   2. GET /api/marl/forward/status: oturumsuz 401; viewer 200 (ozet alanlari).
   3. POST /api/marl/forward/run: viewer 403 (RequireAdmin), admin 200 + tetik cagrildi + denetim kaydi.
   4. Zamanlayici kurali: hafta sonu / kesim saatinden once / gun bitti / deneme siniri -> calismaz; hafta ici 19+ calisir.
-  5. S5 gorunum ve urun portfoyu uclari (401/200/422) + pano sayfasi ve callback'leri (arsiv varsa).
+  5. S5 gorunum ve urun portfoyu uclari (401/200/422) + pano sayfasi ve callback'leri (arsiv varsa). Faz 12 D2 ikinci
+     simulasyon (M9) uclari ayni kimlik kuraliyla (401; arsiv yoksa 409, varsa 200 + M8-son-nokta 422) ve /dash/simulation-m9
+     sayfasi + callback zinciri HTTP uzerinden (gercek M9 deposu; ilk yurutme gununden once bos yol, dolu depo
+     test_marl_forward_m9 7. kontrol).
 """
 from __future__ import annotations
 
@@ -118,6 +121,7 @@ if HAVE:
 
     with TestClient(app) as c:
         u0 = c.get("/api/marl/forward/view", params={"window": "test2026"}).status_code
+        u9 = [c.get(f"/api/marl/forward/m9/{p}").status_code for p in ("view", "product")]
         login(c, "viewer@test.local", "ViewerPass1")
         rv = c.get("/api/marl/forward/view", params={"window": "test2026", "keys": "M-none,rule/ew"})
         v = rv.json() if rv.status_code == 200 else {}
@@ -172,9 +176,38 @@ if HAVE:
                                                 .get("figure", {}).get("data", [])) == 9
         # M-none bant (2) + ort. + 2 kural + incelenen + secili gun isareti + gunluk K/Z + dusus
         ok5 &= len(fig.get("data", [])) == 9
+        # Faz 12 D2 ikinci simulasyon: ayni kimlik kurali; arsiv yoksa 409, varsa 200 ve M8-son-nokta 422 (on kayit §4);
+        # sayfa + callback zinciri HTTP uzerinden. Gercek M9 deposu: ilk yurutme gununden once bos (not), sonra dolu.
+        from marl import forward_m9 as FM9
+        r9, p9 = c.get("/api/marl/forward/m9/view"), c.get("/api/marl/forward/m9/product")
+        x9 = c.get("/api/marl/forward/m9/product", params={"sid": "policy/m8final/s201"}).status_code
+        ok9 = u9 == [401, 401]
+        if FM9.available():
+            q9 = p9.json() if p9.status_code == 200 else {}
+            ok9 &= r9.status_code == p9.status_code == 200 and x9 == 422 and "m8final" not in r9.text
+            ok9 &= q9.get("sid") == FM9.PRODUCT_SID and (bool(q9.get("dates")) or bool(q9.get("note")))
+        else:
+            ok9 &= r9.status_code == p9.status_code == x9 == 409
+        rpage9 = fire(c, "page-content.children", ["/dash/simulation-m9"])
+        rall9 = fire(c, "sim9-view-all.data", [1])
+        ra9 = rall9.json().get("response", {}) if rall9.status_code == 200 else {}
+        vall9, opts9 = ra9.get("sim9-view-all", {}).get("data"), ra9.get("sim9-focus", {}).get("options") or []
+        rview9 = fire(c, "sim9-view.data", [vall9, ["ensemble/m9", "rule/ew", "rule/minvar"]])
+        vref9 = rview9.json().get("response", {}).get("sim9-view", {}).get("data") if rview9.status_code == 200 else None
+        rbook9 = fire(c, "sim9-book.data", [FM9.PRODUCT_SID, 100000])
+        bref9 = rbook9.json().get("response", {}).get("sim9-book", {}).get("data") if rbook9.status_code == 200 else None
+        rchart9 = fire(c, "sim9-chart.figure", [bref9, vref9, None, "all"], [FM9.PRODUCT_SID, opts9])
+        rpan9 = fire(c, "sim9-kpis.children", [bref9, vref9, None], [FM9.PRODUCT_SID, opts9])
+        ok9 &= rpage9.status_code == 200 and "İkinci Simülasyon" in json.dumps(rpage9.json(), ensure_ascii=False)
+        ok9 &= all(r.status_code == 200 for r in (rall9, rview9, rbook9, rchart9, rpan9))
+        ok9 &= bool(opts9) and opts9[0]["value"] == FM9.PRODUCT_SID and "m8final" not in json.dumps(opts9)
+        if not (bref9 and vref9):                  # bos depo: sayfa notu ilk yurutme gununu soyler
+            ok9 &= "4 Ocak 2027" in json.dumps(rbook9.json(), ensure_ascii=False)
+        ok5 &= ok9
     check(f"5. S5 + §3.13: view 401/200 (207 seans, M-none N=12 + 12 tohum satiri), gecersiz anahtar/pencere 422, urun "
           f"200 / sermaye 0 / bilinmeyen strateji 422; lot tablosu ve gunluk defter: lot x kapanis + nakit = deger; "
-          f"pano sayfasi + gorunum + defter + render callback'leri 200 (grafik 9 iz)", ok5)
+          f"pano sayfasi + gorunum + defter + render callback'leri 200 (grafik 9 iz); D2 ikinci simulasyon uclari 401 / "
+          f"200 / M8-son-nokta 422 + sayfa ve callback zinciri 200", ok5)
 
     # 6 §3.14 ana sayfa: sayfa + M8 ozeti (snapshot) + simulasyon kutusu + durum seridi (TRT saati)
     from dashboard.pages import home as H

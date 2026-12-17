@@ -25,6 +25,12 @@ degistirirsen o belgeyi AYNI commit'te guncelle; belge ile kod ayrisirsa kod hat
   lot; `diff_ew` = tohum basina deger - 1/N, esli, yalniz goruntu). Karsilastirma YALNIZ ayni pencere ve maliyet. 2026 onbellegi `data/marl/forward/m8/cache/` (arsiv SHA anahtarli).
   `daily_book` (plan §3.13): tam sayi satirlarindan (`fills`, `p_close`) gun gun lot, ort. maliyet (komisyon HARIC), gerceklesen
   K/Z, hisse katkisi; ozdeslik sum(katki)+faiz-komisyon = dV (`test_marl_sim_book`). Yalniz okur, defteri degistirmez.
+  Faz 12 D2 M9 bolumu (`m9_view`, `m9_product`, `m9_strategy_ids`): M8 ile ORTAK cekirdek (`_view_from`, `_product_book`);
+  M8 ciktisi yeniden duzenleme oncesiyle bayt-es KALMALI. M8-son-nokta (m8final) stratejileri M8 ileri okumasi
+  (`measurements/phase11-forward/forward_reading.json`) var olana kadar gorunumde, urunde ve API'de YOK (on kayit §4);
+  nesil karsilastirmasi (M8 ile M9 ayni tabloda) yok. Urun portfoyu tam sayi lot, depoya yazilmaz. `m8_read` yalniz tam
+  pencereli (126) okuma dosyasiyla acar. Tek egitim satirlarinin Sharpe'i M8 okumasina kadar yok (K-F12-10,
+  `M9_SHARPE_HIDDEN_KINDS`; topluluk + uye Sharpe'i yan yana K1'in T'si olurdu).
 - `orders.step_integer` (Faz 11 S5): tam sayi modu adimi; ortam (`_step_integer`) ve defter (`LedgerState(integer=True)`) AYNI
   fonksiyonu cagirir. Kesirli yol (`step_fractional`) ayri ve S3 paritesiyle sabit.
 - `forward_job.py` (Faz 11 S4): gunluk is `run_daily` (arsiv dogrula -> S1 panel -> marj kapsami -> defter); ANA venv. Defter deposu
@@ -35,12 +41,28 @@ degistirirsen o belgeyi AYNI commit'te guncelle; belge ile kod ayrisirsa kod hat
   (defteri gecici dizinde bastan kurar, bit-es ister) iki makinede kosulur. Imajda git yok: commit `GIT_COMMIT` build-arg'indan.
   HATA GIZLENMEZ (plan §3.20): panel cekimi hatasinda defter eldeki gunlerle ilerler ama durum `panel_hatasi`; pano uyarilari
   `run_alerts` -> `status()['alerts']` (ana sayfa + simulasyon bandi). Yeni durma sebebi eklersen `GATE_TEXT`'e de ekle.
+- `generations.py` (Faz 12 D2, plan §4 D2): ileri test nesilleri (`Generation`: ad, ilk ileri gun, okuma seansi, arsivler,
+  on kayit, politika listesi, is modulu). `M8` bugunku sabitleri bayt bayt verir; `forward_job` sabitleri buradan gelir ve
+  `test_marl_forward_m9` 1. kontrol bunlari literal degerlerle karsilastirir. M8 degerlerini DEGISTIRME. `LATER` = M8'den
+  sonra kosan nesiller (bugun yalniz M9).
+- `forward_m9.py` (Faz 12 D2): M9 ileri defteri (on kayit `phase-12-m9-prereg.md` v1.0 §4; 91 strateji = okuyucunun
+  `strategy_ids`'i, sira dahil). `run_daily` M8'i bitirip gunlugune yazdiktan SONRA, ayni kilit ve tek yazar denetimi
+  altinda `run_later` -> `forward_m9.run` cagirir; her nesil kendi try'inda, cokmesi M8'i durdurmaz (rapor
+  `generations` altinda). Panel = M8'in kesinlesmis ileri paneli, salt okunur (ikinci cekim yok). Depo
+  `data/marl/forward/m9/` (ledger/ + log.jsonl). Urun portfoyu (`ensemble/m9/g201`, tam sayi lot) depoya YAZILMAZ.
+  Gunluk kaydi `ledger.n_sessions`, `ledger.new_dates` ve `code_sha256` (defter cekirdegi, LF normalize) tasir: okuyucu
+  (`analyze_forward_m9.py`) bunlari denetler; sozlesmeyi degistirirsen okuyucu oz-testini ve `--preflight`'i kos.
+  Ileri kok yonlendirilmisse (`FP.FWD_ROOT` != `generations.M8.root`; test, gecici kurulum) `run_daily` sonraki
+  nesilleri ATLAR; testte M9 yollarini `run(store_dir=, log_path=)` ile ver, gercek M9 deposuna yazma.
 - `margin_coverage.py` (Faz 11 S4): ileri marj kapsami = min(panel son gunu, son kaynak denetimi + 31 gun); denetim kaydi
   `margin_source_checks.json` (git'te, ELLE eklenir; aylik). `limit_down_gaps(verified_until=None)` varsayilani sabit (ortam/M8).
 - `sim_ledger.py` (Faz 11 S3): sanal para defteri, ANA venv. Ortamin AYNI cekirdegi (`step_fractional`, `fill_prices` +
   `limit_down_gaps`, `project`, A8 rf); politika `FrozenPolicy` TEK gozlemle, kural `rule_baselines` ile ayni karar. 2026
   penceresi 72/72 M8 serisiyle bit-es (`scripts/marl/s3_parity.py`). `env.py`/`rule_series` muhasebesi degisirse parite
   yeniden kosulur. `LedgerState` JSON gidis-donusu kayipsiz; kaldigi yerden devam tam kosuyla bit-es KALMALI (S4).
+  Faz 12 M9 siniflari (on kayit `phase-12-m9-prereg.md` §2, §4): `EnsembleStrategy` (uyelerin hedef ortalamasi, tek
+  project), `SmoothStrategy` (AD5, eta), `StaticStrategy` (sabit portfoy, K3); F3 2020 serileriyle bit-es
+  (`scripts/marl/m9_ledger_parity.py`, 3 + 3 + 12). M8 yolu (PolicyStrategy, RuleStrategy, step, run) bunlardan etkilenmez.
 - `forward_panel.py` (Faz 11 S1): M8 ileri paneli, ANA venv (data/ import eder). Dondurulmus kaynak `data/marl/frozen/m8-source/`
   (`data/bist` CSV'si OKUNMAZ; uygulama onu gunceller). Panel her seferinde bastan kurulur ve onceki panelle bit-es denetlenir;
   ileri satirlar append-only (`data/marl/forward/m8/rows.csv`; YALNIZ `forward_panel.read_rows` ile oku: varsayilan `read_csv` 1 ULP saptirir, prefix bekcisi reddeder). Kapanis capraz denetimi NEDENSEL getiri kurali (m8-v1 merkezi
@@ -89,15 +111,19 @@ degistirirsen o belgeyi AYNI commit'te guncelle; belge ile kod ayrisirsa kod hat
   durur. Secim `selection.py` = `evaluation/rl_folds.py` (parite testi); tanim degisirse ikisi birlikte degisir.
 - `python tests/test_marl_core.py` (63, ana venv)
 - `python tests/test_marl_forward_job.py` (6, ana venv; S4: marj kapsami, her gun = bosluk sonrasi = tek seferde bit-es, idempotent, cokme kurtarma + bekciler, tek yazar WRITER, §3.20 hata gizlenmez)
+- `python tests/test_marl_forward_m9.py` (7, ana venv, ~25 sn; D2: M8 sabitleri + D2 oncesi forward_job (68dee10) ile 6 gun bayt-es, M9 sozlesmesi = okuyucu, 91 stratejili defter gunluk = bosluk sonrasi = tek sefer + urun toplulugu dogrudan defterle esit, okuyucu butunlugu sentetik depoda, hata yalitimi, ikinci simulasyon gorunumu + API + sayfa; arsivler yoksa 2-5 ve 7 atlanir)
 - `python tests/test_marl_sim_book.py` (7, ana venv, veri gerekmez; §3.13 gunluk defter ozdesligi, ort. maliyet, sayfa render)
 - `python tests/test_marl_sim_ledger.py` (5, ana venv; S3 defter: M8/rule_series bit-es, JSON durumla devam bit-es, mutasyon, ileri panelde marj kapsami hatasi, S5 tam sayi mod)
 - `python tests/test_marl_forward_panel.py` (7, ana venv; S1 ileri panel: sifir satirla bit-es, zincir, gun kapisi, rows.csv yaz/oku round_trip bit-es, append + B0 + mutasyon, Is Yatirim eski yanit/hata yeniden istenir, §3.20 yarida kesilme kurtarma)
 - `python tests/test_marl_frozen.py` (4, ana venv; Faz 11 S0 arsivi: kur/dogrula, bozulma yakalanir, gercek arsiv 72/72; S2 sade ileri gecis referansla bit-es)
 - `python tests/test_marl_baselines.py` (7, ana venv; M8 A4 kural portfoyleri: LW/SLSQP paritesi, HRP, ileriye bakmama (e), ay basi dengeleme)
 - `python scripts/marl/analyze_forward_m8.py --self-test` (9, ana venv; S6 ileri veri okumasi; kural ek `phase-11-m8-forward-annex.md`, koda ustun)
+- `python scripts/marl/analyze_forward_m9.py --self-test` (18, ana venv; Faz 12 M9 ileri okumasi; kural on kayit `phase-12-m9-prereg.md` v1.0, koda ustun; 12. kontrol F3 serileri olan makinede). `--preflight` yalniz butunluk denetimleri (Sharpe yok, dosya yok); okuma butunluk bozuksa yazmadan durur; kabul yalniz adla (`--accept-integrity log,code --event-ref ...`)
+- `python scripts/marl/m9_ledger_parity.py` (ana venv; M9 defter siniflari F3 2020 serileriyle bit-es; F3 serileri olan makinede)
+- F6 eslik (S2, <= 1e-6): `python scripts/marl/m9_f6_parity.py obs` -> `venv-marl\Scripts\python scripts/marl/m9_f6_ref.py` -> `python scripts/marl/m9_f6_parity.py local --out docs/development/measurements/phase12-f6/s2_local.json` (sade ileri gecis <-> BenchMARL, 48 uye; VDS referansini da yazar); VDS'te `m9_f6_parity.py vds` (imajda). Gozlemler uyenin kendi defter gidisinden (2026-11-02..11-09, egitim verisi); basarim yazilmaz
 - `python scripts/marl/analyze_m8.py --self-test` (11, ana venv; M8 okuma + `--status` saglik kaydi)
 - `venv-marl\Scripts\python tests/test_marl_env.py` (36, yalniz venv-marl)
-- `venv-marl\Scripts\python tests/test_marl_m3.py` (20, yalniz venv-marl; BenchMARL gorevi, bolum sonu bootstrap, tohum, kaydet/yukle, deterministik eval, baseline, R7, M8 kontrol noktalari)
+- `venv-marl\Scripts\python tests/test_marl_m3.py` (21, yalniz venv-marl; BenchMARL gorevi, bolum sonu bootstrap, tohum, kaydet/yukle, deterministik eval, baseline, R7, M8 kontrol noktalari, F2 AD7 KL kancasi)
 - `venv-marl\Scripts\python tests/test_marl_sarl.py` (4, yalniz venv-marl; SARL muhasebe paritesi + takim odulu, toplu yol, esmimari esitligi, kisa MAPPO + tohum + kaydet/yukle)
 - `venv-marl\Scripts\python tests/test_marl_m4.py` (20, yalniz venv-marl; `comm_models` attn/gat/self: graf maskesi, esit butce, gat'te komsu disi etkisiz, self iletisimsiz, tohum, kaydet/yukle)
 - `venv-marl\Scripts\python tests/test_marl_batched_env.py` (4, yalniz venv-marl; toplu ortam paritesi)

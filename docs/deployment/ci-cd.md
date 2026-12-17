@@ -109,6 +109,21 @@ Settings → Environments → `production` (isteğe bağlı: "Required reviewers
   Veri `/opt/rltrading/data/marl` (bind mount, sahibi uid 10001; imaja girmez), `.env`'de
   `MARL_FORWARD_AUTORUN=True` ve `MARL_FORWARD_WRITER_ID=vds`. Yerel kopya salt okunur ayna (`WRITER` dosyası).
   Aylık marj denetimi kaydı imajda: denetimden sonra yeni sürüm etiketi.
+- **M9 ileri defteri (ikinci simülasyon; Faz 12 D2, ilk yürütme günü 2027-01-04):** aynı günlük iş, aynı kilit ve
+  aynı yazar; M8 bittikten sonra koşar, çökmesi M8'i durdurmaz. Depo `data/marl/forward/m9/`. İlk yürütme gününden
+  önce, sırayla:
+  1. M9 arşivlerini kopyala: yerel `data/marl/frozen/m9` (12 MB) ve `data/marl/frozen/m8-2026-final` (3,9 MB) →
+     `/opt/rltrading/data/marl/frozen/`, sahibi uid 10001. Kopya bayt bayt aynı olmalı; betik SHA'ları ön kayıtlı
+     listeyle denetler.
+  2. D2'yi içeren sürümü dağıt (imaj `archives.json`, `vds_ref.json` ve eşlik betiğini içerir).
+  3. F6 eşliği (plan §4 F6, S2 ölçütü): `docker exec rltrading python scripts/marl/m9_f6_parity.py vds --out
+     data/marl/f6/m9_vds.json`. Çıkış 0 = geçti. Sonuç dosyası yerel depoya
+     `docs/development/measurements/phase12-f6/vds_result.json` olarak alınır ve commit'lenir. Kalırsa önceden
+     yazılmış yol: plan §9.2.13 K1 (ilk yürütme günü değişmez).
+  4. Yol ve arşiv denetimi: dağıtımdan sonraki ilk günlük işte `tail -n 1 /opt/rltrading/data/marl/forward/m9/log.jsonl`
+     → `"status": "baslamadi"` ve `archive` alanı görünmeli (yollar doğru, arşiv doğrulandı). `archive_missing` ya da
+     `hata` görülürse ilk yürütme gününden önce düzeltilir (plan §9.2.13 N2).
+  - Arşiv yoksa iş ilk günden önce "başlamadı" ve uyarı, sonra "hata" döner; M8 etkilenmez.
 - **Python testleri CI'da yok.** Çoğu git dışı veriye bağlı (panel, arşiv); veri gerektirmeyen alt küme temiz
   bir klonda ölçülüp ayrı iş olarak eklenecek.
 - SSH yalnız Cloudflare Access arkasındaysa §2.3 notu.

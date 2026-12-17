@@ -1,0 +1,2439 @@
+{
+ "commit": "2d06cf7e73e3fefcce13de0b260ff18d2fe56c33",
+ "summary": {
+  "routes": 88,
+  "routes_used_by_dashboard": 65,
+  "api_client_funcs": 70,
+  "api_client_funcs_unused_by_pages": [
+   "apply_decision",
+   "cancel_hyperopt_study",
+   "cross_validate",
+   "get_config_feature_groups",
+   "get_data_info",
+   "get_data_status",
+   "get_latest_portfolio",
+   "get_prediction_train_status",
+   "optimize_prediction",
+   "reset_portfolio",
+   "revoke_user_sessions",
+   "train_ensemble"
+  ],
+  "client_calls_without_route": [],
+  "write_routes_without_require": [
+   "DELETE /items/{item_id}",
+   "PATCH /api/account/profile",
+   "PATCH /auth/preferences",
+   "POST /api/account/sessions/revoke-others",
+   "POST /auth/change-password",
+   "POST /auth/login",
+   "POST /auth/logout",
+   "POST /auth/refresh",
+   "POST /items/",
+   "PUT /items/{item_id}"
+  ],
+  "sync_def_routes": [
+   "DELETE /api/admin/users/{user_id}",
+   "DELETE /api/hyperopt/studies/{study_id}",
+   "DELETE /api/trading/models/{model_name}",
+   "DELETE /items/{item_id}",
+   "GET /api",
+   "GET /api/account/activity",
+   "GET /api/account/me",
+   "GET /api/account/notifications",
+   "GET /api/account/sessions",
+   "GET /api/admin/audit",
+   "GET /api/admin/users",
+   "GET /api/config/algorithms",
+   "GET /api/config/feature-groups",
+   "GET /api/config/phases",
+   "GET /api/config/reward-types",
+   "GET /api/hyperopt/data-range",
+   "GET /api/hyperopt/health",
+   "GET /api/hyperopt/search-spaces/{algorithm}",
+   "GET /api/hyperopt/studies",
+   "GET /api/hyperopt/studies/{study_id}",
+   "GET /api/hyperopt/studies/{study_id}/progress",
+   "GET /api/marl/forward/product",
+   "GET /api/marl/forward/status",
+   "GET /api/marl/forward/view",
+   "GET /api/prediction/chart-data/{symbol}",
+   "GET /api/prediction/explain/{symbol}",
+   "GET /api/prediction/gold/history",
+   "GET /api/prediction/gold/prices",
+   "GET /api/prediction/models",
+   "GET /api/prediction/performance/summary",
+   "GET /api/prediction/performance/{symbol}",
+   "GET /api/prediction/predictions/{symbol}",
+   "GET /api/prediction/price-history",
+   "GET /api/prediction/symbols",
+   "GET /api/prediction/train/active",
+   "GET /api/prediction/train/status",
+   "GET /api/trading/analysis/best-models",
+   "GET /api/trading/analysis/model-comparison",
+   "GET /api/trading/data/catalog",
+   "GET /api/trading/data/earliest",
+   "GET /api/trading/data/info",
+   "GET /api/trading/data/list",
+   "GET /api/trading/data/status",
+   "GET /api/trading/decisions-history",
+   "GET /api/trading/health",
+   "GET /api/trading/hyperparameters/{algorithm}",
+   "GET /api/trading/latest-portfolio",
+   "GET /api/trading/models",
+   "GET /api/trading/models/{model_name}/metrics",
+   "GET /api/trading/portfolio-history",
+   "GET /api/trading/train/estimate",
+   "GET /api/trading/train/status",
+   "GET /health",
+   "GET /items/",
+   "GET /items/{item_id}",
+   "PATCH /api/account/profile",
+   "PATCH /api/admin/users/{user_id}",
+   "POST /api/account/sessions/revoke-others",
+   "POST /api/admin/users",
+   "POST /api/admin/users/{user_id}/password",
+   "POST /api/admin/users/{user_id}/revoke-sessions",
+   "POST /api/hyperopt/start",
+   "POST /api/marl/forward/run",
+   "POST /api/prediction/cross-validate",
+   "POST /api/prediction/evaluate",
+   "POST /api/prediction/optimize",
+   "POST /api/prediction/predict",
+   "POST /api/prediction/train",
+   "POST /api/prediction/train-ensemble",
+   "POST /api/trading/analysis/generate-report",
+   "POST /api/trading/data/update",
+   "POST /api/trading/portfolio/reset",
+   "POST /items/",
+   "PUT /items/{item_id}"
+  ],
+  "pages": {
+   "dashboard/pages/__init__.py": {
+    "callbacks": 0,
+    "api": 0,
+    "intervals": 0
+   },
+   "dashboard/pages/academic.py": {
+    "callbacks": 3,
+    "api": 3,
+    "intervals": 1
+   },
+   "dashboard/pages/account.py": {
+    "callbacks": 5,
+    "api": 5,
+    "intervals": 0
+   },
+   "dashboard/pages/daily_trading.py": {
+    "callbacks": 8,
+    "api": 6,
+    "intervals": 0
+   },
+   "dashboard/pages/data.py": {
+    "callbacks": 10,
+    "api": 4,
+    "intervals": 0
+   },
+   "dashboard/pages/guide.py": {
+    "callbacks": 2,
+    "api": 0,
+    "intervals": 0
+   },
+   "dashboard/pages/home.py": {
+    "callbacks": 4,
+    "api": 5,
+    "intervals": 1
+   },
+   "dashboard/pages/hyperopt.py": {
+    "callbacks": 7,
+    "api": 10,
+    "intervals": 1
+   },
+   "dashboard/pages/models.py": {
+    "callbacks": 8,
+    "api": 4,
+    "intervals": 0
+   },
+   "dashboard/pages/prediction.py": {
+    "callbacks": 11,
+    "api": 12,
+    "intervals": 2
+   },
+   "dashboard/pages/simulation.py": {
+    "callbacks": 14,
+    "api": 4,
+    "intervals": 1
+   },
+   "dashboard/pages/training.py": {
+    "callbacks": 4,
+    "api": 6,
+    "intervals": 1
+   },
+   "dashboard/pages/users.py": {
+    "callbacks": 3,
+    "api": 6,
+    "intervals": 0
+   },
+   "dashboard/components/topbar.py": {
+    "callbacks": 3,
+    "api": 1,
+    "intervals": 1
+   },
+   "dashboard/components/sidebar.py": {
+    "callbacks": 0,
+    "api": 0,
+    "intervals": 0
+   },
+   "dashboard/app.py": {
+    "callbacks": 1,
+    "api": 0,
+    "intervals": 0
+   }
+  }
+ },
+ "routes": [
+  {
+   "method": "GET",
+   "path": "/api/account/me",
+   "func": "get_account",
+   "async": false,
+   "file": "app/api/routes/account.py",
+   "line": 178,
+   "deps": [
+    "CurrentUser"
+   ],
+   "dashboard_funcs": [
+    "get_account"
+   ]
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/account/profile",
+   "func": "update_profile",
+   "async": false,
+   "file": "app/api/routes/account.py",
+   "line": 192,
+   "deps": [
+    "CurrentUser"
+   ],
+   "dashboard_funcs": []
+  },
+  {
+   "method": "GET",
+   "path": "/api/account/sessions",
+   "func": "list_own_sessions",
+   "async": false,
+   "file": "app/api/routes/account.py",
+   "line": 217,
+   "deps": [
+    "CurrentUser"
+   ],
+   "dashboard_funcs": [
+    "get_own_sessions"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/account/activity",
+   "func": "list_own_activity",
+   "async": false,
+   "file": "app/api/routes/account.py",
+   "line": 228,
+   "deps": [
+    "CurrentUser"
+   ],
+   "dashboard_funcs": [
+    "get_own_activity"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/account/notifications",
+   "func": "list_notifications",
+   "async": false,
+   "file": "app/api/routes/account.py",
+   "line": 263,
+   "deps": [
+    "CurrentUser"
+   ],
+   "dashboard_funcs": [
+    "get_notifications"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/account/sessions/revoke-others",
+   "func": "revoke_other_sessions",
+   "async": false,
+   "file": "app/api/routes/account.py",
+   "line": 361,
+   "deps": [
+    "CurrentUser"
+   ],
+   "dashboard_funcs": [
+    "revoke_other_sessions"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/admin/users",
+   "func": "list_users",
+   "async": false,
+   "file": "app/api/routes/admin.py",
+   "line": 85,
+   "deps": [
+    "RequireAdmin"
+   ],
+   "dashboard_funcs": [
+    "list_users"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/admin/users",
+   "func": "create_user",
+   "async": false,
+   "file": "app/api/routes/admin.py",
+   "line": 95,
+   "deps": [
+    "RequireAdmin"
+   ],
+   "dashboard_funcs": [
+    "create_user"
+   ]
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/admin/users/{user_id}",
+   "func": "update_user",
+   "async": false,
+   "file": "app/api/routes/admin.py",
+   "line": 127,
+   "deps": [
+    "RequireAdmin"
+   ],
+   "dashboard_funcs": [
+    "update_user"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/admin/users/{user_id}/password",
+   "func": "reset_password",
+   "async": false,
+   "file": "app/api/routes/admin.py",
+   "line": 154,
+   "deps": [
+    "RequireAdmin"
+   ],
+   "dashboard_funcs": [
+    "reset_user_password"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/admin/users/{user_id}/revoke-sessions",
+   "func": "revoke_sessions",
+   "async": false,
+   "file": "app/api/routes/admin.py",
+   "line": 180,
+   "deps": [
+    "RequireAdmin"
+   ],
+   "dashboard_funcs": [
+    "revoke_user_sessions"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/admin/users/{user_id}",
+   "func": "delete_user",
+   "async": false,
+   "file": "app/api/routes/admin.py",
+   "line": 195,
+   "deps": [
+    "RequireAdmin"
+   ],
+   "dashboard_funcs": [
+    "delete_user"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/admin/audit",
+   "func": "audit_log",
+   "async": false,
+   "file": "app/api/routes/admin.py",
+   "line": 218,
+   "deps": [
+    "RequireAdmin"
+   ],
+   "dashboard_funcs": [
+    "get_audit_log"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/config/algorithms",
+   "func": "get_algorithms",
+   "async": false,
+   "file": "app/api/routes/config.py",
+   "line": 47,
+   "deps": [],
+   "dashboard_funcs": [
+    "get_config_algorithms"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/config/phases",
+   "func": "get_phases",
+   "async": false,
+   "file": "app/api/routes/config.py",
+   "line": 53,
+   "deps": [],
+   "dashboard_funcs": [
+    "get_config_phases"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/config/reward-types",
+   "func": "get_reward_types",
+   "async": false,
+   "file": "app/api/routes/config.py",
+   "line": 59,
+   "deps": [],
+   "dashboard_funcs": [
+    "get_config_reward_types"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/config/feature-groups",
+   "func": "get_feature_groups",
+   "async": false,
+   "file": "app/api/routes/config.py",
+   "line": 65,
+   "deps": [],
+   "dashboard_funcs": [
+    "get_config_feature_groups"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api",
+   "func": "root",
+   "async": false,
+   "file": "app/api/routes/health.py",
+   "line": 12,
+   "deps": [],
+   "dashboard_funcs": []
+  },
+  {
+   "method": "GET",
+   "path": "/health",
+   "func": "health_check",
+   "async": false,
+   "file": "app/api/routes/health.py",
+   "line": 22,
+   "deps": [],
+   "dashboard_funcs": []
+  },
+  {
+   "method": "GET",
+   "path": "/api/hyperopt/data-range",
+   "func": "get_cached_data_range",
+   "async": false,
+   "file": "app/api/routes/hyperopt.py",
+   "line": 264,
+   "deps": [],
+   "dashboard_funcs": [
+    "get_hyperopt_data_range"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/hyperopt/start",
+   "func": "start_optimization",
+   "async": false,
+   "file": "app/api/routes/hyperopt.py",
+   "line": 314,
+   "deps": [
+    "RequireWriter"
+   ],
+   "dashboard_funcs": [
+    "start_hyperopt"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/hyperopt/studies",
+   "func": "list_studies",
+   "async": false,
+   "file": "app/api/routes/hyperopt.py",
+   "line": 377,
+   "deps": [],
+   "dashboard_funcs": [
+    "get_hyperopt_studies"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/hyperopt/studies/{study_id}",
+   "func": "get_study_detail",
+   "async": false,
+   "file": "app/api/routes/hyperopt.py",
+   "line": 465,
+   "deps": [],
+   "dashboard_funcs": [
+    "get_hyperopt_study"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/hyperopt/studies/{study_id}/progress",
+   "func": "get_optimization_progress",
+   "async": false,
+   "file": "app/api/routes/hyperopt.py",
+   "line": 584,
+   "deps": [],
+   "dashboard_funcs": [
+    "get_hyperopt_progress"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/hyperopt/studies/{study_id}/cancel",
+   "func": "cancel_optimization",
+   "async": true,
+   "file": "app/api/routes/hyperopt.py",
+   "line": 658,
+   "deps": [
+    "RequireWriter"
+   ],
+   "dashboard_funcs": [
+    "cancel_hyperopt_study"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/hyperopt/studies/{study_id}",
+   "func": "delete_study",
+   "async": false,
+   "file": "app/api/routes/hyperopt.py",
+   "line": 701,
+   "deps": [
+    "RequireWriter"
+   ],
+   "dashboard_funcs": []
+  },
+  {
+   "method": "GET",
+   "path": "/api/hyperopt/search-spaces/{algorithm}",
+   "func": "get_algorithm_search_space",
+   "async": false,
+   "file": "app/api/routes/hyperopt.py",
+   "line": 755,
+   "deps": [],
+   "dashboard_funcs": [
+    "get_search_spaces"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/hyperopt/health",
+   "func": "health_check",
+   "async": false,
+   "file": "app/api/routes/hyperopt.py",
+   "line": 831,
+   "deps": [],
+   "dashboard_funcs": []
+  },
+  {
+   "method": "GET",
+   "path": "/items/",
+   "func": "list_items",
+   "async": false,
+   "file": "app/api/routes/items.py",
+   "line": 16,
+   "deps": [],
+   "dashboard_funcs": []
+  },
+  {
+   "method": "GET",
+   "path": "/items/{item_id}",
+   "func": "get_item",
+   "async": false,
+   "file": "app/api/routes/items.py",
+   "line": 26,
+   "deps": [],
+   "dashboard_funcs": []
+  },
+  {
+   "method": "POST",
+   "path": "/items/",
+   "func": "create_item",
+   "async": false,
+   "file": "app/api/routes/items.py",
+   "line": 36,
+   "deps": [],
+   "dashboard_funcs": []
+  },
+  {
+   "method": "PUT",
+   "path": "/items/{item_id}",
+   "func": "update_item",
+   "async": false,
+   "file": "app/api/routes/items.py",
+   "line": 51,
+   "deps": [],
+   "dashboard_funcs": []
+  },
+  {
+   "method": "DELETE",
+   "path": "/items/{item_id}",
+   "func": "delete_item",
+   "async": false,
+   "file": "app/api/routes/items.py",
+   "line": 69,
+   "deps": [],
+   "dashboard_funcs": []
+  },
+  {
+   "method": "GET",
+   "path": "/api/marl/forward/status",
+   "func": "forward_status",
+   "async": false,
+   "file": "app/api/routes/marl.py",
+   "line": 20,
+   "deps": [
+    "CurrentUser"
+   ],
+   "dashboard_funcs": [
+    "get_marl_forward_status"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/marl/forward/run",
+   "func": "forward_run",
+   "async": false,
+   "file": "app/api/routes/marl.py",
+   "line": 25,
+   "deps": [
+    "RequireAdmin"
+   ],
+   "dashboard_funcs": [
+    "run_marl_forward"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/marl/forward/view",
+   "func": "forward_view",
+   "async": false,
+   "file": "app/api/routes/marl.py",
+   "line": 41,
+   "deps": [
+    "CurrentUser"
+   ],
+   "dashboard_funcs": [
+    "get_marl_forward_view"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/marl/forward/product",
+   "func": "forward_product",
+   "async": false,
+   "file": "app/api/routes/marl.py",
+   "line": 58,
+   "deps": [
+    "CurrentUser"
+   ],
+   "dashboard_funcs": [
+    "get_marl_product"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/prediction/train",
+   "func": "train_model",
+   "async": false,
+   "file": "app/api/routes/prediction.py",
+   "line": 82,
+   "deps": [
+    "RequireWriter"
+   ],
+   "dashboard_funcs": [
+    "train_prediction"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/prediction/train/status",
+   "func": "get_train_status",
+   "async": false,
+   "file": "app/api/routes/prediction.py",
+   "line": 187,
+   "deps": [],
+   "dashboard_funcs": [
+    "get_prediction_train_status"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/prediction/train/active",
+   "func": "list_active_trainings",
+   "async": false,
+   "file": "app/api/routes/prediction.py",
+   "line": 215,
+   "deps": [],
+   "dashboard_funcs": [
+    "get_prediction_active_trainings"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/prediction/train-ensemble",
+   "func": "train_ensemble",
+   "async": false,
+   "file": "app/api/routes/prediction.py",
+   "line": 241,
+   "deps": [
+    "RequireWriter"
+   ],
+   "dashboard_funcs": [
+    "train_ensemble"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/prediction/cross-validate",
+   "func": "cross_validate",
+   "async": false,
+   "file": "app/api/routes/prediction.py",
+   "line": 278,
+   "deps": [
+    "RequireWriter"
+   ],
+   "dashboard_funcs": [
+    "cross_validate"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/prediction/optimize",
+   "func": "optimize_hyperparameters",
+   "async": false,
+   "file": "app/api/routes/prediction.py",
+   "line": 301,
+   "deps": [
+    "RequireWriter"
+   ],
+   "dashboard_funcs": [
+    "optimize_prediction"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/prediction/models",
+   "func": "list_models",
+   "async": false,
+   "file": "app/api/routes/prediction.py",
+   "line": 324,
+   "deps": [],
+   "dashboard_funcs": [
+    "get_prediction_models"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/prediction/predict",
+   "func": "predict",
+   "async": false,
+   "file": "app/api/routes/prediction.py",
+   "line": 362,
+   "deps": [
+    "RequireWriter"
+   ],
+   "dashboard_funcs": [
+    "make_prediction"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/prediction/predictions/{symbol}",
+   "func": "get_predictions",
+   "async": false,
+   "file": "app/api/routes/prediction.py",
+   "line": 431,
+   "deps": [],
+   "dashboard_funcs": [
+    "get_prediction_history"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/prediction/evaluate",
+   "func": "evaluate_pending",
+   "async": false,
+   "file": "app/api/routes/prediction.py",
+   "line": 458,
+   "deps": [
+    "RequireWriter"
+   ],
+   "dashboard_funcs": [
+    "evaluate_prediction"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/prediction/performance/summary",
+   "func": "get_performance_summary",
+   "async": false,
+   "file": "app/api/routes/prediction.py",
+   "line": 478,
+   "deps": [],
+   "dashboard_funcs": []
+  },
+  {
+   "method": "GET",
+   "path": "/api/prediction/performance/{symbol}",
+   "func": "get_performance",
+   "async": false,
+   "file": "app/api/routes/prediction.py",
+   "line": 489,
+   "deps": [],
+   "dashboard_funcs": [
+    "get_prediction_performance"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/prediction/chart-data/{symbol}",
+   "func": "get_chart_data",
+   "async": false,
+   "file": "app/api/routes/prediction.py",
+   "line": 509,
+   "deps": [],
+   "dashboard_funcs": [
+    "get_prediction_chart_data"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/prediction/gold/prices",
+   "func": "get_gold_prices",
+   "async": false,
+   "file": "app/api/routes/prediction.py",
+   "line": 532,
+   "deps": [],
+   "dashboard_funcs": [
+    "get_gold_prices"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/prediction/gold/history",
+   "func": "get_gold_history",
+   "async": false,
+   "file": "app/api/routes/prediction.py",
+   "line": 550,
+   "deps": [],
+   "dashboard_funcs": [
+    "get_gold_history"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/prediction/symbols",
+   "func": "get_symbols",
+   "async": false,
+   "file": "app/api/routes/prediction.py",
+   "line": 571,
+   "deps": [],
+   "dashboard_funcs": [
+    "get_prediction_symbols"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/prediction/price-history",
+   "func": "get_price_history",
+   "async": false,
+   "file": "app/api/routes/prediction.py",
+   "line": 617,
+   "deps": [],
+   "dashboard_funcs": [
+    "get_price_history"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/prediction/explain/{symbol}",
+   "func": "explain_prediction",
+   "async": false,
+   "file": "app/api/routes/prediction.py",
+   "line": 685,
+   "deps": [],
+   "dashboard_funcs": []
+  },
+  {
+   "method": "GET",
+   "path": "/api/trading/health",
+   "func": "health_check",
+   "async": false,
+   "file": "app/api/routes/trading.py",
+   "line": 108,
+   "deps": [],
+   "dashboard_funcs": [
+    "get_health"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/trading/hyperparameters/{algorithm}",
+   "func": "get_hyperparameter_studies",
+   "async": false,
+   "file": "app/api/routes/trading.py",
+   "line": 117,
+   "deps": [],
+   "dashboard_funcs": []
+  },
+  {
+   "method": "POST",
+   "path": "/api/trading/train",
+   "func": "start_training",
+   "async": true,
+   "file": "app/api/routes/trading.py",
+   "line": 238,
+   "deps": [
+    "RequireWriter"
+   ],
+   "dashboard_funcs": [
+    "start_training"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/trading/train/estimate",
+   "func": "estimate_training_time",
+   "async": false,
+   "file": "app/api/routes/trading.py",
+   "line": 334,
+   "deps": [],
+   "dashboard_funcs": [
+    "get_training_estimate"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/trading/train/status",
+   "func": "get_training_status",
+   "async": false,
+   "file": "app/api/routes/trading.py",
+   "line": 358,
+   "deps": [],
+   "dashboard_funcs": [
+    "get_training_status"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/trading/models",
+   "func": "list_models",
+   "async": false,
+   "file": "app/api/routes/trading.py",
+   "line": 442,
+   "deps": [],
+   "dashboard_funcs": [
+    "get_models"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/trading/models/{model_name}/metrics",
+   "func": "get_model_metrics",
+   "async": false,
+   "file": "app/api/routes/trading.py",
+   "line": 506,
+   "deps": [],
+   "dashboard_funcs": [
+    "get_model_metrics"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/trading/data/info",
+   "func": "get_data_info",
+   "async": false,
+   "file": "app/api/routes/trading.py",
+   "line": 530,
+   "deps": [],
+   "dashboard_funcs": [
+    "get_data_info"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/trading/data/list",
+   "func": "list_all_datasets",
+   "async": false,
+   "file": "app/api/routes/trading.py",
+   "line": 624,
+   "deps": [],
+   "dashboard_funcs": [
+    "get_data_list"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/trading/data/status",
+   "func": "get_data_status",
+   "async": false,
+   "file": "app/api/routes/trading.py",
+   "line": 704,
+   "deps": [],
+   "dashboard_funcs": [
+    "get_data_status"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/trading/data/catalog",
+   "func": "get_data_catalog",
+   "async": false,
+   "file": "app/api/routes/trading.py",
+   "line": 824,
+   "deps": [],
+   "dashboard_funcs": [
+    "get_data_catalog"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/trading/data/update",
+   "func": "update_data",
+   "async": false,
+   "file": "app/api/routes/trading.py",
+   "line": 843,
+   "deps": [
+    "RequireWriter"
+   ],
+   "dashboard_funcs": [
+    "update_data"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/trading/data/earliest",
+   "func": "get_earliest_date",
+   "async": false,
+   "file": "app/api/routes/trading.py",
+   "line": 957,
+   "deps": [],
+   "dashboard_funcs": [
+    "get_earliest_date"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/trading/models/{model_name}",
+   "func": "delete_model",
+   "async": false,
+   "file": "app/api/routes/trading.py",
+   "line": 1055,
+   "deps": [
+    "RequireWriter"
+   ],
+   "dashboard_funcs": []
+  },
+  {
+   "method": "POST",
+   "path": "/api/trading/daily-decision",
+   "func": "get_daily_decision",
+   "async": true,
+   "file": "app/api/routes/trading.py",
+   "line": 2066,
+   "deps": [
+    "RequireWriter"
+   ],
+   "dashboard_funcs": [
+    "get_daily_decision"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/trading/portfolio",
+   "func": "get_portfolio",
+   "async": true,
+   "file": "app/api/routes/trading.py",
+   "line": 2322,
+   "deps": [
+    "CurrentUser"
+   ],
+   "dashboard_funcs": [
+    "get_portfolio"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/trading/portfolio/reset",
+   "func": "reset_portfolio_endpoint",
+   "async": false,
+   "file": "app/api/routes/trading.py",
+   "line": 2359,
+   "deps": [
+    "RequireWriter"
+   ],
+   "dashboard_funcs": [
+    "reset_portfolio"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/trading/apply-decision",
+   "func": "apply_decision",
+   "async": true,
+   "file": "app/api/routes/trading.py",
+   "line": 2383,
+   "deps": [
+    "RequireWriter"
+   ],
+   "dashboard_funcs": [
+    "apply_decision",
+    "apply_decision_raw"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/trading/decisions-history",
+   "func": "get_decisions_history",
+   "async": false,
+   "file": "app/api/routes/trading.py",
+   "line": 2524,
+   "deps": [],
+   "dashboard_funcs": [
+    "get_decisions_history"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/trading/portfolio-history",
+   "func": "get_portfolio_history",
+   "async": false,
+   "file": "app/api/routes/trading.py",
+   "line": 2560,
+   "deps": [],
+   "dashboard_funcs": [
+    "get_portfolio_history"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/trading/latest-portfolio",
+   "func": "get_latest_portfolio",
+   "async": false,
+   "file": "app/api/routes/trading.py",
+   "line": 2590,
+   "deps": [],
+   "dashboard_funcs": [
+    "get_latest_portfolio"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/trading/analysis/model-comparison",
+   "func": "get_model_comparison",
+   "async": false,
+   "file": "app/api/routes/trading.py",
+   "line": 2654,
+   "deps": [],
+   "dashboard_funcs": [
+    "get_model_comparison"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/trading/analysis/best-models",
+   "func": "get_best_models",
+   "async": false,
+   "file": "app/api/routes/trading.py",
+   "line": 2688,
+   "deps": [],
+   "dashboard_funcs": [
+    "get_best_models"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/trading/analysis/generate-report",
+   "func": "generate_analysis_report",
+   "async": false,
+   "file": "app/api/routes/trading.py",
+   "line": 2735,
+   "deps": [
+    "RequireWriter"
+   ],
+   "dashboard_funcs": [
+    "generate_report"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/login",
+   "func": "login_page",
+   "async": true,
+   "file": "app/auth/routes.py",
+   "line": 95,
+   "deps": [],
+   "dashboard_funcs": []
+  },
+  {
+   "method": "GET",
+   "path": "/change-password",
+   "func": "change_password_page",
+   "async": true,
+   "file": "app/auth/routes.py",
+   "line": 115,
+   "deps": [
+    "CurrentUser"
+   ],
+   "dashboard_funcs": []
+  },
+  {
+   "method": "GET",
+   "path": "/logout",
+   "func": "logout_page",
+   "async": true,
+   "file": "app/auth/routes.py",
+   "line": 124,
+   "deps": [],
+   "dashboard_funcs": []
+  },
+  {
+   "method": "POST",
+   "path": "/auth/login",
+   "func": "login",
+   "async": true,
+   "file": "app/auth/routes.py",
+   "line": 138,
+   "deps": [],
+   "dashboard_funcs": []
+  },
+  {
+   "method": "POST",
+   "path": "/auth/logout",
+   "func": "logout",
+   "async": true,
+   "file": "app/auth/routes.py",
+   "line": 198,
+   "deps": [],
+   "dashboard_funcs": []
+  },
+  {
+   "method": "POST",
+   "path": "/auth/refresh",
+   "func": "refresh_tokens",
+   "async": true,
+   "file": "app/auth/routes.py",
+   "line": 209,
+   "deps": [],
+   "dashboard_funcs": []
+  },
+  {
+   "method": "GET",
+   "path": "/auth/me",
+   "func": "me",
+   "async": true,
+   "file": "app/auth/routes.py",
+   "line": 230,
+   "deps": [
+    "CurrentUser"
+   ],
+   "dashboard_funcs": []
+  },
+  {
+   "method": "PATCH",
+   "path": "/auth/preferences",
+   "func": "update_preferences",
+   "async": true,
+   "file": "app/auth/routes.py",
+   "line": 238,
+   "deps": [
+    "CurrentUser"
+   ],
+   "dashboard_funcs": []
+  },
+  {
+   "method": "POST",
+   "path": "/auth/change-password",
+   "func": "change_password",
+   "async": true,
+   "file": "app/auth/routes.py",
+   "line": 276,
+   "deps": [
+    "CurrentUser"
+   ],
+   "dashboard_funcs": []
+  }
+ ],
+ "api_client": [
+  {
+   "func": "list_users",
+   "line": 181,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/admin/users"
+    }
+   ],
+   "pages": [
+    "users.py"
+   ]
+  },
+  {
+   "func": "create_user",
+   "line": 186,
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/admin/users"
+    }
+   ],
+   "pages": [
+    "users.py"
+   ]
+  },
+  {
+   "func": "update_user",
+   "line": 190,
+   "calls": [
+    {
+     "method": "PATCH",
+     "path": "/api/admin/users/{}"
+    }
+   ],
+   "pages": [
+    "users.py"
+   ]
+  },
+  {
+   "func": "reset_user_password",
+   "line": 194,
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/admin/users/{}/password"
+    }
+   ],
+   "pages": [
+    "users.py"
+   ]
+  },
+  {
+   "func": "revoke_user_sessions",
+   "line": 198,
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/admin/users/{}/revoke-sessions"
+    }
+   ],
+   "pages": []
+  },
+  {
+   "func": "delete_user",
+   "line": 202,
+   "calls": [
+    {
+     "method": "DELETE",
+     "path": "/api/admin/users/{}"
+    }
+   ],
+   "pages": [
+    "users.py"
+   ]
+  },
+  {
+   "func": "get_audit_log",
+   "line": 206,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/admin/audit"
+    }
+   ],
+   "pages": [
+    "users.py"
+   ]
+  },
+  {
+   "func": "get_account",
+   "line": 215,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/account/me"
+    }
+   ],
+   "pages": [
+    "account.py"
+   ]
+  },
+  {
+   "func": "update_profile",
+   "line": 220,
+   "calls": [],
+   "pages": [
+    "account.py"
+   ]
+  },
+  {
+   "func": "get_own_sessions",
+   "line": 224,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/account/sessions"
+    }
+   ],
+   "pages": [
+    "account.py"
+   ]
+  },
+  {
+   "func": "get_own_activity",
+   "line": 228,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/account/activity"
+    }
+   ],
+   "pages": [
+    "account.py"
+   ]
+  },
+  {
+   "func": "get_notifications",
+   "line": 233,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/account/notifications"
+    }
+   ],
+   "pages": [
+    "topbar.py"
+   ]
+  },
+  {
+   "func": "revoke_other_sessions",
+   "line": 239,
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/account/sessions/revoke-others"
+    }
+   ],
+   "pages": [
+    "account.py"
+   ]
+  },
+  {
+   "func": "get_health",
+   "line": 245,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/trading/health"
+    }
+   ],
+   "pages": [
+    "home.py"
+   ]
+  },
+  {
+   "func": "delete_model",
+   "line": 249,
+   "calls": [],
+   "pages": [
+    "models.py"
+   ]
+  },
+  {
+   "func": "get_models",
+   "line": 258,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/trading/models"
+    }
+   ],
+   "pages": [
+    "daily_trading.py",
+    "home.py",
+    "models.py"
+   ]
+  },
+  {
+   "func": "get_model_metrics",
+   "line": 267,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/trading/models/{}/metrics"
+    }
+   ],
+   "pages": [
+    "models.py"
+   ]
+  },
+  {
+   "func": "model_return",
+   "line": 271,
+   "calls": [],
+   "pages": [
+    "models.py"
+   ]
+  },
+  {
+   "func": "start_training",
+   "line": 291,
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/trading/train"
+    }
+   ],
+   "pages": [
+    "training.py"
+   ]
+  },
+  {
+   "func": "get_training_status",
+   "line": 295,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/trading/train/status"
+    }
+   ],
+   "pages": [
+    "training.py"
+   ]
+  },
+  {
+   "func": "get_training_estimate",
+   "line": 299,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/trading/train/estimate"
+    }
+   ],
+   "pages": [
+    "training.py"
+   ]
+  },
+  {
+   "func": "get_data_info",
+   "line": 308,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/trading/data/info"
+    }
+   ],
+   "pages": []
+  },
+  {
+   "func": "get_data_catalog",
+   "line": 312,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/trading/data/catalog"
+    }
+   ],
+   "pages": [
+    "data.py"
+   ]
+  },
+  {
+   "func": "get_data_list",
+   "line": 317,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/trading/data/list"
+    }
+   ],
+   "pages": [
+    "data.py"
+   ]
+  },
+  {
+   "func": "get_data_status",
+   "line": 326,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/trading/data/status"
+    }
+   ],
+   "pages": []
+  },
+  {
+   "func": "update_data",
+   "line": 330,
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/trading/data/update"
+    }
+   ],
+   "pages": [
+    "data.py"
+   ]
+  },
+  {
+   "func": "get_earliest_date",
+   "line": 334,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/trading/data/earliest"
+    }
+   ],
+   "pages": [
+    "data.py"
+   ]
+  },
+  {
+   "func": "get_daily_decision",
+   "line": 340,
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/trading/daily-decision"
+    }
+   ],
+   "pages": [
+    "daily_trading.py"
+   ]
+  },
+  {
+   "func": "apply_decision",
+   "line": 344,
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/trading/apply-decision"
+    }
+   ],
+   "pages": []
+  },
+  {
+   "func": "apply_decision_raw",
+   "line": 349,
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/trading/apply-decision?date={}&execution={}"
+    }
+   ],
+   "pages": [
+    "daily_trading.py"
+   ]
+  },
+  {
+   "func": "get_latest_portfolio",
+   "line": 354,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/trading/latest-portfolio"
+    }
+   ],
+   "pages": []
+  },
+  {
+   "func": "get_portfolio",
+   "line": 358,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/trading/portfolio"
+    }
+   ],
+   "pages": [
+    "daily_trading.py"
+   ]
+  },
+  {
+   "func": "reset_portfolio",
+   "line": 363,
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/trading/portfolio/reset"
+    }
+   ],
+   "pages": []
+  },
+  {
+   "func": "get_portfolio_history",
+   "line": 368,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/trading/portfolio-history"
+    }
+   ],
+   "pages": [
+    "daily_trading.py"
+   ]
+  },
+  {
+   "func": "get_decisions_history",
+   "line": 372,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/trading/decisions-history"
+    }
+   ],
+   "pages": [
+    "daily_trading.py"
+   ]
+  },
+  {
+   "func": "generate_report",
+   "line": 377,
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/trading/analysis/generate-report"
+    }
+   ],
+   "pages": [
+    "academic.py"
+   ]
+  },
+  {
+   "func": "get_model_comparison",
+   "line": 381,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/trading/analysis/model-comparison"
+    }
+   ],
+   "pages": [
+    "academic.py"
+   ]
+  },
+  {
+   "func": "get_best_models",
+   "line": 385,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/trading/analysis/best-models"
+    }
+   ],
+   "pages": [
+    "academic.py"
+   ]
+  },
+  {
+   "func": "get_config_algorithms",
+   "line": 391,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/config/algorithms"
+    }
+   ],
+   "pages": [
+    "hyperopt.py",
+    "training.py"
+   ]
+  },
+  {
+   "func": "get_config_phases",
+   "line": 396,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/config/phases"
+    }
+   ],
+   "pages": [
+    "hyperopt.py",
+    "training.py"
+   ]
+  },
+  {
+   "func": "get_config_reward_types",
+   "line": 401,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/config/reward-types"
+    }
+   ],
+   "pages": [
+    "hyperopt.py"
+   ]
+  },
+  {
+   "func": "get_config_feature_groups",
+   "line": 406,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/config/feature-groups"
+    }
+   ],
+   "pages": []
+  },
+  {
+   "func": "start_hyperopt",
+   "line": 412,
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/hyperopt/start"
+    }
+   ],
+   "pages": [
+    "hyperopt.py"
+   ]
+  },
+  {
+   "func": "delete_hyperopt_study",
+   "line": 416,
+   "calls": [],
+   "pages": [
+    "hyperopt.py"
+   ]
+  },
+  {
+   "func": "cancel_hyperopt_study",
+   "line": 421,
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/hyperopt/studies/{}/cancel"
+    }
+   ],
+   "pages": []
+  },
+  {
+   "func": "get_hyperopt_studies",
+   "line": 425,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/hyperopt/studies"
+    }
+   ],
+   "pages": [
+    "hyperopt.py",
+    "training.py"
+   ]
+  },
+  {
+   "func": "get_hyperopt_study",
+   "line": 434,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/hyperopt/studies/{}"
+    }
+   ],
+   "pages": [
+    "hyperopt.py"
+   ]
+  },
+  {
+   "func": "get_hyperopt_progress",
+   "line": 438,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/hyperopt/studies/{}/progress"
+    }
+   ],
+   "pages": [
+    "hyperopt.py"
+   ]
+  },
+  {
+   "func": "get_search_spaces",
+   "line": 442,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/hyperopt/search-spaces/{}"
+    }
+   ],
+   "pages": [
+    "hyperopt.py"
+   ]
+  },
+  {
+   "func": "get_hyperopt_data_range",
+   "line": 446,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/hyperopt/data-range"
+    }
+   ],
+   "pages": [
+    "hyperopt.py"
+   ]
+  },
+  {
+   "func": "get_prediction_models",
+   "line": 453,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/prediction/models"
+    }
+   ],
+   "pages": [
+    "home.py",
+    "prediction.py"
+   ]
+  },
+  {
+   "func": "get_prediction_symbols",
+   "line": 460,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/prediction/symbols"
+    }
+   ],
+   "pages": [
+    "prediction.py"
+   ]
+  },
+  {
+   "func": "train_prediction",
+   "line": 473,
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/prediction/train"
+    }
+   ],
+   "pages": [
+    "prediction.py"
+   ]
+  },
+  {
+   "func": "get_prediction_active_trainings",
+   "line": 478,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/prediction/train/active"
+    }
+   ],
+   "pages": [
+    "prediction.py"
+   ]
+  },
+  {
+   "func": "get_prediction_train_status",
+   "line": 483,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/prediction/train/status"
+    }
+   ],
+   "pages": []
+  },
+  {
+   "func": "make_prediction",
+   "line": 492,
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/prediction/predict"
+    }
+   ],
+   "pages": [
+    "prediction.py"
+   ]
+  },
+  {
+   "func": "evaluate_prediction",
+   "line": 496,
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/prediction/evaluate"
+    }
+   ],
+   "pages": [
+    "prediction.py"
+   ]
+  },
+  {
+   "func": "get_prediction_performance",
+   "line": 500,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/prediction/performance/{}"
+    }
+   ],
+   "pages": [
+    "prediction.py"
+   ]
+  },
+  {
+   "func": "get_prediction_history",
+   "line": 504,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/prediction/predictions/{}"
+    }
+   ],
+   "pages": [
+    "prediction.py"
+   ]
+  },
+  {
+   "func": "get_prediction_chart_data",
+   "line": 508,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/prediction/chart-data/{}"
+    }
+   ],
+   "pages": [
+    "prediction.py"
+   ]
+  },
+  {
+   "func": "get_price_history",
+   "line": 512,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/prediction/price-history"
+    }
+   ],
+   "pages": [
+    "prediction.py"
+   ]
+  },
+  {
+   "func": "train_ensemble",
+   "line": 520,
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/prediction/train-ensemble"
+    }
+   ],
+   "pages": []
+  },
+  {
+   "func": "cross_validate",
+   "line": 524,
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/prediction/cross-validate"
+    }
+   ],
+   "pages": []
+  },
+  {
+   "func": "optimize_prediction",
+   "line": 528,
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/prediction/optimize"
+    }
+   ],
+   "pages": []
+  },
+  {
+   "func": "get_gold_prices",
+   "line": 532,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/prediction/gold/prices"
+    }
+   ],
+   "pages": [
+    "prediction.py"
+   ]
+  },
+  {
+   "func": "get_gold_history",
+   "line": 536,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/prediction/gold/history"
+    }
+   ],
+   "pages": [
+    "prediction.py"
+   ]
+  },
+  {
+   "func": "get_marl_forward_status",
+   "line": 542,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/marl/forward/status"
+    }
+   ],
+   "pages": [
+    "home.py",
+    "simulation.py"
+   ]
+  },
+  {
+   "func": "run_marl_forward",
+   "line": 546,
+   "calls": [
+    {
+     "method": "POST",
+     "path": "/api/marl/forward/run"
+    }
+   ],
+   "pages": [
+    "simulation.py"
+   ]
+  },
+  {
+   "func": "get_marl_forward_view",
+   "line": 550,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/marl/forward/view"
+    }
+   ],
+   "pages": [
+    "home.py",
+    "simulation.py"
+   ]
+  },
+  {
+   "func": "get_marl_product",
+   "line": 555,
+   "calls": [
+    {
+     "method": "GET",
+     "path": "/api/marl/forward/product"
+    }
+   ],
+   "pages": [
+    "simulation.py"
+   ]
+  }
+ ],
+ "pages": [
+  {
+   "file": "dashboard/pages/__init__.py",
+   "lines": 2,
+   "callbacks": 0,
+   "api_used": [],
+   "intervals": [],
+   "stores": []
+  },
+  {
+   "file": "dashboard/pages/academic.py",
+   "lines": 327,
+   "callbacks": 3,
+   "api_used": [
+    "generate_report",
+    "get_best_models",
+    "get_model_comparison"
+   ],
+   "intervals": [
+    {
+     "id": "academic-poll",
+     "interval": "5_000"
+    }
+   ],
+   "stores": [
+    "academic-report-store"
+   ]
+  },
+  {
+   "file": "dashboard/pages/account.py",
+   "lines": 661,
+   "callbacks": 5,
+   "api_used": [
+    "get_account",
+    "get_own_activity",
+    "get_own_sessions",
+    "revoke_other_sessions",
+    "update_profile"
+   ],
+   "intervals": [],
+   "stores": [
+    "account-tick"
+   ]
+  },
+  {
+   "file": "dashboard/pages/daily_trading.py",
+   "lines": 690,
+   "callbacks": 8,
+   "api_used": [
+    "apply_decision_raw",
+    "get_daily_decision",
+    "get_decisions_history",
+    "get_models",
+    "get_portfolio",
+    "get_portfolio_history"
+   ],
+   "intervals": [],
+   "stores": [
+    "dt-decision-store"
+   ]
+  },
+  {
+   "file": "dashboard/pages/data.py",
+   "lines": 776,
+   "callbacks": 10,
+   "api_used": [
+    "get_data_catalog",
+    "get_data_list",
+    "get_earliest_date",
+    "update_data"
+   ],
+   "intervals": [],
+   "stores": [
+    "data-status-store",
+    "data-earliest-store"
+   ]
+  },
+  {
+   "file": "dashboard/pages/guide.py",
+   "lines": 295,
+   "callbacks": 2,
+   "api_used": [],
+   "intervals": [],
+   "stores": [
+    "guide-scroll-trigger",
+    "guide-scroll-done"
+   ]
+  },
+  {
+   "file": "dashboard/pages/home.py",
+   "lines": 472,
+   "callbacks": 4,
+   "api_used": [
+    "get_health",
+    "get_marl_forward_status",
+    "get_marl_forward_view",
+    "get_models",
+    "get_prediction_models"
+   ],
+   "intervals": [
+    {
+     "id": "home-interval",
+     "interval": "300_000"
+    }
+   ],
+   "stores": []
+  },
+  {
+   "file": "dashboard/pages/hyperopt.py",
+   "lines": 675,
+   "callbacks": 7,
+   "api_used": [
+    "delete_hyperopt_study",
+    "get_config_algorithms",
+    "get_config_phases",
+    "get_config_reward_types",
+    "get_hyperopt_data_range",
+    "get_hyperopt_progress",
+    "get_hyperopt_studies",
+    "get_hyperopt_study",
+    "get_search_spaces",
+    "start_hyperopt"
+   ],
+   "intervals": [
+    {
+     "id": "hyperopt-poll",
+     "interval": "3_000"
+    }
+   ],
+   "stores": [
+    "hyperopt-active-study",
+    "hyperopt-modal-study-id",
+    "hyperopt-data-range",
+    "hyperopt-delete-tick",
+    "hyperopt-delete-target"
+   ]
+  },
+  {
+   "file": "dashboard/pages/models.py",
+   "lines": 446,
+   "callbacks": 8,
+   "api_used": [
+    "delete_model",
+    "get_model_metrics",
+    "get_models",
+    "model_return"
+   ],
+   "intervals": [],
+   "stores": [
+    "models-store",
+    "models-delete-tick"
+   ]
+  },
+  {
+   "file": "dashboard/pages/prediction.py",
+   "lines": 1205,
+   "callbacks": 11,
+   "api_used": [
+    "evaluate_prediction",
+    "get_gold_history",
+    "get_gold_prices",
+    "get_prediction_active_trainings",
+    "get_prediction_chart_data",
+    "get_prediction_history",
+    "get_prediction_models",
+    "get_prediction_performance",
+    "get_prediction_symbols",
+    "get_price_history",
+    "make_prediction",
+    "train_prediction"
+   ],
+   "intervals": [
+    {
+     "id": "pred-refresh",
+     "interval": "60_000"
+    },
+    {
+     "id": "pred-train-poll",
+     "interval": "3_000"
+    }
+   ],
+   "stores": [
+    "pred-symbols-store",
+    "pred-models-store"
+   ]
+  },
+  {
+   "file": "dashboard/pages/simulation.py",
+   "lines": 1147,
+   "callbacks": 14,
+   "api_used": [
+    "get_marl_forward_status",
+    "get_marl_forward_view",
+    "get_marl_product",
+    "run_marl_forward"
+   ],
+   "intervals": [
+    {
+     "id": "sim-poll",
+     "interval": "5_000"
+    }
+   ],
+   "stores": [
+    "sim-view-all",
+    "sim-view",
+    "sim-book",
+    "sim-sel",
+    "sim-scroll"
+   ]
+  },
+  {
+   "file": "dashboard/pages/training.py",
+   "lines": 406,
+   "callbacks": 4,
+   "api_used": [
+    "get_config_algorithms",
+    "get_config_phases",
+    "get_hyperopt_studies",
+    "get_training_estimate",
+    "get_training_status",
+    "start_training"
+   ],
+   "intervals": [
+    {
+     "id": "training-poll",
+     "interval": "3_000"
+    }
+   ],
+   "stores": [
+    "training-store"
+   ]
+  },
+  {
+   "file": "dashboard/pages/users.py",
+   "lines": 306,
+   "callbacks": 3,
+   "api_used": [
+    "create_user",
+    "delete_user",
+    "get_audit_log",
+    "list_users",
+    "reset_user_password",
+    "update_user"
+   ],
+   "intervals": [],
+   "stores": [
+    "users-refresh-tick"
+   ]
+  },
+  {
+   "file": "dashboard/components/topbar.py",
+   "lines": 264,
+   "callbacks": 3,
+   "api_used": [
+    "get_notifications"
+   ],
+   "intervals": [
+    {
+     "id": "topbar-notify-tick",
+     "interval": "60_000"
+    }
+   ],
+   "stores": []
+  },
+  {
+   "file": "dashboard/components/sidebar.py",
+   "lines": 199,
+   "callbacks": 0,
+   "api_used": [],
+   "intervals": [],
+   "stores": []
+  },
+  {
+   "file": "dashboard/app.py",
+   "lines": 228,
+   "callbacks": 1,
+   "api_used": [],
+   "intervals": [],
+   "stores": []
+  }
+ ]
+}

@@ -1,0 +1,128 @@
+{
+ "protocol": "F4 v0.4 (Fable G-F B3): egitimsiz topluluk T (yalniz 2019/2020 dogrulama)",
+ "config": {
+  "cost": 20,
+  "ckpt": "init",
+  "ens": 4,
+  "eta": 1.0
+ },
+ "groups": [
+  [
+   201,
+   202,
+   203,
+   204
+  ],
+  [
+   205,
+   206,
+   207,
+   208
+  ],
+  [
+   209,
+   210,
+   211,
+   212
+  ]
+ ],
+ "folds": {
+  "inner": {
+   "year": "2019",
+   "groups": {
+    "g201": {
+     "T_20bps": 0.13821900788309294,
+     "T_0bps": 0.016370479663128212,
+     "turnover_ensemble": 0.1166106763766598,
+     "turnover_members": 0.21967416142917467,
+     "member_mean_sr_20bps": 0.48353569400145746,
+     "sr_untrained_ensemble": 0.6217547018845504,
+     "sr_trained_ensemble": 0.5684990679433091,
+     "sr_trained_static": 0.5988147078967477
+    },
+    "g205": {
+     "T_20bps": 0.24696611851019268,
+     "T_0bps": 0.013020499068721825,
+     "turnover_ensemble": 0.09107655364511202,
+     "turnover_members": 0.29160478533308204,
+     "member_mean_sr_20bps": 0.36536987660029996,
+     "sr_untrained_ensemble": 0.6123359951104926,
+     "sr_trained_ensemble": 0.590689185638627,
+     "sr_trained_static": 0.6482898170836071
+    },
+    "g209": {
+     "T_20bps": 0.11813612726695422,
+     "T_0bps": 0.004593338310078354,
+     "turnover_ensemble": 0.14689051571422113,
+     "turnover_members": 0.24136188732704258,
+     "member_mean_sr_20bps": 0.5023676617986462,
+     "sr_untrained_ensemble": 0.6205037890656004,
+     "sr_trained_ensemble": 0.41623978842592996,
+     "sr_trained_static": 0.5936949582713565
+    }
+   },
+   "T": 0.16777375122007995,
+   "T0_cost_free": 0.011328105680642797,
+   "Tm_cost_component": 0.15644564553943716,
+   "trained_minus_untrained_ensemble": -0.0930554813509258,
+   "trained_minus_static": -0.08845714708128177,
+   "n_groups_trained_above_untrained": 0
+  },
+  "2021": {
+   "year": "2020",
+   "groups": {
+    "g201": {
+     "T_20bps": 0.10254361873013507,
+     "T_0bps": 0.01681157673442013,
+     "turnover_ensemble": 0.1306698472616735,
+     "turnover_members": 0.2289666582660056,
+     "member_mean_sr_20bps": 0.6852340306528226,
+     "sr_untrained_ensemble": 0.7877776493829577,
+     "sr_trained_ensemble": 1.0838260962677326,
+     "sr_trained_static": 1.4118270176766932
+    },
+    "g205": {
+     "T_20bps": 0.1796556570287562,
+     "T_0bps": 0.009918852556231816,
+     "turnover_ensemble": 0.10475680248631161,
+     "turnover_members": 0.3043405873815482,
+     "member_mean_sr_20bps": 0.7082914803612945,
+     "sr_untrained_ensemble": 0.8879471373900507,
+     "sr_trained_ensemble": 0.7259729525795278,
+     "sr_trained_static": 1.0334270725403951
+    },
+    "g209": {
+     "T_20bps": 0.06842230606400601,
+     "T_0bps": -0.004273423941067445,
+     "turnover_ensemble": 0.16877657544154193,
+     "turnover_members": 0.25264229721682174,
+     "member_mean_sr_20bps": 0.7738293566797847,
+     "sr_untrained_ensemble": 0.8422516627437907,
+     "sr_trained_ensemble": 1.1380053485929382,
+     "sr_trained_static": 1.3437692173115412
+    }
+   },
+   "T": 0.11687386060763243,
+   "T0_cost_free": 0.0074856684498615005,
+   "Tm_cost_component": 0.10938819215777093,
+   "trained_minus_untrained_ensemble": 0.14327598264113317,
+   "trained_minus_static": -0.2804063033628103,
+   "n_groups_trained_above_untrained": 2
+  }
+ },
+ "trained_reference": {
+  "2019": {
+   "T": 0.14332578943980678,
+   "T0": 0.04073039113978102
+  },
+  "2020": {
+   "T": 0.10827258001651537,
+   "T0": 0.02959121252714551
+  }
+ },
+ "script_sha256": "2e6ccdfc1318f5812fc19f5d1ae1148c5b8fb32298b1fb3c8603f2d51b9cb370",
+ "commit": "e0f67286f902c073d14fdef09756941dff6f2474",
+ "clean": true,
+ "test_read": false,
+ "seconds": 0.1
+}

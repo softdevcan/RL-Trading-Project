@@ -104,6 +104,17 @@ UI degisikliginden sonra `python tests/test_theme_contrast.py` ve `python tests/
   ya da `plain.NOTES` (nasil okunur, sonuc sayisi YOK). Bilesen alamayan yerde (DataTable basligi) `plain.note_text`.
 - Ozet grafik kareleri (Oynat) istemcide; noktalarin customdata[2] = strateji anahtari (tiklama `sim-focus`a yazar).
 
+### Ikinci simulasyon (Faz 12 D2)
+- Sayfa `pages/simulation_m9.py` (`/dash/simulation-m9`, kimlikler `sim9-`); cizim fonksiyonlari M8 sayfasinin saf
+  fonksiyonlari (`simulation.py`), kopya yazma. Veri `forward_views.m9_*` -> `/api/marl/forward/m9/*`.
+- M8 ile M9 ayni grafikte/tabloda KARSILASTIRILMAZ (nesil karsilastirmasi yok); M8 sayfasina yalniz baglanti.
+  M8-son-nokta (m8final) M8 ileri okumasindan once hicbir yerde gorunmez (on kayit §4; veri katmani da vermez).
+- Strateji adlari `plain.M9_STRATEGIES`, aciklama `plain.M9_EXPLAIN` (sayi YOK); urun notu `plain.NOTES['m9_product']`
+  (on kayit §2: urun tablosu arastirma defterinden farklidir). Sayfa ARA GORUNUM (on kayit §9): okuma sayilmaz.
+- Tek egitim satirlarinin (`policy/*`, `smooth/*`) Sharpe'i M8 ileri okumasina kadar YOK (K-F12-10; veri katmani
+  `forward_views.M9_SHARPE_HIDDEN_KINDS`, `sharpe_hidden`). Sayfada degerden Sharpe yeniden hesaplama yazma.
+- Menudeki yeri gecici (Simulasyon'un alti); menu duzeni E paketinde.
+
 ### Performans (Faz 11 §3.19)
 - `dcc.Store` icerigi tarayicida durur ve onu Input/State alan HER callback'te sunucuya GERI YUKLENIR (gövde
   sikistirilmaz). Buyuk veri (defter, gorunum) `components/srv_store.put(deger, **parametreler)` ile sunucuda; Store'a

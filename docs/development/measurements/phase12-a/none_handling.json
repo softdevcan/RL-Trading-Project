@@ -1,0 +1,731 @@
+{
+ "summary": {
+  "not_check": 18,
+  "or_empty": 27,
+  "ok_field": 10,
+  "unchecked": 10,
+  "inline": 17
+ },
+ "by_file": {
+  "academic.py": {
+   "not_check": 1,
+   "or_empty": 2
+  },
+  "account.py": {
+   "ok_field": 2,
+   "not_check": 1,
+   "or_empty": 2
+  },
+  "daily_trading.py": {
+   "unchecked": 1,
+   "not_check": 1,
+   "ok_field": 1,
+   "or_empty": 4,
+   "inline": 2
+  },
+  "data.py": {
+   "not_check": 2,
+   "unchecked": 3
+  },
+  "home.py": {
+   "unchecked": 1,
+   "not_check": 1,
+   "inline": 3,
+   "or_empty": 1
+  },
+  "hyperopt.py": {
+   "inline": 3,
+   "or_empty": 4,
+   "not_check": 3,
+   "ok_field": 1
+  },
+  "models.py": {
+   "unchecked": 1,
+   "inline": 2,
+   "ok_field": 1,
+   "or_empty": 2
+  },
+  "prediction.py": {
+   "not_check": 1,
+   "unchecked": 1,
+   "or_empty": 10,
+   "inline": 3
+  },
+  "simulation.py": {
+   "unchecked": 2,
+   "not_check": 4
+  },
+  "training.py": {
+   "inline": 2,
+   "or_empty": 2,
+   "unchecked": 1,
+   "not_check": 2
+  },
+  "users.py": {
+   "not_check": 1,
+   "ok_field": 5,
+   "inline": 2
+  },
+  "topbar.py": {
+   "not_check": 1
+  }
+ },
+ "calls": [
+  {
+   "file": "academic.py",
+   "line": 112,
+   "api": "generate_report",
+   "class": "not_check",
+   "var": "result",
+   "in_func": "start_report"
+  },
+  {
+   "file": "academic.py",
+   "line": 133,
+   "api": "get_best_models",
+   "class": "or_empty",
+   "var": "",
+   "in_func": "refresh_academic"
+  },
+  {
+   "file": "academic.py",
+   "line": 134,
+   "api": "get_model_comparison",
+   "class": "or_empty",
+   "var": "",
+   "in_func": "refresh_academic"
+  },
+  {
+   "file": "account.py",
+   "line": 546,
+   "api": "update_profile",
+   "class": "ok_field",
+   "var": "result",
+   "in_func": "save_name"
+  },
+  {
+   "file": "account.py",
+   "line": 597,
+   "api": "get_own_activity",
+   "class": "not_check",
+   "var": "entries",
+   "in_func": "load_activity"
+  },
+  {
+   "file": "account.py",
+   "line": 648,
+   "api": "revoke_other_sessions",
+   "class": "ok_field",
+   "var": "result",
+   "in_func": "revoke_others"
+  },
+  {
+   "file": "account.py",
+   "line": 483,
+   "api": "get_account",
+   "class": "or_empty",
+   "var": "",
+   "in_func": "load_account"
+  },
+  {
+   "file": "account.py",
+   "line": 562,
+   "api": "get_own_sessions",
+   "class": "or_empty",
+   "var": "",
+   "in_func": "load_sessions"
+  },
+  {
+   "file": "daily_trading.py",
+   "line": 250,
+   "api": "get_models",
+   "class": "unchecked",
+   "var": "models",
+   "in_func": "load_models"
+  },
+  {
+   "file": "daily_trading.py",
+   "line": 310,
+   "api": "get_daily_decision",
+   "class": "not_check",
+   "var": "result",
+   "in_func": "get_decision"
+  },
+  {
+   "file": "daily_trading.py",
+   "line": 416,
+   "api": "apply_decision_raw",
+   "class": "ok_field",
+   "var": "raw",
+   "in_func": "apply_decision"
+  },
+  {
+   "file": "daily_trading.py",
+   "line": 257,
+   "api": "get_decisions_history",
+   "class": "or_empty",
+   "var": "",
+   "in_func": "load_models"
+  },
+  {
+   "file": "daily_trading.py",
+   "line": 320,
+   "api": "get_portfolio_history",
+   "class": "inline",
+   "var": "_build_portfolio_chart(api.get_portfolio_history())",
+   "in_func": "get_decision"
+  },
+  {
+   "file": "daily_trading.py",
+   "line": 322,
+   "api": "get_decisions_history",
+   "class": "or_empty",
+   "var": "",
+   "in_func": "get_decision"
+  },
+  {
+   "file": "daily_trading.py",
+   "line": 342,
+   "api": "get_decisions_history",
+   "class": "or_empty",
+   "var": "",
+   "in_func": "load_history"
+  },
+  {
+   "file": "daily_trading.py",
+   "line": 368,
+   "api": "get_decisions_history",
+   "class": "or_empty",
+   "var": "",
+   "in_func": "refresh_history_options"
+  },
+  {
+   "file": "daily_trading.py",
+   "line": 393,
+   "api": "get_portfolio",
+   "class": "inline",
+   "var": "_render_portfolio(api.get_portfolio())",
+   "in_func": "refresh_portfolio"
+  },
+  {
+   "file": "data.py",
+   "line": 360,
+   "api": "get_earliest_date",
+   "class": "not_check",
+   "var": "result",
+   "in_func": "fetch_earliest"
+  },
+  {
+   "file": "data.py",
+   "line": 506,
+   "api": "get_data_catalog",
+   "class": "not_check",
+   "var": "catalog",
+   "in_func": "refresh_status"
+  },
+  {
+   "file": "data.py",
+   "line": 508,
+   "api": "get_data_list",
+   "class": "unchecked",
+   "var": "datasets",
+   "in_func": "refresh_status"
+  },
+  {
+   "file": "data.py",
+   "line": 550,
+   "api": "update_data",
+   "class": "unchecked",
+   "var": "result",
+   "in_func": "incremental_update"
+  },
+  {
+   "file": "data.py",
+   "line": 579,
+   "api": "update_data",
+   "class": "unchecked",
+   "var": "result",
+   "in_func": "full_download"
+  },
+  {
+   "file": "home.py",
+   "line": 387,
+   "api": "get_marl_forward_status",
+   "class": "unchecked",
+   "var": "status",
+   "in_func": "layout"
+  },
+  {
+   "file": "home.py",
+   "line": 457,
+   "api": "get_marl_forward_view",
+   "class": "not_check",
+   "var": "view",
+   "in_func": "update_sim"
+  },
+  {
+   "file": "home.py",
+   "line": 465,
+   "api": "get_models",
+   "class": "inline",
+   "var": "_build_models_list(api.get_models())",
+   "in_func": "update_legacy"
+  },
+  {
+   "file": "home.py",
+   "line": 442,
+   "api": "get_health",
+   "class": "inline",
+   "var": "api.get_health().get",
+   "in_func": "update_status"
+  },
+  {
+   "file": "home.py",
+   "line": 446,
+   "api": "get_marl_forward_status",
+   "class": "inline",
+   "var": "_status_block(api.get_marl_forward_status())",
+   "in_func": "update_status"
+  },
+  {
+   "file": "home.py",
+   "line": 467,
+   "api": "get_prediction_models",
+   "class": "or_empty",
+   "var": "",
+   "in_func": "update_legacy"
+  },
+  {
+   "file": "hyperopt.py",
+   "line": 45,
+   "api": "get_config_algorithms",
+   "class": "inline",
+   "var": "api.get_config_algorithms() or _FALLBACK_ALGORITHMS",
+   "in_func": "_algo_options"
+  },
+  {
+   "file": "hyperopt.py",
+   "line": 50,
+   "api": "get_config_phases",
+   "class": "inline",
+   "var": "api.get_config_phases() or _FALLBACK_PHASES",
+   "in_func": "_phase_options"
+  },
+  {
+   "file": "hyperopt.py",
+   "line": 55,
+   "api": "get_config_reward_types",
+   "class": "inline",
+   "var": "api.get_config_reward_types() or _FALLBACK_REWARD_TYPES",
+   "in_func": "_reward_options"
+  },
+  {
+   "file": "hyperopt.py",
+   "line": 65,
+   "api": "get_hyperopt_data_range",
+   "class": "or_empty",
+   "var": "",
+   "in_func": "layout"
+  },
+  {
+   "file": "hyperopt.py",
+   "line": 310,
+   "api": "start_hyperopt",
+   "class": "not_check",
+   "var": "result",
+   "in_func": "start_optimization"
+  },
+  {
+   "file": "hyperopt.py",
+   "line": 345,
+   "api": "get_hyperopt_studies",
+   "class": "not_check",
+   "var": "studies",
+   "in_func": "refresh_studies"
+  },
+  {
+   "file": "hyperopt.py",
+   "line": 393,
+   "api": "delete_hyperopt_study",
+   "class": "ok_field",
+   "var": "result",
+   "in_func": "delete_study"
+  },
+  {
+   "file": "hyperopt.py",
+   "line": 466,
+   "api": "get_hyperopt_progress",
+   "class": "not_check",
+   "var": "pr",
+   "in_func": "poll_progress"
+  },
+  {
+   "file": "hyperopt.py",
+   "line": 266,
+   "api": "get_search_spaces",
+   "class": "or_empty",
+   "var": "",
+   "in_func": "load_search_space"
+  },
+  {
+   "file": "hyperopt.py",
+   "line": 427,
+   "api": "get_hyperopt_study",
+   "class": "or_empty",
+   "var": "",
+   "in_func": "open_close_modal"
+  },
+  {
+   "file": "hyperopt.py",
+   "line": 90,
+   "api": "get_hyperopt_studies",
+   "class": "or_empty",
+   "var": "",
+   "in_func": "layout"
+  },
+  {
+   "file": "models.py",
+   "line": 163,
+   "api": "get_models",
+   "class": "unchecked",
+   "var": "models",
+   "in_func": "refresh_models"
+  },
+  {
+   "file": "models.py",
+   "line": 401,
+   "api": "model_return",
+   "class": "inline",
+   "var": "{**(metrics or {}), \"total_return\": api.model_return(metrics)}",
+   "in_func": "_render_modal_metrics"
+  },
+  {
+   "file": "models.py",
+   "line": 227,
+   "api": "delete_model",
+   "class": "ok_field",
+   "var": "result",
+   "in_func": "delete_selected"
+  },
+  {
+   "file": "models.py",
+   "line": 320,
+   "api": "get_model_metrics",
+   "class": "or_empty",
+   "var": "",
+   "in_func": "open_modal"
+  },
+  {
+   "file": "models.py",
+   "line": 271,
+   "api": "get_model_metrics",
+   "class": "or_empty",
+   "var": "",
+   "in_func": "update_comparison"
+  },
+  {
+   "file": "models.py",
+   "line": 276,
+   "api": "model_return",
+   "class": "inline",
+   "var": "_fmt_pct(api.model_return(metrics))",
+   "in_func": "update_comparison"
+  },
+  {
+   "file": "prediction.py",
+   "line": 559,
+   "api": "train_prediction",
+   "class": "not_check",
+   "var": "result",
+   "in_func": "start_training"
+  },
+  {
+   "file": "prediction.py",
+   "line": 682,
+   "api": "make_prediction",
+   "class": "unchecked",
+   "var": "resp",
+   "in_func": "make_prediction"
+  },
+  {
+   "file": "prediction.py",
+   "line": 456,
+   "api": "get_prediction_symbols",
+   "class": "or_empty",
+   "var": "",
+   "in_func": "refresh_data"
+  },
+  {
+   "file": "prediction.py",
+   "line": 457,
+   "api": "get_prediction_models",
+   "class": "or_empty",
+   "var": "",
+   "in_func": "refresh_data"
+  },
+  {
+   "file": "prediction.py",
+   "line": 541,
+   "api": "get_prediction_models",
+   "class": "or_empty",
+   "var": "",
+   "in_func": "start_training"
+  },
+  {
+   "file": "prediction.py",
+   "line": 697,
+   "api": "get_prediction_chart_data",
+   "class": "or_empty",
+   "var": "",
+   "in_func": "make_prediction"
+  },
+  {
+   "file": "prediction.py",
+   "line": 698,
+   "api": "get_prediction_performance",
+   "class": "or_empty",
+   "var": "",
+   "in_func": "make_prediction"
+  },
+  {
+   "file": "prediction.py",
+   "line": 699,
+   "api": "get_prediction_history",
+   "class": "or_empty",
+   "var": "",
+   "in_func": "make_prediction"
+  },
+  {
+   "file": "prediction.py",
+   "line": 724,
+   "api": "evaluate_prediction",
+   "class": "inline",
+   "var": "api.evaluate_prediction({\"symbols\": symbols}) if symbols else api.evaluate_predi",
+   "in_func": "evaluate_pending"
+  },
+  {
+   "file": "prediction.py",
+   "line": 724,
+   "api": "evaluate_prediction",
+   "class": "inline",
+   "var": "api.evaluate_prediction({\"symbols\": symbols}) if symbols else api.evaluate_predi",
+   "in_func": "evaluate_pending"
+  },
+  {
+   "file": "prediction.py",
+   "line": 447,
+   "api": "get_gold_history",
+   "class": "inline",
+   "var": "_build_gold_chart(api.get_gold_history())",
+   "in_func": "refresh_data"
+  },
+  {
+   "file": "prediction.py",
+   "line": 519,
+   "api": "get_prediction_models",
+   "class": "or_empty",
+   "var": "",
+   "in_func": "poll_prediction_training"
+  },
+  {
+   "file": "prediction.py",
+   "line": 624,
+   "api": "get_price_history",
+   "class": "or_empty",
+   "var": "",
+   "in_func": "update_price_chart"
+  },
+  {
+   "file": "prediction.py",
+   "line": 62,
+   "api": "get_prediction_active_trainings",
+   "class": "or_empty",
+   "var": "",
+   "in_func": "_active_runs"
+  },
+  {
+   "file": "prediction.py",
+   "line": 443,
+   "api": "get_gold_prices",
+   "class": "or_empty",
+   "var": "",
+   "in_func": "refresh_data"
+  },
+  {
+   "file": "simulation.py",
+   "line": 747,
+   "api": "get_marl_forward_status",
+   "class": "unchecked",
+   "var": "status",
+   "in_func": "layout"
+  },
+  {
+   "file": "simulation.py",
+   "line": 946,
+   "api": "get_marl_forward_view",
+   "class": "not_check",
+   "var": "v",
+   "in_func": "_fetch_view_all"
+  },
+  {
+   "file": "simulation.py",
+   "line": 966,
+   "api": "get_marl_product",
+   "class": "not_check",
+   "var": "r",
+   "in_func": "_fetch_book"
+  },
+  {
+   "file": "simulation.py",
+   "line": 1063,
+   "api": "get_marl_product",
+   "class": "not_check",
+   "var": "r",
+   "in_func": "update_book"
+  },
+  {
+   "file": "simulation.py",
+   "line": 1134,
+   "api": "run_marl_forward",
+   "class": "not_check",
+   "var": "r",
+   "in_func": "run_now"
+  },
+  {
+   "file": "simulation.py",
+   "line": 1145,
+   "api": "get_marl_forward_status",
+   "class": "unchecked",
+   "var": "s",
+   "in_func": "poll"
+  },
+  {
+   "file": "training.py",
+   "line": 34,
+   "api": "get_config_algorithms",
+   "class": "inline",
+   "var": "api.get_config_algorithms() or _FALLBACK_ALGORITHMS",
+   "in_func": "_algo_options"
+  },
+  {
+   "file": "training.py",
+   "line": 39,
+   "api": "get_config_phases",
+   "class": "inline",
+   "var": "api.get_config_phases() or _FALLBACK_PHASES",
+   "in_func": "_phase_options"
+  },
+  {
+   "file": "training.py",
+   "line": 52,
+   "api": "get_training_status",
+   "class": "or_empty",
+   "var": "",
+   "in_func": "layout"
+  },
+  {
+   "file": "training.py",
+   "line": 321,
+   "api": "get_hyperopt_studies",
+   "class": "unchecked",
+   "var": "studies",
+   "in_func": "update_study_options"
+  },
+  {
+   "file": "training.py",
+   "line": 345,
+   "api": "get_training_estimate",
+   "class": "not_check",
+   "var": "est",
+   "in_func": "update_estimate"
+  },
+  {
+   "file": "training.py",
+   "line": 396,
+   "api": "start_training",
+   "class": "not_check",
+   "var": "result",
+   "in_func": "start_training"
+  },
+  {
+   "file": "training.py",
+   "line": 405,
+   "api": "get_training_status",
+   "class": "or_empty",
+   "var": "",
+   "in_func": "poll_training"
+  },
+  {
+   "file": "users.py",
+   "line": 193,
+   "api": "list_users",
+   "class": "not_check",
+   "var": "users",
+   "in_func": "_load"
+  },
+  {
+   "file": "users.py",
+   "line": 229,
+   "api": "create_user",
+   "class": "ok_field",
+   "var": "result",
+   "in_func": "_create"
+  },
+  {
+   "file": "users.py",
+   "line": 272,
+   "api": "update_user",
+   "class": "ok_field",
+   "var": "result",
+   "in_func": "_actions"
+  },
+  {
+   "file": "users.py",
+   "line": 278,
+   "api": "reset_user_password",
+   "class": "ok_field",
+   "var": "result",
+   "in_func": "_actions"
+  },
+  {
+   "file": "users.py",
+   "line": 290,
+   "api": "update_user",
+   "class": "ok_field",
+   "var": "result",
+   "in_func": "_actions"
+  },
+  {
+   "file": "users.py",
+   "line": 297,
+   "api": "delete_user",
+   "class": "ok_field",
+   "var": "result",
+   "in_func": "_actions"
+  },
+  {
+   "file": "users.py",
+   "line": 209,
+   "api": "get_audit_log",
+   "class": "inline",
+   "var": "comprehension",
+   "in_func": "_load"
+  },
+  {
+   "file": "users.py",
+   "line": 288,
+   "api": "list_users",
+   "class": "inline",
+   "var": "comprehension",
+   "in_func": "_actions"
+  },
+  {
+   "file": "topbar.py",
+   "line": 208,
+   "api": "get_notifications",
+   "class": "not_check",
+   "var": "items",
+   "in_func": "refresh_notifications"
+  }
+ ]
+}

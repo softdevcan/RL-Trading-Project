@@ -1,0 +1,344 @@
+{
+ "arm": "M-none",
+ "seed": 201,
+ "fold": "2021",
+ "build": {
+  "algo": "mappo",
+  "seed": 201,
+  "frames": 600000,
+  "frames_per_batch": 6000,
+  "epochs": 10,
+  "n_envs": 10,
+  "parallel": false,
+  "init_std": 0.12,
+  "lr": 0.0005,
+  "model": null
+ },
+ "task_cfg": {
+  "panel_path": "data\\marl\\panel_m8.npz",
+  "start_row": 59,
+  "end_row": 1650,
+  "mode": "train",
+  "alpha": 0.25,
+  "cost_bps_roundtrip": 20.0,
+  "reward_term": "excess",
+  "reward_scale": 100.0,
+  "episode_len": 252,
+  "use_state": false,
+  "pred_path": null,
+  "extras_path": null,
+  "batched": true
+ },
+ "rows": {
+  "train": [
+   59,
+   1650
+  ],
+  "val": [
+   1650,
+   1901
+  ],
+  "test_refused": [
+   1901,
+   2150
+  ]
+ },
+ "train_window": [
+  "2013-08-27",
+  "2019-12-31"
+ ],
+ "panel_sha256": "2b7ea84c6c5ed2d74c0ca54fb76d71b94e86c66ba152b277c4be86a86d56364c",
+ "n_symbols": 30,
+ "wall_seconds": 343.9,
+ "frames": 600000,
+ "policy_sha256": "333e2d4630a953e142cc1e1df3c430dac216050e6562006f57cccbeec752cafb",
+ "init_params_sha": "643082db8c1c3601f6d85629004ed8ed20e8a56032acd3fce1a35599018833ad",
+ "provenance": {
+  "commit": "20b680047329496bd30af4437fb9767e35e82265",
+  "git_status_porcelain": "M dashboard/content/snapshot.json\n M docs/development/measurements/phase12-f0/f0_reading.json\n M docs/development/phase-12-f1-design.md\n M docs/development/phase-12-plan.md\n M docs/development/review-panel.md\n M docs/development/system-map.md\n M scripts/marl/read_f0.py",
+  "script_sha256": "a5a56d087dcdd3e505c821bb85569c342fa952a35667a978554d7dff1a447af4"
+ },
+ "env": {
+  "torch": "2.6.0+cu124",
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 4060"
+ },
+ "checkpoints": [
+  {
+   "iter": 0,
+   "frames": 0,
+   "file": "ckpt_0000.pt",
+   "params_sha": "643082db8c1c3601f6d85629004ed8ed20e8a56032acd3fce1a35599018833ad"
+  },
+  {
+   "iter": 2,
+   "frames": 12000,
+   "file": "ckpt_0002.pt",
+   "params_sha": "15b73b9c340fd7b75125b458bf8b27dcc535931d152cf3529c077b7eb21c0434"
+  },
+  {
+   "iter": 5,
+   "frames": 30000,
+   "file": "ckpt_0005.pt",
+   "params_sha": "f59a01d3a01d4fbf2eb2881e3ecdd32d8fa7918f0cd8e562de509640020698f6"
+  },
+  {
+   "iter": 8,
+   "frames": 48000,
+   "file": "ckpt_0008.pt",
+   "params_sha": "82189ca0643159ffe833e306f389519ad9ab4fd07a6d5b2fc39893a1e1cd6336"
+  },
+  {
+   "iter": 10,
+   "frames": 60000,
+   "file": "ckpt_0010.pt",
+   "params_sha": "0475d76d5e34256145e1851ccbf892425f8883edcac956a07a1355235a8869fc"
+  },
+  {
+   "iter": 12,
+   "frames": 72000,
+   "file": "ckpt_0012.pt",
+   "params_sha": "449b13070bf48c1120d83a70370fff3460b6ef4f7f92490050d0a7e34a0746e7"
+  },
+  {
+   "iter": 15,
+   "frames": 90000,
+   "file": "ckpt_0015.pt",
+   "params_sha": "6bd5a0f3a404100a48f0c784991c318da1f2c15e9db4aec3e37213b8a688942c"
+  },
+  {
+   "iter": 18,
+   "frames": 108000,
+   "file": "ckpt_0018.pt",
+   "params_sha": "c1c994a521faabf701f486fd32e2eaf37a1148674b7d07c3ee3473cf1e3a4975"
+  },
+  {
+   "iter": 20,
+   "frames": 120000,
+   "file": "ckpt_0020.pt",
+   "params_sha": "2a93d5e57c9113570ca598cb3d8433d22e07397221449acce8f94d2e093ffb30"
+  },
+  {
+   "iter": 22,
+   "frames": 132000,
+   "file": "ckpt_0022.pt",
+   "params_sha": "a36fd153d1d5f0715d90478393d604b7a53dd5e56110f78d83d6abc69cb8e3dd"
+  },
+  {
+   "iter": 25,
+   "frames": 150000,
+   "file": "ckpt_0025.pt",
+   "params_sha": "edc66591503328efbec5fcdf380d291e4a29153f2bf4154f8845a0bd62fbf4bf"
+  },
+  {
+   "iter": 28,
+   "frames": 168000,
+   "file": "ckpt_0028.pt",
+   "params_sha": "9c461c151f66e817e1526b4cb634fd1ab30ce72745c1834cf854949aa04966be"
+  },
+  {
+   "iter": 30,
+   "frames": 180000,
+   "file": "ckpt_0030.pt",
+   "params_sha": "3fa029e3fcad20b23b5619303a72a376f5a60713376663377c8570c7b0a2261b"
+  },
+  {
+   "iter": 32,
+   "frames": 192000,
+   "file": "ckpt_0032.pt",
+   "params_sha": "e8c802be6e91b39761f0d8531b6b689027c5878632e58f2e17c0602f6043169e"
+  },
+  {
+   "iter": 35,
+   "frames": 210000,
+   "file": "ckpt_0035.pt",
+   "params_sha": "857eccbdc6ddebb64c207c457fca4334285f234f1f9c76528fdb0c6e1caf3069"
+  },
+  {
+   "iter": 38,
+   "frames": 228000,
+   "file": "ckpt_0038.pt",
+   "params_sha": "07f33e866e6544ac84974ecc30edc336f81ff01fbb3b7d02ddb691c626c3838d"
+  },
+  {
+   "iter": 40,
+   "frames": 240000,
+   "file": "ckpt_0040.pt",
+   "params_sha": "78a15a321b8584549a1025945838d8395455a1c173553a1351d0ae220537a908"
+  },
+  {
+   "iter": 42,
+   "frames": 252000,
+   "file": "ckpt_0042.pt",
+   "params_sha": "5094cf4894529b9e583860ff1d0787467e8e18a80a1410fc283f23ca608059e1"
+  },
+  {
+   "iter": 45,
+   "frames": 270000,
+   "file": "ckpt_0045.pt",
+   "params_sha": "f450f9c75c034c949d4d4a6bbb4e5ca599047bd3068b849fa338e348a8da4bfc"
+  },
+  {
+   "iter": 48,
+   "frames": 288000,
+   "file": "ckpt_0048.pt",
+   "params_sha": "10ca64a0f6d960a3579b224f566744c91f54f2a23c37b4b3926301b823dd59de"
+  },
+  {
+   "iter": 50,
+   "frames": 300000,
+   "file": "ckpt_0050.pt",
+   "params_sha": "61f0254ea518132b02e5831428ccb72535e594183b54be7bd454042dde6cc8c4"
+  },
+  {
+   "iter": 52,
+   "frames": 312000,
+   "file": "ckpt_0052.pt",
+   "params_sha": "4c987ebcb86f6e67c24b355078594f3f0b01342ab7ad80a98b560c8b0fe419f1"
+  },
+  {
+   "iter": 55,
+   "frames": 330000,
+   "file": "ckpt_0055.pt",
+   "params_sha": "03b12187eacf019e952b74ca42e7d6c0bd113df81eb582d459f9d123ddf4b092"
+  },
+  {
+   "iter": 58,
+   "frames": 348000,
+   "file": "ckpt_0058.pt",
+   "params_sha": "b934956bbba77a8fef3cc5a9ef1921fed02cb9586a60d5a6405aa2a87dd09563"
+  },
+  {
+   "iter": 60,
+   "frames": 360000,
+   "file": "ckpt_0060.pt",
+   "params_sha": "05c1d85397a07e792cb96bd23f1a0ceecb2c600506e0b91d2a4a8842aaf473b9"
+  },
+  {
+   "iter": 62,
+   "frames": 372000,
+   "file": "ckpt_0062.pt",
+   "params_sha": "fa16293c568addc79a17f69bcc4d9bd995d4745480374f7da4a0b91d2c35ed0c"
+  },
+  {
+   "iter": 65,
+   "frames": 390000,
+   "file": "ckpt_0065.pt",
+   "params_sha": "e6d6c2e57dfba494c2329ae076849f9a44cd3f06639581f4245fb7730652abf3"
+  },
+  {
+   "iter": 68,
+   "frames": 408000,
+   "file": "ckpt_0068.pt",
+   "params_sha": "1538468998f8ae62e24dc074265e89fe659639ec9903fad03462f09f9a27b791"
+  },
+  {
+   "iter": 70,
+   "frames": 420000,
+   "file": "ckpt_0070.pt",
+   "params_sha": "4c0293827df3bea44724120b7b1645f9e76024a127b1f6a1c9078012f7631bd4"
+  },
+  {
+   "iter": 72,
+   "frames": 432000,
+   "file": "ckpt_0072.pt",
+   "params_sha": "88ebfae8f4583861d90a2a2dddd4b533c72b144d78ae89c19b2fa56ad521a55c"
+  },
+  {
+   "iter": 75,
+   "frames": 450000,
+   "file": "ckpt_0075.pt",
+   "params_sha": "248a93d55763c05381170d7666f86597659591a2d9d92f9fbcfb127e9e6f7cea"
+  },
+  {
+   "iter": 78,
+   "frames": 468000,
+   "file": "ckpt_0078.pt",
+   "params_sha": "3831beaebfea10556305d62fc6fce08833a71522931a45abafe5735bbbdff5a8"
+  },
+  {
+   "iter": 80,
+   "frames": 480000,
+   "file": "ckpt_0080.pt",
+   "params_sha": "e1cf7fb3188b66b62d5de3bd3ca68aa6f8386a447a68f9b135ee0c7aa4e909cc"
+  },
+  {
+   "iter": 82,
+   "frames": 492000,
+   "file": "ckpt_0082.pt",
+   "params_sha": "76acf007eeab47598f2202577a3b98e72a9504ce0b7c6120966d5b0f1680b64c"
+  },
+  {
+   "iter": 85,
+   "frames": 510000,
+   "file": "ckpt_0085.pt",
+   "params_sha": "99c88dae74a41f286a9e6a25f95418a1fd68667c969660774aec1c100cdde1af"
+  },
+  {
+   "iter": 88,
+   "frames": 528000,
+   "file": "ckpt_0088.pt",
+   "params_sha": "22b973d71a9da9252c9102a1c105062432a158f5966d66a72b053bf3fb86df89"
+  },
+  {
+   "iter": 90,
+   "frames": 540000,
+   "file": "ckpt_0090.pt",
+   "params_sha": "a3ef66e558e14376c46d9583c363c217285ffe79b8c95e80c962eaf6e8494d4f"
+  },
+  {
+   "iter": 92,
+   "frames": 552000,
+   "file": "ckpt_0092.pt",
+   "params_sha": "6a4cb865d7a20de6c78f5637dfcd633eb447884c626fd8ee789f338109572135"
+  },
+  {
+   "iter": 95,
+   "frames": 570000,
+   "file": "ckpt_0095.pt",
+   "params_sha": "fe31bfa8fb6ec35c9917a24ea1d0396bd4f7c8c04fbdd0affb8f79fe96fcf7cb"
+  },
+  {
+   "iter": 98,
+   "frames": 588000,
+   "file": "ckpt_0098.pt",
+   "params_sha": "1f2988c2b54757ec84bf91c1e898c58807ad36b9c4f59b2c479a4ec7e3761969"
+  },
+  {
+   "iter": 100,
+   "frames": 600000,
+   "file": "ckpt_0100.pt",
+   "params_sha": "b50f385208b2790f7a55baded64bbb2fa7bf4e83989e55c8c4f0677eceac36a9"
+  }
+ ],
+ "m8_parity": {
+  "m8_iters": [
+   10,
+   20,
+   30,
+   40,
+   50,
+   60,
+   70,
+   80,
+   90,
+   100
+  ],
+  "matched": [
+   10,
+   20,
+   30,
+   40,
+   50,
+   60,
+   70,
+   80,
+   90,
+   100
+  ],
+  "n_matched": 10,
+  "n": 10,
+  "final_policy_match": true,
+  "m8_device": "cuda"
+ }
+}

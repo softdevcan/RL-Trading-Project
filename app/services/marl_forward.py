@@ -118,4 +118,15 @@ def info() -> dict:
         out['last_run']['finished_trt'] = to_trt(out['last_run'].get('finished'))
     out.update({'available': available(), 'scheduler': _state['scheduler'], 'running': background_jobs.is_running(JOB_NAME),
                 'cutoff_hour_trt': CUTOFF_HOUR, 'attempts_today': _state['attempts'].get(datetime.now(TRT).date().isoformat(), 0)})
+    # Faz 12 D2: sonraki nesiller (bugun M9, ikinci simulasyon) ayni gunluk iste, M8'den sonra kosar. Durumlari ayri
+    # anahtarda; uyarilari (§3.20 hata gizlenmez) ortak uyari listesine eklenir (ana sayfa ve simulasyon bandi).
+    try:
+        from marl import forward_m9 as M9
+        st9 = M9.status()
+        if st9.get('last_run'):
+            st9['last_run']['finished_trt'] = to_trt(st9['last_run'].get('finished'))
+        out['generations'] = {'m9': st9}
+        out['alerts'] = list(out.get('alerts') or []) + st9['alerts']
+    except Exception as e:   # noqa: BLE001 — M9 durumu okunamasa da M8 durumu doner
+        out['generations'] = {'m9': {'error': str(e)[:300]}}
     return out

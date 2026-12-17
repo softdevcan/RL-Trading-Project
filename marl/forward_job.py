@@ -16,6 +16,12 @@ Ozellikler (test_marl_forward_job):
   - Hata gizlenmez (plan §3.20): panel cekimi hata verirse defter eldeki gunlerle yine ilerler, ama calisma durumu
     'panel_hatasi' olur; `status()['alerts']` panoda gosterilen uyarilari verir.
   - Depo YALNIZ ilk ileri gun (FORWARD_START) panelde olunca kurulur (ek §3: ilk defter kaydi dondurmadan sonra).
+
+Nesiller (Faz 12 D2, `marl/generations.py`): M8 sabitleri `generations.M8`'den gelir (bayt bayt ayni; test_marl_forward_m9).
+Sonraki nesiller (`generations.LATER`, bugun M9) M8 calismasi bitip M8 gunlugune yazildiktan SONRA ayni kilit altinda,
+her biri kendi try blogunda kosar (`run_later`); kendi deposuna ve gunlugune yazar. M8'in deposu, gunlugu ve durumu
+onlardan etkilenmez; donen rapora yalniz 'generations' anahtari eklenir. `advance` nesilden bagimsizdir: strateji
+kurucusu, ek satir sutunlari ve okuma penceresi parametredir; varsayilanlar M8 ile bit-es.
 """
 from __future__ import annotations
 
@@ -30,14 +36,15 @@ import pandas as pd
 
 from marl import forward_panel as FP
 from marl import frozen as FZ
+from marl import generations as G
 from marl import margin_coverage as MC
 from marl import panel as PN
 from marl import sim_ledger as SL
 
-FORWARD_START = '2026-11-23'          # ek §2: on kayit dondurma commit'inden sonraki ilk seans
-READ_SESSIONS = 126                   # ek §2: tam 126 yurutme seansi
-ARCHIVE = os.path.join(FZ.FROZEN_ROOT, 'm8-2026')
-READING = os.path.join('docs', 'development', 'measurements', 'phase10-m8', 'm8_reading.json')
+FORWARD_START = G.M8.forward_start    # ek §2: on kayit dondurma commit'inden sonraki ilk seans ('2026-11-23')
+READ_SESSIONS = G.M8.read_sessions    # ek §2: tam 126 yurutme seansi
+ARCHIVE = G.M8.archives[0]            # data/marl/frozen/m8-2026
+READING = G.M8.policy_list            # docs/development/measurements/phase10-m8/m8_reading.json
 LEDGER_DIR = os.path.join(FP.FWD_ROOT, 'ledger')
 STATE = 'state.json'
 ROWS = 'rows.csv'
@@ -120,8 +127,12 @@ def _atomic_json(path: str, obj) -> None:
 
 def advance(arrays: dict, store_dir: str, sids: list, start_date: str = FORWARD_START,
             verified_until: str | None = None, capital: float = SL.INITIAL_CAPITAL, archive: str = ARCHIVE,
-            now: str | None = None, meta_extra: dict | None = None) -> dict:
-    """Defterleri panelin son satirina kadar ilerletir. Yeni gun yoksa dosyaya dokunmaz."""
+            now: str | None = None, meta_extra: dict | None = None, make=None, row_extra=None,
+            extra_cols: tuple = (), read_sessions: int = READ_SESSIONS) -> dict:
+    """Defterleri panelin son satirina kadar ilerletir. Yeni gun yoksa dosyaya dokunmaz.
+
+    Nesil parametreleri (D2): `make(sid)` strateji kurucusu (None: M8 arsivi), `row_extra(satir) -> {sutun: deger}` ve
+    `extra_cols` ek satir sutunlari (`written_at`'ten once), `read_sessions` okuma penceresi. Varsayilanlar M8."""
     r0 = start_row(arrays['dates'], start_date)
     if r0 is None:
         return {'status': 'baslamadi', 'start_date': start_date, 'panel_last': str(arrays['dates'][-1])}
@@ -143,11 +154,12 @@ def advance(arrays: dict, store_dir: str, sids: list, start_date: str = FORWARD_
     for sid in sids:
         st = states.get(sid) or SL.LedgerState.start(r0, mk.N, capital, meta={'sid': sid})
         if st.t < end:
-            _, out = SL.run(mk, make_strategy(sid, archive), st, end)
-            new += [{'sid': sid, **{k: r[k] for k in SL.ROW_KEYS}, 'written_at': stamp} for r in out]
+            _, out = SL.run(mk, make(sid) if make is not None else make_strategy(sid, archive), st, end)
+            new += [{'sid': sid, **{k: r[k] for k in SL.ROW_KEYS}, **(row_extra(r) if row_extra else {}),
+                     'written_at': stamp} for r in out]
         states[sid] = st
     os.makedirs(store_dir, exist_ok=True)
-    add = pd.DataFrame(new, columns=list(ROW_COLS))
+    add = pd.DataFrame(new, columns=list(ROW_COLS[:-1] + tuple(extra_cols) + ROW_COLS[-1:]))
     rows_path = os.path.join(store_dir, ROWS)
     full = add if rows.empty else pd.concat([rows, add], ignore_index=True)
     full.to_csv(rows_path + '.tmp', index=False, float_format='%.17g')
@@ -161,7 +173,7 @@ def advance(arrays: dict, store_dir: str, sids: list, start_date: str = FORWARD_
     dates = sorted(set(add['date']))
     n = _sessions(states)
     return {'status': 'yazildi', 'new_dates': dates, 'n_new_rows': len(add), 'n_sessions': n,
-            'last_date': str(arrays['dates'][end]), 'read_session_reached': n >= READ_SESSIONS}
+            'last_date': str(arrays['dates'][end]), 'read_session_reached': n >= read_sessions}
 
 
 def _sessions(states: dict) -> int:
@@ -234,8 +246,13 @@ def _err(e: Exception) -> str:
     return msg if len(msg) <= 300 else msg[:297] + '...'
 
 
-def run_daily(as_of: datetime | None = None, update_panel: bool = True, store_dir: str = LEDGER_DIR) -> dict:
-    """Panel -> karar -> defter. as_of TRT (None = simdi). Ag: yalniz update_panel=True iken (S1 cekimi)."""
+def run_daily(as_of: datetime | None = None, update_panel: bool = True, store_dir: str = LEDGER_DIR,
+              later: bool | None = None) -> dict:
+    """Panel -> karar -> defter. as_of TRT (None = simdi). Ag: yalniz update_panel=True iken (S1 cekimi).
+
+    later: sonraki nesiller (D2). None = yalniz ileri kok standart iken (FP.FWD_ROOT == generations.M8.root); kok
+    yonlendirilmisse (test, gecici kurulum) atlanir, cunku sonraki nesillerin depolari standart koke goredir ve
+    yonlendirilmis bir calisma gercek M9 deposuna yazmamali. True/False zorlar (test)."""
     from zoneinfo import ZoneInfo
     as_of = as_of or datetime.now(ZoneInfo('Europe/Istanbul'))
     wc = writer_check()
@@ -267,7 +284,28 @@ def run_daily(as_of: datetime | None = None, update_panel: bool = True, store_di
             rep['error'] = _err(e)
         rep['finished'] = datetime.now().isoformat(timespec='seconds')
         _log(rep)
+        if later is None:
+            later = os.path.normcase(os.path.normpath(FP.FWD_ROOT)) == os.path.normcase(os.path.normpath(G.M8.root))
+        # M8 gunlugu yazildi; sonraki nesiller ayri (D2 hata yalitimi)
+        rep['generations'] = run_later(as_of) if later else {
+            g.name: {'status': 'atlandi', 'reason': 'ileri kok yonlendirildi'} for g in G.LATER}
     return rep
+
+
+def run_later(as_of: datetime) -> dict:
+    """Sonraki nesiller (`generations.LATER`): her biri kendi try blogunda, M8'den SONRA. Nesil modulu kendi hatasini
+    yakalar ve kendi gunlugune yazar; burada yalniz import ya da beklenmeyen hata yakalanir. Donus {ad: ozet}."""
+    import importlib
+    out = {}
+    for gen in G.LATER:
+        try:
+            r = importlib.import_module(gen.job).run(as_of)
+            out[gen.name] = {k: r.get(k) for k in ('status', 'error') if r.get(k) is not None}
+            led = r.get('ledger') or {}
+            out[gen.name].update({k: led[k] for k in ('last_date', 'n_sessions', 'n_new_rows') if k in led})
+        except Exception as e:   # noqa: BLE001 — bir neslin cokmesi M8'i ve digerlerini durdurmaz
+            out[gen.name] = {'status': 'hata', 'error': _err(e)}
+    return out
 
 
 def _update_panel(as_of: datetime) -> dict:

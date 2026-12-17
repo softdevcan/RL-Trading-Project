@@ -1,0 +1,428 @@
+{
+ "protocol": "F4 v0.4 (Fable G-F B1): K1 testinin boyutu ve gucu, ic ice benzetim (yalniz 2019/2020)",
+ "settings": {
+  "lengths": [
+   126,
+   252
+  ],
+  "n_outer": 1000,
+  "b_inner": 1000,
+  "block": 10,
+  "seed": 20261217,
+  "alpha": 0.05,
+  "cost_bps_round_trip": 20
+ },
+ "selection_rule": "her yordam alti hucrede boyut <= 0,05 olacak tutucu esikle kalibre edilir (a*_m = min(0,05; alti hucrenin tutucu esiklerinin en kucugu); hucrenin tutucu esigi: bos senaryoda p <= t orani <= 0,05 olan en buyuk p degeri t, yoksa -1 = red yok); gozlenen senaryodaki en kucuk duzeltilmis gucu en yuksek yordam secilir; esitlikte yuzdelik, bc, temel",
+ "pools": {
+  "2019": {
+   "n_days": 249,
+   "observed_T_g": [
+    0.11569898188600997,
+    0.1582982680964049,
+    0.15598011833700548
+   ],
+   "observed_T": 0.14332578943980678,
+   "daily_shift": {
+    "bos": [
+     -9.969102163622065e-05,
+     -0.00012868724778929418,
+     -0.00012787756610084248
+    ],
+    "yari": [
+     -4.9845510818110326e-05,
+     -6.434362389464706e-05,
+     -6.393878305042125e-05
+    ],
+    "gozlenen": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "126": {
+    "bos": {
+     "reject_05": {
+      "yuzdelik": 0.066,
+      "temel": 0.016,
+      "bc": 0.07
+     },
+     "reject_calibrated": {
+      "yuzdelik": 0.01,
+      "temel": 0.008,
+      "bc": 0.011
+     },
+     "contradict_rate": 0.064,
+     "mean_That": 0.008316128666433279,
+     "sd_That": 0.06732502930511948
+    },
+    "yari": {
+     "reject_05": {
+      "yuzdelik": 0.446,
+      "temel": 0.137,
+      "bc": 0.429
+     },
+     "reject_calibrated": {
+      "yuzdelik": 0.108,
+      "temel": 0.083,
+      "bc": 0.118
+     },
+     "contradict_rate": 0.002,
+     "mean_That": 0.08160166086717383,
+     "sd_That": 0.07013462284653539
+    },
+    "gozlenen": {
+     "reject_05": {
+      "yuzdelik": 0.897,
+      "temel": 0.66,
+      "bc": 0.883
+     },
+     "reject_calibrated": {
+      "yuzdelik": 0.543,
+      "temel": 0.506,
+      "bc": 0.551
+     },
+     "contradict_rate": 0.0,
+     "mean_That": 0.15488719306791437,
+     "sd_That": 0.07375199617329184
+    }
+   },
+   "252": {
+    "bos": {
+     "reject_05": {
+      "yuzdelik": 0.065,
+      "temel": 0.016,
+      "bc": 0.069
+     },
+     "reject_calibrated": {
+      "yuzdelik": 0.004,
+      "temel": 0.009,
+      "bc": 0.004
+     },
+     "contradict_rate": 0.055,
+     "mean_That": 0.005659819708775827,
+     "sd_That": 0.0441027311599602
+    },
+    "yari": {
+     "reject_05": {
+      "yuzdelik": 0.665,
+      "temel": 0.392,
+      "bc": 0.646
+     },
+     "reject_calibrated": {
+      "yuzdelik": 0.218,
+      "temel": 0.269,
+      "bc": 0.225
+     },
+     "contradict_rate": 0.0,
+     "mean_That": 0.07804842313469104,
+     "sd_That": 0.046153571199313924
+    },
+    "gozlenen": {
+     "reject_05": {
+      "yuzdelik": 0.989,
+      "temel": 0.967,
+      "bc": 0.986
+     },
+     "reject_calibrated": {
+      "yuzdelik": 0.84,
+      "temel": 0.923,
+      "bc": 0.843
+     },
+     "contradict_rate": 0.0,
+     "mean_That": 0.15043702656060623,
+     "sd_That": 0.0488124952177987
+    }
+   }
+  },
+  "2020": {
+   "n_days": 251,
+   "observed_T_g": [
+    0.11928846420963413,
+    0.08619118165695216,
+    0.11933809418295982
+   ],
+   "observed_T": 0.10827258001651537,
+   "daily_shift": {
+    "bos": [
+     -0.00014778549583066873,
+     -0.00010430190360088195,
+     -0.00013529148659764136
+    ],
+    "yari": [
+     -7.389274791533436e-05,
+     -5.215095180044092e-05,
+     -6.764574329882057e-05
+    ],
+    "gozlenen": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "126": {
+    "bos": {
+     "reject_05": {
+      "yuzdelik": 0.153,
+      "temel": 0.063,
+      "bc": 0.167
+     },
+     "reject_calibrated": {
+      "yuzdelik": 0.032,
+      "temel": 0.043,
+      "bc": 0.043
+     },
+     "contradict_rate": 0.054,
+     "mean_That": 0.015996401301522325,
+     "sd_That": 0.05818287633653194
+    },
+    "yari": {
+     "reject_05": {
+      "yuzdelik": 0.525,
+      "temel": 0.25,
+      "bc": 0.498
+     },
+     "reject_calibrated": {
+      "yuzdelik": 0.254,
+      "temel": 0.203,
+      "bc": 0.278
+     },
+     "contradict_rate": 0.002,
+     "mean_That": 0.07369338526935286,
+     "sd_That": 0.0665196590651689
+    },
+    "gozlenen": {
+     "reject_05": {
+      "yuzdelik": 0.897,
+      "temel": 0.507,
+      "bc": 0.851
+     },
+     "reject_calibrated": {
+      "yuzdelik": 0.647,
+      "temel": 0.426,
+      "bc": 0.624
+     },
+     "contradict_rate": 0.0,
+     "mean_That": 0.13139036923718328,
+     "sd_That": 0.07557472242577816
+    }
+   },
+   "252": {
+    "bos": {
+     "reject_05": {
+      "yuzdelik": 0.098,
+      "temel": 0.039,
+      "bc": 0.099
+     },
+     "reject_calibrated": {
+      "yuzdelik": 0.012,
+      "temel": 0.025,
+      "bc": 0.018
+     },
+     "contradict_rate": 0.04,
+     "mean_That": 0.006059603604561605,
+     "sd_That": 0.034993812724354964
+    },
+    "yari": {
+     "reject_05": {
+      "yuzdelik": 0.643,
+      "temel": 0.308,
+      "bc": 0.607
+     },
+     "reject_calibrated": {
+      "yuzdelik": 0.271,
+      "temel": 0.231,
+      "bc": 0.279
+     },
+     "contradict_rate": 0.0,
+     "mean_That": 0.061467253578795934,
+     "sd_That": 0.04052450792540804
+    },
+    "gozlenen": {
+     "reject_05": {
+      "yuzdelik": 0.992,
+      "temel": 0.808,
+      "bc": 0.985
+     },
+     "reject_calibrated": {
+      "yuzdelik": 0.861,
+      "temel": 0.69,
+      "bc": 0.847
+     },
+     "contradict_rate": 0.0,
+     "mean_That": 0.11687490355303018,
+     "sd_That": 0.04657081423286629
+    }
+   }
+  },
+  "2020_null_groups": {
+   "n_days": 251,
+   "observed_T_g": [
+    0.05691489454328291,
+    0.1219963298148683,
+    0.12136778607028398
+   ],
+   "observed_T": 0.10009300347614507,
+   "daily_shift": {
+    "bos": [
+     -6.926174636519658e-05,
+     -0.00014678211003704483,
+     -0.00014201323074519148
+    ],
+    "yari": [
+     -3.463087318259818e-05,
+     -7.33910550185223e-05,
+     -7.100661537259596e-05
+    ],
+    "gozlenen": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "126": {
+    "bos": {
+     "reject_05": {
+      "yuzdelik": 0.188,
+      "temel": 0.078,
+      "bc": 0.192
+     },
+     "reject_calibrated": {
+      "yuzdelik": 0.038,
+      "temel": 0.05,
+      "bc": 0.05
+     },
+     "contradict_rate": 0.029,
+     "mean_That": 0.0364494965629641,
+     "sd_That": 0.10782537537513667
+    },
+    "yari": {
+     "reject_05": {
+      "yuzdelik": 0.39,
+      "temel": 0.16,
+      "bc": 0.369
+     },
+     "reject_calibrated": {
+      "yuzdelik": 0.153,
+      "temel": 0.118,
+      "bc": 0.163
+     },
+     "contradict_rate": 0.009,
+     "mean_That": 0.09015095224458074,
+     "sd_That": 0.11609938033385064
+    },
+    "gozlenen": {
+     "reject_05": {
+      "yuzdelik": 0.567,
+      "temel": 0.281,
+      "bc": 0.54
+     },
+     "reject_calibrated": {
+      "yuzdelik": 0.337,
+      "temel": 0.214,
+      "bc": 0.331
+     },
+     "contradict_rate": 0.002,
+     "mean_That": 0.14385240792619738,
+     "sd_That": 0.12478530113229508
+    }
+   },
+   "252": {
+    "bos": {
+     "reject_05": {
+      "yuzdelik": 0.158,
+      "temel": 0.066,
+      "bc": 0.153
+     },
+     "reject_calibrated": {
+      "yuzdelik": 0.045,
+      "temel": 0.05,
+      "bc": 0.047
+     },
+     "contradict_rate": 0.043,
+     "mean_That": 0.02119443320222827,
+     "sd_That": 0.08009153878184604
+    },
+    "yari": {
+     "reject_05": {
+      "yuzdelik": 0.375,
+      "temel": 0.183,
+      "bc": 0.347
+     },
+     "reject_calibrated": {
+      "yuzdelik": 0.153,
+      "temel": 0.138,
+      "bc": 0.154
+     },
+     "contradict_rate": 0.003,
+     "mean_That": 0.0730538464403528,
+     "sd_That": 0.08629045366141466
+    },
+    "gozlenen": {
+     "reject_05": {
+      "yuzdelik": 0.641,
+      "temel": 0.345,
+      "bc": 0.595
+     },
+     "reject_calibrated": {
+      "yuzdelik": 0.347,
+      "temel": 0.293,
+      "bc": 0.337
+     },
+     "contradict_rate": 0.0,
+     "mean_That": 0.12491325967847731,
+     "sd_That": 0.09273901816567653
+    }
+   }
+  }
+ },
+ "selection": {
+  "method": "yuzdelik",
+  "threshold": 0.001,
+  "calibrated_threshold": {
+   "yuzdelik": 0.001,
+   "temel": 0.034,
+   "bc": 0.0019066819260581507
+  },
+  "cell_thresholds": {
+   "yuzdelik": {
+    "2019/126": 0.033,
+    "2019/252": 0.036,
+    "2020/126": 0.003,
+    "2020/252": 0.013,
+    "2020_null_groups/126": 0.002,
+    "2020_null_groups/252": 0.001
+   },
+   "temel": {
+    "2019/126": 0.1,
+    "2019/252": 0.086,
+    "2020/126": 0.037,
+    "2020/252": 0.062,
+    "2020_null_groups/126": 0.034,
+    "2020_null_groups/252": 0.034
+   },
+   "bc": {
+    "2019/126": 0.030732886616620228,
+    "2019/252": 0.03406205079741337,
+    "2020/126": 0.002534550007401919,
+    "2020/252": 0.012467458757470164,
+    "2020_null_groups/126": 0.0019066819260581507,
+    "2020_null_groups/252": 0.002492901932034916
+   }
+  },
+  "min_calibrated_power_observed": {
+   "yuzdelik": 0.337,
+   "temel": 0.214,
+   "bc": 0.331
+  },
+  "max_size_at_05": {
+   "yuzdelik": 0.188,
+   "temel": 0.078,
+   "bc": 0.192
+  }
+ },
+ "script_sha256": "56fb29a818ec5eedf0d1772c6afa6bd6457ad147f73f04bc92c4d6c06582ba0b",
+ "commit": "b910e1188ec105524ec15a3206bf0548471936f4",
+ "clean": true,
+ "test_read": false,
+ "seconds": 188.9
+}

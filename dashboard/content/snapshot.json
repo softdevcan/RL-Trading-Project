@@ -550,6 +550,12 @@
    "siradaki": "S6 ekinin dondurulması (kullanıcı onayı, 2026-11-23 akşamından önce); ileri okuma 126. seansta (~2027-05); açık ürün işi K13 canlı ölçek"
   },
   {
+   "ad": "Faz 12 denetim, sadeleştirme, M9 yeniden eğitim",
+   "durum": "sürüyor (plan v0.2; 2026-12-17)",
+   "sinif": "suruyor",
+   "siradaki": "VDS (kullanıcı, 2027-01-04'ten önce): D2'li sürümün (2.32.0) main'e birleşmesi ve dağıtımı, M9 arşivlerinin kopyası, F6 eşliği m9_f6_parity.py vds; B3 tasarımı"
+  },
+  {
    "ad": "Sunucu dağıtımı (VDS, CI/CD)",
    "durum": "çalışıyor (v2.24.0, 2026-11-25)",
    "sinif": "planli",
@@ -572,12 +578,6 @@
    "durum": "kısmen",
    "sinif": "planli",
    "siradaki": "Dört 2026 tam metni, YÖK taraması"
-  },
-  {
-   "ad": "Tez yazımı",
-   "durum": "sürüyor (2026-11-30)",
-   "sinif": "suruyor",
-   "siradaki": "Giriş ve Literatür"
   }
  ],
  "m8_ozet": {
@@ -698,7 +698,7 @@
    "uretim_commit": "0e9d374"
   },
   "docs/development/system-map.md": {
-   "tablo_sha256": "31a53a9408eaa5f347c5756f67e5ab0b24666bb35d3a9920249ff0aed2aa3a12",
+   "tablo_sha256": "c9541aa1363dbf767f8309fc50954c1d13c36d9bb4055158b8087488587bd654",
    "uretim_commit": null
   }
  }

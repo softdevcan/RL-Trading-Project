@@ -1,0 +1,183 @@
+{
+ "protocol": "F4 v0.4 dogrulama kosusu (Fable G-F ikinci okuma A1): sabit yordam ve esikle boyut ve guc, yeni tohum",
+ "settings": {
+  "lengths": [
+   126,
+   252
+  ],
+  "n_outer": 1000,
+  "b_inner": 10000,
+  "block": 10,
+  "seed": 25261217,
+  "method": "yuzdelik",
+  "threshold": 0.001,
+  "size_limit": 0.064,
+  "cost_bps_round_trip": 20
+ },
+ "rule": "esik bu kosuya gore degismez; bos senaryoda herhangi bir hucrede red orani > 0,064 ise G-F e geri; degilse on kayit \u00a70, \u00a76 ve K-F4-1 boyut ve guc sayilari bu kosudan",
+ "cells": {
+  "2019": {
+   "126": {
+    "observed_T": 0.14332578943980678,
+    "seed": 25261217,
+    "bos": {
+     "reject_threshold": 0.009,
+     "reject_05": 0.078,
+     "contradict_rate": 0.07,
+     "mean_That": 0.008604593893488287,
+     "sd_That": 0.06863473710837595
+    },
+    "yari": {
+     "reject_threshold": 0.09,
+     "reject_05": 0.443,
+     "contradict_rate": 0.001,
+     "mean_That": 0.08215035384521592,
+     "sd_That": 0.07166860991227869
+    },
+    "gozlenen": {
+     "reject_threshold": 0.494,
+     "reject_05": 0.89,
+     "contradict_rate": 0.0,
+     "mean_That": 0.15569611379694354,
+     "sd_That": 0.0755104015088918
+    }
+   },
+   "252": {
+    "observed_T": 0.14332578943980678,
+    "seed": 25361217,
+    "bos": {
+     "reject_threshold": 0.006,
+     "reject_05": 0.078,
+     "contradict_rate": 0.053,
+     "mean_That": 0.006435630769833771,
+     "sd_That": 0.046590469482066126
+    },
+    "yari": {
+     "reject_threshold": 0.182,
+     "reject_05": 0.656,
+     "contradict_rate": 0.001,
+     "mean_That": 0.07887298807128933,
+     "sd_That": 0.048592361181047955
+    },
+    "gozlenen": {
+     "reject_threshold": 0.824,
+     "reject_05": 0.992,
+     "contradict_rate": 0.0,
+     "mean_That": 0.15131034537274488,
+     "sd_That": 0.05118869389997106
+    }
+   }
+  },
+  "2020": {
+   "126": {
+    "observed_T": 0.10827258001651537,
+    "seed": 25271217,
+    "bos": {
+     "reject_threshold": 0.019,
+     "reject_05": 0.137,
+     "contradict_rate": 0.061,
+     "mean_That": 0.01381089678421678,
+     "sd_That": 0.05873523537183949
+    },
+    "yari": {
+     "reject_threshold": 0.213,
+     "reject_05": 0.519,
+     "contradict_rate": 0.003,
+     "mean_That": 0.07136743327978377,
+     "sd_That": 0.0671648601965183
+    },
+    "gozlenen": {
+     "reject_threshold": 0.615,
+     "reject_05": 0.894,
+     "contradict_rate": 0.0,
+     "mean_That": 0.1289239697753507,
+     "sd_That": 0.07639059010694466
+    }
+   },
+   "252": {
+    "observed_T": 0.10827258001651537,
+    "seed": 25371217,
+    "bos": {
+     "reject_threshold": 0.021,
+     "reject_05": 0.107,
+     "contradict_rate": 0.05,
+     "mean_That": 0.005297135381561317,
+     "sd_That": 0.03781749774200635
+    },
+    "yari": {
+     "reject_threshold": 0.239,
+     "reject_05": 0.616,
+     "contradict_rate": 0.0,
+     "mean_That": 0.060605157375562636,
+     "sd_That": 0.04379882017038785
+    },
+    "gozlenen": {
+     "reject_threshold": 0.8,
+     "reject_05": 0.989,
+     "contradict_rate": 0.0,
+     "mean_That": 0.11591317936956386,
+     "sd_That": 0.05026829168459646
+    }
+   }
+  },
+  "2020_null_groups": {
+   "126": {
+    "observed_T": 0.10009300347614507,
+    "seed": 25281217,
+    "bos": {
+     "reject_threshold": 0.036,
+     "reject_05": 0.176,
+     "contradict_rate": 0.031,
+     "mean_That": 0.03761905049207546,
+     "sd_That": 0.10783920565966393
+    },
+    "yari": {
+     "reject_threshold": 0.125,
+     "reject_05": 0.376,
+     "contradict_rate": 0.01,
+     "mean_That": 0.09133817378402971,
+     "sd_That": 0.11603202108354312
+    },
+    "gozlenen": {
+     "reject_threshold": 0.307,
+     "reject_05": 0.594,
+     "contradict_rate": 0.004,
+     "mean_That": 0.14505729707598394,
+     "sd_That": 0.12464336343307306
+    }
+   },
+   "252": {
+    "observed_T": 0.10009300347614507,
+    "seed": 25381217,
+    "bos": {
+     "reject_threshold": 0.024,
+     "reject_05": 0.176,
+     "contradict_rate": 0.043,
+     "mean_That": 0.021927406450209515,
+     "sd_That": 0.07322590942399013
+    },
+    "yari": {
+     "reject_threshold": 0.148,
+     "reject_05": 0.381,
+     "contradict_rate": 0.004,
+     "mean_That": 0.07400803814083919,
+     "sd_That": 0.07884669407510814
+    },
+    "gozlenen": {
+     "reject_threshold": 0.348,
+     "reject_05": 0.665,
+     "contradict_rate": 0.0,
+     "mean_That": 0.12608866983146885,
+     "sd_That": 0.08471656307646307
+    }
+   }
+  }
+ },
+ "size_max": 0.036,
+ "verdict": "gecti",
+ "script_sha256": "dbd14a54edeec2eb4669a6edcf732910beaa1d83c3125147d482a162b5938faf",
+ "commit": "5ce9b5746050a159f747bc4ac87afc95caf14f94",
+ "clean": true,
+ "test_read": false,
+ "seconds": 464.0
+}

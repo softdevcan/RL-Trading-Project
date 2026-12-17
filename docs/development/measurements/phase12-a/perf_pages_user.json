@@ -1,0 +1,892 @@
+{
+ "role": "user",
+ "windows": [
+  {
+   "page": "/",
+   "dash_callbacks": 0,
+   "callback_ms_p50": null,
+   "callback_ms_p95": null,
+   "callback_ms_max": null,
+   "callback_bytes_total": 0,
+   "callback_bytes_max": 0,
+   "slowest_callbacks": [],
+   "internal_api_calls": 0,
+   "internal_api_ms_total": 0,
+   "api": [],
+   "errors": [],
+   "other_requests": 0,
+   "other_bytes": 0,
+   "since": 1797426337.133,
+   "until": 1797426338.162
+  },
+  {
+   "page": "/simulation",
+   "dash_callbacks": 10,
+   "callback_ms_p50": 29.9,
+   "callback_ms_p95": 462.5,
+   "callback_ms_max": 462.5,
+   "callback_bytes_total": 208304,
+   "callback_bytes_max": 76217,
+   "slowest_callbacks": [
+    {
+     "output": "..sim-book.data...sim-sel.data...sim-book-msg.children..",
+     "ms": 462.5,
+     "bytes": 429,
+     "status": 200
+    },
+    {
+     "output": "..sim-summary-chart.figure...sim-summary-text.children..",
+     "ms": 108.9,
+     "bytes": 25074,
+     "status": 200
+    },
+    {
+     "output": "page-content.children",
+     "ms": 85.4,
+     "bytes": 76217,
+     "status": 200
+    },
+    {
+     "output": "sim-chart.figure",
+     "ms": 85.0,
+     "bytes": 15554,
+     "status": 200
+    },
+    {
+     "output": "..sim-kpis.children...sim-day.children...sim-donut.figure...sim-donut-legend.children...sim-hold-table.children...sim-weights.figure...sim-hold-sub.children...sim-prev.disabled...sim-next.disabled..",
+     "ms": 41.2,
+     "bytes": 64114,
+     "status": 200
+    },
+    {
+     "output": "..sim-seeds.figure...sim-seed-note.children..",
+     "ms": 29.9,
+     "bytes": 9918,
+     "status": 200
+    },
+    {
+     "output": "..sim-view.data...sim-table.children...sim-diff.figure..",
+     "ms": 26.6,
+     "bytes": 15467,
+     "status": 200
+    },
+    {
+     "output": "..sim-view-all.data...sim-note.children..",
+     "ms": 14.1,
+     "bytes": 395,
+     "status": 200
+    }
+   ],
+   "internal_api_calls": 3,
+   "internal_api_ms_total": 481.3,
+   "api": [
+    {
+     "path": "/api/marl/forward/product",
+     "query": "sid=policy%2FM-none%2Fs201&capital=100000.0&window=forward",
+     "status": 200,
+     "ms": 455.1,
+     "bytes": 93097,
+     "from_callback": "sim-book.data"
+    },
+    {
+     "path": "/api/marl/forward/status",
+     "query": "",
+     "status": 200,
+     "ms": 19.7,
+     "bytes": 902,
+     "from_callback": "page-content.children"
+    },
+    {
+     "path": "/api/marl/forward/view",
+     "query": "window=forward&keys=M-none%2CM-gat%2CM-self%2CS-esm%2CS-agr%2Cnull%2Crule%2Few%2Crule%2Fbh%2Crule%2Fminvar%2Crule%2Fhrp",
+     "status": 200,
+     "ms": 6.5,
+     "bytes": 22605,
+     "from_callback": "sim-view-all.data"
+    }
+   ],
+   "errors": [],
+   "other_requests": 2,
+   "other_bytes": 545193,
+   "since": 1797426338.317,
+   "until": 1797426340.001
+  },
+  {
+   "page": "/guide",
+   "dash_callbacks": 3,
+   "callback_ms_p50": 59.5,
+   "callback_ms_p95": 71.2,
+   "callback_ms_max": 71.2,
+   "callback_bytes_total": 821925,
+   "callback_bytes_max": 452202,
+   "slowest_callbacks": [
+    {
+     "output": "..guide-terms.children...guide-count.children..",
+     "ms": 71.2,
+     "bytes": 369299,
+     "status": 200
+    },
+    {
+     "output": "page-content.children",
+     "ms": 59.5,
+     "bytes": 452202,
+     "status": 200
+    },
+    {
+     "output": "..topbar-crumb.children...topbar-actions.children..",
+     "ms": 56.6,
+     "bytes": 424,
+     "status": 200
+    }
+   ],
+   "internal_api_calls": 0,
+   "internal_api_ms_total": 0,
+   "api": [],
+   "errors": [],
+   "other_requests": 0,
+   "other_bytes": 0,
+   "since": 1797426340.315,
+   "until": 1797426341.653
+  },
+  {
+   "page": "/models",
+   "dash_callbacks": 5,
+   "callback_ms_p50": 29.6,
+   "callback_ms_p95": 39.7,
+   "callback_ms_max": 39.7,
+   "callback_bytes_total": 83112,
+   "callback_bytes_max": 42331,
+   "slowest_callbacks": [
+    {
+     "output": "..models-checklist.options...models-store.data..",
+     "ms": 39.7,
+     "bytes": 42331,
+     "status": 200
+    },
+    {
+     "output": "page-content.children",
+     "ms": 38.9,
+     "bytes": 32225,
+     "status": 200
+    },
+    {
+     "output": "models-delete-btn.disabled",
+     "ms": 29.6,
+     "bytes": 65,
+     "status": 200
+    },
+    {
+     "output": "..models-table.data...models-bar-chart.figure..",
+     "ms": 26.4,
+     "bytes": 7766,
+     "status": 200
+    },
+    {
+     "output": "..topbar-crumb.children...topbar-actions.children..",
+     "ms": 5.8,
+     "bytes": 725,
+     "status": 200
+    }
+   ],
+   "internal_api_calls": 1,
+   "internal_api_ms_total": 6.1,
+   "api": [
+    {
+     "path": "/api/trading/models",
+     "query": "",
+     "status": 200,
+     "ms": 6.1,
+     "bytes": 42164,
+     "from_callback": "models-checklist.options"
+    }
+   ],
+   "errors": [],
+   "other_requests": 0,
+   "other_bytes": 0,
+   "since": 1797426342.363,
+   "until": 1797426343.452
+  },
+  {
+   "page": "/academic",
+   "dash_callbacks": 3,
+   "callback_ms_p50": 45.9,
+   "callback_ms_p95": 76.0,
+   "callback_ms_max": 76.0,
+   "callback_bytes_total": 68914,
+   "callback_bytes_max": 36150,
+   "slowest_callbacks": [
+    {
+     "output": "..academic-best-cards.children...academic-comparison-table.children...academic-portfolio-chart.figure...academic-scatter-chart.figure...academic-metrics-chart.figure...academic-winrate-chart.figure...academic-charts.style...academic-table-card.style...academic-empty.children..",
+     "ms": 76.0,
+     "bytes": 32338,
+     "status": 200
+    },
+    {
+     "output": "page-content.children",
+     "ms": 45.9,
+     "bytes": 36150,
+     "status": 200
+    },
+    {
+     "output": "..topbar-crumb.children...topbar-actions.children..",
+     "ms": 43.2,
+     "bytes": 426,
+     "status": 200
+    }
+   ],
+   "internal_api_calls": 2,
+   "internal_api_ms_total": 5.0,
+   "api": [
+    {
+     "path": "/api/trading/analysis/best-models",
+     "query": "",
+     "status": 404,
+     "ms": 2.5,
+     "bytes": 92,
+     "from_callback": "academic-best-cards.children"
+    },
+    {
+     "path": "/api/trading/analysis/model-comparison",
+     "query": "",
+     "status": 404,
+     "ms": 2.5,
+     "bytes": 92,
+     "from_callback": "academic-best-cards.children"
+    }
+   ],
+   "errors": [
+    {
+     "path": "/api/trading/analysis/best-models",
+     "status": 404,
+     "internal": true,
+     "from_callback": "academic-best-cards.children",
+     "output": null
+    },
+    {
+     "path": "/api/trading/analysis/model-comparison",
+     "status": 404,
+     "internal": true,
+     "from_callback": "academic-best-cards.children",
+     "output": null
+    }
+   ],
+   "other_requests": 0,
+   "other_bytes": 0,
+   "since": 1797426343.566,
+   "until": 1797426344.687
+  },
+  {
+   "page": "/daily-trading",
+   "dash_callbacks": 5,
+   "callback_ms_p50": 15.6,
+   "callback_ms_p95": 26.3,
+   "callback_ms_max": 26.3,
+   "callback_bytes_total": 31904,
+   "callback_bytes_max": 27526,
+   "slowest_callbacks": [
+    {
+     "output": "..dt-model-select.options...dt-history-select.options@a28b6c4b7621d75443c370b8312d8c0b65c64baf7570a211cb00252d49c04cca..",
+     "ms": 26.3,
+     "bytes": 176,
+     "status": 200
+    },
+    {
+     "output": "..dt-portfolio-block.children...dt-portfolio-asof.children..",
+     "ms": 22.3,
+     "bytes": 3324,
+     "status": 200
+    },
+    {
+     "output": "page-content.children",
+     "ms": 15.6,
+     "bytes": 27526,
+     "status": 200
+    },
+    {
+     "output": "..topbar-crumb.children...topbar-actions.children..",
+     "ms": 14.8,
+     "bytes": 730,
+     "status": 200
+    },
+    {
+     "output": "..dt-manual-collapse.is_open...dt-manual-hint.children..",
+     "ms": 5.8,
+     "bytes": 148,
+     "status": 200
+    }
+   ],
+   "internal_api_calls": 3,
+   "internal_api_ms_total": 21.1,
+   "api": [
+    {
+     "path": "/api/trading/portfolio",
+     "query": "",
+     "status": 200,
+     "ms": 11.8,
+     "bytes": 281,
+     "from_callback": "dt-portfolio-block.children"
+    },
+    {
+     "path": "/api/trading/models",
+     "query": "",
+     "status": 200,
+     "ms": 5.3,
+     "bytes": 42164,
+     "from_callback": "dt-model-select.options"
+    },
+    {
+     "path": "/api/trading/decisions-history",
+     "query": "",
+     "status": 200,
+     "ms": 4.0,
+     "bytes": 27,
+     "from_callback": "dt-model-select.options"
+    }
+   ],
+   "errors": [],
+   "other_requests": 2,
+   "other_bytes": 124350,
+   "since": 1797426344.772,
+   "until": 1797426345.788
+  },
+  {
+   "page": "/prediction",
+   "dash_callbacks": 9,
+   "callback_ms_p50": 15.2,
+   "callback_ms_p95": 2061.2,
+   "callback_ms_max": 2061.2,
+   "callback_bytes_total": 113902,
+   "callback_bytes_max": 50113,
+   "slowest_callbacks": [
+    {
+     "output": "..pred-gold-cards.children...pred-gold-chart.figure...pred-symbols-store.data...pred-models-store.data..",
+     "ms": 2061.2,
+     "bytes": 21136,
+     "status": 200
+    },
+    {
+     "output": "..train-price-chart.figure...train-chart-title.children..",
+     "ms": 320.9,
+     "bytes": 33407,
+     "status": 200
+    },
+    {
+     "output": "page-content.children",
+     "ms": 56.9,
+     "bytes": 50113,
+     "status": 200
+    },
+    {
+     "output": "train-models-table.children",
+     "ms": 21.1,
+     "bytes": 7501,
+     "status": 200
+    },
+    {
+     "output": "..pred-train-status.children...pred-train-poll.disabled...pred-models-store.data@846d0c7e4e7de12f193c8420ff0774bd737ada634d3601b77c5bc9cfb3a87eac..",
+     "ms": 15.2,
+     "bytes": 101,
+     "status": 200
+    },
+    {
+     "output": "..train-symbol.options...train-symbol.value..",
+     "ms": 11.6,
+     "bytes": 325,
+     "status": 200
+    },
+    {
+     "output": "..predict-model.options...predict-model.value..",
+     "ms": 9.3,
+     "bytes": 443,
+     "status": 200
+    },
+    {
+     "output": "..train-source.options...train-source.value...train-source-wrapper.style...train-source-hint.children..",
+     "ms": 5.2,
+     "bytes": 164,
+     "status": 200
+    }
+   ],
+   "internal_api_calls": 8,
+   "internal_api_ms_total": 2329.8,
+   "api": [
+    {
+     "path": "/api/prediction/gold/prices",
+     "query": "",
+     "status": 200,
+     "ms": 2002.8,
+     "bytes": 575,
+     "from_callback": "pred-gold-cards.children"
+    },
+    {
+     "path": "/api/prediction/price-history",
+     "query": "symbol=GC%3DF&days=180&source=yfinance",
+     "status": 200,
+     "ms": 283.2,
+     "bytes": 13784,
+     "from_callback": "train-price-chart.figure"
+    },
+    {
+     "path": "/api/prediction/gold/history",
+     "query": "",
+     "status": 200,
+     "ms": 31.1,
+     "bytes": 4079,
+     "from_callback": "pred-gold-cards.children"
+    },
+    {
+     "path": "/api/prediction/train/active",
+     "query": "",
+     "status": 200,
+     "ms": 4.2,
+     "bytes": 33,
+     "from_callback": "pred-train-status.children"
+    },
+    {
+     "path": "/api/prediction/models",
+     "query": "",
+     "status": 200,
+     "ms": 2.4,
+     "bytes": 857,
+     "from_callback": "pred-gold-cards.children"
+    },
+    {
+     "path": "/api/prediction/train/active",
+     "query": "",
+     "status": 200,
+     "ms": 2.2,
+     "bytes": 33,
+     "from_callback": "page-content.children"
+    },
+    {
+     "path": "/api/prediction/symbols",
+     "query": "",
+     "status": 200,
+     "ms": 2.1,
+     "bytes": 10776,
+     "from_callback": "pred-gold-cards.children"
+    },
+    {
+     "path": "/api/prediction/train/active",
+     "query": "",
+     "status": 200,
+     "ms": 1.8,
+     "bytes": 33,
+     "from_callback": "page-content.children"
+    }
+   ],
+   "errors": [],
+   "other_requests": 0,
+   "other_bytes": 0,
+   "since": 1797426345.865,
+   "until": 1797426349.379
+  },
+  {
+   "page": "/training",
+   "dash_callbacks": 4,
+   "callback_ms_p50": 50.4,
+   "callback_ms_p95": 242.0,
+   "callback_ms_max": 242.0,
+   "callback_bytes_total": 7434,
+   "callback_bytes_max": 5397,
+   "slowest_callbacks": [
+    {
+     "output": "training-study.options",
+     "ms": 242.0,
+     "bytes": 376,
+     "status": 200
+    },
+    {
+     "output": "training-estimate.children",
+     "ms": 50.4,
+     "bytes": 938,
+     "status": 200
+    },
+    {
+     "output": "page-content.children",
+     "ms": 19.1,
+     "bytes": 5397,
+     "status": 200
+    },
+    {
+     "output": "..topbar-crumb.children...topbar-actions.children..",
+     "ms": 3.7,
+     "bytes": 723,
+     "status": 200
+    }
+   ],
+   "internal_api_calls": 5,
+   "internal_api_ms_total": 285.0,
+   "api": [
+    {
+     "path": "/api/hyperopt/studies",
+     "query": "",
+     "status": 200,
+     "ms": 235.1,
+     "bytes": 2478,
+     "from_callback": "training-study.options"
+    },
+    {
+     "path": "/api/trading/train/estimate",
+     "query": "algorithm=ppo&phase=1&total_timesteps=50000",
+     "status": 200,
+     "ms": 44.1,
+     "bytes": 244,
+     "from_callback": "training-estimate.children"
+    },
+    {
+     "path": "/api/trading/train/status",
+     "query": "",
+     "status": 200,
+     "ms": 2.2,
+     "bytes": 364,
+     "from_callback": "page-content.children"
+    },
+    {
+     "path": "/api/config/phases",
+     "query": "",
+     "status": 200,
+     "ms": 2.0,
+     "bytes": 125,
+     "from_callback": "page-content.children"
+    },
+    {
+     "path": "/api/config/algorithms",
+     "query": "",
+     "status": 200,
+     "ms": 1.6,
+     "bytes": 136,
+     "from_callback": "page-content.children"
+    }
+   ],
+   "errors": [],
+   "other_requests": 0,
+   "other_bytes": 0,
+   "since": 1797426349.534,
+   "until": 1797426350.763
+  },
+  {
+   "page": "/data",
+   "dash_callbacks": 7,
+   "callback_ms_p50": 9.5,
+   "callback_ms_p95": 365.7,
+   "callback_ms_max": 365.7,
+   "callback_bytes_total": 208181,
+   "callback_bytes_max": 194059,
+   "slowest_callbacks": [
+    {
+     "output": "..data-status-store.data...data-source-status-badges.children...data-source-checklist.value...data-list-panel.children...data-info-panel.children..",
+     "ms": 365.7,
+     "bytes": 194059,
+     "status": 200
+    },
+    {
+     "output": "page-content.children",
+     "ms": 10.2,
+     "bytes": 12639,
+     "status": 200
+    },
+    {
+     "output": "..data-gold-metrics.options...data-gold-metrics.value..",
+     "ms": 9.8,
+     "bytes": 568,
+     "status": 200
+    },
+    {
+     "output": "data-bist-count.children",
+     "ms": 9.5,
+     "bytes": 81,
+     "status": 200
+    },
+    {
+     "output": "..topbar-crumb.children...topbar-actions.children..",
+     "ms": 8.1,
+     "bytes": 704,
+     "status": 200
+    },
+    {
+     "output": "data-bist-collapse.is_open",
+     "ms": 4.9,
+     "bytes": 65,
+     "status": 200
+    },
+    {
+     "output": "data-gold-collapse.is_open",
+     "ms": 4.2,
+     "bytes": 65,
+     "status": 200
+    }
+   ],
+   "internal_api_calls": 2,
+   "internal_api_ms_total": 338.5,
+   "api": [
+    {
+     "path": "/api/trading/data/catalog",
+     "query": "",
+     "status": 200,
+     "ms": 190.7,
+     "bytes": 6132,
+     "from_callback": "data-status-store.data"
+    },
+    {
+     "path": "/api/trading/data/list",
+     "query": "",
+     "status": 200,
+     "ms": 147.8,
+     "bytes": 214645,
+     "from_callback": "data-status-store.data"
+    }
+   ],
+   "errors": [],
+   "other_requests": 0,
+   "other_bytes": 0,
+   "since": 1797426350.844,
+   "until": 1797426352.212
+  },
+  {
+   "page": "/hyperopt",
+   "dash_callbacks": 6,
+   "callback_ms_p50": 5.8,
+   "callback_ms_p95": 356.9,
+   "callback_ms_max": 356.9,
+   "callback_bytes_total": 21563,
+   "callback_bytes_max": 12458,
+   "slowest_callbacks": [
+    {
+     "output": "page-content.children",
+     "ms": 356.9,
+     "bytes": 12458,
+     "status": 200
+    },
+    {
+     "output": "hyperopt-studies-grid.children",
+     "ms": 61.2,
+     "bytes": 7702,
+     "status": 200
+    },
+    {
+     "output": "hyperopt-space-info.children",
+     "ms": 10.5,
+     "bytes": 213,
+     "status": 200
+    },
+    {
+     "output": "..hyperopt-modal.is_open...hyperopt-modal-title.children...hyperopt-modal-info.children...hyperopt-modal-params.children...hyperopt-modal-trials.children...hyperopt-modal-study-id.data..",
+     "ms": 5.8,
+     "bytes": 407,
+     "status": 200
+    },
+    {
+     "output": "..topbar-crumb.children...topbar-actions.children..",
+     "ms": 3.9,
+     "bytes": 714,
+     "status": 200
+    },
+    {
+     "output": "..hyperopt-delete-modal.is_open...hyperopt-delete-body.children...hyperopt-delete-target.data..",
+     "ms": 3.9,
+     "bytes": 69,
+     "status": 200
+    }
+   ],
+   "internal_api_calls": 7,
+   "internal_api_ms_total": 395.4,
+   "api": [
+    {
+     "path": "/api/hyperopt/data-range",
+     "query": "",
+     "status": 200,
+     "ms": 294.0,
+     "bytes": 1210,
+     "from_callback": "page-content.children"
+    },
+    {
+     "path": "/api/hyperopt/studies",
+     "query": "",
+     "status": 200,
+     "ms": 53.3,
+     "bytes": 2478,
+     "from_callback": "hyperopt-studies-grid.children"
+    },
+    {
+     "path": "/api/hyperopt/studies",
+     "query": "",
+     "status": 200,
+     "ms": 40.6,
+     "bytes": 2478,
+     "from_callback": "page-content.children"
+    },
+    {
+     "path": "/api/hyperopt/search-spaces/ppo",
+     "query": "",
+     "status": 200,
+     "ms": 3.0,
+     "bytes": 1922,
+     "from_callback": "hyperopt-space-info.children"
+    },
+    {
+     "path": "/api/config/algorithms",
+     "query": "",
+     "status": 200,
+     "ms": 1.6,
+     "bytes": 136,
+     "from_callback": "page-content.children"
+    },
+    {
+     "path": "/api/config/phases",
+     "query": "",
+     "status": 200,
+     "ms": 1.5,
+     "bytes": 125,
+     "from_callback": "page-content.children"
+    },
+    {
+     "path": "/api/config/reward-types",
+     "query": "",
+     "status": 200,
+     "ms": 1.4,
+     "bytes": 124,
+     "from_callback": "page-content.children"
+    }
+   ],
+   "errors": [],
+   "other_requests": 0,
+   "other_bytes": 0,
+   "since": 1797426352.402,
+   "until": 1797426353.875
+  },
+  {
+   "page": "/account",
+   "dash_callbacks": 6,
+   "callback_ms_p50": 7.1,
+   "callback_ms_p95": 24.8,
+   "callback_ms_max": 24.8,
+   "callback_bytes_total": 19056,
+   "callback_bytes_max": 12383,
+   "slowest_callbacks": [
+    {
+     "output": "..account-avatar.children...account-display-name.children...account-role-line.children...account-name-input.value...account-name-input.disabled...account-name-save.disabled...account-email.children...account-info-body.children...sidebar-account-name.children...sidebar-account-avatar.children..",
+     "ms": 24.8,
+     "bytes": 3142,
+     "status": 200
+    },
+    {
+     "output": "account-sessions-body.children",
+     "ms": 21.0,
+     "bytes": 1551,
+     "status": 200
+    },
+    {
+     "output": "account-activity-body.children",
+     "ms": 18.7,
+     "bytes": 1527,
+     "status": 200
+    },
+    {
+     "output": "page-content.children",
+     "ms": 7.1,
+     "bytes": 12383,
+     "status": 200
+    },
+    {
+     "output": "..topbar-crumb.children...topbar-actions.children..",
+     "ms": 6.6,
+     "bytes": 425,
+     "status": 200
+    },
+    {
+     "output": "..account-session-alert.children...account-tick.data@5f0509159c706f3c98f39ca1bcc31289708bc3799c664769fb95da1b8c6f2536..",
+     "ms": 3.5,
+     "bytes": 28,
+     "status": 200
+    }
+   ],
+   "internal_api_calls": 3,
+   "internal_api_ms_total": 33.7,
+   "api": [
+    {
+     "path": "/api/account/me",
+     "query": "",
+     "status": 200,
+     "ms": 14.4,
+     "bytes": 481,
+     "from_callback": "account-avatar.children"
+    },
+    {
+     "path": "/api/account/sessions",
+     "query": "",
+     "status": 200,
+     "ms": 10.1,
+     "bytes": 331,
+     "from_callback": "account-sessions-body.children"
+    },
+    {
+     "path": "/api/account/activity",
+     "query": "limit=20",
+     "status": 200,
+     "ms": 9.2,
+     "bytes": 263,
+     "from_callback": "account-activity-body.children"
+    }
+   ],
+   "errors": [],
+   "other_requests": 0,
+   "other_bytes": 0,
+   "since": 1797426353.985,
+   "until": 1797426355.012
+  },
+  {
+   "page": "/users",
+   "dash_callbacks": 3,
+   "callback_ms_p50": 15.0,
+   "callback_ms_p95": 18.3,
+   "callback_ms_max": 18.3,
+   "callback_bytes_total": 1156,
+   "callback_bytes_max": 434,
+   "slowest_callbacks": [
+    {
+     "output": "..topbar-notify.children...topbar-notify-badge.children...topbar-notify-badge.className..",
+     "ms": 18.3,
+     "bytes": 292,
+     "status": 200
+    },
+    {
+     "output": "..topbar-crumb.children...topbar-actions.children..",
+     "ms": 15.0,
+     "bytes": 434,
+     "status": 200
+    },
+    {
+     "output": "page-content.children",
+     "ms": 13.5,
+     "bytes": 430,
+     "status": 200
+    }
+   ],
+   "internal_api_calls": 1,
+   "internal_api_ms_total": 6.3,
+   "api": [
+    {
+     "path": "/api/account/notifications",
+     "query": "",
+     "status": 200,
+     "ms": 6.3,
+     "bytes": 22,
+     "from_callback": "topbar-notify.children"
+    }
+   ],
+   "errors": [],
+   "other_requests": 8,
+   "other_bytes": 67607,
+   "since": 1797426355.12,
+   "until": 1797426356.161
+  }
+ ],
+ "method": {
+  "role": "user",
+  "navigation": "menu click (SPA), one pass",
+  "cache": "warm (server already served pages)",
+  "n": 1,
+  "note": "p95 over 3-10 callbacks of a single pass equals the max; '/' window is empty (already on home, click was a no-op). Work PC numbers; not VDS."
+ }
+}

@@ -156,6 +156,60 @@ class PolicyStrategy:
         return W.target_weights(z, self.bound)
 
 
+class EnsembleStrategy:
+    """M9 toplulugu (on kayit `phase-12-m9-prereg.md` §2, §4): uyelerin hedef agirliklarinin (`weights.target_weights`)
+    gunluk ortalamasi; projeksiyon `step` icinde (`step_fractional`) BIR KEZ. Her uye gozlemini kendi norm_stats'iyla ve
+    gercekte yurutulen agirlikla (st.w) kurar. F3 `f3_lib.EnsembleStrategy` ile AYNI islem; 2020 AD4 serisiyle bit-es
+    (`scripts/marl/m9_ledger_parity.py`). Tek uyede ortalama = uyenin hedefi."""
+
+    def __init__(self, members: list, sid: str | None = None):
+        if not members:
+            raise ValueError("uye yok")
+        self.members = list(members)
+        self.sid = sid or 'ensemble/' + '+'.join(str(getattr(m, 'sid', '?')) for m in self.members)
+
+    def target(self, mk: Market, st: LedgerState, t: int, g_on: np.ndarray, rf: float) -> np.ndarray:
+        return np.mean(np.stack([m.target(mk, st, t, g_on, rf) for m in self.members]), axis=0)
+
+
+class SmoothStrategy:
+    """AD5 (on kayit §2, betimsel): yurutulen hedef = (1 - eta) w~ + eta u_ic. w~ acilistaki kaymis agirlik,
+    `accounting.step_fractional` ile AYNI ifade (drift = w * [1 + rf, g_on]; w~ = drift / toplam); ardindan tek
+    `weights.project` (`step`). F3 `f3_lib.SmoothStrategy` ile AYNI islem; 2020 AD5 serisiyle bit-es."""
+
+    def __init__(self, inner, eta: float, sid: str | None = None):
+        if not 0.0 < float(eta) <= 1.0:
+            raise ValueError(f"eta (0, 1] olmali: {eta}")
+        self.inner, self.eta = inner, float(eta)
+        self.sid = sid or f"smooth{self.eta:g}/{getattr(inner, 'sid', '?')}"
+
+    def target(self, mk: Market, st: LedgerState, t: int, g_on: np.ndarray, rf: float) -> np.ndarray:
+        u = self.inner.target(mk, st, t, g_on, rf)
+        drift = np.asarray(st.w, dtype=np.float64) * np.concatenate([[1.0 + rf], g_on])
+        w_tilde = drift / float(drift.sum())
+        return (1.0 - self.eta) * w_tilde + self.eta * u
+
+
+class StaticStrategy:
+    """Sabit portfoy (on kayit §2, K3; F1 Tablo 6 ve F3 kurulumu): her gun ayni hedef u0'a dengelenir; o gun gecerli
+    olmayan hissenin payi nakde gecer. `f1_lib.static_series` ile AYNI karar; 2020 F3 sabit portfoy serisiyle bit-es."""
+
+    def __init__(self, u_fixed, sid: str | None = None):
+        u0 = np.asarray(u_fixed, dtype=np.float64)
+        if u0.ndim != 1 or not np.isclose(u0.sum(), 1.0) or (u0 < -1e-12).any():
+            raise ValueError('u_fixed [N+1], negatif olmayan, toplam 1 olmali')
+        self.u0 = u0
+        self.sid = sid or 'static'
+
+    def target(self, mk: Market, st: LedgerState, t: int, g_on: np.ndarray, rf: float) -> np.ndarray:
+        if self.u0.shape != (mk.N + 1,):
+            raise ValueError(f"u_fixed boyu {self.u0.shape} != N+1 = {mk.N + 1}")
+        u = self.u0.copy()
+        u[1:][~mk.px['valid'][t]] = 0.0
+        u[0] = 1.0 - u[1:].sum()
+        return u
+
+
 def integer_fills(decisions: list) -> list:
     """Tam sayi adimindaki gerceklesen emirler (plan §3.13): simge sirasi, yurutme fiyati t+1 acilisi."""
     return [{'i': i, 'action': d['action'], 'shares': int(d['shares']), 'price': float(d['price']),

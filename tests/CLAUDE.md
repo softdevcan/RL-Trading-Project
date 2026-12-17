@@ -122,9 +122,19 @@ python tests/test_marl_forward_job.py       # Faz 11/S4 gunluk is (marl/forward_
                                            #          ilk ileri gun yokken depo yok, her gun = 4 gun bosluk sonrasi = tek seferde = dogrudan defter (bit-es),
                                            #          idempotent (SHA), cokme kurtarma + strateji/panel/baslangic bekcileri, tek yazar WRITER; §3.20 hata gizlenmez:
                                            #          panel cekimi hatasi -> 'panel_hatasi' + pano uyarisi, anahtar maskeli (6, ~10 sn; ana venv, ag yok; veri yoksa 1 ve 6 kosar)
+python tests/test_marl_forward_m9.py        # Faz 12/D2 nesil genellemesi + M9 ileri defteri (marl/generations.py, marl/forward_m9.py): M8 sabitleri literal
+                                           #          degerlerle ayni; D2 oncesi forward_job (68dee10, git show) ile 6 gun state.json + rows.csv + M8 gunluk kaydi bayt-es
+                                           #          (M9 normal / cokmus); M9 sozlesmesi = okuyucu (91 strateji, arsiv SHA, sabit portfoy = archives.json); 91 stratejili defter:
+                                           #          gunluk = bosluk sonrasi = tek sefer, urun toplulugu dogrudan sim_ledger ile esit, idempotent, gunlukte code_sha256 (LF);
+                                           #          okuyucu butunlugu sentetik depoda + 3 mutasyon; hata yalitimi (M9 cokmesi / modul yuklenemezse M8 ayni; ileri kok
+                                           #          yonlendirilmisse M9 atlanir, gercek M9 deposu olusmaz; servis uyarilari); ikinci simulasyon gorunumu (forward_views.m9_*,
+                                           #          /api/marl/forward/m9/*, pages/simulation_m9.py) sentetik depoda: sabit sira, m8final yok (veri, etiket, API 422), urun
+                                           #          portfoyunun kesirli esi arastirma defteriyle bit-es, sayfa kurulur; m8final kilidi yalniz tam pencereli M8 okumasiyla
+                                           #          acilir; tek egitim Sharpe'i M8 okumasina kadar gizli (K-F12-10) (7, ~25 sn; ana venv; arsivler yoksa 2-5 ve 7 atlanir)
 python tests/test_marl_forward_api.py       # Faz 11/S4 /api/marl/forward/*: MARL_FORWARD_AUTORUN varsayilan kapali, status 401/200, run viewer 403 /
                                            #          admin 200 + denetim kaydi (tetik sahte), zamanlayici kurali; S5 view/product 401/200/422 + lot tablosu muhasebesi (lot x kapanis + nakit = deger) + /dash/simulation
-                                           #          sayfa ve callback'leri; §3.14 ana sayfa: one cikan M-none (bos kol haric) + kurallar ustte, M8 grafigi = snapshot
+                                           #          sayfa ve callback'leri; Faz 12 D2 M9 uclari 401 / 200 (arsiv yoksa 409) / M8-son-nokta 422 + /dash/simulation-m9 sayfa ve
+                                           #          callback zinciri (gercek M9 deposu); §3.14 ana sayfa: one cikan M-none (bos kol haric) + kurallar ustte, M8 grafigi = snapshot
                                            #          m8_ozet, 2026 test kutusu, son calisma TRT damgasi (6, ~25 sn; arsiv yoksa 5-6 atlanir)
 python tests/test_marl_sim_book.py          # Faz 11 §3.13 simulasyon sayfasi gunluk defteri (forward_views.daily_book): gercek step_integer ile sentetik gunler;
                                            #          sum(katki)+faiz-komisyon = dV, lot x fiyat + nakit = deger, ort. maliyet bagimsiz denetim, islem goremeyen hissede emir yok,
@@ -141,12 +151,21 @@ python tests/test_marl_frozen.py            # Faz 11/S0 dondurulmus M8 arsivi (m
                                            #          her kol turunden 6 politika venv-marl referansiyla bit-es + gat maskesi mutasyonu (referans varsa) (4, ~25 sn; ana venv, torch)
 python scripts/marl/analyze_forward_m8.py --self-test  # Faz 11/S6 ileri veri okumasi (ek phase-11-m8-forward-annex.md): vektor SR = excess_sharpe, pencere tam 126,
                                            #          karar kurallari, sema, gun bloklu GA ortak indis, tanimsiz/EKSIK, cikarim yolu M8 ile bit-es, tek okuma (9, ~15 sn; ana venv)
+python scripts/marl/analyze_forward_m9.py --self-test  # Faz 12/F6 M9 ileri okumasi (on kayit phase-12-m9-prereg.md v1.0, koda ustun): SR ve tanimsiz -> 0,
+                                           #          91 strateji sozlesmesi, pencere tam 252, etiket (esik 0,001) ve okuma cumleleri, ortak gun indisleri, celisir /
+                                           #          belirsiz (negatif), rejim kosullu, tanimsiz / eksik grup, F3 2020 AD4 yeniden uretimi (T, T0, T_g, p blok 10/5/20,
+                                           #          grup t-testi, bos kol), tek okuma (sabit yol), pencere butunlugu (ardisik row, panel tarihi), ilk
+                                           #          yurutme gunu ve kayma kurali, UYARILI eki uc satirda + beyanlar + saat dilimli damga, devir tanimi, defteri ureten kodun SHA denetimi (LF)
+                                           #          (18, ~10 sn; ana venv; 12. kontrol F3 serileri olan makinede, yoksa atlanir). `--preflight`: yalniz
+                                           #          butunluk denetimleri (Sharpe yok, dosya yok); D2 defteri kurulunca ve okumadan once
+python scripts/marl/m9_ledger_parity.py    # Faz 12/F5 defter M9 siniflari (sim_ledger Ensemble / Static / Smooth) F3 2020 serileriyle bit-es (3 + 3 + 12;
+                                           #          ~5 sn; ana venv; F3 serileri olan makinede)
 python scripts/marl/analyze_m8.py --self-test  # M8 okuma: etiketler, Holm, eksik -> EKSIK, kirli agac -> UYARILI, tanimsiz uyarisi, --status test acmaz, deneme kaydi (11, ~40 sn; ana venv)
 venv-marl\Scripts\python tests/test_marl_env.py  # Faz 10/M2 PettingZoo ortami: parallel_api_test, acik hatalar, tohum,
                                            #          K2 60 adim, deger = prod(1+R), eksik hucre, held-out olcek, tam sayi <-> kesirli,
                                            #          listeleme kilidi, satis engeli + kontrol kolu, DSR yalniz alpha=0 + isinma bekcisi, TorchRL sarmalayici (36, ~10 sn; YALNIZ venv-marl)
 venv-marl\Scripts\python tests/test_marl_m3.py  # Faz 10/M3 BenchMARL gorevi: tek grup, bolum sonu terminated=False +
-                                           #          GAE bootstrap, MAPPO anahtar baglantisi, kisa MAPPO (iki elestirmen), tohum bit-es, kaydet/yukle + deterministik eval, ayni muhasebeyle baseline, R7 baslangic gurultusu, M6b S-reg yayin blogu (extras_path), M8 kontrol noktalari (esit aralik, son = son politika, kayitsiz kosuyla bit-es) (20, ~2 dk)
+                                           #          GAE bootstrap, MAPPO anahtar baglantisi, kisa MAPPO (iki elestirmen), tohum bit-es, kaydet/yukle + deterministik eval, ayni muhasebeyle baseline, R7 baslangic gurultusu, M6b S-reg yayin blogu (extras_path), M8 kontrol noktalari (esit aralik, son = son politika, kayitsiz kosuyla bit-es), Faz 12 F2 AD7 KL erken durdurma kancasi (tetiklenmeyen esik bit-es, kucuk esik adim atlar) (21, ~2 dk)
 venv-marl\Scripts\python tests/test_marl_sarl.py  # Faz 10/M8 A2 SARL kollari: tek-ajan gorunumu MARL ile muhasebe bit-es + takim odulu
                                            #          (alpha 0 / 0,25), toplu yol bit-es, esmimari = MARL ajan MLP'si (ayni agirlikla ayni
                                            #          loc/scale), kisa MAPPO iki kol + tohum + kaydet/yukle + deterministik eval (4, ~1 dk; YALNIZ venv-marl)
@@ -161,6 +180,27 @@ venv-marl\Scripts\python tests/test_marl_m5_msg.py  # Faz 10/M5 S-msg guvenle ag
 python scripts/marl/analyze_m5.py --self-test  # M5 mekanizma okumasi: H2 (i)-(v) etiket + tek okuma (karistirilmis guven, beta esigi, gurultu tabani, dogrulama), H3 sabit sira + KISMI, eksik kol ayrimi, m = ceil(2k/3) (10, ~10 sn; ana venv)
 python scripts/marl/analyze_m5real.py --self-test  # M5 gercek sinyal okumasi: O1-O4 oncelik sirasi, siralama tabani (b), tabansiz ikincil, boyut tanisi, O3 negatif notu, brut SR, eksik kol (9, ~10 sn; ana venv)
 python scripts/marl/analyze_m6sreg.py --self-test  # M6b S-reg kisa pilot okumasi: FARK_YOK / BOZULMA / IYILESME_ISARETI, ters isaretli tohum, dogrulama celiskisi, eksik tohum (6, ~5 sn; ana venv)
+python tests/test_f0_lib.py               # Faz 12/F0 egitimsiz politika referansi saf hesaplari (scripts/marl/f0_lib.py): test penceresi bekcisi
+                                           #          (test adi, kesisen pencere mutasyonu, dogrulamaya tasan egitim, bilinmeyen test satiri reddedilir), etkin hisse /
+                                           #          1/N uzakligi / nakit, maliyetsiz donusum, esli ozet, kat x kol birlestirme el hesabi (18, < 1 sn; ana venv)
+python tests/test_f1_lib.py               # Faz 12/F1 egitim dinamigi saf hesaplari (scripts/marl/f1_lib.py): yalniz 2021 kati bekcisi (baska kat reddedilir),
+                                           #          onceden yazilan karar tablosu A-D + belirsiz + Tablo 5 (yalniz devir), secim gurultusu (bootstrap + yari bolme),
+                                           #          v0.2 capraz yari secim kazanci el hesabi + >= 3/4 tohum kurali, odul ayrisimi kimligi, optimizasyon bayraklari
+                                           #          (KL eylem boyutuna bolunur; ortak eylemde kirpma kurala girmez), sabit hedefli portfoy = rule_series('ew')
+                                           #          bit-es (tum hisseler gecerli pencere; panel yoksa atlanir) (17, < 10 sn; ana venv)
+python tests/test_f3_lib.py               # Faz 12/F3 M9 aday elemesi (F2 belgesi §3, v0.4.1): egitim duzenleyicisi komutu M8 / boyut olcumuyle ayni +
+                                           #          is sayilari + bekci + ic kat esligi karari; pencere bekcisi (test adi, kat siniri otesi, baska katin politikasi,
+                                           #          maliyet; kesilmis panel); sarmalayicilar kimlik bit-es + AD5 = 0,75 w~ + 0,25 u; bootstrap (kimlik indisi =
+                                           #          excess_sharpe, degistirilebilir bos durumda nominali asmaz, ekilmis etki, Holm); okuma tablosu O1-O4 (esitlikte aile
+                                           #          sirasi, birlesim adlandirmasi, deneme kaydi ortusmesi); okuyucu uctan uca sentetik agacta: O4 + --combo birlesim yolu,
+                                           #          42 satir, saglik bekcisi kirli seriyi, SHA farkini ve birlesim yolunda kod/okuyucu degisimini reddeder (9, ~1 dk; ana venv; 2/3/6 panel ve M8 kosusu yoksa atlanir)
+python tests/test_api_contract.py         # Faz 12/A1 pano <-> API sozlesmesi (U26 sinifi): kalan sayfalarin (K-F12-5: training/hyperopt/models/daily_trading
+                                           #          HARIC) api.* sonucundan okudugu anahtar yollari (AST, scripts/audit/contract_keys.py; yardimci isleve 2 duzey,
+                                           #          yedek zinciri = grup) <-> OpenAPI semasi (response_model'li uclar) ya da kayitli sema (tests/fixtures/api_contract_schema.json);
+                                           #          KNOWN triyaj listesi (yeni bulgu ve bayat KNOWN kirar), sentetik sayfa mutasyonu (4, ~15 sn; ana venv, veri gerekmez).
+                                           #          D2 ikinci simulasyon sayfasi (simulation_m9) taranir; M9 uclarinin semasi M8 karsiliginin kaydindan (SAME_SHAPE: ayni
+                                           #          cekirdek, M9 deposu 2027-01-04'ten once bos, kayit ondan sema cikaramaz).
+                                           #          `--record`: semayi tohumlanmis surec ici uygulamadan yeniden uretir (gecici kimlik + calisma alani, yalniz okuma; yerel veri gerekir)
 python tests/test_guide.py                 # K28 R1 sistem sozlugu: sema, ilgili + kisaltma baglantisi, kod/belge yollari, kaynak
                                            #          literature-table'da, yasakli ifade, docs/sozluk.md tazeligi; her biri mutasyonla; R2 Rehber sayfasi kurulus + arama + menu; R3 deney kartlari kaynaga esit + snapshot/harita bayatligi;
                                            #          kademeye gore rozet (M8 nihai), ana sayfa M8 ozeti (m8_ozet) kaynaga esit, bilinmeyen kademe mutasyonu (9, ~5 sn; ana venv)
