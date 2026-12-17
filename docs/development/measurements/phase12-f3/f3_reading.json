@@ -1,0 +1,236 @@
+{
+ "protocol": "phase-12-f2-candidates.md v0.4.1 §3, §3.1",
+ "gate": {
+  "AD2": {
+   "gate": false,
+   "p_unadj": 0.5476,
+   "p_holm": 1.0,
+   "est_gate_20bps": -0.011594739855440392,
+   "est_check_20bps": -0.013035458535328448,
+   "layer": "egitim",
+   "mechanism": "maliyet/yurutme bileseni",
+   "p0_unadj_gate": 0.4959,
+   "sr": {
+    "inner": 0.3702221513740414,
+    "2021": 0.8612934272615558
+   },
+   "static": {
+    "inner": 0.6147333461612294,
+    "2021": 1.17623960959347
+   }
+  },
+  "AD3": {
+   "gate": false,
+   "p_unadj": 0.6966,
+   "p_holm": 1.0,
+   "est_gate_20bps": -0.017975387660358336,
+   "est_check_20bps": 0.013874472844170418,
+   "layer": "yurutme",
+   "mechanism": "maliyet/yurutme bileseni",
+   "p0_unadj_gate": 0.6053,
+   "sr": {
+    "inner": 0.36384150356912354,
+    "2021": 0.8882033586410546
+   },
+   "static": {
+    "inner": 0.6048342581457019,
+    "2021": 1.2388502555052217
+   }
+  },
+  "AD4": {
+   "gate": true,
+   "p_unadj": 0.0,
+   "p_holm": 0.0,
+   "est_gate_20bps": 0.14332578943980676,
+   "est_check_20bps": 0.10827258001651525,
+   "layer": "yurutme",
+   "mechanism": "maliyet/yurutme bileseni",
+   "p0_unadj_gate": 0.1479,
+   "sr": {
+    "inner": 0.5251426806692887,
+    "2021": 0.9826014658133996
+   },
+   "static": {
+    "inner": 0.6135998277505705,
+    "2021": 1.2630077691762098
+   }
+  },
+  "AD5": {
+   "gate": false,
+   "p_unadj": 0.0206,
+   "p_holm": 0.10300000000000001,
+   "est_gate_20bps": 0.22898370119565056,
+   "est_check_20bps": 0.19348444369169907,
+   "layer": "yurutme",
+   "mechanism": "maliyet/yurutme bileseni",
+   "p0_unadj_gate": 0.538,
+   "sr": {
+    "inner": 0.6108005924251324,
+    "2021": 1.0678133294885832
+   },
+   "static": {
+    "inner": 0.6012589139976755,
+    "2021": 1.2610591584242983
+   }
+  },
+  "AD6a": {
+   "gate": false,
+   "p_unadj": 0.7246,
+   "p_holm": 1.0,
+   "est_gate_20bps": -0.0905137578365507,
+   "est_check_20bps": -0.032188393539383714,
+   "layer": "egitim",
+   "mechanism": "maliyet/yurutme bileseni",
+   "p0_unadj_gate": 0.7717,
+   "sr": {
+    "inner": 0.2913031333929312,
+    "2021": 0.8421404922575005
+   },
+   "static": {
+    "inner": 0.5925324664577846,
+    "2021": 1.1923779933697356
+   }
+  },
+  "AD6b": {
+   "gate": false,
+   "p_unadj": 0.8081,
+   "p_holm": 1.0,
+   "est_gate_20bps": -0.15183948431416594,
+   "est_check_20bps": -0.07985481655727736,
+   "layer": "egitim",
+   "mechanism": "maliyet/yurutme bileseni",
+   "p0_unadj_gate": 0.8028,
+   "sr": {
+    "inner": 0.2299774069153159,
+    "2021": 0.7944740692396071
+   },
+   "static": {
+    "inner": 0.5854134405301085,
+    "2021": 1.2086789405069582
+   }
+  }
+ },
+ "reading": {
+  "state": "O3",
+  "passing": [
+   "AD4"
+  ],
+  "per_candidate": {
+   "AD4": "O3"
+  },
+  "failed": {
+   "AD2": "saptanmadi",
+   "AD3": "bu yolla sinanamadi",
+   "AD5": "bu yolla sinanamadi",
+   "AD6a": "saptanmadi",
+   "AD6b": "saptanmadi"
+  },
+  "m9": "AD4",
+  "label_o3": "gunluk karar katkisi saptanmadi"
+ },
+ "combination": null,
+ "health": {
+  "code_sha256": {
+   "scripts/marl/f3_lib.py": "312eafb61ee1031207900d84e7f109f3c4960321ca3969becde4e09f6606d9f3",
+   "scripts/marl/run_f3_eval.py": "2354de64223f1d885ce2da1dce03f76511b3b5737c11a00572acec055f9284ca",
+   "scripts/marl/f0_lib.py": "03fdbea633b1a19047747e7043c03ced2081d0dc5042289e98e2ac78dcf9d4a4",
+   "scripts/marl/f1_lib.py": "aca0eb1c81bf4efe545f378d9f9b40d6f7b55b8f3ab3fe077f6e1407d3d38987",
+   "marl/__init__.py": "8e2a70eb139a19aee710d6c3efcc32cd54004aebed6c2635ca48e1824d6e69f1",
+   "marl/accounting.py": "8c9b58564f89b66da236d654ee4e5632a2dbbd025ffd364f133307fcdc929832",
+   "marl/frozen_policy.py": "43315c5c6cc4f8ad4d9d06f6c4812636b409736572112f7e6b7de9b0fb1b35f8",
+   "marl/obs_spec.py": "bfe992588c277c4a68cbe1d4e31276d4a80b6bcbc0007d79169268f79f5aa389",
+   "marl/orders.py": "e614458ab193b644cf5b527ae079e27a3976ca6abd1b3a701653d461ebfa8359",
+   "marl/panel.py": "3858368198c0b6f9b169f74fdb50814c9ca37e47b1603f51479b73be348d077c",
+   "marl/rule_baselines.py": "fe10b69d151f5ce4c47f09b40b42790a5fe433daf0adcdbacdf29920ad70fdfb",
+   "marl/sim_ledger.py": "7b7ef07e8e1c92a0c6de382d6551d2f5c723a342fa3ed90dec32163178ab64e4",
+   "marl/weights.py": "68da2129f75bcc3a885db211ae4f468383e810e70c28f7a4e7456497e72e57d4"
+  },
+  "parity": {
+   "ok": true,
+   "summary": {
+    "a_ad1_vs_f0_final": {
+     "n": 24,
+     "n_equal": 24,
+     "max_abs": 0.0
+    },
+    "b_untrained_vs_f0_init": {
+     "n": 24,
+     "n_equal": 24,
+     "max_abs": 0.0
+    },
+    "c_inner_sizing_2019": {
+     "n": 20,
+     "n_equal": 20,
+     "max_abs": 0.0
+    }
+   },
+   "clean": true,
+   "commit": "a9cb0ff1b67a48f99cb3d53cbeeffe28f249ff44",
+   "code_match": true
+  },
+  "train": {
+   "n": 60,
+   "n_done": 60,
+   "clean": true,
+   "commits": [
+    "02201f1edce6e8e8535ccc4828c065de2aef6404"
+   ],
+   "parity_ok": true
+  },
+  "eval": {
+   "n_expected": 489,
+   "n_files": 489,
+   "n_missing": 0,
+   "clean": true,
+   "commits": [
+    "ae201cb92a62ed4b0a5f74fc5b9da0e92e40dc67"
+   ],
+   "extra_commits": [],
+   "code_match": true,
+   "limits": {
+    "inner": "2019-12-31",
+    "2021": "2020-12-31"
+   },
+   "fold_rows": {
+    "inner": {
+     "train": [
+      59,
+      1401
+     ],
+     "val": [
+      1401,
+      1650
+     ],
+     "limit": 1650
+    },
+    "2021": {
+     "train": [
+      59,
+      1650
+     ],
+     "val": [
+      1650,
+      1901
+     ],
+     "limit": 1901
+    }
+   }
+  },
+  "problems": [],
+  "ok": true,
+  "window_guard": {
+   "max_row_read": {
+    "inner": 1650,
+    "2021": 1901
+   },
+   "limit_row": {
+    "inner": 1650,
+    "2021": 1901
+   },
+   "test_read": false
+  }
+ },
+ "eval_commit": "ae201cb92a62ed4b0a5f74fc5b9da0e92e40dc67",
+ "script_sha256": "a9e80c07abfa5c358d749cd5593644a6302b63c088c0b8c3cc249fdd7805cc48",
+ "lib_sha256": "312eafb61ee1031207900d84e7f109f3c4960321ca3969becde4e09f6606d9f3"
+}

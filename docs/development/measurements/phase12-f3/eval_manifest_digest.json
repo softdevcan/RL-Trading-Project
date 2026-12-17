@@ -1,0 +1,8 @@
+{
+ "file": "results/phase12_f3/eval/eval_manifest.json",
+ "sha256": "821caa00b427c8828cfd0cb3e519fa742ba7b97570e98fb3c28086e5a5f61719",
+ "n_files": 489,
+ "commit": "ae201cb92a62ed4b0a5f74fc5b9da0e92e40dc67",
+ "clean": true,
+ "note": "F3 degerlendirme manifesti (489 seri dosyasi ve SHA lari) boyutu nedeniyle results/ altinda kalir; bu ozet onu baglar. Saglik ayrintisi f3_summary.json health.eval."
+}

@@ -1,0 +1,38 @@
+{
+ "arm": "S-esm",
+ "seed": 201,
+ "fold": "2021",
+ "device": "cuda",
+ "kl_per_step_iter1": [
+  -3.0008951057425293e-07,
+  10.077873229980469,
+  36.4549674987793,
+  69.43160247802734,
+  107.02680206298828,
+  145.89215087890625,
+  184.60928344726562,
+  222.38568115234375,
+  258.7642822265625,
+  293.4839172363281
+ ],
+ "clip_per_step_iter1": [
+  0.0,
+  0.9916666746139526,
+  0.9996666312217712,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "kl_after_first_update": 10.077873229980469,
+ "limit": 1.5,
+ "stop": 0.15,
+ "target": 0.1,
+ "passed": false,
+ "performance_read": false,
+ "seconds": 5.8,
+ "decision": "bu yolla sinanamadi (ilk guncelleme durdurma esiginin 10 katini asiyor)"
+}

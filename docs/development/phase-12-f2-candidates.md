@@ -6,7 +6,8 @@ revizyon, hakem-finans Kabul), KÜÇÜK notlar işlendi · v0.3 → v0.4: son ka
 5 zorunlu ve 3 önerilen değişiklik ile ek onaydaki 4 küçük değişiklik işlendi (§7) · kullanıcı kararları alındı (kapsam
 notu K-F12-8; F3 19–20.12) · v0.4 → v0.4.1 (koşudan önce): kod yazımında netleştirmeler ve koşu öncesi denetim
 sonuçları; koşu öncesi kapı Fable **"şu değişikliklerle koşulabilir"**, kapı kuralı ve bootstrap yöntemi değişmedi,
-4 zorunlu ve 2 önerilen değişiklik işlendi; kapanış okuması **"koşulabilir"** (§3.1, §7 #34–#45) · üst belge [phase-12-plan.md](phase-12-plan.md) §4
+4 zorunlu ve 2 önerilen değişiklik işlendi; kapanış okuması **"koşulabilir"** (§3.1, §7 #34–#45) · **sonuç (2026-12-17):** F3 ilk tur koşuldu ve bir kez okundu; okuma O3, M9 önerisi
+AD4 (§6) · üst belge [phase-12-plan.md](phase-12-plan.md) §4
 F2, F3 · kanıt [F1 tasarımı](phase-12-f1-design.md) §6, plan §9.2.2 ve §9.2.4
 
 ## 0. Soru ve pencere kuralı
@@ -531,7 +532,190 @@ Güç: adaya yıllık Sharpe cinsinden sabit etki eklenir, oranlar 0,10 / 0,0167
 
 ## 6. Sonuçlar
 
-(F3'ten sonra doldurulur.)
+**F3 ilk tur, 2026-12-17; tek okuma.** Komut `python scripts/marl/read_f3.py --archive --register`. Kaynaklar
+`measurements/phase12-f3/` altında:
+- `f3_reading.json`: kapı ve okuma;
+- `f3_summary.json`: aday ayrıntıları, betimsel ölçüler, sağlık;
+- `trials.jsonl`: deneme kaydı;
+- `train_manifest.json`, `eval_manifest_digest.json`, `ad7_probe.json`.
+
+Bu bölümdeki rakamlar bu dosyalardan alındı.
+
+### 6.1 Koşu ve sağlık
+
+- **Eğitim:** 60 koşu (iç kat kontrolü 12, AD6 48) ve iç kat eşlik koşusu.
+  - Hepsi tek commit'ten (`02201f1`), temiz ağaçtan koştu.
+  - Eşlik koşusu (tohum 101) 10 kontrol noktasında M8 boyut ölçümüyle bit-eş.
+- **Değerlendirme:** 489/489 seri, tek commit (`ae201cb`), temiz ağaç.
+  - Değerlendirme kodunun 13 dosyasının SHA'sı, `a9cb0ff` eşliğindekiyle aynı. O eşlik 24/24, 24/24 ve 20/20 bit-eşti.
+- **Pencere bekçisi:**
+  - okunan en son satır iç katta 1650 (2019-12-31), 2021 katında 1901 (2020-12-31);
+  - test penceresi, ileri defter ve kol sıralaması okunmadı.
+- **Birleşim yolu:** açılmadı; yalnız bir aday geçti.
+
+### 6.2 Kapı ve okuma
+
+Tablodaki ölçüler:
+- **Fark:** aday − AD1, birimler üzerinden ortalama eşli fazla getiri Sharpe'ı (yıllık, 20 bps). AD4'te taban, grubun
+  dört üyesinin AD1 ortalamasıdır.
+- **p:** tek yönlü, iki düzeyli bootstrap (AD4'te yalnız gün blokları), blok 10 seans, B = 10.000. p = 0 çözünürlükte
+  "< 1e-4" demektir.
+
+| Aday | Katman | 2019 fark | p | Holm p | 2020 fark | Kapı | Okuma |
+|---|---|---|---|---|---|---|---|
+| AD2 sabit erken nokta (i50) | eğitim | −0,012 | 0,548 | 1 | −0,013 | geçmedi | saptanmadı |
+| AD3 nokta ortalaması (60–100) | yürütme | −0,018 | 0,697 | 1 | +0,014 | geçmedi | bu yolla sınanamadı |
+| AD4 4 tohumluk topluluk | yürütme | +0,143 | < 1e-4 | < 1e-4 | +0,108 | **geçti** | **O3** |
+| AD5 kısmi uyarlama, η = 0,25 | yürütme | +0,229 | 0,021 | 0,103 | +0,193 | geçmedi | bu yolla sınanamadı |
+| AD6a eğitimde 40 bps | eğitim | −0,091 | 0,725 | 1 | −0,032 | geçmedi | saptanmadı |
+| AD6b eğitimde 60 bps | eğitim | −0,152 | 0,808 | 1 | −0,080 | geçmedi | saptanmadı |
+
+**Okuma tablosu: O3.** Kapıyı yalnız AD4 geçti.
+- AD4'ün 20 bps Sharpe'ı iki pencerede de kendi sabit portföyünün altında:
+
+  | Pencere | AD4 | AD4'ün sabit portföyü |
+  |---|---|---|
+  | 2019 | 0,525 | 0,614 |
+  | 2020 | 0,983 | 1,263 |
+
+- Etiket **"günlük karar katkısı saptanmadı"**; katman yürütme.
+- Mekanizma etiketi **"maliyet/yürütme bileşeni"**: maliyetsiz fark +0,041 (2019) ve +0,030 (2020), 2019 p'si 0,148
+  (> 0,10).
+
+**AD4 beyanı** (§3.1'de koşudan önce yazıldı).
+- AD4'ün kapısı diğer beş adayınkinden mekanik olarak gevşektir. Bootstrap'ı yalnız gün bloklarını örnekler, üç grup
+  sabit kalır.
+- p'si yalnız "bu üç grupta etki sıfır" koşullu boş durumunda nominaldir. Tohum etkisi varken nominali aşabilir: §3.1
+  benzetiminde yalnız gün yöntemi, en sıkı Holm eşiğinde S2'de 0,043, S3'te 0,170 oranında reddetti.
+- Kapı, bu aday için diğerlerinden daha zayıf bir kanıttır.
+
+Betimsel tutarlılık (kapı değil):
+- üç grubun üçü de iki pencerede pozitif: 2019'da +0,116, +0,158, +0,156; 2020'de +0,119, +0,086, +0,119;
+- boş kolun bağımsız üç grubu (s213–224, 2020) aynı yönde: +0,057, +0,122, +0,121;
+- mekanizma yapısal: dört tohumun hedeflerini ortalamak, günlük değişimlerin bir kısmını birbirine götürür. Devir 2019'da
+  0,278'den 0,181'e, 2020'de 0,320'den 0,216'ya iniyor.
+
+**AD5** (dağılım dışı aday): Holm p 0,103, eşik 0,10; geçmedi, okuma "bu yolla sınanamadı".
+- §3'teki güç beyanı, AD5'in maliyet kaynaklı farkının mekanik olarak geçmesini **beklenti** diye yazmıştı.
+- §3.1'deki ölçüm, iki düzeyli yöntemin en sıkı Holm eşiklerinde güçsüz olduğunu göstermişti.
+- Sonuç koşudan önce yazılan kurala göre okunur; sonradan yorumla değiştirilmez.
+- AD8 (AD5'in eğitilmiş hâli) ikinci tur listesinde kalır (§2.3).
+
+**Deneme kaydı ve DSR.** Kayda 40 satır eklendi: 15 yeni ayrık deneme, önceki ayrık denemeler 154, N ≥ 169.
+**N alt sınır olduğu için DSR iyimser yöndedir.**
+
+### 6.3 Betimsel ölçüler (kapıya girmez)
+
+1. **Sabit portföy neredeyse her hücrede üstte.**
+   - AD1'in 20 bps Sharpe'ı 2019'da 0,382, 2020'de 0,874; kendi sabit portföyününki 0,601 ve 1,261.
+   - Aday × pencere hücrelerinin 12'sinin 11'inde sabit portföy adayın üstünde. Tek istisna AD5'in 2019'u: 0,611'e
+     karşı 0,601.
+   - F1'in betimsel bulgusu 2019'da da görülüyor: 2020'ye taşınan kazanç ortalama ağırlık eğiliminden geliyor, günlük
+     değişim maliyet doğuruyor.
+   - Veri notu (§3): `m8-v1` yaması mutlak düzeyleri ve sabit portföyü etkileyebilir; aday − taban farkına etkisi
+     ölçülmedi.
+
+2. **Devir ve portföy biçimi.** Devir günlük ortalamadır.
+
+   | | Devir 2019 | Devir 2020 | Etkin hisse 2019 | Etkin hisse 2020 | Nakit 2019 | Nakit 2020 |
+   |---|---|---|---|---|---|---|
+   | AD1 | 0,278 | 0,320 | 13,7 | 14,2 | 0,027 | 0,024 |
+   | AD4 | 0,181 | 0,216 | 18,4 | 17,2 | 0,028 | 0,024 |
+   | AD5 | 0,075 | 0,085 | 14,9 | 15,7 | 0,039 | 0,036 |
+   | AD6a | 0,259 | 0,293 | 15,3 | 15,4 | 0,030 | 0,034 |
+   | AD6b | 0,289 | 0,289 | 13,0 | 12,6 | 0,031 | 0,027 |
+
+   - **AD6 (eğitimde maliyeti iki-üç katına çıkarmak):**
+     - devri belirgin düşürmedi; değişim −%10 ile +%4 arası;
+     - nakit köşesine kayma görülmedi;
+     - AD6b'de etkin hisse sayısı düştü, 1/N uzaklığı 0,36'dan 0,41'e çıktı;
+     - 40 bps değerlendirmesinde de fark negatif: AD6a −0,068 / −0,017, AD6b −0,152 / −0,056.
+   - **AD5:** η gerekçesindeki devir öngörüsü (~0,07) tuttu.
+
+3. **AD3 ve AD4'ün maliyetsiz farkı ortalama etkisi.** Üyelerin maliyetsiz günlük getirilerinin ortalamasından kurulan
+   serinin Sharpe'ı:
+
+   | | Ortalama serisi | Aday | AD1 |
+   |---|---|---|---|
+   | AD4, 2019 | 0,734 | 0,748 | 0,707 |
+   | AD4, 2020 | 1,169 | 1,166 | 1,137 |
+   | AD3, 2019 | 0,696 | 0,697 | 0,707 |
+   | AD3, 2020 | 1,154 | 1,153 | 1,137 |
+
+   AD4'ün maliyetsiz kazancının tamamına yakını salt ortalama etkisiyle açıklanıyor. 20 bps kazancını devir düşüşü
+   taşıyor.
+
+4. **AD5 eğitimsiz politikada.**
+   - Sarmalayıcı eğitimsiz politikaya uygulandığında fark 2019'da +0,285 (12/12 birim pozitif), 2020'de +0,172 (11/12).
+     Eğitimli politikada +0,229 ve +0,193.
+   - Kazanç aynı büyüklükte: AD5'in faydası eğitimden değil, sarmalayıcıdan geliyor.
+   - Eğitimsiz politikanın 20 bps Sharpe'ı 2019'da 0,450, 2020'de 0,722; AD1'inki 0,382 ve 0,874. Bu, F0 bulgusuyla
+     tutarlı: eğitim, doğrulama yılında maliyet sonrası Sharpe'ı tutarlı biçimde artırmıyor.
+
+5. **Blok uzunluğu duyarlılığı** (20 bps, 2019, düzeltmesiz p; blok 5 / 10 / 20 seans):
+   - AD4: < 1e-4 / < 1e-4 / 0,0001;
+   - AD5: 0,039 / 0,021 / 0,009;
+   - diğer adaylar her blokta ≥ 0,37.
+
+   Kapı 10 seansla kalır.
+
+6. **Tek düzeyli p'ler** (§3.1; sentetik boş durumda nominali aşabilir).
+   - AD5'te yalnız gün p'si 2019'da 0,010, 2020'de 0,023; yalnız birim p'si iki pencerede de < 1e-4.
+   - Kapıya girmezler; AD5'in okuması değişmez.
+
+7. **Boş kol replikasyonu** (2021 katı, s213–224, 2020; M-none ile aynı yapılandırma).
+   - AD2 −0,024 (6/12), AD3 −0,010 (3/12), AD4 +0,100 (3/3 grup), AD5 +0,192 (11/12).
+   - Ana birimlerin 2020 tahminleriyle (−0,013, +0,014, +0,108, +0,193) aynı yönde ve benzer büyüklükte.
+   - Boş kolun AD1'i 0,888.
+
+8. **M8 seçim kuralı ↔ AD1** (çapraz yarı):
+   - iç kat "belirsiz": son noktaya göre ortalama −0,061, 12 birimin 4'ü pozitif;
+   - 2021 katı "seçim yararsız": −0,080, 12 birimin 3'ü pozitif.
+
+   F1 ile tutarlı.
+
+9. **Kimlik denetimi:** iki katta da i100 = AD1 ve i50 = AD2, bit-eş.
+
+10. **Risksiz faiz:** 2019 yıllık %18,9, 2020 %10,0 (panel `rf`).
+
+### 6.4 AD7 (aile dışı teşhis)
+
+Ön sonda: S-esm, s201, 2021 katı, tek iterasyon, durdurma yok (`ad7_probe.json`).
+- Adım başına ortak KL: 0 → 10,08 → 36,5 → 69,4 → … → 293,5.
+- Kırpma oranı ikinci adımda 0,99, dördüncü adımdan itibaren 1.
+- İlk güncellemeden sonraki KL 10,08; sınır 1,5. Sonuç **"bu yolla sınanamadı"**:
+  - dört tohumluk koşu yapılmadı;
+  - deneme kaydına satır girmedi;
+  - başarım okunmadı.
+- Dizi, F1'in ilk iterasyon kaydını yeniden üretiyor: ortalama 132,8; F1'de ilk 0, ortalama 133, son 293.
+- **Okuma:**
+  - sıçrama, tek bir tam parti gradyan adımının kendisinde; epoch düzeyinde durdurma onu önleyemez;
+  - F1 §6.4'teki M8 sınırlılık notu açık kalır;
+  - sonda, adım boyunu küçültmenin (AD9: `init_std`/lr) işe yarayacağını göstermez. Yalnız epoch düzeyindeki
+    durdurmanın yetmediğini gösterir.
+
+### 6.5 M9 ön kaydına (F4 girdisi)
+
+- **Öneri: AD4.**
+  - M8 yapılandırması (M-none), son kontrol noktası, 4 tohumluk topluluk; günlük hedef, üyelerin hedef ağırlıklarının
+    ortalaması.
+  - Katman: yürütme.
+  - Taşınan şey adıyla: "günlük karar katkısı saptanmadı; kazanç maliyet/yürütme bileşeninden".
+  - Bu bir öneridir, kanıt değil. Doğrulayıcı kanıt yalnız M9'un kendi ileri penceresidir.
+- **Sabit portföy:** F4'te betimsel referans kolu olur (O3, §2.4).
+- **§4 notları geçerli:**
+  - çıkarım birimi topluluk;
+  - ileri sınamada M8 ile karşılaştırma, M8'in aynı tohumlarından kurulmuş aynı büyüklükte toplulukla yapılır;
+  - M9 bu kontrolden yalnız yeniden eğitimle ayrılır (beyan);
+  - F4 güç beyanı topluluk birimiyle yeniden hesaplanır.
+- **Eğitim katmanında öneri çıkmadı:** AD2, AD6a ve AD6b saptanmadı; AD7 sınanamadı.
+- **İkinci tur** varsayılan değildir (tur sınırı, §3). Açılırsa:
+  - ayrı bir belge sürümü ve danışmayla açılır;
+  - yalnız adı önceden yazılmış adaylarla sınırlıdır: AD8, AD9, ağırlık azaltma, gözlem gürültüsü, işlem yapmama bandı,
+    seyrek dengeleme;
+  - sonucu "görülmüş pencerede öneri" diye etiketlenir.
+
+  Karar kullanıcınındır.
 
 ## 7. Danışma
 

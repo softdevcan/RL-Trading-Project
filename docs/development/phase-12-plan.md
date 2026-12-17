@@ -426,6 +426,34 @@ takvim yeniden sıralandı.
     bağımsızlığı, sentetik bootstrap/Holm sınaması. Belge, okuyucu ve `prior` koşudan önce commit'lenir.
 - **Bütçe:** ~61 GPU koşusu (~2,3 sa), AD7 teşhisi (ön sondadan geçerse ~1 sa) ve ~1 sa CPU.
 
+#### 9.2.6 F3 ilk tur sonucu (2026-12-17; tam metin [F2 belgesi](phase-12-f2-candidates.md) §6)
+
+- **Koşu:**
+  - 60 eğitim koşusu ve eşlik koşusu: commit `02201f1`, temiz ağaç, GPU'da ~1,9 saat;
+  - 489 değerlendirme serisi: commit `ae201cb`, temiz ağaç, 65 sn;
+  - tek okuma, 23 sn.
+  - F3, takvimdeki hafta sonu yerine 17.12'de koştu.
+  - Pencere bekçisi: okunan en son satır kat sınırında (2019-12-31 ve 2020-12-31); test penceresi okunmadı.
+- **Kapı:** yalnız AD4 (4 tohumluk topluluk) geçti.
+  - 2019 farkı +0,143 Sharpe (Holm p < 1e-4); 2020 farkı +0,108.
+  - AD5 sınırda kaldı: Holm p 0,103, eşik 0,10.
+  - AD2, AD3, AD6a ve AD6b geçmedi.
+- **Okuma O3:**
+  - AD4 iki pencerede de kendi sabit portföyünün altında; etiket "günlük karar katkısı saptanmadı".
+  - Mekanizma "maliyet/yürütme bileşeni": maliyetsiz fark +0,04 ve +0,03, p 0,15.
+  - AD4 beyanı okumanın yanında yazıldı: bu adayın kapısı yalnız gün bloklarıyla örneklenir, diğerlerinden gevşektir.
+- **Betimsel:**
+  - sabit portföy, aday × pencere hücrelerinin 12'sinin 11'inde adayın üstünde;
+  - eğitimde maliyeti yükseltmek devri düşürmedi;
+  - AD5'in kazancı eğitimsiz politikada da aynı büyüklükte, yani sarmalayıcıdan geliyor;
+  - boş kol replikasyonu ana birimlerle aynı yönde.
+- **AD7:** ön sonda geçmedi. İlk güncellemeden sonra ortak KL 10,08, sınır 1,5. Sonuç "bu yolla sınanamadı"; dört
+  tohumluk koşu yapılmadı.
+- **Deneme kaydı:** 40 satır, N ≥ 169. N alt sınır olduğu için DSR iyimser yöndedir.
+- **M9 önerisi (F4 girdisi):** AD4; sabit portföy betimsel referans kolu olur. Eğitim katmanında öneri çıkmadı. İkinci tur
+  varsayılan değil; karar kullanıcıda.
+- **Sırada:** kullanıcı kararı (ikinci tur ya da doğrudan F4), Fable okuması, F4 ön kaydı (M9 v1.0, kapı G-F).
+
 ## Versiyon geçmişi
 
 - v0.2 (2026-12-16): G-P bulguları işlendi (§8).
