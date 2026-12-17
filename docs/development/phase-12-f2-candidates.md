@@ -3,8 +3,8 @@
 **Durum:** v0.4 (2026-12-17) · F0 ve F1 okunduktan sonra, F3 koşusundan ÖNCE yazıldı · v0.1 → v0.2: hakem-rl
 (Büyük revizyon) ve hakem-finans (Küçük revizyon) bulguları işlendi · v0.2 → v0.3: ikinci okumalar (hakem-rl Küçük
 revizyon, hakem-finans Kabul), KÜÇÜK notlar işlendi · v0.3 → v0.4: son kapı Fable **"şu değişikliklerle koşulabilir"**;
-5 zorunlu ve 3 önerilen değişiklik ile ek onaydaki 4 küçük değişiklik işlendi (§7) · koşudan önce kalan: kapsam notu
-(§2, K-F12-1) ve takvim kararı kullanıcıda, §3 Sıra'daki denetimler · üst belge [phase-12-plan.md](phase-12-plan.md) §4
+5 zorunlu ve 3 önerilen değişiklik ile ek onaydaki 4 küçük değişiklik işlendi (§7) · kullanıcı kararları alındı (kapsam
+notu K-F12-8; F3 19–20.12) · koşudan önce kalan: §3 Sıra'daki denetimler · üst belge [phase-12-plan.md](phase-12-plan.md) §4
 F2, F3 · kanıt [F1 tasarımı](phase-12-f1-design.md) §6, plan §9.2.2 ve §9.2.4
 
 ## 0. Soru ve pencere kuralı
@@ -63,10 +63,10 @@ Kod etkisi sınıfları:
 - **Eğitim katmanı:** AD2, AD6a, AD6b. Politikanın kendisini değiştirir.
 - **Yürütme katmanı:** AD3, AD4, AD5. Çıkarım sarmalayıcısıdır; M8'in dondurulmuş politikalarına da aynen uygulanabilir.
 
-**Kapsam notu (K-F12-1; kullanıcı kararı, F3 koşusundan önce §7'ye yazılır).** K-F12-1 "daha iyi bir eğitim süreci" der.
-M9'un bir yürütme katmanı içerip içeremeyeceğini kullanıcı belirler. Önerilen not: "M9 yürütme katmanı da içerebilir;
-ileri sınamada M8 politikaları aynı sarmalayıcıyla da raporlanır." Karar "içeremez" olursa AD3–AD5 aileden çıkar
-(betimsel raporlanır) ve Holm ailesi 3 aday olur.
+**Kapsam notu (K-F12-1).** K-F12-1 "daha iyi bir eğitim süreci" der. M9'un bir yürütme katmanı içerip içeremeyeceğini
+kullanıcı belirler. **Karar (2026-12-17, kullanıcı; plan K-F12-8): içerebilir.** İleri sınamada M8 politikaları aynı
+sarmalayıcıyla da raporlanır. Aile 6 aday olarak kalır. ("İçeremez" kararında AD3–AD5 aileden çıkacak ve Holm ailesi
+3 aday olacaktı.)
 
 ### 2.1 Taban
 
@@ -432,4 +432,7 @@ küçük değişiklikle; yeniden okuma istenmedi, "şu değişikliklerle koşula
 | 33 | Fable, ek onay | O4'te yalnız p'ye bakmak öngörülebilir biçimde AD5'i seçer; birbirini dışlayan çiftler tanımsız; ikinci tur ızgarayla şişebilir; DSR'ın iyimser yönü yazılsın | Kabul: tercih sırası (O2 > O3, eşitlikte p), AD2/AD3 ve AD6a/AD6b dışlama kuralı, ikinci turda aday başına tek değer ve en çok 6 yapılandırma, "N alt sınır olduğu için DSR iyimser yöndedir" cümlesi (§3) |
 
 **Takvim.** Fable'a göre bu denetimler tamamsa 19–20.12'de koşmaya yöntemsel engel yok. Plan §5 "en erken 26–27.12"
-diyor; karar kullanıcının.
+diyordu.
+
+**Kullanıcı kararları (2026-12-17).** Kapsam notu: M9 yürütme katmanı içerebilir (K-F12-8, §2). Takvim: F3 19–20.12'de
+koşulur (plan §5).

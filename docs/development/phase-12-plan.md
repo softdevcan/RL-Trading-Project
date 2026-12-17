@@ -34,6 +34,7 @@ Faz 12'nin dört hedefi var:
 | K-F12-5 (2026-12-17, §7.1) | **B0: eski tek ajanlı SB3 hattı arşive alınır.** Eğitim, HPO, Modeller ve Günlük karar sayfaları ile uçları menüden ve API'den kalkar; kod ve modeller diskte kalır. Bu alanlardaki hatalar (E1–E3, U14, U15, U19 ve SB3'e özgü D4–D6) düzeltilmez, alanla birlikte kalkar (§4 C). Veri ve tahmin sayfalarının yeri B3'te belirlenir. |
 | K-F12-6 (2026-12-17, §7.2) | **B2 rol eşlemesi kabul:** `admin` → araştırmacı, `user` → standart kullanıcı, `viewer` → `user`. |
 | K-F12-7 (2026-12-17, §7.3) | Mevcut `user` çalışma alanlarındaki eski modeller ve kâğıt portföyler **arşive alınır** (silinmez, arayüzde görünmez); D1 sanal portföyü temiz başlar. |
+| K-F12-8 (2026-12-17, F2 §2) | **K-F12-1 kapsam notu:** M9 bir **yürütme katmanı** da içerebilir (eğitilmiş politikanın kararlarının uygulanış biçimi: kontrol noktası ortalaması, tohum topluluğu, kısmi uyarlama). İleri sınamada M8 politikaları aynı katmanla da raporlanır; kazancın eğitimden mi katmandan mı geldiği böyle ayrılır. |
 
 ## 2. Değişmezler
 
@@ -180,11 +181,11 @@ açıklar ve sınırlılıklar beyan edilir.
 | Çar 16.12 | iş | Plan v0.1 → G-P → v0.2. A0 (yapıldı), A0b izleme, A1 başlar. |
 | Per 17.12 | iş | **B0 kararı (eski SB3 hattı) kullanıcıya sunulur.** **F0/F1 betikleri PR'ı** (denetim dalından temiz alım, sarmalayıcı, bekçi, duman testi). A2/A2b gezinti. |
 | Cum 18.12 | iş | A3–A5 ölçüm. F betikleri birleşir; ev makinesi için tek sayfalık koşu talimatı yazılır. |
-| Cmt–Paz 19–20.12 | ev | **F0 teşhis ve F1 kısa koşular** (kullanıcı başlatır). Nihai uzun eğitim değil; nihai koşu ön kayıttan sonra gelir. |
+| Cmt–Paz 19–20.12 | ev | **F3 elemesi** (kullanıcı kararı 2026-12-17; F0 ve F1 17.12'de bitti). Nihai uzun eğitim değil; nihai koşu ön kayıttan sonra gelir. |
 | ≤ Pzt 21.12 | VDS | v2.31.3 dağıtımı (kullanıcı). |
 | Pzt 21.12 → | iş | A6 raporu (A gecikirse buraya kayar) + G-A. B1–B4. C (önce S1, P8). D1. |
 | Sonraki oturumlar | iş | E. F0/F1 sonuçlarıyla F2–F4. D2 (M9 dondurulmaya yaklaşınca). |
-| Cmt–Paz 26–27.12 (en erken) | ev | F3 tarama ya da ön kayıt hazırsa F5 uzun eğitim. |
+| Cmt–Paz 26–27.12 (en erken) | ev | M9 ön kaydı hazırsa F5 uzun eğitim. |
 
 ## 6. Riskler
 
@@ -418,9 +419,9 @@ takvim yeniden sıralandı.
   - son kapı Fable: "şu değişikliklerle koşulabilir" (5 zorunlu, 3 öneri; hepsi v0.4'te).
   - Fable'ın yakaladığı yanlış beyan: 2019, M8 boyut ölçümünde zaten okunmuştu. Beyan düzeltildi, o ölçüm `prior`'a
     eklendi. Adaylar o okumadan türemediği için kapı ayakta kalıyor.
+- **Kullanıcı kararları (2026-12-17):** M9 bir yürütme katmanı içerebilir (K-F12-8, §1); F3 bu hafta sonu, 19–20.12'de
+  koşulur (§5).
 - **Koşudan önce kalan:**
-  - kapsam notu (K-F12-1): M9 bir yürütme katmanı içerebilir mi? Kullanıcı kararı;
-  - takvim: F3 19–20.12'de mi, 26–27.12'de mi (§5)? Kullanıcı kararı;
   - F3 kodu ve koşu öncesi denetimler: bekçinin olumsuz testi, değerlendirici ve iç kat eşliği, AD6 maliyet
     bağımsızlığı, sentetik bootstrap/Holm sınaması. Belge, okuyucu ve `prior` koşudan önce commit'lenir.
 - **Bütçe:** ~61 GPU koşusu (~2,3 sa), AD7 teşhisi (ön sondadan geçerse ~1 sa) ve ~1 sa CPU.
