@@ -174,7 +174,7 @@ python tests/test_f3_lib.py               # Faz 12/F3 M9 aday elemesi (F2 belges
                                            #          maliyet; kesilmis panel); sarmalayicilar kimlik bit-es + AD5 = 0,75 w~ + 0,25 u; bootstrap (kimlik indisi =
                                            #          excess_sharpe, degistirilebilir bos durumda nominali asmaz, ekilmis etki, Holm); okuma tablosu O1-O4 (esitlikte aile
                                            #          sirasi, birlesim adlandirmasi, deneme kaydi ortusmesi); okuyucu uctan uca sentetik agacta: O4 + --combo birlesim yolu,
-                                           #          42 satir, saglik bekcisi kirli seriyi ve SHA farkini reddeder (9, ~1 dk; ana venv; 2/3/6 panel ve M8 kosusu yoksa atlanir)
+                                           #          42 satir, saglik bekcisi kirli seriyi, SHA farkini ve birlesim yolunda kod/okuyucu degisimini reddeder (9, ~1 dk; ana venv; 2/3/6 panel ve M8 kosusu yoksa atlanir)
 python tests/test_api_contract.py         # Faz 12/A1 pano <-> API sozlesmesi (U26 sinifi): kalan sayfalarin (K-F12-5: training/hyperopt/models/daily_trading
                                            #          HARIC) api.* sonucundan okudugu anahtar yollari (AST, scripts/audit/contract_keys.py; yardimci isleve 2 duzey,
                                            #          yedek zinciri = grup) <-> OpenAPI semasi (response_model'li uclar) ya da kayitli sema (tests/fixtures/api_contract_schema.json);

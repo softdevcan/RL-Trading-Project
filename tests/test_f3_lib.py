@@ -18,7 +18,8 @@ Kontroller:
      (gercek prior.json: onceki kaynakta ayni yapilandirma x pencere, bu turda tekrar, yeni ayri deneme sayisi).
   6. Okuyucu uctan uca (sentetik degerlendirme agaci; panel gerekir): iki ekilmis aday kapidan gecer -> O4; birlesim ilk
      okumada degerlendirilmedi, --combo serileriyle ayni kapi (m = 1), O2, mekanizma; 42 deneme satiri (17 yeni ayri),
-     --register bir kez; tek duzeyli p'ler betimsel; saglik bekcisi kirli agactan seri ve manifestodan farkli dosyayi reddeder.
+     --register bir kez; tek duzeyli p'ler betimsel; saglik bekcisi kirli agactan seriyi, manifestodan farkli dosyayi, ana ve
+     birlesim commit'i arasinda kod farkini ve ilk okumadan sonra degisen okuyucuyu reddeder.
 
 Calistirma:
     python tests/test_f3_lib.py
@@ -273,7 +274,7 @@ if HAVE_PANEL:
     import read_f3 as RD
 
     with tempfile.TemporaryDirectory() as tmp:
-        saved = {(E, 'OUT'): E.OUT, (RD, '_FILES'): RD._FILES}
+        saved = {(E, 'OUT'): E.OUT, (RD, '_FILES'): RD._FILES, (RD, '_code_diff'): RD._code_diff}
         saved.update({(RD, k): getattr(RD, k) for k in ('OUT', 'SERIES', 'ARCHIVE', 'TRAIN_MANIFEST', 'EVAL_MANIFEST',
                                                        'PARITY')})
         E.OUT = os.path.join(tmp, 'eval')
@@ -324,12 +325,11 @@ if HAVE_PANEL:
             s1 = out1['summary']
             passed_c = [c for c in L.FAMILY if s1['gate'][c]['gate']]
             rd1 = s1['reading']
-            # birlesim isleri ilk okumadan sonra (run_f3_eval.py --combo), ayri commit olabilir; kod ayni olmali
-            reading_path = os.path.join(tmp, 'f3_reading.json')
-            with open(reading_path, 'w', encoding='utf-8') as fh:
-                json.dump({'reading': rd1}, fh)
-            combo_files = [dict(fake(j), commit='y') for j in E.combo_jobs(reading_path)]
+            # birlesim isleri ilk okumadan sonra (run_f3_eval.py --combo), ayri commit olabilir; ilk okuma once arsivlenir
+            RD.write_outputs(s1, archive=True)
+            combo_files = [dict(fake(j), commit='y') for j in E.combo_jobs(os.path.join(RD.OUT, 'f3_reading.json'))]
             write_manifest(files + combo_files)
+            RD._code_diff = lambda a, b: []              # x..y arasinda marl/ ve scripts/marl/ degismemis
             out = RD.read(n_boot=300)
             s = out['summary']
             c = s['combination'] or {}
@@ -366,12 +366,24 @@ if HAVE_PANEL:
             dz['val_R'] = dz['val_R'] + 1e-12
             np.savez(p0, **dz)
             h2 = refused(lambda: RD.read(n_boot=50), RD.HealthError)
+            # birlesim kosullari: ana ve birlesim commit'i arasinda kod degismis ya da ilk okumadan sonra okuyucu degismis
+            RD._code_diff = lambda a, b: ['marl/sim_ledger.py']
+            h3 = refused(lambda: RD.health(), RD.HealthError)
+            RD._code_diff = lambda a, b: []
+            first_path = os.path.join(RD.ARCHIVE, 'f3_reading.json')
+            with open(first_path, encoding='utf-8') as fh:
+                fr = json.load(fh)
+            fr['script_sha256'] = '0' * 64
+            with open(first_path, 'w', encoding='utf-8') as fh:
+                json.dump(fr, fh)
+            h4 = refused(lambda: RD.health(), RD.HealthError)
             check("6 okuyucu uctan uca: iki ekilmis aday (AD5, AD6a) gecer -> O4, esitlikte FAMILY sirasi, birlesim once "
                   "degerlendirilmedi, --combo serileriyle kapi (m = 1) + O2 + mekanizma; 42 deneme satiri, ortusme/tekrar "
-                  "isareti (17 yeni), --register bir kez; tek duzeyli p betimsel; saglik: kirli seri ve SHA farki reddedilir",
-                  ok6 and h1 and h2,
+                  "isareti (17 yeni), --register bir kez; tek duzeyli p betimsel; saglik: kirli seri, SHA farki, ana ve "
+                  "birlesim commit'i arasinda kod farki ve ilk okumadan sonra degisen okuyucu reddedilir",
+                  ok6 and h1 and h2 and h3 and h4,
                   (passed_c, rd1.get('preference_order'), c.get('gate'), c.get('o_class'), c.get('mechanism'),
-                   len(out['rows']), s['trial_count'], first, second, h1, h2))
+                   len(out['rows']), s['trial_count'], first, second, h1, h2, h3, h4))
         finally:
             for (mod, k), v in saved.items():
                 setattr(mod, k, v)

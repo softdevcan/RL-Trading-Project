@@ -6,7 +6,7 @@ revizyon, hakem-finans Kabul), KÜÇÜK notlar işlendi · v0.3 → v0.4: son ka
 5 zorunlu ve 3 önerilen değişiklik ile ek onaydaki 4 küçük değişiklik işlendi (§7) · kullanıcı kararları alındı (kapsam
 notu K-F12-8; F3 19–20.12) · v0.4 → v0.4.1 (koşudan önce): kod yazımında netleştirmeler ve koşu öncesi denetim
 sonuçları; koşu öncesi kapı Fable **"şu değişikliklerle koşulabilir"**, kapı kuralı ve bootstrap yöntemi değişmedi,
-4 zorunlu ve 2 önerilen değişiklik işlendi (§3.1, §7 #34–#41) · üst belge [phase-12-plan.md](phase-12-plan.md) §4
+4 zorunlu ve 2 önerilen değişiklik işlendi; kapanış okuması **"koşulabilir"** (§3.1, §7 #34–#45) · üst belge [phase-12-plan.md](phase-12-plan.md) §4
 F2, F3 · kanıt [F1 tasarımı](phase-12-f1-design.md) §6, plan §9.2.2 ve §9.2.4
 
 ## 0. Soru ve pencere kuralı
@@ -377,9 +377,10 @@ Kurulum: aday ve taban aynı dağılımdan; 12 birim, 250 gün, blok 10, B = 100
 tekrarda gün indisleri ve birim çekilişleri yeniden çekilir. İki eşik: nominal 0,10 ve Holm'un en sıkı eşiği
 0,10 / 6 ≈ 0,0167.
 - Neden (akıl yürütme): birimler arası yayılımın bir kısmı aynı günlük gürültüden gelir. Gün ve birim yeniden örneklemesi
-  bu bileşeni iki kez sayar. Satır ve sütunu ayrı yeniden örnekleyen bootstrap'ın temkinli olduğu literatürde de
-  gösterilmiştir: Owen (2007), *Ann. Appl. Stat.* 1(2):386–411, DOI 10.1214/07-AOAS122. Künye doğrulandı; içerik
-  iddiası Fable kapısının tam metin okumasına dayanır.
+  bu bileşeni iki kez sayar. Temkinlilik iddiası yalnız bu ölçüme dayanır.
+- Literatür: satır ve sütunu ayrı yeniden örnekleyen bootstrap, çapraz ve dengesiz rastgele etkili veri için Owen (2007)'de
+  incelenir (*Ann. Appl. Stat.* 1(2):386–411, DOI 10.1214/07-AOAS122). Özete göre bu yöntem ortalama tutarlılık
+  özelliği taşır. Özet temkinlilikten ya da varyansın fazla tahmin edilmesinden söz etmez. Tam metin okunmadı.
 - Alternatifler nominali aşıyor. Yalnız gün blokları (birimler sabit) AD4'ün yöntemidir: tohum etkisi varken nominali
   aşar. Yalnız birim çekilişi sınanan bütün senaryolarda nominalin üstündedir.
 
@@ -405,7 +406,7 @@ Güç: adaya yıllık Sharpe cinsinden sabit etki eklenir, oranlar 0,10 / 0,0167
 - Sınır: günler bağımsız ve Gauss; otokorelasyon ve oynaklık kümelenmesi yok. Oranlar bu gürültü düzeyine özgüdür.
 - S4'te aday ve taban tam değiştirilebilir değil: adayın oynaklığı ~%1 yüksek. Etkisi ihmal edilebilir.
 
-**Karar (Fable kapısı, §7 #34–#41).** İki düzeyli yöntem korunur; temkinliliği ve güç kaybı beyan edilir.
+**Karar (Fable kapısı, §7 #34–#45).** İki düzeyli yöntem korunur; temkinliliği ve güç kaybı beyan edilir.
 - Gerekçe:
   - yöntem v0.4'te sabitlendi; sapma temkinli yönde ve hiçbir aday verisi görülmedi;
   - iki tek düzeyli alternatif sınanan senaryolarda nominali aşıyor;
@@ -445,13 +446,21 @@ Güç: adaya yıllık Sharpe cinsinden sabit etki eklenir, oranlar 0,10 / 0,0167
    - betimsel: AD5-eğitimsiz × 2, M8 ızgarası i10–i100 × 2 (20 satır), eğitimsiz politika × 2, AD7 × 1;
    - O4'te birleşim × 2.
 
-   İlk tur 40 satır; AD7 ile 41, O4'te 43. Betimsel satırlar da N'e girer (Fable önerisi 5). Örtüşme işaretlenir:
+   Betimsel satırlar da N'e girer (Fable önerisi 5). Örtüşme işaretlenir:
    - aynı yapılandırma × pencere önceki bir kaynakta varsa (F0, F1, M8b) `overlap`;
    - bu turda tekrarsa (i100 = AD1, i50 = AD2) `same_as`.
 
-   N'e yalnız ikisi de boş satırlar eklenir: ilk turda 15, AD7 ile 16, O4'te 18. M8 kaynağı yalnız sayı olduğu için
-   örtüşmesi düşülmez (N yine alt sınır). Boş kol replikasyonu ve AD6'nın 40 bps değerlendirmesi aynı yapılandırmaların
-   ölçüleridir, satır eklemez.
+   Tohum deneme kimliğinin parçası sayılmaz: M8b'nin tohumları (101–106) bu turunkilerle (201–212) farklıdır, ama aynı
+   yapılandırma × pencere aynı denemedir. Bu eşleşme N'i küçültür. N'e yalnız `overlap` ve `same_as` ikisi de boş olan
+   satırlar eklenir.
+
+   Sayımlar ayrı:
+   - okuyucu ilk turda 40 satır yazar, 15'i yeni ayrı denemedir;
+   - O4'te birleşim 2 satır ve 2 yeni deneme ekler (42 ve 17);
+   - AD7 (`f3_ad7.py --register`) ayrıca 1 satır ve 1 yeni deneme ekler.
+
+   M8 kaynağı yalnız sayı olduğu için örtüşmesi düşülmez. Bu, N'i büyütür; N yine alt sınırdır. Boş kol replikasyonu
+   ve AD6'nın 40 bps değerlendirmesi aynı yapılandırmaların ölçüleridir, satır eklemez.
 3. **Bekçinin üçüncü katmanı:** panel kat sınırında kesilir (iç kat 2019-12-31, 2021 katı 2020-12-31). Koşu dizininin
    eğitim penceresi ve maliyeti katla aynı olmalıdır: 2021 katının politikası 2019'da okunmaz, orada eğitim verisidir.
    Okuyucu her serinin satırlarını yeniden denetler ve okunan en son satırın katın okuma sınırında olduğunu kaydeder
@@ -480,11 +489,19 @@ Güç: adaya yıllık Sharpe cinsinden sabit etki eklenir, oranlar 0,10 / 0,0167
 11. **Sağlık bekçisi.** Okuyucu şu durumlarda okumaz, hata verir:
     - eşlik geçmemiş, kirli ağaçtan ya da okuyucunun kopyasından farklı kodla üretilmiş;
     - eğitim eksik, kirli ağaçtan ya da karışık commit'li;
-    - bir değerlendirme işi eksik ya da kirli ağaçtan; ana işler birden çok commit'ten; üreten kod (`f3_lib.py`,
-      `run_f3_eval.py` SHA'sı) okuyucununkinden farklı;
+    - bir değerlendirme işi eksik ya da kirli ağaçtan; ana işler birden çok commit'ten; üreten kodun SHA'sı
+      okuyucununkinden farklı. Kod kümesi değerlendirmenin içe aktardığı bütün proje modülleridir
+      (`run_f3_eval.CODE`): F0/F1/F3 kütüphaneleri ile `marl/` altındaki defter, politika, gözlem, emir ve panel
+      modülleri;
     - bir seri dosyasının SHA'sı manifestodakinden farklı.
 
-    O4 birleşim işleri ilk okumadan sonra koşulduğu için ayrı commit'ten olabilir; kod SHA'sı yine aynı olmalıdır.
+    O4 birleşim işleri ilk okumadan sonra koşulduğu için ayrı commit'ten olabilir. Bunun için dört koşul gerekir
+    (Fable kapanışı); okuyucu hepsini denetler:
+    - ilk okuma birleşim koşusundan önce arşivlenmiştir (`read_f3.py --archive`);
+    - okuyucunun ve `f3_lib`'in SHA'sı ilk okumadakiyle aynıdır;
+    - birleşim işleri ilk okumanın birleşim kararına eşittir;
+    - ana ve birleşim commit'leri arasında `marl/` ve `scripts/marl/` altında değişiklik yoktur. Defter ve politika kodu
+      SHA denetiminin dışında kaldığı için bu koşul gerekir.
 12. **Eşlik yeniden** (Fable zorunlu 4): temiz ağaçtan, commit 88a36fe; 24/24, 24/24 ve 20/20 bit-eş
     (`measurements/phase12-f3/parity.json`).
 
@@ -595,4 +612,14 @@ commit'inden önce kapandı:
 | 38 | Fable öneri | İç kat ızgarası ve eğitimsiz politika okunuyor ama deneme kaydına yazılmıyor | Kabul: satırlar eklendi, örtüşme işaretli (netleştirme 2) |
 | 39 | Fable öneri | İki tek düzeyli p betimsel raporlansın; kapıya girmediği koşudan önce yazılsın | Kabul (§3.1 Karar) |
 | 40 | Fable not | Benzetimde çekilişler tekrarlar arasında sabit; S4 tam değiştirilebilir değil; JSON'da SHA ve commit yok; protokol dizgisi v0.4 | Kabul: her tekrarda yeniden çekiliş; SHA, commit ve temiz bayrağı; S4 notu; dizge v0.4.1 |
-| 41 | Fable not | Çift sayım açıklaması literatürle uyumlu (Owen 2007) | Kabul: atıf §3.1'de. Künye doğrulandı; içerik iddiası Fable'ın tam metin okumasına dayanır |
+| 41 | Fable not | Çift sayım açıklaması literatürle uyumlu (Owen 2007) | Kısmen: atıf §3.1'de yalnız özetin içeriğiyle (ortalama tutarlılık). Temkinlilik iddiası yalnız kendi ölçümümüze dayanır. Fable'ın ilk notu bir arama özetinden geliyordu; kapanışta düzeltti (#42). Tam metin okunmadı |
+
+**Kapanış (Fable, ikinci okuma, 2026-12-17).** Karar **"koşulabilir"**: dört zorunlu madde kapandı. Fable `test_f3_lib`'i
+kendisi koştu (9/9), ağaç temizdi. Kalan notlar koşudan önce işlendi:
+
+| # | Kaynak | Bulgu | Karar |
+|---|---|---|---|
+| 42 | Fable, kapanış | Owen atfındaki "tam metin okuması" ifadesi yanlış: Fable tam metni okumamış. Özette "temkinli" ya da "varyansı fazla tahmin eder" yok | Kabul: atıf özetle sınırlandı (özet bu oturumda ayrıca okundu); iddia yalnız ölçüme dayanır (§3.1) |
+| 43 | Fable, kapanış | Örtüşmede M8b eşleşmesi farklı tohum kümeleri arasında; "tohum deneme kimliğinin parçası sayılmaz" yazılsın | Kabul (netleştirme 2) |
+| 44 | Fable, kapanış | Birleşim işleri ayrı commit'ten gelebilir, iki koşulla: okuyucu SHA'sı ilk okumayla aynı ve ilk okuma önceden arşivlenmiş; iki commit arasında `marl/` ve `scripts/marl/` değişmemiş | Kabul: okuyucu dört koşulu denetler (netleştirme 11); `test_f3_lib` 6 ihlalleri reddeder |
+| 45 | Fable, kapanış | "15 / O4'te 18" sayımı AD7'yi içerdiği için karışık | Kabul: sayımlar ayrı yazıldı (netleştirme 2) |

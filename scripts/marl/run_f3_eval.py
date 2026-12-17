@@ -171,13 +171,16 @@ def work(job: dict) -> dict:
             'policy_files': r['policy_files'], 'seconds': r['seconds']}
 
 
-CODE = ('f3_lib.py', 'run_f3_eval.py')
+# Degerlendirmenin ithal ettigi BUTUN proje modulleri (bir isin sys.modules dokumuyle cikarildi, 2026-12-17): defter,
+# politika, gozlem, emir, panel ve F0/F1/F3 kutuphaneleri. Biri degisirse eslik yeniden kosulur (okuyucu SHA'lari karsilastirir).
+CODE = ('scripts/marl/f3_lib.py', 'scripts/marl/run_f3_eval.py', 'scripts/marl/f0_lib.py', 'scripts/marl/f1_lib.py',
+        'marl/__init__.py', 'marl/accounting.py', 'marl/frozen_policy.py', 'marl/obs_spec.py', 'marl/orders.py',
+        'marl/panel.py', 'marl/rule_baselines.py', 'marl/sim_ledger.py', 'marl/weights.py')
 
 
 def code_shas() -> dict:
     """Degerlendirmeyi ureten kodun SHA'lari; okuyucu kendi kopyasiyla karsilastirir (Fable F3 kapisi, zorunlu 4)."""
-    here = os.path.dirname(os.path.abspath(__file__))
-    return {fn: _sha(os.path.join(here, fn)) for fn in CODE}
+    return {fn: _sha(os.path.join(ROOT, *fn.split('/'))) for fn in CODE}
 
 
 def git_state() -> dict:

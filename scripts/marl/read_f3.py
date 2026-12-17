@@ -2,8 +2,10 @@
 KOSUDAN ONCE commit'lenir (F2 §3 sira 3); kurallar burada ve f3_lib'de, sonuc gorulmeden sabit.
 
 Saglik (Fable kapisi, zorunlu 4): esitlik gecmis + temiz agac + ayni kod; egitim tam + temiz + tek commit; degerlendirme
-butun isler + temiz + tek commit (O4 birlesim isleri ayri commit olabilir) + ureten kod (f3_lib, run_f3_eval SHA) bu
-okuyucunun kopyasiyla ayni; her seri dosyasinin SHA'si manifestodakiyle ayni. Biri bozuksa okuma YAPILMAZ (HealthError).
+butun isler + temiz + tek commit (O4 birlesim isleri ayri commit olabilir) + ureten kod (run_f3_eval.CODE: defter,
+politika, F0/F1/F3 kutuphaneleri; SHA) bu okuyucunun kopyasiyla ayni; her seri dosyasinin SHA'si manifestodakiyle ayni. O4 birlesim serileri varsa: ilk okuma
+arsivde (`--archive`, birlesim kosusundan ONCE), okuyucu ve f3_lib SHA'si ilk okumadakiyle ayni, birlesim isleri ilk okumanin
+kararina esit, ana ve birlesim commit'leri arasinda marl/ ve scripts/marl/ degismemis. Biri bozuksa okuma YAPILMAZ (HealthError).
 
 Girdi: `run_f3_eval.py` serileri (results/phase12_f3/eval/), esitlik kaydi (eval/parity.json), egitim ve degerlendirme
 manifestolari. Cikti: results/phase12_f3/f3_summary.json (tam), f3_reading.json (kapi + okuma tablosu). `--archive`
@@ -29,6 +31,7 @@ import hashlib
 import json
 import os
 import shutil
+import subprocess
 import sys
 import time
 
@@ -61,6 +64,19 @@ class Missing(RuntimeError):
 
 class HealthError(RuntimeError):
     pass
+
+
+def _code_diff(a: str, b: str) -> list:
+    """Iki commit arasinda defter/politika/okuma kodunda (marl/, scripts/marl/) degisen dosyalar (Fable kapanis kosulu)."""
+    r = subprocess.run(['git', 'diff', '--name-only', a, b, '--', 'marl', 'scripts/marl'], capture_output=True, text=True)
+    if r.returncode != 0:
+        raise HealthError(f"git diff {a[:7]}..{b[:7]} calismadi: {r.stderr.strip()[:200]}")
+    return [x for x in r.stdout.splitlines() if x.strip()]
+
+
+def _shas() -> dict:
+    here = os.path.dirname(os.path.abspath(__file__))
+    return {'script_sha256': _sha(os.path.join(here, 'read_f3.py')), 'lib_sha256': _sha(os.path.join(here, 'f3_lib.py'))}
 
 
 def _sha(path: str) -> str:
@@ -259,7 +275,28 @@ def health(strict: bool = True) -> dict:
     if not v['clean'] or len(v['commits']) != 1:
         pr.append(f"degerlendirme kirli agactan ya da karisik commit ({v['commits']})")
     if not v['code_match']:
-        pr.append('degerlendirme kodu (f3_lib / run_f3_eval) bu okuyucunun kopyasindan farkli')
+        pr.append('degerlendirme kodu (run_f3_eval.CODE: defter, politika, F0/F1/F3 kutuphaneleri) bu okuyucunun kopyasindan farkli')
+    if extra:
+        # O4 birlesim isleri (ilk okumadan sonra): ilk okuma arsivde, ayni okuyucu ve kutuphane, ayni birlesim karari;
+        # ana commit ile birlesim commit'i arasinda marl/ ve scripts/marl/ degismemis (Fable kapanis kosullari)
+        first = os.path.join(ARCHIVE, 'f3_reading.json')
+        if not os.path.exists(first):
+            pr.append('birlesim serileri var ama ilk okuma arsivlenmemis (f3_reading.json)')
+        else:
+            with open(first, encoding='utf-8') as fh:
+                fr = json.load(fh)
+            cfg = (fr.get('reading') or {}).get('combination_config')
+            if any(fr.get(k) != val for k, val in _shas().items()):
+                pr.append('okuyucu ya da f3_lib ilk okumadan bu yana degismis')
+            if not cfg or any(e.get('job', {}).get('cfg') != cfg for e in extra):
+                pr.append('birlesim isleri ilk okumanin birlesim kararindan farkli')
+            h['eval']['first_reading'] = {'combination_config': cfg, 'eval_commit': fr.get('eval_commit')}
+        if len(v['commits']) == 1:
+            for c in v['extra_commits']:
+                if c != v['commits'][0]:
+                    ch = _code_diff(v['commits'][0], c)
+                    if ch:
+                        pr.append(f"ana ve birlesim commit'leri arasinda kod degismis: {ch[:5]}")
     h['problems'] = pr
     h['ok'] = not pr
     if strict and pr:
@@ -430,8 +467,7 @@ def read(n_boot: int = L.N_BOOT, blocks: tuple = (L.BLOCK, *L.BLOCKS_DESC)) -> d
     summary = {'protocol': PROTOCOL, 'health': h, 'n_boot': n_boot, 'blocks': list(blocks),
                'seed': L.SEED, 'family': fam, 'gate': res, 'reading': rd, 'combination': combo, 'descriptive': desc,
                'trial_rows': len(rows), 'trial_count': count, 'seconds': round(time.time() - t0, 1),
-               'script_sha256': _sha(os.path.abspath(__file__)),
-               'lib_sha256': _sha(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'f3_lib.py'))}
+               'eval_commit': h['eval']['commits'][0], **_shas()}
     return {'summary': summary, 'rows': rows}
 
 
@@ -452,6 +488,21 @@ def register(rows: list) -> str:
     return f'{len(rows)} satir eklendi'
 
 
+def write_outputs(s: dict, archive: bool = False) -> None:
+    """f3_summary.json (tam) + f3_reading.json (kapi, okuma, birlesim, saglik, okuyucu SHA'lari). archive: ikisi de
+    measurements altina; O4'te birlesim kosusundan ONCE gerekir (saglik bekcisi ikinci okumada bunu ister)."""
+    os.makedirs(OUT, exist_ok=True)
+    reading_doc = {k: s[k] for k in ('protocol', 'gate', 'reading', 'combination', 'health', 'eval_commit',
+                                     'script_sha256', 'lib_sha256')}
+    for name, obj in (('f3_summary.json', s), ('f3_reading.json', reading_doc)):
+        with open(os.path.join(OUT, name), 'w', encoding='utf-8') as fh:
+            json.dump(obj, fh, indent=1, ensure_ascii=False)
+    if archive:
+        os.makedirs(ARCHIVE, exist_ok=True)
+        for name in ('f3_summary.json', 'f3_reading.json'):
+            shutil.copyfile(os.path.join(OUT, name), os.path.join(ARCHIVE, name))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument('--archive', action='store_true')
@@ -459,11 +510,7 @@ def main() -> None:
     a = ap.parse_args()
     r = read()
     s = r['summary']
-    os.makedirs(OUT, exist_ok=True)
-    reading_doc = {k: s[k] for k in ('protocol', 'gate', 'reading', 'combination', 'health')}
-    for name, obj in (('f3_summary.json', s), ('f3_reading.json', reading_doc)):
-        with open(os.path.join(OUT, name), 'w', encoding='utf-8') as fh:
-            json.dump(obj, fh, indent=1, ensure_ascii=False)
+    write_outputs(s, archive=a.archive)
     h = s['health']
     print('saglik: tamam' if h['ok'] else f"saglik: {h['problems']}", '| egitim', f"{h['train']['n_done']}/{h['train']['n']}",
           '| degerlendirme', f"{h['eval']['n_expected'] - h['eval']['n_missing']}/{h['eval']['n_expected']}",
@@ -478,9 +525,6 @@ def main() -> None:
               f"p (m = 1) {c['p_m1']['p']:.4f} | kapi {'GECER' if c['gate'] else '-'} | {c.get('o_class')} | {c['mechanism']}")
     print('deneme kaydi:', s['trial_count'])
     if a.archive:
-        os.makedirs(ARCHIVE, exist_ok=True)
-        for name in ('f3_summary.json', 'f3_reading.json'):
-            shutil.copyfile(os.path.join(OUT, name), os.path.join(ARCHIVE, name))
         print('arsiv:', ARCHIVE)
     if a.register:
         print('deneme kaydi:', register(r['rows']))
