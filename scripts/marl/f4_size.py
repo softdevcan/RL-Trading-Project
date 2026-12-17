@@ -166,9 +166,10 @@ def main() -> None:
     out = {'protocol': 'F4 v0.4 (Fable G-F B1): K1 testinin boyutu ve gucu, ic ice benzetim (yalniz 2019/2020)',
            'settings': {'lengths': list(LENGTHS), 'n_outer': N_OUT, 'b_inner': B_IN, 'block': BLOCK, 'seed': SEED,
                         'alpha': ALPHA, 'cost_bps_round_trip': 20},
-           'selection_rule': ('her yordam alti hucrede boyut <= 0,05 olacak esikle kalibre edilir (a*_m = min(0,05; bos '
-                              'senaryodaki p %5 yuzdeliklerinin en kucugu)); gozlenen senaryodaki en kucuk duzeltilmis gucu '
-                              'en yuksek yordam secilir; esitlikte yuzdelik, bc, temel'),
+           'selection_rule': ('her yordam alti hucrede boyut <= 0,05 olacak tutucu esikle kalibre edilir (a*_m = min(0,05; '
+                              'alti hucrenin tutucu esiklerinin en kucugu); hucrenin tutucu esigi: bos senaryoda p <= t '
+                              'orani <= 0,05 olan en buyuk p degeri t, yoksa -1 = red yok); gozlenen senaryodaki en kucuk '
+                              'duzeltilmis gucu en yuksek yordam secilir; esitlikte yuzdelik, bc, temel'),
            'pools': res, 'selection': sel, 'script_sha256': sha, **state, 'test_read': False,
            'seconds': round(time.time() - t0, 1)}
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
