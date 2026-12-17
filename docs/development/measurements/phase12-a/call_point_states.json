@@ -1,0 +1,414 @@
+{
+ "method": "Elle okuma (2026-12-17, ev): none_handling.json çağrı noktaları (K-F12-5 ile arşive gidecek dört sayfa hariç) + dashboard/api_client.py yardımcılarının hata yedekleri (`or {}`/`or []`, ham yardımcıda {\"ok\": False}). Dinamik doğrulama sayfa düzeyinde fault_matrix.json (laptop, tarayıcı); çağrı düzeyinde tarayıcıyla doğrulanmadı.",
+ "states": {
+  "a_sunucu_gerekcesi": "sunucunun gerekçesi gösteriliyor",
+  "b_genel_hata": "genel hata gösteriliyor",
+  "c_gecerli_durum_gibi": "hata geçerli bir durum gibi görünüyor",
+  "y_yanlis_basari": "hata başarı gibi görünüyor",
+  "w_basarisiz_okumaya_gore_yazma": "başarısız okumaya göre yazma isteği",
+  "b_c_belirsiz": "hata ile boş ayrılmıyor (metin ikisine de uyuyor)"
+ },
+ "summary": {
+  "b_genel_hata": 16,
+  "c_gecerli_durum_gibi": 24,
+  "a_sunucu_gerekcesi": 4,
+  "y_yanlis_basari": 2,
+  "b_c_belirsiz": 2,
+  "w_basarisiz_okumaya_gore_yazma": 1
+ },
+ "n": 49,
+ "points": [
+  {
+   "file": "academic.py",
+   "line": 112,
+   "api": "generate_report",
+   "state": "b_genel_hata",
+   "shown": "Rapor başlatılamadı.",
+   "note": ""
+  },
+  {
+   "file": "academic.py",
+   "line": 133,
+   "api": "get_best_models",
+   "state": "c_gecerli_durum_gibi",
+   "shown": "Henüz değerlendirilmiş tek ajanlı model yok",
+   "note": "fault_matrix /academic; U32: yeni hesapta 404 = boş"
+  },
+  {
+   "file": "academic.py",
+   "line": 134,
+   "api": "get_model_comparison",
+   "state": "c_gecerli_durum_gibi",
+   "shown": "boş tablo ve grafikler",
+   "note": "U32"
+  },
+  {
+   "file": "account.py",
+   "line": 546,
+   "api": "update_profile",
+   "state": "a_sunucu_gerekcesi",
+   "shown": "sunucunun detail metni; yoksa \"Güncelleme başarısız.\"",
+   "note": "ham yardımcı (_request_raw)"
+  },
+  {
+   "file": "account.py",
+   "line": 597,
+   "api": "get_own_activity",
+   "state": "c_gecerli_durum_gibi",
+   "shown": "Kayıtlı etkinlik yok",
+   "note": ""
+  },
+  {
+   "file": "account.py",
+   "line": 648,
+   "api": "revoke_other_sessions",
+   "state": "a_sunucu_gerekcesi",
+   "shown": "sunucunun detail metni; yoksa \"İşlem başarısız.\"",
+   "note": "ham yardımcı (_post_raw)"
+  },
+  {
+   "file": "account.py",
+   "line": 483,
+   "api": "get_account",
+   "state": "c_gecerli_durum_gibi",
+   "shown": "Kimlik doğrulama kapalı (AUTH_ENABLED=False). Hesap kaydı yok",
+   "note": "fault_matrix /account; güvenlik durumu hakkında yanlış bilgi"
+  },
+  {
+   "file": "account.py",
+   "line": 562,
+   "api": "get_own_sessions",
+   "state": "c_gecerli_durum_gibi",
+   "shown": "Aktif oturum bilgisi yok / Kimlik doğrulama kapalıyken oturum kaydı tutulmaz",
+   "note": ""
+  },
+  {
+   "file": "data.py",
+   "line": 360,
+   "api": "get_earliest_date",
+   "state": "b_genel_hata",
+   "shown": "En eski tarih alınamadı. Sunucu yanıtı yok.",
+   "note": "boş yanıt da aynı metni alır"
+  },
+  {
+   "file": "data.py",
+   "line": 506,
+   "api": "get_data_catalog",
+   "state": "b_genel_hata",
+   "shown": "Veri haritası alınamadı. Sunucuya ulaşılamıyor olabilir.",
+   "note": "fault_matrix /data"
+  },
+  {
+   "file": "data.py",
+   "line": 508,
+   "api": "get_data_list",
+   "state": "b_genel_hata",
+   "shown": "Durum alınamadı",
+   "note": "fault_matrix /data"
+  },
+  {
+   "file": "data.py",
+   "line": 550,
+   "api": "update_data",
+   "state": "b_genel_hata",
+   "shown": "Güncelleme başarısız: Sunucu yanıt vermedi",
+   "note": "4xx (403, 409) de \"yanıt vermedi\" der: yardımcı gövdeyi atıyor (U23b sınıfı)"
+  },
+  {
+   "file": "data.py",
+   "line": 579,
+   "api": "update_data",
+   "state": "b_genel_hata",
+   "shown": "Güncelleme başarısız: Sunucu yanıt vermedi",
+   "note": "aynı"
+  },
+  {
+   "file": "home.py",
+   "line": 387,
+   "api": "get_marl_forward_status",
+   "state": "c_gecerli_durum_gibi",
+   "shown": "Dondurulmuş M8 arşivi bu sunucuda yok",
+   "note": "U39: yardımcı `or {}`; günlük iş uyarıları da kaybolur"
+  },
+  {
+   "file": "home.py",
+   "line": 457,
+   "api": "get_marl_forward_view",
+   "state": "b_genel_hata",
+   "shown": "Simülasyon verisi alınamadı (arşiv yok ya da sunucuya ulaşılamıyor)",
+   "note": ""
+  },
+  {
+   "file": "home.py",
+   "line": 465,
+   "api": "get_models",
+   "state": "c_gecerli_durum_gibi",
+   "shown": "tek ajanlı model listesi boş",
+   "note": "K-F12-5: bölüm arşive gider"
+  },
+  {
+   "file": "home.py",
+   "line": 442,
+   "api": "get_health",
+   "state": "b_genel_hata",
+   "shown": "kırmızı \"UNKNOWN\" rozeti",
+   "note": "İngilizce, neyin bilinmediği yazmıyor (fault_matrix /)"
+  },
+  {
+   "file": "home.py",
+   "line": 446,
+   "api": "get_marl_forward_status",
+   "state": "c_gecerli_durum_gibi",
+   "shown": "Dondurulmuş M8 arşivi bu sunucuda yok",
+   "note": "U39"
+  },
+  {
+   "file": "home.py",
+   "line": 467,
+   "api": "get_prediction_models",
+   "state": "c_gecerli_durum_gibi",
+   "shown": "tahmin modeli listesi boş",
+   "note": "except dalı yalnız istisnada"
+  },
+  {
+   "file": "prediction.py",
+   "line": 559,
+   "api": "train_prediction",
+   "state": "b_genel_hata",
+   "shown": "Eğitim başlatılamadı: Sunucu yanıt vermedi",
+   "note": "detail dalı ölü: yardımcı 4xx gövdesini atıyor (U25 sınıfı)"
+  },
+  {
+   "file": "prediction.py",
+   "line": 682,
+   "api": "make_prediction",
+   "state": "b_genel_hata",
+   "shown": "Tahmin alınamadı.",
+   "note": "detail dalı ölü (U25)"
+  },
+  {
+   "file": "prediction.py",
+   "line": 456,
+   "api": "get_prediction_symbols",
+   "state": "c_gecerli_durum_gibi",
+   "shown": "boş sembol listesi",
+   "note": ""
+  },
+  {
+   "file": "prediction.py",
+   "line": 457,
+   "api": "get_prediction_models",
+   "state": "c_gecerli_durum_gibi",
+   "shown": "boş model listesi",
+   "note": ""
+  },
+  {
+   "file": "prediction.py",
+   "line": 541,
+   "api": "get_prediction_models",
+   "state": "c_gecerli_durum_gibi",
+   "shown": "boş model listesi",
+   "note": ""
+  },
+  {
+   "file": "prediction.py",
+   "line": 697,
+   "api": "get_prediction_chart_data",
+   "state": "c_gecerli_durum_gibi",
+   "shown": "boş grafik",
+   "note": "U35 ayrıca her durumda boş"
+  },
+  {
+   "file": "prediction.py",
+   "line": 698,
+   "api": "get_prediction_performance",
+   "state": "c_gecerli_durum_gibi",
+   "shown": "boş başarım",
+   "note": ""
+  },
+  {
+   "file": "prediction.py",
+   "line": 699,
+   "api": "get_prediction_history",
+   "state": "c_gecerli_durum_gibi",
+   "shown": "boş geçmiş tablosu",
+   "note": ""
+  },
+  {
+   "file": "prediction.py",
+   "line": 724,
+   "api": "evaluate_prediction",
+   "state": "y_yanlis_basari",
+   "shown": "yeşil \"Değerlendirme tamamlandı\"",
+   "note": "U37; iki çağrı aynı satırda"
+  },
+  {
+   "file": "prediction.py",
+   "line": 724,
+   "api": "evaluate_prediction",
+   "state": "y_yanlis_basari",
+   "shown": "yeşil \"Değerlendirme tamamlandı\"",
+   "note": "U37"
+  },
+  {
+   "file": "prediction.py",
+   "line": 447,
+   "api": "get_gold_history",
+   "state": "c_gecerli_durum_gibi",
+   "shown": "Altın verisi yok",
+   "note": "fault_matrix /prediction; except dalı yalnız istisnada"
+  },
+  {
+   "file": "prediction.py",
+   "line": 519,
+   "api": "get_prediction_models",
+   "state": "c_gecerli_durum_gibi",
+   "shown": "boş model listesi",
+   "note": ""
+  },
+  {
+   "file": "prediction.py",
+   "line": 624,
+   "api": "get_price_history",
+   "state": "c_gecerli_durum_gibi",
+   "shown": "Fiyat verisi bulunamadı",
+   "note": "U32 sınıfı: uç veri yokken 404"
+  },
+  {
+   "file": "prediction.py",
+   "line": 62,
+   "api": "get_prediction_active_trainings",
+   "state": "c_gecerli_durum_gibi",
+   "shown": "çalışan eğitim yok gibi",
+   "note": "çalışan bir eğitimi gizleyebilir"
+  },
+  {
+   "file": "prediction.py",
+   "line": 443,
+   "api": "get_gold_prices",
+   "state": "c_gecerli_durum_gibi",
+   "shown": "altın kartları boş",
+   "note": ""
+  },
+  {
+   "file": "simulation.py",
+   "line": 747,
+   "api": "get_marl_forward_status",
+   "state": "c_gecerli_durum_gibi",
+   "shown": "n = 0 sanılır: varsayılan pencere \"2026 test\", yoklama kapalı",
+   "note": "fault_matrix /simulation: canlı pencere seçiliyken \"2026 test\" bandı"
+  },
+  {
+   "file": "simulation.py",
+   "line": 946,
+   "api": "get_marl_forward_view",
+   "state": "b_genel_hata",
+   "shown": "Veri alınamadı",
+   "note": "fault_matrix /simulation"
+  },
+  {
+   "file": "simulation.py",
+   "line": 966,
+   "api": "get_marl_product",
+   "state": "b_c_belirsiz",
+   "shown": "hata ile \"bu pencerede veri yok\" aynı None",
+   "note": "gün seçimi yolu"
+  },
+  {
+   "file": "simulation.py",
+   "line": 1063,
+   "api": "get_marl_product",
+   "state": "b_genel_hata",
+   "shown": "Portföy hesaplanamadı.",
+   "note": ""
+  },
+  {
+   "file": "simulation.py",
+   "line": 1134,
+   "api": "run_marl_forward",
+   "state": "b_genel_hata",
+   "shown": "İş başlatılamadı.",
+   "note": ""
+  },
+  {
+   "file": "simulation.py",
+   "line": 1145,
+   "api": "get_marl_forward_status",
+   "state": "c_gecerli_durum_gibi",
+   "shown": "bant bilgisiz (\"—\"), yoklama durur",
+   "note": ""
+  },
+  {
+   "file": "users.py",
+   "line": 193,
+   "api": "list_users",
+   "state": "b_c_belirsiz",
+   "shown": "Kullanıcı bulunamadı veya yetkiniz yok.",
+   "note": "fault_matrix /users BELİRSİZ"
+  },
+  {
+   "file": "users.py",
+   "line": 229,
+   "api": "create_user",
+   "state": "a_sunucu_gerekcesi",
+   "shown": "Oluşturulamadı: <detail>",
+   "note": "ham yardımcı"
+  },
+  {
+   "file": "users.py",
+   "line": 272,
+   "api": "update_user",
+   "state": "b_genel_hata",
+   "shown": "Rol güncellenemedi (son admin devre dışı bırakılamaz olabilir)",
+   "note": "tahmini gerekçe; yardımcı `or {}`"
+  },
+  {
+   "file": "users.py",
+   "line": 278,
+   "api": "reset_user_password",
+   "state": "a_sunucu_gerekcesi",
+   "shown": "Sıfırlanamadı: <detail>",
+   "note": "ham yardımcı"
+  },
+  {
+   "file": "users.py",
+   "line": 290,
+   "api": "update_user",
+   "state": "b_genel_hata",
+   "shown": "Durum değiştirilemedi (sistemdeki son admin olabilir)",
+   "note": "tahmini gerekçe"
+  },
+  {
+   "file": "users.py",
+   "line": 297,
+   "api": "delete_user",
+   "state": "b_genel_hata",
+   "shown": "Silinemedi (kendi hesabınız veya son admin olabilir)",
+   "note": "tahmini gerekçe"
+  },
+  {
+   "file": "users.py",
+   "line": 209,
+   "api": "get_audit_log",
+   "state": "c_gecerli_durum_gibi",
+   "shown": "boş denetim tablosu",
+   "note": "yardımcı `or {}` + .get(\"entries\", [])"
+  },
+  {
+   "file": "users.py",
+   "line": 288,
+   "api": "list_users",
+   "state": "w_basarisiz_okumaya_gore_yazma",
+   "shown": "okuma başarısızsa mevcut durum \"aktif\" sayılır; düğme her zaman \"pasif yap\" isteği gönderir",
+   "note": "U38"
+  },
+  {
+   "file": "topbar.py",
+   "line": 208,
+   "api": "get_notifications",
+   "state": "c_gecerli_durum_gibi",
+   "shown": "Yeni bildirim yok",
+   "note": ""
+  }
+ ]
+}

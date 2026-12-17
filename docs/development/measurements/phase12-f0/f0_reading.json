@@ -1,6 +1,13 @@
 {
  "question": "politikalar ogrenmiyor mu, ogrenip genellemiyor mu (son - ilk, egitim vs dogrulama)",
- "rule": "f1_lib.classify + turnover_reading (phase-12-f1-design.md \u00a73 Tablo 1 ve 5; esik 0,3 Sharpe, >2 SE, tohumlarin >= %75'i ayni isaret). F0 icin BETIMSEL: dogrulama yili onceki katin test yilidir (wf-v1).",
+ "rule": "f1_lib.classify + turnover_reading (phase-12-f1-design.md \u00a73 Tablo 1 ve 5; esik 0,3 Sharpe, >2 SE, tohumlarin >= %75'i ayni isaret). F0 icin BETIMSEL: dogrulama yili onceki katin test yilidir (wf-v1). Etiket adlari notr (decision_label; LABELS); decision_row kod anahtaridir.",
+ "labels": {
+  "A_ogreniyor_genelliyor": "A_egitimde_ve_dogrulamada_artis",
+  "B_ogreniyor_genellemiyor": "B_egitimde_artis_dogrulamada_esik_artis_yok",
+  "C_ogrenmiyor": "C_egitimde_esik_artis_yok",
+  "D_egitim_sharpe_dusuruyor": "D_egitimde_dusus",
+  "belirsiz": "belirsiz"
+ },
  "cells": {
   "2021": {
    "M-gat": {
@@ -170,6 +177,7 @@
      "val": "duz"
     },
     "decision_row": "B_ogreniyor_genellemiyor",
+    "decision_label": "B_egitimde_artis_dogrulamada_esik_artis_yok",
     "turnover_reading": {
      "train": "brut_getiri_degisiyor",
      "val": "degisim_yok"
@@ -342,6 +350,7 @@
      "val": "duz"
     },
     "decision_row": "B_ogreniyor_genellemiyor",
+    "decision_label": "B_egitimde_artis_dogrulamada_esik_artis_yok",
     "turnover_reading": {
      "train": "brut_getiri_degisiyor",
      "val": "degisim_yok"
@@ -514,6 +523,7 @@
      "val": "duz"
     },
     "decision_row": "B_ogreniyor_genellemiyor",
+    "decision_label": "B_egitimde_artis_dogrulamada_esik_artis_yok",
     "turnover_reading": {
      "train": "brut_getiri_degisiyor",
      "val": "degisim_yok"
@@ -686,6 +696,7 @@
      "val": "dusus"
     },
     "decision_row": "B_ogreniyor_genellemiyor",
+    "decision_label": "B_egitimde_artis_dogrulamada_esik_artis_yok",
     "turnover_reading": {
      "train": "brut_getiri_degisiyor",
      "val": "yalniz_devir"
@@ -858,6 +869,7 @@
      "val": "dusus"
     },
     "decision_row": "C_ogrenmiyor",
+    "decision_label": "C_egitimde_esik_artis_yok",
     "turnover_reading": {
      "train": "degisim_yok",
      "val": "yalniz_devir"
@@ -1030,6 +1042,7 @@
      "val": "artis"
     },
     "decision_row": "A_ogreniyor_genelliyor",
+    "decision_label": "A_egitimde_ve_dogrulamada_artis",
     "turnover_reading": {
      "train": "brut_getiri_degisiyor",
      "val": "brut_getiri_degisiyor"
@@ -1204,6 +1217,7 @@
      "val": "duz"
     },
     "decision_row": "B_ogreniyor_genellemiyor",
+    "decision_label": "B_egitimde_artis_dogrulamada_esik_artis_yok",
     "turnover_reading": {
      "train": "brut_getiri_degisiyor",
      "val": "degisim_yok"
@@ -1376,6 +1390,7 @@
      "val": "artis"
     },
     "decision_row": "A_ogreniyor_genelliyor",
+    "decision_label": "A_egitimde_ve_dogrulamada_artis",
     "turnover_reading": {
      "train": "brut_getiri_degisiyor",
      "val": "brut_getiri_degisiyor"
@@ -1548,6 +1563,7 @@
      "val": "duz"
     },
     "decision_row": "B_ogreniyor_genellemiyor",
+    "decision_label": "B_egitimde_artis_dogrulamada_esik_artis_yok",
     "turnover_reading": {
      "train": "brut_getiri_degisiyor",
      "val": "degisim_yok"
@@ -1720,6 +1736,7 @@
      "val": "duz"
     },
     "decision_row": "B_ogreniyor_genellemiyor",
+    "decision_label": "B_egitimde_artis_dogrulamada_esik_artis_yok",
     "turnover_reading": {
      "train": "brut_getiri_degisiyor",
      "val": "degisim_yok"
@@ -1892,6 +1909,7 @@
      "val": "duz"
     },
     "decision_row": "C_ogrenmiyor",
+    "decision_label": "C_egitimde_esik_artis_yok",
     "turnover_reading": {
      "train": "degisim_yok",
      "val": "degisim_yok"
@@ -2064,6 +2082,7 @@
      "val": "artis"
     },
     "decision_row": "A_ogreniyor_genelliyor",
+    "decision_label": "A_egitimde_ve_dogrulamada_artis",
     "turnover_reading": {
      "train": "brut_getiri_degisiyor",
      "val": "brut_getiri_degisiyor"
@@ -2238,6 +2257,7 @@
      "val": "duz"
     },
     "decision_row": "B_ogreniyor_genellemiyor",
+    "decision_label": "B_egitimde_artis_dogrulamada_esik_artis_yok",
     "turnover_reading": {
      "train": "brut_getiri_degisiyor",
      "val": "degisim_yok"
@@ -2410,6 +2430,7 @@
      "val": "duz"
     },
     "decision_row": "B_ogreniyor_genellemiyor",
+    "decision_label": "B_egitimde_artis_dogrulamada_esik_artis_yok",
     "turnover_reading": {
      "train": "brut_getiri_degisiyor",
      "val": "degisim_yok"
@@ -2582,6 +2603,7 @@
      "val": "dusus"
     },
     "decision_row": "B_ogreniyor_genellemiyor",
+    "decision_label": "B_egitimde_artis_dogrulamada_esik_artis_yok",
     "turnover_reading": {
      "train": "brut_getiri_degisiyor",
      "val": "brut_getiri_degisiyor"
@@ -2754,6 +2776,7 @@
      "val": "dusus"
     },
     "decision_row": "B_ogreniyor_genellemiyor",
+    "decision_label": "B_egitimde_artis_dogrulamada_esik_artis_yok",
     "turnover_reading": {
      "train": "brut_getiri_degisiyor",
      "val": "yalniz_devir"
@@ -2926,6 +2949,7 @@
      "val": "dusus"
     },
     "decision_row": "C_ogrenmiyor",
+    "decision_label": "C_egitimde_esik_artis_yok",
     "turnover_reading": {
      "train": "degisim_yok",
      "val": "yalniz_devir"
@@ -3098,6 +3122,7 @@
      "val": "duz"
     },
     "decision_row": "B_ogreniyor_genellemiyor",
+    "decision_label": "B_egitimde_artis_dogrulamada_esik_artis_yok",
     "turnover_reading": {
      "train": "brut_getiri_degisiyor",
      "val": "degisim_yok"
@@ -3272,6 +3297,7 @@
      "val": "duz"
     },
     "decision_row": "B_ogreniyor_genellemiyor",
+    "decision_label": "B_egitimde_artis_dogrulamada_esik_artis_yok",
     "turnover_reading": {
      "train": "brut_getiri_degisiyor",
      "val": "degisim_yok"
@@ -3444,6 +3470,7 @@
      "val": "duz"
     },
     "decision_row": "C_ogrenmiyor",
+    "decision_label": "C_egitimde_esik_artis_yok",
     "turnover_reading": {
      "train": "degisim_yok",
      "val": "degisim_yok"
@@ -3616,6 +3643,7 @@
      "val": "duz"
     },
     "decision_row": "B_ogreniyor_genellemiyor",
+    "decision_label": "B_egitimde_artis_dogrulamada_esik_artis_yok",
     "turnover_reading": {
      "train": "brut_getiri_degisiyor",
      "val": "degisim_yok"
@@ -3788,6 +3816,7 @@
      "val": "duz"
     },
     "decision_row": "B_ogreniyor_genellemiyor",
+    "decision_label": "B_egitimde_artis_dogrulamada_esik_artis_yok",
     "turnover_reading": {
      "train": "brut_getiri_degisiyor",
      "val": "degisim_yok"
@@ -3960,6 +3989,7 @@
      "val": "dusus"
     },
     "decision_row": "D_egitim_sharpe_dusuruyor",
+    "decision_label": "D_egitimde_dusus",
     "turnover_reading": {
      "train": "yalniz_devir",
      "val": "brut_getiri_degisiyor"
@@ -4132,6 +4162,7 @@
      "val": "duz"
     },
     "decision_row": "B_ogreniyor_genellemiyor",
+    "decision_label": "B_egitimde_artis_dogrulamada_esik_artis_yok",
     "turnover_reading": {
      "train": "brut_getiri_degisiyor",
      "val": "degisim_yok"
@@ -4306,6 +4337,7 @@
      "val": "duz"
     },
     "decision_row": "B_ogreniyor_genellemiyor",
+    "decision_label": "B_egitimde_artis_dogrulamada_esik_artis_yok",
     "turnover_reading": {
      "train": "brut_getiri_degisiyor",
      "val": "degisim_yok"
@@ -4478,6 +4510,7 @@
      "val": "duz"
     },
     "decision_row": "C_ogrenmiyor",
+    "decision_label": "C_egitimde_esik_artis_yok",
     "turnover_reading": {
      "train": "degisim_yok",
      "val": "degisim_yok"
@@ -4650,6 +4683,7 @@
      "val": "duz"
     },
     "decision_row": "B_ogreniyor_genellemiyor",
+    "decision_label": "B_egitimde_artis_dogrulamada_esik_artis_yok",
     "turnover_reading": {
      "train": "yalniz_devir",
      "val": "degisim_yok"
@@ -4822,6 +4856,7 @@
      "val": "dusus"
     },
     "decision_row": "B_ogreniyor_genellemiyor",
+    "decision_label": "B_egitimde_artis_dogrulamada_esik_artis_yok",
     "turnover_reading": {
      "train": "brut_getiri_degisiyor",
      "val": "yalniz_devir"
@@ -4994,6 +5029,7 @@
      "val": "dusus"
     },
     "decision_row": "C_ogrenmiyor",
+    "decision_label": "C_egitimde_esik_artis_yok",
     "turnover_reading": {
      "train": "degisim_yok",
      "val": "brut_getiri_degisiyor"
@@ -5166,6 +5202,7 @@
      "val": "duz"
     },
     "decision_row": "C_ogrenmiyor",
+    "decision_label": "C_egitimde_esik_artis_yok",
     "turnover_reading": {
      "train": "degisim_yok",
      "val": "degisim_yok"
@@ -5340,6 +5377,7 @@
      "val": "duz"
     },
     "decision_row": "B_ogreniyor_genellemiyor",
+    "decision_label": "B_egitimde_artis_dogrulamada_esik_artis_yok",
     "turnover_reading": {
      "train": "yalniz_devir",
      "val": "degisim_yok"
@@ -5512,6 +5550,7 @@
      "val": "duz"
     },
     "decision_row": "C_ogrenmiyor",
+    "decision_label": "C_egitimde_esik_artis_yok",
     "turnover_reading": {
      "train": "degisim_yok",
      "val": "degisim_yok"
@@ -5684,6 +5723,7 @@
      "val": "duz"
     },
     "decision_row": "C_ogrenmiyor",
+    "decision_label": "C_egitimde_esik_artis_yok",
     "turnover_reading": {
      "train": "degisim_yok",
      "val": "degisim_yok"
@@ -5856,6 +5896,7 @@
      "val": "duz"
     },
     "decision_row": "B_ogreniyor_genellemiyor",
+    "decision_label": "B_egitimde_artis_dogrulamada_esik_artis_yok",
     "turnover_reading": {
      "train": "brut_getiri_degisiyor",
      "val": "degisim_yok"
@@ -6028,6 +6069,7 @@
      "val": "duz"
     },
     "decision_row": "D_egitim_sharpe_dusuruyor",
+    "decision_label": "D_egitimde_dusus",
     "turnover_reading": {
      "train": "yalniz_devir",
      "val": "degisim_yok"
@@ -6200,6 +6242,7 @@
      "val": "duz"
     },
     "decision_row": "C_ogrenmiyor",
+    "decision_label": "C_egitimde_esik_artis_yok",
     "turnover_reading": {
      "train": "degisim_yok",
      "val": "degisim_yok"
@@ -6209,7 +6252,7 @@
  },
  "decision_counts": {
   "M-gat": {
-   "B_ogreniyor_genellemiyor": [
+   "B_egitimde_artis_dogrulamada_esik_artis_yok": [
     "2021",
     "2022",
     "2023",
@@ -6219,33 +6262,33 @@
    ]
   },
   "M-none": {
-   "B_ogreniyor_genellemiyor": [
+   "B_egitimde_artis_dogrulamada_esik_artis_yok": [
     "2021",
     "2023"
    ],
-   "A_ogreniyor_genelliyor": [
+   "A_egitimde_ve_dogrulamada_artis": [
     "2022"
    ],
-   "C_ogrenmiyor": [
+   "C_egitimde_esik_artis_yok": [
     "2024",
     "2025",
     "2026"
    ]
   },
   "M-self": {
-   "B_ogreniyor_genellemiyor": [
+   "B_egitimde_artis_dogrulamada_esik_artis_yok": [
     "2021",
     "2022",
     "2023",
     "2024",
     "2025"
    ],
-   "C_ogrenmiyor": [
+   "C_egitimde_esik_artis_yok": [
     "2026"
    ]
   },
   "S-agr": {
-   "B_ogreniyor_genellemiyor": [
+   "B_egitimde_artis_dogrulamada_esik_artis_yok": [
     "2021",
     "2022",
     "2023",
@@ -6255,27 +6298,27 @@
    ]
   },
   "S-esm": {
-   "C_ogrenmiyor": [
+   "C_egitimde_esik_artis_yok": [
     "2021",
     "2022",
     "2023",
     "2025"
    ],
-   "D_egitim_sharpe_dusuruyor": [
+   "D_egitimde_dusus": [
     "2024",
     "2026"
    ]
   },
   "null": {
-   "A_ogreniyor_genelliyor": [
+   "A_egitimde_ve_dogrulamada_artis": [
     "2021",
     "2022"
    ],
-   "B_ogreniyor_genellemiyor": [
+   "B_egitimde_artis_dogrulamada_esik_artis_yok": [
     "2023",
     "2024"
    ],
-   "C_ogrenmiyor": [
+   "C_egitimde_esik_artis_yok": [
     "2025",
     "2026"
    ]
@@ -6316,6 +6359,7 @@
     }
    },
    "decision_row": "B_ogreniyor_genellemiyor",
+   "decision_label": "B_egitimde_artis_dogrulamada_esik_artis_yok",
    "turnover_reading": {
     "train": "brut_getiri_degisiyor",
     "val": "degisim_yok"
@@ -6363,6 +6407,7 @@
     }
    },
    "decision_row": "B_ogreniyor_genellemiyor",
+   "decision_label": "B_egitimde_artis_dogrulamada_esik_artis_yok",
    "turnover_reading": {
     "train": "brut_getiri_degisiyor",
     "val": "degisim_yok"
@@ -6410,6 +6455,7 @@
     }
    },
    "decision_row": "B_ogreniyor_genellemiyor",
+   "decision_label": "B_egitimde_artis_dogrulamada_esik_artis_yok",
    "turnover_reading": {
     "train": "brut_getiri_degisiyor",
     "val": "degisim_yok"
@@ -6457,6 +6503,7 @@
     }
    },
    "decision_row": "B_ogreniyor_genellemiyor",
+   "decision_label": "B_egitimde_artis_dogrulamada_esik_artis_yok",
    "turnover_reading": {
     "train": "brut_getiri_degisiyor",
     "val": "yalniz_devir"
@@ -6504,6 +6551,7 @@
     }
    },
    "decision_row": "C_ogrenmiyor",
+   "decision_label": "C_egitimde_esik_artis_yok",
    "turnover_reading": {
     "train": "degisim_yok",
     "val": "yalniz_devir"
@@ -6551,6 +6599,7 @@
     }
    },
    "decision_row": "B_ogreniyor_genellemiyor",
+   "decision_label": "B_egitimde_artis_dogrulamada_esik_artis_yok",
    "turnover_reading": {
     "train": "brut_getiri_degisiyor",
     "val": "degisim_yok"
@@ -6565,6 +6614,361 @@
    ]
   }
  },
+ "same_config_2021": {
+  "arms": [
+   "M-none",
+   "null"
+  ],
+  "n_seeds": 24,
+  "train": {
+   "sr": {
+    "mean": 0.5710695193416796,
+    "se_seed": 0.05109641760999328,
+    "n_pos": 23,
+    "n": 24,
+    "p_signflip": 4.999750012499375e-05
+   },
+   "sr_0bps": {
+    "mean": 0.5891053670798289,
+    "se_seed": 0.04125941375706429,
+    "n_pos": 24,
+    "n": 24,
+    "p_signflip": 4.999750012499375e-05
+   },
+   "levels": {
+    "init": 0.12632847609990075,
+    "selected": 0.5783457140701321,
+    "final": 0.6973979954415804
+   }
+  },
+  "val": {
+   "sr": {
+    "mean": 0.24832127558402814,
+    "se_seed": 0.06559834268087018,
+    "n_pos": 18,
+    "n": 24,
+    "p_signflip": 0.0015999200039998
+   },
+   "sr_0bps": {
+    "mean": 0.2623740262497796,
+    "se_seed": 0.05945330611282814,
+    "n_pos": 18,
+    "n": 24,
+    "p_signflip": 0.00044997750112494374
+   },
+   "levels": {
+    "init": 0.632718854856613,
+    "selected": 0.9920608156412808,
+    "final": 0.8810401304406411
+   }
+  },
+  "decision_row": "B_ogreniyor_genellemiyor",
+  "decision_label": "B_egitimde_artis_dogrulamada_esik_artis_yok",
+  "turnover_reading": {
+   "train": "brut_getiri_degisiyor",
+   "val": "degisim_yok"
+  },
+  "groups": {
+   "M-none": {
+    "train": {
+     "mean": 0.5054171889668851,
+     "se_seed": 0.057809155252361216,
+     "n_pos": 11,
+     "n": 12,
+     "p_signflip": 0.0014999250037498126
+    },
+    "val": {
+     "mean": 0.15187726323225031,
+     "se_seed": 0.09077029621773666,
+     "n_pos": 7,
+     "n": 12,
+     "p_signflip": 0.12069396530173492
+    }
+   },
+   "null": {
+    "train": {
+     "mean": 0.6367218497164743,
+     "se_seed": 0.08241661314777628,
+     "n_pos": 12,
+     "n": 12,
+     "p_signflip": 0.000599970001499925
+    },
+    "val": {
+     "mean": 0.3447652879358059,
+     "se_seed": 0.08980278868260781,
+     "n_pos": 11,
+     "n": 12,
+     "p_signflip": 0.0038998050097495125
+    }
+   }
+  },
+  "group_difference": {
+   "train": {
+    "diff": -0.13130466074958913,
+    "se_welch": 0.10066974001030204,
+    "p_perm": 0.21173941302934854,
+    "n": [
+     12,
+     12
+    ]
+   },
+   "val": {
+    "diff": -0.1928880247035556,
+    "se_welch": 0.12768628560119044,
+    "p_perm": 0.1448427578621069,
+    "n": [
+     12,
+     12
+    ]
+   }
+  }
+ },
+ "reference_ew": {
+  "2021": {
+   "train": {
+    "sr": 0.42531850048452363,
+    "sr_0bps": 0.44060492237732457,
+    "turnover": 0.012161734849084236,
+    "n_days": 1591
+   },
+   "val": {
+    "sr": 0.9340908209252741,
+    "sr_0bps": 0.9511658140634285,
+    "turnover": 0.01588608124946583,
+    "n_days": 251
+   }
+  },
+  "2022": {
+   "train": {
+    "sr": 0.5149070225072637,
+    "sr_0bps": 0.5297956234272421,
+    "turnover": 0.012667409832606426,
+    "n_days": 1842
+   },
+   "val": {
+    "sr": 0.568765084230835,
+    "sr_0bps": 0.5851663248722041,
+    "turnover": 0.013468904515471069,
+    "n_days": 249
+   }
+  },
+  "2023": {
+   "train": {
+    "sr": 0.5229800969051726,
+    "sr_0bps": 0.5375343195848896,
+    "turnover": 0.012760667711206175,
+    "n_days": 2091
+   },
+   "val": {
+    "sr": 3.6450737705984855,
+    "sr_0bps": 3.661810823763262,
+    "turnover": 0.01826444436908536,
+    "n_days": 252
+   }
+  },
+  "2024": {
+   "train": {
+    "sr": 0.9605307012004638,
+    "sr_0bps": 0.9749307634705379,
+    "turnover": 0.013350443728202,
+    "n_days": 2343
+   },
+   "val": {
+    "sr": 0.652582020674824,
+    "sr_0bps": 0.6660182367059702,
+    "turnover": 0.016851246157848082,
+    "n_days": 248
+   }
+  },
+  "2025": {
+   "train": {
+    "sr": 0.9066414187055712,
+    "sr_0bps": 0.9203295589002486,
+    "turnover": 0.013684712541747855,
+    "n_days": 2591
+   },
+   "val": {
+    "sr": 0.07179493140724441,
+    "sr_0bps": 0.09003920443415583,
+    "turnover": 0.013813686727647814,
+    "n_days": 249
+   }
+  },
+  "2026": {
+   "train": {
+    "sr": 0.8390384281481917,
+    "sr_0bps": 0.8527703471524509,
+    "turnover": 0.013699100516443085,
+    "n_days": 2840
+   },
+   "val": {
+    "sr": -0.6585545617397095,
+    "sr_0bps": -0.6414855879751064,
+    "turnover": 0.01338221802466622,
+    "n_days": 251
+   }
+  },
+  "panel_sha256": "2b7ea84c6c5ed2d74c0ca54fb76d71b94e86c66ba152b277c4be86a86d56364c"
+ },
+ "year_spread": {
+  "M-gat": {
+   "train": {
+    "per_fold": [
+     0.8276589004757744,
+     0.6660158649364919,
+     0.6528662377134957,
+     0.40478232298714806,
+     0.38264525834853863,
+     0.33896536777821273
+    ],
+    "mean": 0.5454889920399436,
+    "sd_across_folds": 0.19730428931071667
+   },
+   "val": {
+    "per_fold": [
+     0.04216438278091502,
+     0.05378647203948286,
+     -0.5145246874843323,
+     0.2254582347974825,
+     0.26511274973820836,
+     -0.015219732418392454
+    ],
+    "mean": 0.009462903242227328,
+    "sd_across_folds": 0.279362495879675
+   }
+  },
+  "M-none": {
+   "train": {
+    "per_fold": [
+     0.5054171889668851,
+     0.4575732292222883,
+     0.4444883091611105,
+     0.21376606333199885,
+     0.19189960734728087,
+     0.13812691934422106
+    ],
+    "mean": 0.32521188622896413,
+    "sd_across_folds": 0.16088098787453117
+   },
+   "val": {
+    "per_fold": [
+     0.15187726323225031,
+     0.9150972948657947,
+     0.006210785433119166,
+     -0.12793640577121365,
+     -0.1779597654244728,
+     -0.08373882306715795
+    ],
+    "mean": 0.11392505821138664,
+    "sd_across_folds": 0.4093126959190896
+   }
+  },
+  "M-self": {
+   "train": {
+    "per_fold": [
+     0.8412725638412152,
+     0.6431041926867862,
+     0.630651584498599,
+     0.3801399952685218,
+     0.31399647460436203,
+     0.2751592756027015
+    ],
+    "mean": 0.5140540144170309,
+    "sd_across_folds": 0.22465422361541332
+   },
+   "val": {
+    "per_fold": [
+     0.24953956459155782,
+     -0.14550085180974592,
+     -0.7312630617894694,
+     0.12589727825283342,
+     0.10997551497899109,
+     -0.0012070446088322528
+    ],
+    "mean": -0.06542643339744421,
+    "sd_across_folds": 0.35226372055947164
+   }
+  },
+  "S-agr": {
+   "train": {
+    "per_fold": [
+     5.09041606078205,
+     4.554187798008505,
+     4.045046492250969,
+     3.406009650860776,
+     3.069277126106652,
+     2.9070204101366213
+    ],
+    "mean": 3.845326256357596,
+    "sd_across_folds": 0.8681348596179844
+   },
+   "val": {
+    "per_fold": [
+     -0.31562979394030655,
+     -0.1742781503537455,
+     -0.7099438610458363,
+     -0.26859272970084236,
+     -0.37969922619359475,
+     -0.12496749453919453
+    ],
+    "mean": -0.32885187596225335,
+    "sd_across_folds": 0.20836718547717695
+   }
+  },
+  "S-esm": {
+   "train": {
+    "per_fold": [
+     -0.0069402130684337315,
+     -0.23044071912289307,
+     -0.23978148972869975,
+     -0.33221033357800894,
+     -0.28544160680750885,
+     -0.38860352468932335
+    ],
+    "mean": -0.2472363144991446,
+    "sd_across_folds": 0.13171545026680523
+   },
+   "val": {
+    "per_fold": [
+     -0.4406037358097686,
+     0.2789929591868459,
+     -0.8048678090203277,
+     -0.8513352749362406,
+     -0.7888465794232983,
+     -0.08639855952127064
+    ],
+    "mean": -0.4488431665873433,
+    "sd_across_folds": 0.46163517444743557
+   }
+  },
+  "null": {
+   "train": {
+    "per_fold": [
+     0.6367218497164743,
+     0.4760971742943982,
+     0.5489697139785821,
+     0.30002770071402746,
+     0.23542320253682034,
+     0.239073731237151
+    ],
+    "mean": 0.40605222874624225,
+    "sd_across_folds": 0.17133444474509718
+   },
+   "val": {
+    "per_fold": [
+     0.3447652879358059,
+     0.6204510294451989,
+     -0.8067048899859074,
+     -0.16026601061053525,
+     -0.06965312920194115,
+     -0.2202907751407128
+    ],
+    "mean": -0.04861641459301528,
+    "sd_across_folds": 0.49385803765894026
+   }
+  }
+ },
+ "m9_input_note": "M9 tasarimina YALNIZ 2021 kati girer (dogrulama 2020). Diger katlarin dogrulama yillari M8'in 2021-2025 test yillaridir: yalniz sinirlilik beyani; F2 gerekcesine ve kol secimine giremez.",
  "health": {
   "n_policies": 432,
   "folds": [
@@ -6637,12 +7041,12 @@
   "test_read": false
  },
  "provenance": {
-  "git_head": "2a6a086df81bf418f2ff35c5c315f3f9d883b91b",
-  "created": "2026-12-17 11:48:03",
+  "git_head": "20b680047329496bd30af4437fb9767e35e82265",
+  "created": "2026-12-17 12:11:39",
   "script_sha256": {
-   "read_f0.py": "4f8d1e2b46869342acec7f238bc1e4508140e9f7f88531d6c050ce859436aaa4",
+   "read_f0.py": "ee39e8ce49b9a8724a72388b0ba2d8ef5d8d171540653e235bf3995f843d8323",
    "f0_lib.py": "03fdbea633b1a19047747e7043c03ced2081d0dc5042289e98e2ac78dcf9d4a4",
-   "f1_lib.py": "064ca19bdf00c28d3f9e67ebb8f869e78a5f1a410f10b43d42bd8ce4249eee3e"
+   "f1_lib.py": "aca0eb1c81bf4efe545f378d9f9b40d6f7b55b8f3ab3fe077f6e1407d3d38987"
   }
  },
  "input": {

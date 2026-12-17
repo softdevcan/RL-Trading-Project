@@ -1,6 +1,6 @@
 # Faz 12 F1/F1b — Eğitim dinamiği teşhisi: tasarım ve önceden yazılan karar tablosu
 
-**Durum:** v0.2 (2026-12-17) · F1 koşusundan ÖNCE yazıldı · v0.1 → v0.2 değişiklikleri F0 sonuçları görüldükten sonra,
+**Durum:** v0.2-r1 (2026-12-17) · F1 koşusundan ÖNCE yazıldı (r1 okuma notları §3.1 koşu sürerken, sonuçlar okunmadan) · v0.1 → v0.2 değişiklikleri F0 sonuçları görüldükten sonra,
 hakem-rl ve Fable danışmasıyla yapıldı; her biri §5'te beyanlı · üst belge [phase-12-plan.md](phase-12-plan.md) §4 F1, F1b ·
 danışma §7'de
 
@@ -111,6 +111,25 @@ kurulan **sabit portföy** (her gün aynı hedefe dengelenir; ortamın muhasebes
 sabit_son − sabit_ilk = **sabit yoğunlaşma payı** (örneklem içinde iyi gitmiş hisselere sabit ağırlık). Eğitim penceresindeki
 artış çoğunlukla sabit yoğunlaşmadansa "uyum" dinamik sinyal değildir.
 
+### 3.1 Okuma notları (v0.2-r1; 2026-12-17, F1 koşusu sürerken, sonuçlar okunmadan; hakem-rl ikinci okuması)
+
+Koşan kod (`f0_lib`, `f1_lib`, `f1_dynamics`, `run_f1`) değiştirilmedi; birleştirme bu dosyaların SHA'sını kaydeder. Ek hesaplar
+kayıtlı çıktılardan, yeniden eğitim olmadan, ayrı okuyucuda yapılır (`scripts/marl/read_f1.py` → `f1_reading.json`).
+
+1. **Tablo 6 sınırları.** Sabit portföy pencerenin KENDİ zaman ortalamalı ağırlığını kullanır: uygulanabilir değil, ileriye
+   bakar (politika kazananı tutuyorsa sabit portföy sonradan bilinen kazananlara yatar). Bu yüzden **sabit yoğunlaşma payı
+   üst sınır, dinamik pay alt sınırdır.** Ek, ileriye bakmayan sürüm (yalnız doğrulama): ilk ve son politikanın **eğitim
+   penceresi** ağırlık ortalamasının sabit portföyü 2020'de (`val_trainw`). Okumada ikisi yan yana verilir; aralarındaki fark
+   ileriye bakmanın payıdır.
+2. **Brüt ayrışım.** Sharpe toplanabilir değil ve sabit portföyün devri ≈ 0: dinamik pay sinyali ve devir maliyetini birlikte
+   taşır. Ayrışım maliyetsiz Sharpe'ta da (`sr_0bps`) raporlanır. Tablo 6 betimsel kalır, karar tablosuna girmez.
+3. **Etiket adları** (kural aynı): A eğitimde ve doğrulamada artış, B eğitimde artış ve doğrulamada eşik düzeyinde artış yok,
+   C eğitimde eşik düzeyinde artış yok, D eğitimde düşüş (`read_f0.LABELS`). "Öğreniyor/genellemiyor" yazılmaz.
+4. **Tablo 3, 4 tohum.** ≥ 3/4 kuralında tek bir tohum etiketi değiştirebilir. `belirsiz` = kural karar vermedi; yoruma
+   dönüştürülmez.
+5. **Sağlık 2 tutmazsa** (`m8_parity` eşleşmezse) Tablo 1 (ikincil) okumasına "iterasyon 0 M8'in başlangıcı değil" notu
+   düşülür; F0 çekilişiyle karşılaştırma betimsel kalır (kural §1'de).
+
 ## 4. Sonda tasarımı (F1b-3)
 
 Girdi politikanın gördüğü 11 hisse özelliğidir (`marl-obs-v1`). Normalizasyon yalnız uydurma satırlarından yapılır.
@@ -156,7 +175,7 @@ sızıntısı görmedi betiklerde; Fable okuma katmanında üç nokta buldu.
 | # | Kaynak | Bulgu | Karar |
 |---|---|---|---|
 | 1 | hakem-rl BÜYÜK, Fable | Eğitim penceresindeki Sharpe artışı "öğrenme" kanıtı değil: amaç ödül, artış maruziyet/yoğunlaşmadan mekanik gelebilir (2021 M-none: etkin hisse 23,8 → 14,6) | Kabul: dil "eğitim verisine uyuyor"; Tablo 6 (1/N + sabit yoğunlaşma ayrışımı) eklendi; F0'a 1/N referansı okuyucuda |
-| 2 | hakem-rl BÜYÜK | "Her katta artıyor" M-none 2024–26 C etiketleriyle çelişir; S-agr +3,85 ezber | Kabul: plan §9.2.1 okuması kol ve kat bazında daraltıldı |
+| 2 | hakem-rl BÜYÜK | "Her katta artıyor" M-none 2024–26 C etiketleriyle çelişir; S-agr +3,85 ezber | Kabul: okuma kol ve kat bazında daraltıldı (plan §9.2.2; §9.2.1 danışma öncesi metin olarak kalır) |
 | 3 | hakem-rl BÜYÜK, Fable | F1 Tablo 1, F0'ın 2021 okumasının alt kümesi; 4 tohumda kural gevşek | Kabul (Fable'ın yolu): Tablo 1 ikincil, birincil F0 M-none + null 24 tohum. 12 tohuma çıkarma reddedildi (Tablo 1 ikincil olunca dinamik için 4 yeter) |
 | 4 | hakem-rl KÜÇÜK | Açıklanan varyans eşiği finansal ödülde ayırt etmez | Kabul: yalnız raporlanır |
 | 5 | hakem-rl KÜÇÜK | Ortak eylemde kırpma yapısal yüksek | Kabul: ortak eylemde bayrak yalnız KL/boyut. Boyut başına log-oran kaydı eklenmedi; yerine S-agr kontrolü (Fable) |
@@ -169,6 +188,19 @@ sızıntısı görmedi betiklerde; Fable okuma katmanında üç nokta buldu.
 | 12 | Fable | S-agr'ı 2 tohumla Tablo 2 kontrolü olarak ekle | Kabul |
 | 13 | Fable | Sağlık 2'ye önceden eşik | Kabul: 0,15 |
 | 14 | hakem-rl (Fable karşı) | Bütçe kolu (0,5× / 2× kare) | Ret: kat yılıyla düşüş yalnız 2022+ katlarında görüldü, pencere kuralı; F3 adayı (Fable) |
-| 15 | Fable | Okuma katmanında sızıntı: 2022–2026 katlarına dayanan okuma ve eğitimsiz kol farkları F2 gerekçesine ve M9 kol seçimine giremez | Kabul: plan §9.2.1'de ayrıldı (sınırlılık beyanı ↔ M9 tasarım girdisi) |
+| 15 | Fable | Okuma katmanında sızıntı: 2022–2026 katlarına dayanan okuma ve eğitimsiz kol farkları F2 gerekçesine ve M9 kol seçimine giremez | Kabul: plan §9.2.2'de ayrıldı (sınırlılık beyanı ↔ M9 tasarım girdisi, yalnız 2021) |
 
 hakem-rl BÜYÜK bulgular düzeltmeden sonra aynı hakemle ikinci okumaya gider (review-panel.md).
+
+**İkinci okuma (2026-12-17, F1 koşusu sürerken; hakem-rl, yeni ajan: ilk bağlam kaybolmuştu).** Karar **Küçük revizyon**;
+üç BÜYÜK kapandı, yeni BÜYÜK yok. Pencere sızıntısı görülmedi (okunan satırlar kapsamında). Sonuç dizinine bakmadı.
+
+| # | Bulgu | Karar |
+|---|---|---|
+| 16 | Tablo 6 sabit portföyü pencerenin kendi ağırlık ortalamasıyla kuruluyor: ileriye bakar, sabit pay şişer | Kabul: §3.1-1 (sınır notu + ileriye bakmayan `val_trainw`) |
+| 17 | Sharpe toplanabilir değil; dinamik pay devir maliyetini de taşır | Kabul: §3.1-2 (brüt ayrışım) |
+| 18 | Etiket adı "öğreniyor" dil kuralıyla çelişiyor; 2021 hücresinde doğrulama farkı sıfırdan ayırt ediliyor (p 0,002), "ayırt edilemiyor" yalnız katlar boyunca havuz için | Kabul: nötr etiketler (§3.1-3); plan §9.2.2 2021 hücresini ayrı okur |
+| 19 | "Aynı yapılandırma" gerekçesini sınayan satır yok | Kabul: `same_config_2021.groups` + `group_difference` (betimsel; yapılandırma tasarım gereği aynı) |
+| 20 | Devir hipotezinin kaynağı ve 1/N cümlesi (M8 test yılları) M9'a girmemeli | Kabul: plan §9.2.2'de "yalnız 2021" ve "yalnız beyan" işaretleri |
+| 21 | 4 tohumda ≥ 3/4; sağlık 2 tutmazsa ek not | Kabul: §3.1-4, §3.1-5 |
+| 22 | `f1_dynamics.py` belge dizesinde karakter bozulması | Koşudan ve arşivden sonra düzeltilir (SHA kaydı) |

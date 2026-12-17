@@ -1,6 +1,6 @@
 # Faz 12 A — Canlı arayüz ve API denetimi (rapor)
 
-**Durum:** v0.3 (2026-12-17; v0.2 2026-12-16) · Fable kapısı G-A: **Küçük revizyon** → v0.2'de işlendi (§5) · A'nın kalan işleri §4'te ·
+**Durum:** v0.4 (2026-12-17; v0.2 2026-12-16) · Fable kapısı G-A: **Küçük revizyon** → v0.2'de işlendi (§5) · A'nın kalan işleri §4'te ·
 plan [phase-12-plan.md](phase-12-plan.md) §4 A
 **Ortam:** iş bilgisayarı (GPU yok), yerel sunucu, ayrı kimlik veritabanı ve çalışma alanı, ileri iş kapalı, izleme açık
 (`RLT_TRACE_DIR`, [app/core/trace.py](../../app/core/trace.py)). Gerçek hesaplara ve ileri deftere dokunulmadı.
@@ -67,9 +67,13 @@ Kanıt: dosya:satır, ölçüm JSON'u ya da yerel ekran görüntüsü (`.playwri
 | U26 | BÜYÜK (sözleşme) | Tahmin sayfasında altın kartları hep "—": API `{"prices": [{symbol, close, change_pct, …}], "fetched_at"}` döndürüyor, sayfa düz `try_per_gram`/`usd_per_oz`/`change_pct` anahtarları arıyor | [prediction.py:822-842](../../dashboard/pages/prediction.py#L822-L842); `GET /api/prediction/gold/prices` yanıtı |
 | U34 | ORTA (sözleşme; A1) | Tahmin sayfasında altın geçmişi grafiği, API başarılıyken de "Altın geçmişi yok" gösterir: yanıt `GoldHistoryResponse` `{symbol, dates, open, high, low, close, volume}` (sütun dizileri), sayfa `history`/`data` altında `date`/`price` kayıt listesi arıyor | [prediction.py:945-963](../../dashboard/pages/prediction.py#L945-L963); `app/schemas/prediction.py` `GoldHistoryResponse`; `tests/test_api_contract.py` |
 | U35 | ORTA (sözleşme; A1) | Tahmin sayfasında "tahmin vs gerçek" ve doğruluk grafikleri her zaman boş: servis `{'chart': {actual, dates, predicted, …}, 'trend': {dates, direction_accuracy, mape}}` döndürüyor, sayfa `actual`/`predicted`/`accuracy` anahtarlarını üst düzeyde arıyor | [prediction.py:1099-1125](../../dashboard/pages/prediction.py#L1099-L1125); `app/services/prediction_service.py` `get_chart_data`; `tests/test_api_contract.py` |
+| U36 | DÜŞÜK (sadeleştirme) | Kullanılmayan FastAPI şablon ucu `/items` (bellek içi örnek CRUD) uygulamaya bağlı; hiçbir sayfa çağırmıyor | `app/main.py:90`, `app/api/routes/items.py` |
+| U37 | ORTA (A1 ikinci yarı) | Tahmin "Değerlendir": API hatasında **yeşil "Değerlendirme tamamlandı"** gösteriliyor (yardımcı `or {}`, mesaj varsayılanı başarı) | `dashboard/pages/prediction.py:724-727`, `api_client.evaluate_prediction` |
+| U38 | ORTA (A1 ikinci yarı) | Kullanıcılar sayfasında aktif/pasif düğmesi mevcut durumu ayrı bir okumadan alıyor; okuma başarısızsa durum "aktif" varsayılıyor ve istek her zaman "pasif yap" olarak gidiyor, mesaj "Hesap pasif yapıldı" | `dashboard/pages/users.py:288-294` |
+| U39 | ORTA (A1 ikinci yarı) | İleri iş durum çağrısı başarısız olunca ana sayfa **"Dondurulmuş M8 arşivi bu sunucuda yok"** diyor ve günlük iş uyarıları (Faz 11 §3.20, "hata gizlenmez") kayboluyor; simülasyon sayfası n = 0 sanıp "2026 test" penceresine düşüyor | `api_client.get_marl_forward_status` (`or {}`), `home.py:178-181`, `simulation.py:747-750` |
 | U33 | ORTA (= P7) | Zaman aşımı uygulanmıyor: `ASGITransport` zaman aşımı kullanmıyor, `api_client`'taki `timeout=30/60/90/120` ölü. Sonuç: "zaman aşımı" diye bir hata sınıfı yok, yavaş bir uç geri çağırmayı süresiz bekletir. VDS'te vekilin istek sınırı uzun eşzamanlı çağrıları (veri güncelleme 30–36 sn) kesebilir; vekil sınırı doğrulanmadı | `api_client.py:84, 99`; httpx `_transports/asgi.py` |
 | U23 | ORTA | İzleyici bütün menüyü görüyor; yazma düğmeleri etkin (yetki modeli B2'de yeniden kurulur; bkz. P8). (a) "Eğitimi Başlat": API 403, arayüz susuyor. (b) Veri "Güncelle": API 403, arayüz **yanlış gerekçe** gösteriyor ("Güncelleme başarısız: Sunucu yanıt vermedi") | izleme `POST /api/trading/train 403`; veri sayfası uyarısı |
-| U24 | BÜYÜK (standart kullanıcı) | Oturum tamamen dolunca (iki çerez yok) geri çağırmalar 401; sayfa olduğu gibi kalıyor, girişe yönlendirme ya da uyarı yok. Açık bırakılan sekme sessizce bayatlar. Erişim çerezi tek başına silinince sessiz yenileme çalıştı ve izleme kaydında iç 401 görülmedi (tek deneme) | oturum denemesi; izleme |
+| U24 | BÜYÜK (standart kullanıcı) | Oturum tamamen dolunca (iki çerez yok) geri çağırmalar 401; sayfa olduğu gibi kalıyor, girişe yönlendirme ya da uyarı yok. Açık bırakılan sekme sessizce bayatlar. Erişim çerezi tek başına silinince sessiz yenileme çalıştı ve izleme kaydında iç 401 görülmedi (tek deneme). **2026-12-17 tekrarı:** erişim çerezinin süresi DOLUNCA (silinmeden) ilk geri çağırmanın iç çağrısı 401 alıyor, sayfa geçerli durum gösteriyor; belirleyici (§4) | oturum denemesi; izleme; süreç içi deney |
 | U32 | ORTA | Bazı uçlar 404'ü "boş" anlamında kullanıyor: yeni hesapta `analysis/best-models` ve `analysis/model-comparison` 404 dönüyor, Akademik doğru boş durumu gösteriyor. Her 4xx'i "hata" sayan bir düzeltme bu ekranları kırar | `perf_pages_user.json` `/academic` |
 | U10 | ORTA | Beş sayfanın `layout()`'u API'yi eşzamanlı çağırıyor (Ana sayfa, Simülasyon, Eğitim, HPO, Tahmin). API yavaşken sayfa iskeleti gelmiyor, içerik alanı boş, gösterge yok: Simülasyon 6,6 sn, Tahmin 12,2 sn (6 sn gecikmeyle). Günlük karar `layout()`'u API çağırmıyor: 0,19 sn + 6 gösterge | `fault_matrix.json` `slow_6s_all_api` |
 | U16 | ORTA | Yeni eğitim başladıktan sonraki ilk saniyelerde kart önceki koşunun hatasını gösteriyor | izleme + kart |
@@ -150,11 +154,32 @@ yol; 14 kalem triyaj edildi: U26 (3 anahtar grubu), **yeni U34 ve U35**, U25 sı
 bir isteğe bağlı anahtar. **Kapsam defteri, doğrulanamayanlar:** yazma uçları kayda alınmadı (yan etki; C'deki tipli
 sonuç taşımasında her biri kendi testini alır); ağa çıkan `get_earliest_date` ve şemasız `get_price_history`
 kaydedilmedi; `get_notifications` boş durumda kaydedildi (iş yok); 13 çağrı noktasının sonucu `dcc.Store`'a ya da
-seçenek listesine gittiği için statik izlenemedi. Üç durumlu sınıflama ve 404 envanteri (aşağıdaki maddenin ikinci yarısı)
-yapılmadı.
+seçenek listesine gittiği için statik izlenemedi. Üç durumlu sınıflama ve 404 envanteri (maddenin ikinci yarısı) bu
+adımda yapılmadı; aynı gün aşağıdaki paragrafta yapıldı.
+
+**Yapıldı (2026-12-17, ev makinesi): A1 ikinci yarısı, statik.** (1) **Üç durumlu sınıflama**
+([call_point_states.json](measurements/phase12-a/call_point_states.json)): kalan sayfalardaki 49 çağrı noktası, hata
+yolunda ekranda ne göründüğüne göre elle sınıflandı (girdi `none_handling.json` + `api_client` yardımcılarının hata yedekleri;
+sayfa düzeyinde `fault_matrix.json` ile tutarlı). Sunucunun gerekçesini gösteren **4** (hepsi ham yardımcılı hesap/kullanıcı
+eylemleri), genel hata **16** (beşi "Sunucu yanıt vermedi" diyor, oysa 4xx'te sunucu yanıt verdi; üçü tahmini gerekçe
+yazıyor), **geçerli durum gibi görünen 24**, başarı gibi görünen 2 (U37), hata ile boşu ayırmayan 2, başarısız okumaya göre
+yazma isteği gönderen 1 (U38). Kök neden ortak: yardımcıların çoğu hatayı `or {}` / `or []` ile boşa çeviriyor (sayfa ayırt
+edemez). Yeni bulgular U36–U39 (§2.1). (2) **404 envanteri** (U32;
+[not_found_inventory.json](measurements/phase12-a/not_found_inventory.json),
+[scripts/audit/not_found_inventory.py](../../scripts/audit/not_found_inventory.py)): rota işleyicilerinde 18 nokta. "Boş"
+anlamında 404: `analysis/best-models` ve `analysis/model-comparison` (rapor üretilmemiş), `apply-decision` (karar yok; arşive
+gidiyor), tahmin `price-history` ve `explain/{symbol}` (veri ya da model yok), tahmin `POST /train` (veri dosyası yok:
+`FileNotFoundError` → 404). Kalanlar gerçek "kaynak yok" (kimlikle istenen kayıt: kullanıcı, çalışma, model; altısı arşive
+giden hatta). C'de bu uçlar ya 200 + boş gövdeye çevrilir ya da beyaz listeye alınır. **Kapsam defteri:** sınıflama çağrı
+düzeyinde tarayıcıyla doğrulanmadı (bu makinede tarayıcı aracı yok); `simulation.py:966` ve `users.py:193` belirsiz kaldı;
+arşive gidecek dört sayfa sınıflanmadı. Madde 2–4 (dört durum matrisi, akışlar, A3 yeniden ölçüm) tarayıcı gerektirdiği
+için yapılmadı. **Madde 5 (U24 tekrarı) süreç içi yapıldı, doğrulandı:** geçici kimlik veritabanında erişim çerezinin süresi
+geçirilip Dash geri çağırması tetiklendi; iç API çağrısı her denemede 401 aldı, sayfa geçerli bir durum gösterdi (Hesabım:
+"Aktif oturum bilgisi yok"); sonraki istek düzeldi. Belirleyici (zamanlamaya bağlı değil). Kök neden ve düzeltme önerisi
+yerel güvenlik notunda (aday GY1, GY2); ayrıntı düzeltmeyle yayımlanır. GY2 düzeltilmeden GY1 düzeltilmez.
 
 **Zorunlu:**
-1. **A1 sözleşme testi** (`tests/test_api_contract.py`; ilk yarısı yukarıda yapıldı): tohumlanmış gerçek yanıtlar kaydedilir, sayfanın okuduğu anahtarlar
+1. **A1 sözleşme testi** (`tests/test_api_contract.py`; iki yarısı da yukarıda yapıldı, ikincisi statik): tohumlanmış gerçek yanıtlar kaydedilir, sayfanın okuduğu anahtarlar
    AST ile çıkarılır, karşılaştırılır (U26 sınıfı). Çağrı noktaları görünen sonuca göre üç sınıfa ayrılır: sunucunun gerekçesi
    gösteriliyor / genel hata gösteriliyor / geçerli durum gibi görünüyor (`fault_matrix.json` ile birleştirilir). 404'ü boş
    anlamında kullanan uçlar envantere girer (U32). C'deki arayüz–API taşımasının güvenlik ağı budur.
@@ -181,5 +206,6 @@ eşzamanlılıktaki ilk 2,5 sn'lik ölçüm notlandı; U5/U23 "bkz. P8"e kısalt
 ## Versiyon geçmişi
 
 - v0.3 (2026-12-17): A1 sözleşme testi (§4); yeni U34, U35 (§2.1).
+- v0.4 (2026-12-17): A1 ikinci yarısı statik (üç durumlu sınıflama, 404 envanteri; §4); yeni U36–U39 (§2.1).
 - v0.2 (2026-12-16): G-A bulguları işlendi (§5); U32, U33 eklendi; U26 kök neden; §4 kalan işler.
 - v0.1 (2026-12-16): ilk taslak; canlı gezinti, hata enjeksiyonu, A1 statik taraması, A3/A5 ölçümleri.

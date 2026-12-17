@@ -1,0 +1,131 @@
+{
+ "method": "scripts/audit/not_found_inventory.py (AST, statik)",
+ "points": [
+  {
+   "file": "hyperopt.py",
+   "line": 489,
+   "route": "GET /studies/{study_id}",
+   "handler": "get_study_detail",
+   "detail": "\"Study not found\""
+  },
+  {
+   "file": "hyperopt.py",
+   "line": 590,
+   "route": "GET /studies/{study_id}/progress",
+   "handler": "get_optimization_progress",
+   "detail": "\"Study not found\""
+  },
+  {
+   "file": "hyperopt.py",
+   "line": 668,
+   "route": "POST /studies/{study_id}/cancel",
+   "handler": "cancel_optimization",
+   "detail": "\"Study not found\""
+  },
+  {
+   "file": "hyperopt.py",
+   "line": 749,
+   "route": "DELETE /studies/{study_id}",
+   "handler": "delete_study",
+   "detail": "f\"Study bulunamadi: {study_id}\""
+  },
+  {
+   "file": "items.py",
+   "line": 31,
+   "route": "GET /{item_id}",
+   "handler": "get_item",
+   "detail": "\"Item not found\""
+  },
+  {
+   "file": "items.py",
+   "line": 57,
+   "route": "PUT /{item_id}",
+   "handler": "update_item",
+   "detail": "\"Item not found\""
+  },
+  {
+   "file": "items.py",
+   "line": 74,
+   "route": "DELETE /{item_id}",
+   "handler": "delete_item",
+   "detail": "\"Item not found\""
+  },
+  {
+   "file": "prediction.py",
+   "line": 140,
+   "route": "POST /train",
+   "handler": "train_model",
+   "detail": "str(exc)"
+  },
+  {
+   "file": "prediction.py",
+   "line": 644,
+   "route": "GET /price-history",
+   "handler": "get_price_history",
+   "detail": "f\"{symbol} icin veri bulunamadi\""
+  },
+  {
+   "file": "prediction.py",
+   "line": 727,
+   "route": "GET /explain/{symbol}",
+   "handler": "explain_prediction",
+   "detail": "f\"Veri bulunamadi: {symbol}\""
+  },
+  {
+   "file": "prediction.py",
+   "line": 733,
+   "route": "GET /explain/{symbol}",
+   "handler": "explain_prediction",
+   "detail": "f\"'{model_type}' modeli '{symbol}' icin yuklenemedi. \" f\"Mevcut modeller: {list(ensemble.base_models.keys())}\""
+  },
+  {
+   "file": "trading.py",
+   "line": 512,
+   "route": "GET /models/{model_name}/metrics",
+   "handler": "get_model_metrics",
+   "detail": "f\"Metrics not found for model: {model_name}\""
+  },
+  {
+   "file": "trading.py",
+   "line": 1079,
+   "route": "DELETE /models/{model_name}",
+   "handler": "delete_model",
+   "detail": "f\"Model not found: {model_name}\""
+  },
+  {
+   "file": "trading.py",
+   "line": 2104,
+   "route": "POST /daily-decision",
+   "handler": "get_daily_decision",
+   "detail": "f\"Model not found: {request.model_name}\""
+  },
+  {
+   "file": "trading.py",
+   "line": 2412,
+   "route": "POST /apply-decision",
+   "handler": "apply_decision",
+   "detail": "\"No decisions found\""
+  },
+  {
+   "file": "trading.py",
+   "line": 2421,
+   "route": "POST /apply-decision",
+   "handler": "apply_decision",
+   "detail": "f\"No decision found for date: {date}\""
+  },
+  {
+   "file": "trading.py",
+   "line": 2667,
+   "route": "GET /analysis/model-comparison",
+   "handler": "get_model_comparison",
+   "detail": "\"No analysis results found. Please run scripts/generate_academic_report.py first\""
+  },
+  {
+   "file": "trading.py",
+   "line": 2701,
+   "route": "GET /analysis/best-models",
+   "handler": "get_best_models",
+   "detail": "\"No analysis results found. Please run scripts/generate_academic_report.py first\""
+  }
+ ]
+}

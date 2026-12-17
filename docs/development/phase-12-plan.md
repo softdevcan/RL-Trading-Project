@@ -307,6 +307,67 @@ takvim yeniden sıralandı.
 - **Sınırlılık beyanı** (§2): bu sonuç, işaretiyle birlikte sınırlılıklar beyanına girer. Danışma (hakem-rl + Fable)
   sürüyor; sonuç ve metin aşağıya eklenecek.
 
+#### 9.2.2 F0 okuması, danışma sonrası (geçerli metin; §9.2.1'deki okumanın yerine geçer)
+
+- **Danışma:** hakem-rl **Küçük revizyon** (3 BÜYÜK), Fable **"F1 şu değişikliklerle koşulabilir"**; bulgu ve karar tablosu
+  [F1 tasarımı](phase-12-f1-design.md) §7. Okuyucu genişletildi (1/N referansı, aynı yapılandırmanın havuzu, yıllar arası
+  yayılım); arşivdeki `f0_reading.json` bu sürümle yeniden üretildi (`reference_ew`, `same_config_2021`, `year_spread`).
+  **İkinci okuma** (hakem-rl, yeni ajan; ilk bağlam kaybolmuştu): **Küçük revizyon**, üç BÜYÜK kapandı; KÜÇÜK notlar bu
+  metne ve F1 okuma kurallarına işlendi (etiket adları, 2021 hücresinin ayrı okunması, 1/N cümlesinin yalnız beyan oluşu,
+  F1 Tablo 6 sınır notu; [F1 tasarımı](phase-12-f1-design.md) §3.1).
+- **Etiket adları** (kural aynı; `decision_label`, kod anahtarı `decision_row`): A eğitimde ve doğrulamada artış, B eğitimde
+  artış ve doğrulamada eşik düzeyinde artış yok, C eğitimde eşik düzeyinde artış yok, D eğitimde düşüş. "Artış" = önceden
+  yazılan kural (ortalama > 0,3 Sharpe, > 2 SE, tohumların ≥ %75'i aynı yönde).
+- **Dil:** eğitim penceresindeki artış "öğreniyor" değil, **"eğitim verisine uyuyor"** diye okunur (örneklem içi Sharpe
+  yukarı yanlı; amaç Sharpe değil ödül; artış hisse yoğunlaşmasından mekanik gelebilir). Doğrulamada "genellemiyor" yerine,
+  **katlar boyunca havuzda** (sınırlılık okuması): ortalama doğrulama kazancı sıfırdan ayırt edilemiyor ve yıla bağlı (M-none
+  kat başına −0,18 … +0,92, katlar arası std 0,41; tohum SE'si bunu görmez). Tek bir kat ayrı okunur (aşağıda 2021).
+- **1/N ile aynı tabloda, 2021 katı** (`cells.2021`, `reference_ew.2021`): eğitimsiz M-none **brüt** (maliyetsiz) Sharpe'ta
+  1/N düzeyinde (eğitim penceresi 0,46 ↔ 0,44; 2020 0,95 ↔ 0,95); net farkı günlük devir açıyor (0,24 ↔ 1/N 0,012).
+  Eğitimden sonra örneklem içi brüt Sharpe 1,01 (etkin hisse 23,8 → 14,6). 2020'de brüt 1,14 (1/N'in 0,19 üstü), net 0,87
+  (1/N 0,93): günlük devir 0,32 olduğundan brüt üstünlük maliyette kayboluyor. Örneklem içi artışın ne kadarının sabit
+  yoğunlaşmadan geldiğini F1 Tablo 6 ayırır. (Devir = Σ|Δw|, alım + satım toplamının portföy değerine oranı;
+  `marl/accounting.py::step_fractional`.)
+- **M9 tasarım girdisi (yalnız 2021 katı):** aynı yapılandırmanın iki tohum grubu (M-none + null, 24 tohum;
+  `same_config_2021`): eğitim +0,57 ± 0,05 (23/24), doğrulama +0,25 ± 0,07 (18/24) → B. Bu hücrede doğrulama farkı pozitif ve
+  sıfırdan ayırt ediliyor (işaret çevirme p 0,002) ama önceden yazılan 0,3 eşiğinin altında (eşik ortalamanın ~0,8 SE üstünde;
+  SE yalnız tohum gürültüsü, 2020 tek piyasa yolu). İki tohum grubu ayrı (`groups`, `group_difference`; yapılandırma tasarım
+  gereği aynı, [M8 tasarımı](phase-10-m8-design.md) §6.2): doğrulama M-none +0,15, null +0,35, fark −0,19 (Welch SE 0,13, permütasyon p 0,15); eğitim
+  +0,51 ↔ +0,64 (p 0,21). Tek grupla okunan etiket bu yüzden grup seçimine duyarlı (§9.2.1). S-esm (12 tohum): eğitim −0,01 ± 0,17, doğrulama −0,44 ± 0,21 → C; eğitim penceresinde
+  brüt Sharpe +0,29 artarken devir 0,24 → 0,66, net değişim yok. "Optimizasyon sorunu" F1'e kadar hipotezdir (dayanağı
+  2 iterasyonluk duman). **Aday hipotez (F2 için, kanıt değil; yalnız 2021 hücresinden):** maliyet ödülün içinde olduğu halde
+  günlük devir 0,24–0,90 (1/N'de 0,012–0,016); devir kollar boyunca ortak bir kaldıraç olabilir.
+- **Sınırlılık beyanı metni** (bütün katlar; F2 gerekçesine ve M9 kol seçimine girmez; Fable önerisi, 1/N cümlesi
+  danışmadan sonra eklendi; rakamlar `f0_reading.json` → `pooled_over_folds`, `cells`, `reference_ew`): "Eğitimsiz politika referansı (6 kat × 6 kol × 12
+  tohum) eğitimin doğrulama yılındaki maliyet sonrası Sharpe'ı tutarlı biçimde artırdığını göstermemektedir: katlar boyunca
+  son − ilk farkı ana MARL kolunda +0,11 ± 0,08, eş mimarili tek ajanlı kolda −0,45 ± 0,09, düz tek ajanlı kolda
+  −0,33 ± 0,07'dir; aynı farklar eğitim penceresinde +0,33, −0,25 ve +3,85'tir. Belirsizlikler yalnız tohum gürültüsünü
+  yansıtır; altı doğrulama yılı tek bir piyasa yoludur ve ana kolda yıl başına fark −0,18 ile +0,92 arasında değişir. Eğitilmiş
+  ana kolun tohum ortalaması 20 bps'de altı doğrulama yılının beşinde 1/N'in altındadır. Başlangıç noktası, eğitimin gerçek başlangıç
+  ağırlıkları değil, aynı dağılımdan bağımsız bir çekiliştir. Doğrulama yılları bir önceki katın test yılı olduğundan bu
+  okuma betimseldir ve sonraki neslin tasarım seçiminde kullanılmamıştır."
+  1/N cümlesi ve 2022–2026 doğrulama yılları (= M8'in 2021–2025 test yılları) **yalnız beyandır**: bu yılların 1/N düzeyi ve
+  kol farkları M9 tasarımına, F2 gerekçesine ve kol seçimine girmez (`f0_reading.json` → `m9_input_note`).
+- **F1 tasarımı v0.2'ye geçti** (koşudan önce; değişiklikler tasarım §5'te F0 sonrası olarak beyanlı): Tablo 1 ikincil,
+  S-agr kontrolü, çapraz yarı seçim kazancı, Tablo 6 (1/N + sabit yoğunlaşma), sağlık 2 eşiği. F1 koşusu 2026-12-17'de
+  başladı (10 iş).
+
+#### 9.2.3 Denetim: A1 ikinci yarısı ve U24 tekrarı (2026-12-17, F1 koşarken)
+
+- **Üç durumlu sınıflama** (statik, elle; [denetim raporu](phase-12-ux-audit.md) §4,
+  `measurements/phase12-a/call_point_states.json`): kalan sayfalardaki 49 çağrı noktasından hata yolunda sunucunun gerekçesini
+  gösteren 4, genel hata 16, **geçerli durum gibi görünen 24**, başarı gibi görünen 2 (U37), başarısız okumaya göre yazma 1
+  (U38), belirsiz 2. Ortak kök: `api_client` yardımcılarının çoğu hatayı `or {}` / `or []` ile boşa çeviriyor. C'deki tipli
+  sonuç taşımasının (rapor §3) güvenlik ağı bu tablo.
+- **404 envanteri** (U32; `scripts/audit/not_found_inventory.py`): 18 nokta; "boş" anlamında 404 dönen uçlar rapora yazıldı.
+- **Yeni bulgular:** U36 (kullanılmayan `/items` şablon ucu → sadeleştirmede kaldırılır), U37, U38, U39 (durum çağrısı
+  başarısızken ana sayfa "arşiv yok" diyor, günlük iş uyarıları kayboluyor).
+- **U24 tekrarı doğrulandı** (süreç içi, geçici kimlik veritabanı, belirleyici): erişim çerezi dolduktan sonraki ilk geri
+  çağırmada iç çağrı 401 alıyor, sayfa geçerli durum gösteriyor. Kök neden güvenlik konusuna değdiği için ayrıntı yerel
+  notta (aday GY1, GY2; laptoptaki listeye taşınacak). C'de S1 ve P8 ile birlikte ele alınır.
+- **Kapsam defteri:** tarayıcı aracı bu makinede yok. Dört durum matrisi, akışlar ve A3 yeniden ölçüm yapılmadı; çağrı düzeyi
+  sınıflama tarayıcıyla doğrulanmadı.
+
 ## Versiyon geçmişi
 
 - v0.2 (2026-12-16): G-P bulguları işlendi (§8).
