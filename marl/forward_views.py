@@ -322,8 +322,15 @@ _M9_UNIT = {'ensemble': ('g', 'grup'), 'static': ('g', 'grup'), 'policy': ('s', 
 
 
 def m8_read() -> bool:
-    """M8'in ileri okumasi yapildi mi (okuma dosyasi var mi)."""
-    return os.path.exists(M8_FORWARD_READING)
+    """M8'in ileri okumasi yapildi mi: okuma dosyasi var VE tam pencereyle yazilmis (`window.n_sessions` = M8 okuma seansi,
+    126). Bos, taslak ya da bozuk dosya kilidi acmaz; kapali yonde hata verir (Fable D2 uygunluk okumasi N1)."""
+    from marl import generations as G
+    try:
+        with open(M8_FORWARD_READING, encoding='utf-8') as fh:
+            w = json.load(fh).get('window') or {}
+    except (OSError, ValueError, AttributeError):
+        return False
+    return w.get('n_sessions') == G.M8.read_sessions
 
 
 def m9_labels() -> dict:

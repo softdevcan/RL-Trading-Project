@@ -118,7 +118,11 @@ Settings → Environments → `production` (isteğe bağlı: "Required reviewers
   2. D2'yi içeren sürümü dağıt (imaj `archives.json`, `vds_ref.json` ve eşlik betiğini içerir).
   3. F6 eşliği (plan §4 F6, S2 ölçütü): `docker exec rltrading python scripts/marl/m9_f6_parity.py vds --out
      data/marl/f6/m9_vds.json`. Çıkış 0 = geçti. Sonuç dosyası yerel depoya
-     `docs/development/measurements/phase12-f6/vds_result.json` olarak alınır.
+     `docs/development/measurements/phase12-f6/vds_result.json` olarak alınır ve commit'lenir. Kalırsa önceden
+     yazılmış yol: plan §9.2.13 K1 (ilk yürütme günü değişmez).
+  4. Yol ve arşiv denetimi: dağıtımdan sonraki ilk günlük işte `tail -n 1 /opt/rltrading/data/marl/forward/m9/log.jsonl`
+     → `"status": "baslamadi"` ve `archive` alanı görünmeli (yollar doğru, arşiv doğrulandı). `archive_missing` ya da
+     `hata` görülürse ilk yürütme gününden önce düzeltilir (plan §9.2.13 N2).
   - Arşiv yoksa iş ilk günden önce "başlamadı" ve uyarı, sonra "hata" döner; M8 etkilenmez.
 - **Python testleri CI'da yok.** Çoğu git dışı veriye bağlı (panel, arşiv); veri gerektirmeyen alt küme temiz
   bir klonda ölçülüp ayrı iş olarak eklenecek.

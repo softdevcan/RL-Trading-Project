@@ -355,9 +355,21 @@ else:
     ok7 &= len(panels) == 9 and panels[-1] is True and len(fig.data) >= 4 and '5 / 252' in ban and tab is not None
     ok7 &= sub['lines']['ensemble/m9']['label'] == P9.plain.m9_name('ensemble/m9') and lay is not None
     ok7 &= not os.path.exists(G.M9.root) or REAL_M9_BEFORE
+    # m8final kilidi (on kayit §4; Fable N1): yalniz tam pencereli M8 okumasi acar; yok / bos / taslak / bozuk = kapali
+    gate = {}
+    for name, body in (('yok', None), ('bos', ''), ('bozuk', '{x'), ('liste', '[]'), ('taslak', '{"window": {"n_sessions": 125}}'),
+                       ('tam', json.dumps({'window': {'n_sessions': G.M8.read_sessions}}))):
+        p7 = os.path.join(tmp, f'm8_reading_{name}.json')
+        if body is not None:
+            with open(p7, 'w', encoding='utf-8') as fh:
+                fh.write(body)
+        with mock.patch.object(V, 'M8_FORWARD_READING', p7):
+            gate[name] = (V.m8_read(), 'ensemble/m8final' in V.m9_keys(), V.m9_visible('policy/m8final/s201'))
+    ok7 &= all(v == (False, False, False) for k, v in gate.items() if k != 'tam') and gate['tam'] == (True, True, True)
     check("7. ikinci simulasyon gorunumu (D2): gorunum sabit sirada, m8final yok (veri, etiket, API 422), gruplar 3 / tohumlar "
           "12; urun portfoyunun kesirli esi arastirma defteriyle bit-es; API uclari gorunumle ayni; sayfa (secenekler 64, "
-          "paneller, grafik, tablo, serit 5/252, yerlesim) kurulur", ok7)
+          "paneller, grafik, tablo, serit 5/252, yerlesim) kurulur; m8final kilidi yalniz tam pencereli M8 okumasiyla acilir "
+          "(yok / bos / bozuk / taslak kapali)", ok7)
     patches.close()
 
 # 6 ---------------------------------------------------------------------------------------------------------------

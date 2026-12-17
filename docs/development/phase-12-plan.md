@@ -711,6 +711,65 @@ commit mesajında (101f5b3).
   - M9 arşivlerinin kopyası;
   - `m9_f6_parity.py vds` (§9.2.11, `docs/deployment/ci-cd.md` §4).
 
+#### 9.2.13 D2 ve F6'nın ön kayda uygunluk okuması (Fable, 2026-12-17) ve düzeltmeler
+
+- **Hüküm: "şu düzeltmelerle uygun".** Büyük bulgu yok; defter çekirdeğinde (`forward_m9.CODE_FILES`) düzeltme
+  gerektiren bulgu yok. Okunan: 8ca2adc; Fable `test_marl_forward_m9`'u koştu (7/7, ağaç temiz kaldı).
+  - Başlangıç, ilk karar satırı, ön-başlangıç ("başlamadı", depo yok) ve boşluk doldurma ön kayıt §4 ile birebir.
+  - m8final kilidi sağlam, kapalı yönde hata veriyor. M8 okuyucusu dosyayı yalnız 126 seansta ve bir kez yazıyor.
+  - Gerçek VDS deposunda okuyucuyu düşürecek bir şey görülmedi: kod başvurusu, LF tanımı ve saat dilimi tutarlı.
+- **K1 — VDS'te S2 kalırsa izlenecek yol.** Bu kural F6 VDS koşusundan ÖNCE yazıldı (bu commit). Sonuç görüldükten sonra
+  yazılan kural savunulamaz.
+  1. İlk yürütme günü değişmez (ön kayıt §4). Defter VDS'te kendiliğinden yürür; F6 sonucu defteri durdurmaz.
+  2. Neden aranır: torch sürümü ve derlemesi, iş parçacığı sayısı. Sonuç dosyası üye başına en büyük loc ve eylem
+     farkını verir.
+  3. Çekirdek dosyalara dokunmayan bir düzeltme yeterliyse uygulanır (ör. iş parçacığı sabitleme, imaj tabanı).
+     - İlk yürütme gününden sonraysa M9 deposu ve günlüğü arşivlenir, silinmez.
+     - Defter ilk yürütme gününden geriye doldurma kuralıyla (§4) yeniden kurulur.
+     - Olay, tarihli bir günlük kaydına yazılır.
+  4. Düzeltme bir çekirdek dosyayı değiştirmeyi gerektirirse okuyucunun kod denetimi UYARILI olur. Okuma yalnız adlı
+     kabulle yapılır (`--accept-integrity code --event-ref <olay>`) ve beyan edilir.
+  5. Fark float32 son basamak düzeyindeyse ve düzeltme gerekmiyorsa defter olduğu gibi sürer (Faz 11 §3.12 emsali).
+     S2'nin kaldığı ve farkın büyüklüğü okumada beyan edilir.
+- **K2 — VDS F6 sonucunun kaydı.**
+  - Komut `--out` ile koşulur: `docker exec rltrading python scripts/marl/m9_f6_parity.py vds --out data/marl/f6/m9_vds.json`.
+    Betik dizini kendisi kurar.
+  - JSON yerel depoya `measurements/phase12-f6/vds_result.json` olarak alınır, commit'lenir ve yeni bir alt bölümle
+    buraya işlenir.
+  - "VDS'te S2 geçti" iddiası yalnız bu dosyaya dayanır.
+- **K3 — pano tablosu birincil testin istatistiğini M8 okumasından önce veriyor.** Karar kullanıcıda; 20. seanstan
+  (~2027-01-29) önce verilmeli.
+  - Tablo, topluluğun (3 grup) ve tek eğitimlerin (12 tohum) Sharpe ortalamasını yan yana gösteriyor. Gruplar eşit
+    büyüklükte olduğu için ikisinin farkı K1'in T'sidir. Sharpe sütunu 20 seanstan sonra açılıyor.
+  - Ön kayıt §9 günlük görünüme izin veriyor. §4 ise ara bakışın içeriğinin (T, üyelerin ortalama Sharpe'ı, devir) M8
+    okumasından önce üretilmemesini istiyor.
+  - m8final'i gizlemek K1-M8 ile K2'yi kapatıyor, T'yi kapatmıyor. M8 okuması dondurulmuş olduğu için gerçek zarar
+    sınırlı.
+  - Seçenekler, Fable'ın tercih sırasıyla:
+    - (a) M8 okumasına dek tek eğitim satırlarının (`policy/*`, `smooth/*`) Sharpe'ı "—" gösterilir. Yalnız görünüm
+      katmanını etkiler; çekirdek SHA değişmez.
+    - (b) Tabloya dokunulmaz; okuyucudaki beyan cümlesi güçlendirilir ("T panodan M8 okumasından önce
+      hesaplanabilirdi").
+- **N1 (yapıldı):** m8final kilidi artık yalnız tam pencereli (`window.n_sessions` = 126) M8 okumasıyla açılıyor. Yok,
+  boş, bozuk ya da taslak dosya kilidi açmaz (`forward_views.m8_read`). `test_marl_forward_m9` 7. kontrol altı durumu
+  sınıyor.
+- **N2 (dağıtımda bakılacak):** M9 işinin yolları çalışma dizinine göreli. Dağıtımdan sonra VDS'te M9 günlüğünün son
+  satırında `status: baslamadi` ve `archive` alanı görülmeli; bu, yolların ve arşivin doğrulandığını gösterir.
+  `docs/deployment/ci-cd.md` §4'e adım olarak eklendi.
+- **N3 (risk):** okuyucu, altı çekirdek dosyanın 252 seans boyunca tek sürüm olmasını ister.
+  - Bunların dördü (`accounting`, `weights`, `obs_spec`, `rule_baselines`) M8 yolunda da ortak.
+  - 2027-01-04'ten M9 okumasına kadar bu dosyalarda yapılacak her değişiklik, M8 için yapılsa bile, M9 okumasını UYARILI
+    yapar.
+  - Değişiklik zorunluysa K1'in 4. adımı uygulanır: adlı kabul ve beyan.
+- **N4 (okumada):** günlük kaydı yazılamayan bir çalışma, yazdığı günler için kod denetiminde sayılmaz.
+  - Sonraki çalışma toplam seans sayısını doğru yazdığı için günlük sayacı denetimi de geçer. Olasılık düşük.
+  - Okuma günü betimsel denetim: her pencere günü bir günlük kaydının `new_dates`'inde var mı (`n_writing_runs` ile
+    birlikte).
+  - Okuyucuya okumadan önce eklenirse gerekçe commit mesajına yazılır (ön kayıt §7).
+- **N5:** koşul 2–4'ün commit'leri henüz uzakta değil. Ön kayıt commit zamanını esas alır, ama commit zamanı bir
+  beyandır; ilk yürütme gününden önce gönderim dış kanıt verir. Gönderim kullanıcı onayına bağlı.
+- **N6:** hata yalıtımı ve tek yazar: bulgu yok.
+
 ## Versiyon geçmişi
 
 - v0.2 (2026-12-16): G-P bulguları işlendi (§8).
