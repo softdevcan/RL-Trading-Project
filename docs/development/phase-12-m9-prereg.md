@@ -1,11 +1,11 @@
 # Faz 12 F4 — M9 ön kaydı
 
-**Durum:** v0.5 TASLAK (2026-12-17) · dondurulmadı · girdi: F3 sonucu ([F2 belgesi](phase-12-f2-candidates.md) §6: okuma
+**Durum:** **v1.0 DONDURULDU (2026-12-17)**, etiket `m9-prereg-v1` · kullanıcı kararları K-F4-1..4 §10'da · girdi: F3 sonucu ([F2 belgesi](phase-12-f2-candidates.md) §6: okuma
 O3, M9 önerisi AD4) ve plan kararları K-F12-1, K-F12-8, K-F12-9 · danışma: hakem-rl + hakem-finans iki okuma yaptı (ilk
 okumada ikisi de küçük revizyon, ikinci okumada ikisi de Kabul); son kapı Fable **G-F** ilk okumada "şu değişikliklerle
 dondurulabilir" dedi (3 BÜYÜK, 6 KÜÇÜK), v0.4 bunları işledi; ikinci okumada "dondurulabilir" (5 KÜÇÜK, v0.5'te
 işlendi; §12) · dondurma: kullanıcı onayıyla commit ve gönderilmiş
-etiket `m9-prereg-v1` · üst belge [phase-12-plan.md](phase-12-plan.md) §4 F4–F6.
+etiket `m9-prereg-v1`; bu belge bundan sonra değişmez, sapma yeni sürümle (v1.x) yazılır · üst belge [phase-12-plan.md](phase-12-plan.md) §4 F4–F6.
 
 ## 0. Özet
 
@@ -23,8 +23,8 @@ etiket `m9-prereg-v1` · üst belge [phase-12-plan.md](phase-12-plan.md) §4 F4�
   adayı sabit portföyün iki yılda da altındaydı, eğitimsiz topluluğa göre farkın işareti yıldan yıla değişti.
 - **Bu ön kayıtta M9'un eğitimine ya da günlük kararlarının değerine dair doğrulayıcı hipotez yoktur.** O sorular K3 ve
   K4'te yalnız betimsel okunur (Fable G-F ikinci okuma A2).
-- **Doğrulayıcı tek kanıt:** ileri pencerenin ilk L seansı. İlk yürütme günü etiketten önce yazılır: öneri 2027-01-04
-  (§4; K-F4-4). L kullanıcı kararıdır (K-F4-1, öneri 252). Okuma bir kez yapılır.
+- **Doğrulayıcı tek kanıt:** ileri pencerenin ilk L = 252 seansı (K-F4-1). İlk yürütme günü **2027-01-04** (§4; K-F4-4).
+  126. seansta betimsel ara bakış; okuma bir kez yapılır.
 - **Test ve güç** (§5, §6; Fable G-F B1): bootstrap testi nominal %5 eşiğinde fazla "destekler" diyordu. Gerçek etkinin
   sıfır olduğu yapay ileri pencerelerde bu oran 2019 günlerinde 0,07, 2020 günlerinde 0,10–0,19 idi. Eşik, koşudan önce
   yazılan kuralla tasarım pencerelerinde kalibre edildi: **p ≤ 0,001**. Bağımsız doğrulama koşusunda (gerçek testteki
@@ -100,8 +100,8 @@ kendi üyelerinin ortalamasından daha yüksek maliyet sonrası fazla getiri Sha
   - Raporlarda iki ad hep ayrı yazılır: "M8-son-nokta topluluğu" (bu belge) ve "M8 ileri defter politikaları" (M8 ön kaydı,
     seçilmiş noktalar).
 - **Ürün portföyü** (standart kullanıcının ikinci simülasyonda gördüğü) ayrı bir tam sayılı lot defteridir; okumaya girmez.
-  Lot yuvarlaması devri biraz artırabilir; ürün tablosu "araştırma defterinden farklıdır" notunu taşır. Hangi grup olacağı
-  karar bekliyor (§10, K-F4-2).
+  Lot yuvarlaması devri biraz artırabilir; ürün tablosu "araştırma defterinden farklıdır" notunu taşır. Grup: **1. grup
+  {201–204}** (K-F4-2).
   - Seçilen grubun bir üyesi eksikse (§3 hata kuralı), ürün portföyü mekanik olarak sıradaki tam gruba geçer ({201–204} →
     {205–208} → {209–212}). Geçiş eğitimden sonra, ilk yürütme gününden önce yapılır ve kaydedilir.
 
@@ -144,7 +144,8 @@ kendi üyelerinin ortalamasından daha yüksek maliyet sonrası fazla getiri Sha
 
 ## 4. İleri pencere ve defter
 
-- **İlk yürütme günü (tek tanım; Fable G-F B2):** etiketten önce yazılmış bir tarihtir, öneri **2027-01-04** (K-F4-4).
+- **İlk yürütme günü (tek tanım; Fable G-F B2):** etiketten önce yazılmış bir tarihtir: **2027-01-04** (K-F4-4, kullanıcı
+  kararı).
   Piyasaya bakılarak ertelenmez. Bu tarihten önce (commit zamanı, TRT) şu dört koşul sağlanmış olmalıdır:
   1. `m9-prereg-v1` etiketi gönderilmiş;
   2. politika arşivleri ve SHA'ları commit'lenmiş (§7);
@@ -164,9 +165,9 @@ kendi üyelerinin ortalamasından daha yüksek maliyet sonrası fazla getiri Sha
   panel satırlarından doldurulur (`marl/forward_job.py`: k gün sonra tek çalışma = her gün çalışma, bit-eş). Politikalar ve
   kod ilk yürütme gününden önce dondurulduğu için doldurulan seanslar canlı çalışmayla aynıdır. İlk yürütme gününden önceki
   seanslar doldurulmaz ve okumaya girmez.
-- **Uzunluk:** tam olarak ilk L yürütme seansı (K-F4-1; M8 ileri okuma eki §2 ile aynı sayım kuralı). Sonraki seanslar bu
+- **Uzunluk:** tam olarak ilk L = 252 yürütme seansı (K-F4-1; M8 ileri okuma eki §2 ile aynı sayım kuralı). Sonraki seanslar bu
   okumaya girmez.
-- **Ara bakış** (yalnız L = 252 seçilirse): 126. seansta betimsel ara bakış yapılır.
+- **Ara bakış:** 126. seansta betimsel ara bakış yapılır.
   - Verilenler: T, T₀, T_m, üyelerin ortalama Sharpe'ı ve devir. Güven aralığı, p ve etiket verilmez (Fable G-F K1).
   - Durdurma yok. Ara bakıştan sonra hiçbir şey değişmez (§9).
   - Sonuç tablosunda ara bakış ayrı bir satırdır; belirsizlik ölçüsü taşımadığı için nihai okumanın sınırıyla karışmaz.
@@ -484,7 +485,11 @@ Araştırmacının ara görünümü gördüğü okumada beyan edilir.
 
 Gerekirse yeni bir ön kayıt yazılır ve deneme sayısına eklenir.
 
-## 10. Karar bekleyen maddeler (kullanıcı)
+## 10. Kullanıcı kararları (2026-12-17, dondurmadan önce)
+
+Dört maddede de öneri seçildi: **K-F4-1 L = 252 seans**, **K-F4-2 1. grup {201–204}**, **K-F4-3 eğitim sonu 2026-11-09**,
+**K-F4-4 ilk yürütme günü 2027-01-04**. Kullanıcı ayrıca dondurmayı, gönderimi ve F5'in hemen koşulmasını onayladı.
+Aşağıdaki seçenek metni karar anında sunulan hâliyle korunur.
 
 - **K-F4-1 ileri pencere uzunluğu L.**
   - **Öneri 252 seans** (ilk yürütme günü 2027-01-04 ise ~2027 sonu), 126. seansta betimsel ara bakışla (§4).
@@ -512,13 +517,13 @@ Gerekirse yeni bir ön kayıt yazılır ve deneme sayısına eklenir.
 
 ## 11. Sıra ve bütçe
 
-1. Bu taslak (v0.5; Fable G-F iki okuma, ikincisinde "dondurulabilir", notlar ve doğrulama koşusu işlendi) → kullanıcı
-   kararları (K-F4-1..4) → dondurma (commit + etiket `m9-prereg-v1`; etiket gönderimi kullanıcı onayıyla).
+1. Taslak v0.5 (Fable G-F iki okuma, ikincisinde "dondurulabilir") → kullanıcı kararları (K-F4-1..4) → dondurma v1.0
+   (commit + etiket `m9-prereg-v1`, kullanıcı onayıyla gönderildi). **Yapıldı, 2026-12-17.**
 2. Eğitimden önceki denetimler (§7): eşlik koşusu ~6 dk GPU.
 3. F5 eğitim: 24 koşu, ~45 dk GPU; yapı denetimi manifest'te.
 4. Arşiv, topluluk yolu eşliği, okuma betiği, ikinci simülasyonun defteri (F6, D paketi); hepsi ilk yürütme gününden önce
    (§4). VDS dağıtımı kullanıcıda.
-5. İleri pencere L seans; okuma bir kez (L = 252 ise 126'da betimsel ara bakış).
+5. İleri pencere 2027-01-04'ten 252 seans; okuma bir kez, 126. seansta betimsel ara bakış.
 
 ## 12. Danışma
 
@@ -610,3 +615,6 @@ R2 kapanmadan F5'in başlamamasını istedi; ikisi metinde ve koşucuda kapandı
 - v0.5 (2026-12-17): Fable G-F ikinci okuması ("dondurulabilir") notları işlendi: bağımsız doğrulama koşusu (B = 10.000,
   yeni tohum; geçti, en büyük boyut 0,036) ve sayılar ondan; K1 "yürütme katmanı testi" adını aldı; eğitimsiz-T kuralı
   yalnız M9 T > 0 iken; kayma sınırı 20 seans; K-F4-1'e takvim notu.
+- **v1.0 (2026-12-17): DONDURULDU.** Kullanıcı kararları K-F4-1..4 (252 seans, 1. grup, eğitim sonu 2026-11-09, ilk yürütme
+  günü 2027-01-04) yazıldı (§10); etiket `m9-prereg-v1`. İçerik v0.5 ile aynı, yalnız karar metni. Bundan sonraki her
+  değişiklik yeni sürümdür (v1.x) ve gerekçesiyle yazılır.

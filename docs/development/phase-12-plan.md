@@ -499,7 +499,10 @@ takvim yeniden sıralandı.
     gerçek testteki 10.000 tekrar, yeni tohum; kural koşudan önce yazıldı. Geçti: gerçek etki sıfırken en büyük red oranı
     0,036. Etki gözlenen kadar sürerse güç 126 seansta 0,49–0,62, 252 seansta 0,80–0,82.
   - K1 "yürütme katmanı testi" adını aldı; ön kayıtta eğitime ya da günlük kararlara dair doğrulayıcı hipotez yok.
-- **Sırada:** kullanıcı kararları K-F4-1..4, dondurma.
+- **Dondurma (2026-12-17):** kullanıcı dört maddede de öneriyi seçti: L = 252 seans (126. seansta betimsel ara bakış),
+  ürün portföyü 1. grup {201–204}, eğitim sonu 2026-11-09, ilk yürütme günü 2027-01-04. Ön kayıt v1.0, etiket
+  `m9-prereg-v1` (gönderildi).
+- **Sırada:** F5 (eşlik, sonra 24 koşu), politika arşivi, topluluk yolu eşliği, okuma betiği; hepsi 2027-01-04'ten önce.
 
 ## Versiyon geçmişi
 
