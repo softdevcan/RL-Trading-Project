@@ -5,7 +5,8 @@
 revizyon, hakem-finans Kabul), KÜÇÜK notlar işlendi · v0.3 → v0.4: son kapı Fable **"şu değişikliklerle koşulabilir"**;
 5 zorunlu ve 3 önerilen değişiklik ile ek onaydaki 4 küçük değişiklik işlendi (§7) · kullanıcı kararları alındı (kapsam
 notu K-F12-8; F3 19–20.12) · v0.4 → v0.4.1 (koşudan önce): kod yazımında netleştirmeler ve koşu öncesi denetim
-sonuçları (§3.1) · üst belge [phase-12-plan.md](phase-12-plan.md) §4
+sonuçları; koşu öncesi kapı Fable **"şu değişikliklerle koşulabilir"**, kapı kuralı ve bootstrap yöntemi değişmedi,
+4 zorunlu ve 2 önerilen değişiklik işlendi (§3.1, §7 #34–#41) · üst belge [phase-12-plan.md](phase-12-plan.md) §4
 F2, F3 · kanıt [F1 tasarımı](phase-12-f1-design.md) §6, plan §9.2.2 ve §9.2.4
 
 ## 0. Soru ve pencere kuralı
@@ -255,7 +256,9 @@ vardır.
   - **maliyet kaynaklı** farklarda (devir düşüşü) eşli belirsizlik çok daha dardır, çünkü maliyet tasarrufu günden güne
     neredeyse sabittir. AD5'in mekanik olarak geçmesi beklenir (beklenti, ölçüm değil). Bu yüzden AD5'te asıl bilgi
     veren ölçüler maliyetsiz fark ve sabit portföye farktır;
-  - geçmeyen aday için "saptanmadı" yazılır, "yok" değil.
+  - geçmeyen aday için "saptanmadı" yazılır, "yok" değil;
+  - (v0.4.1) Holm eşiğinde ölçülen güç §3.1'de: iki düzeyli yöntem en sıkı eşikte bu beklentiden belirgin biçimde
+    güçsüzdür. Bu paragraftaki aile hatası cümlesi de §3.1'de daraltıldı.
 - **Dağılım dışı adaylar** (AD3–AD5) için olumsuz sonuç "bu yolla sınanamadı" diye yazılır.
 - **Birleşik yapılandırma.** Birden çok aday öneri çıkarsa, birleşimleri aynı kapıyla bir kez daha elenir ve bu ayrı bir
   deneme sayılır. Etkilerin toplanabilir olduğu varsayılmaz.
@@ -336,7 +339,8 @@ sayılamaz.
    - **iç kat eşliği:** eğitim sarmalayıcısı tohum 101 ile M8 boyut ölçümünün koşusunu yeniden üretir (kontrol noktaları
      bit-eş);
    - **AD6:** değerlendirme maliyeti eğitim maliyetinden bağımsız; `--cost-bps 20` ile M8 yapılandırması bit-eş;
-   - **bootstrap ve Holm:** sentetik veride boş durumda reddetme oranı nominal düzeye yakın, ekilmiş etki yakalanır;
+   - **bootstrap ve Holm:** sentetik veride boş durumda reddetme oranı nominal düzeye yakın, ekilmiş etki yakalanır
+     (v0.4.1: ilk ölçüt yazıldığı hâliyle tutmadı, oran nominalin altında; sapma kararı §3.1);
    - duman yalnız eğitim penceresinde ya da sentetik veride.
 3. Bu belge, okuyucu betik ve doldurulmuş `prior` commit'lenir; koşular temiz ağaçtan yapılır, commit SHA'sı kaydedilir.
 4. GPU: iç kat kontrolü ve AD6; AD7 ön sondası, geçerse AD7 teşhisi.
@@ -353,7 +357,8 @@ Kod:
 - `run_f3_eval.py`: günlük seriler; Sharpe yazdırmaz.
 - `read_f3.py`: okuma.
 - `f3_prior.py`: `prior` (`measurements/phase12-f3/prior.json`).
-- `f3_boot_null.py`: bootstrap denetimi.
+- `f3_boot_null.py`: bootstrap denetimi (boyut ve Holm eşiğinde güç).
+- `f3_ad7.py`: AD7 teşhisi (venv-marl; F1 betiğine dokunmadan eğitim kurulumuna kanca takar).
 
 Test `tests/test_f3_lib.py`, 9 kontrol.
 
@@ -362,44 +367,95 @@ Test `tests/test_f3_lib.py`, 9 kontrol.
 | Denetim | Sonuç | Kaynak |
 |---|---|---|
 | Bekçinin olumsuz testi | Şunlar reddedilir: 'test' adı, kat sınırı ötesi satır (iç katta 2020, 2021 katında test satırı), bilinmeyen kat, başka katın politikası, yanlış maliyet. Kesilmiş panelde defter sınır ötesine adım atamaz | `test_f3_lib` 2 |
-| Değerlendirici eşliği | Kimlik sarmalayıcılarıyla AD1, 2021 katında F0 arşiviyle 24/24 bit-eş: 20 bps ve maliyetsiz Sharpe, gün sayısı, iki pencere. Eğitimsiz ağırlıklar F0'ın "init" değerleriyle 24/24 bit-eş | `measurements/phase12-f3/parity.json` |
+| Değerlendirici eşliği | Kimlik sarmalayıcılarıyla AD1, 2021 katında F0 arşiviyle 24/24 bit-eş: 20 bps ve maliyetsiz Sharpe, gün sayısı, iki pencere. Eğitimsiz ağırlıklar F0'ın "init" değerleriyle 24/24 bit-eş. Temiz ağaçtan yeniden koşuldu (commit 88a36fe) | `measurements/phase12-f3/parity.json` |
 | İç kat eşliği | Eğitim sarmalayıcısı tohum 101'de M8 boyut ölçümünün 10 kontrol noktasını bit-eş üretti (`params_sha` 10/10, son politika, panel). Değerlendirici iç kat penceresinde boyut ölçümünün kayıtlı 2019 Sharpe'larını 20/20 bit-eş üretti (iki dizin × 10 nokta) | `train_manifest.json`, `parity.json` |
 | AD6 | Eğitim komutu M8 komutuyla birebir aynı, yalnız `--cost-bps` farklı. Değerlendirme maliyeti eğitimden bağımsız: defter 20 bps'de kurulur, 40 bps D4 yeniden fiyatlamasıyla | `test_f3_lib` 1a |
-| Bootstrap ve Holm | Ekilmiş etki yakalanır, Holm el hesabı tutar. **Boş durumda yöntem temkinli** (aşağıda) | `test_f3_lib` 4, `boot_null_sim.json` |
+| Bootstrap ve Holm | Ekilmiş etki yakalanır, Holm el hesabı tutar. **Boş durumda yöntem temkinli, Holm eşiğinde gücü düşük** (aşağıda) | `test_f3_lib` 4, `boot_null_sim.json` |
 
-**Bootstrap bulgusu.** Sentetik boş durumda iki düzeyli yöntemin red oranı nominal 0,10 yerine 0,02–0,07 çıktı.
-Kurulum: aday ve taban aynı dağılımdan; 12 birim, 250 gün, blok 10, 300 tekrar (MC SE ~0,017).
+**Bootstrap bulgusu** (`measurements/phase12-f3/boot_null_sim.json`; temiz ağaç, commit 88a36fe).
+Kurulum: aday ve taban aynı dağılımdan; 12 birim, 250 gün, blok 10, B = 1000, 300 tekrar (0,10'da MC SE ~0,017). Her
+tekrarda gün indisleri ve birim çekilişleri yeniden çekilir. İki eşik: nominal 0,10 ve Holm'un en sıkı eşiği
+0,10 / 6 ≈ 0,0167.
 - Neden (akıl yürütme): birimler arası yayılımın bir kısmı aynı günlük gürültüden gelir. Gün ve birim yeniden örneklemesi
-  bu bileşeni iki kez sayar.
-- Alternatifler nominali aşıyor. Yalnız gün blokları (birimler sabit), tohum etkisinin baskın olduğu senaryoda 0,27 verir.
-  Yalnız birim çekilişi 0,11–0,14 verir.
+  bu bileşeni iki kez sayar. Satır ve sütunu ayrı yeniden örnekleyen bootstrap'ın temkinli olduğu literatürde de
+  gösterilmiştir: Owen (2007), *Ann. Appl. Stat.* 1(2):386–411, DOI 10.1214/07-AOAS122. Künye doğrulandı; içerik
+  iddiası Fable kapısının tam metin okumasına dayanır.
+- Alternatifler nominali aşıyor. Yalnız gün blokları (birimler sabit) AD4'ün yöntemidir: tohum etkisi varken nominali
+  aşar. Yalnız birim çekilişi sınanan bütün senaryolarda nominalin üstündedir.
+
+Boş durumda red oranı (eşik 0,10 / 0,0167):
 
 | Boş senaryo | İki düzeyli | Yalnız gün | Yalnız birim |
 |---|---|---|---|
-| S1 saf gürültü | 0,020 | 0,097 | 0,133 |
-| S2 tohum etkisi = gürültü | 0,043 | 0,127 | 0,110 |
-| S3 tohum etkisi baskın | 0,073 | 0,270 | 0,107 |
-| S4 piyasa duyarlılığı farkı | 0,037 | 0,137 | 0,140 |
-| S5 karma | 0,047 | 0,153 | 0,130 |
+| S1 saf gürültü | 0,017 / 0,000 | 0,093 / 0,010 | 0,140 / 0,043 |
+| S2 tohum etkisi = gürültü | 0,040 / 0,000 | 0,137 / 0,043 | 0,120 / 0,037 |
+| S3 tohum etkisi baskın | 0,077 / 0,003 | 0,273 / 0,170 | 0,107 / 0,013 |
+| S4 piyasa duyarlılığı farkı | 0,030 / 0,000 | 0,127 / 0,030 | 0,143 / 0,047 |
+| S5 karma | 0,043 / 0,003 | 0,160 / 0,053 | 0,130 / 0,043 |
 
-Karar: (Fable kapısı, §7.)
+Güç: adaya yıllık Sharpe cinsinden sabit etki eklenir, oranlar 0,10 / 0,0167 eşiklerinde:
+
+| Senaryo, etki | İki düzeyli | Yalnız gün | Yalnız birim |
+|---|---|---|---|
+| S1 saf gürültü, 0,15 | 0,443 / 0,060 | 0,750 / 0,447 | 0,777 / 0,490 |
+| S1 saf gürültü, 0,25 | 0,870 / 0,403 | 0,980 / 0,883 | 0,987 / 0,880 |
+| S2 tohum etkisi = gürültü, 0,15 | 0,407 / 0,073 | 0,697 / 0,440 | 0,627 / 0,390 |
+| S2 tohum etkisi = gürültü, 0,25 | 0,783 / 0,337 | 0,957 / 0,823 | 0,920 / 0,760 |
+
+- Sınır: günler bağımsız ve Gauss; otokorelasyon ve oynaklık kümelenmesi yok. Oranlar bu gürültü düzeyine özgüdür.
+- S4'te aday ve taban tam değiştirilebilir değil: adayın oynaklığı ~%1 yüksek. Etkisi ihmal edilebilir.
+
+**Karar (Fable kapısı, §7 #34–#41).** İki düzeyli yöntem korunur; temkinliliği ve güç kaybı beyan edilir.
+- Gerekçe:
+  - yöntem v0.4'te sabitlendi; sapma temkinli yönde ve hiçbir aday verisi görülmedi;
+  - iki tek düzeyli alternatif sınanan senaryolarda nominali aşıyor;
+  - koşudan önce yeni bir yöntemi kalibre etmek yeni bir serbestlik derecesi açar.
+- Bedeli güçtür. Boş durumda iki düzeyli yöntem 0,10'da 0,017–0,077 reddeder, en sıkı Holm eşiğinde en çok
+  0,003. Saf gürültüde (S1) en sıkı eşikte 0,25 Sharpe'lık etkiyi 0,403, 0,15'lik etkiyi 0,060 oranında
+  yakalar; S2'de 0,25 için 0,337. §3'teki güç beyanı ("~0,3 Sharpe'tan küçük etkilerin geçmesi beklenmez") bu
+  ölçüme göre iyimserdir.
+- §3 Sıra 2'deki ölçüt ("boş durumda reddetme oranı nominal düzeye yakın") yazıldığı hâliyle tutmadı. Bu bir sapma
+  kararıdır; v0.5 gerektirmez, çünkü kapı kuralı değişmedi. `test_f3_lib` 4'ün eşiği bu karara bağlıdır: boş durumda red
+  oranı ≤ 0,14 (nominal + MC payı) ve ekilmiş etki yakalanır.
+- **Aile hatası iddiası daraltılır** (§3 "Beklenen yanlış öneri"):
+  - beş aday (tohum birimi, iki düzeyli yöntem) için sınanan senaryolarda temkinlidir;
+  - AD4 (grup birimi, yalnız gün blokları) için yalnız "bu üç grupta etki sıfır" koşullu boş durumunda nominaldir.
+    Tohum etkisi varken nominali aşabilir (S2–S3, yalnız gün sütunu);
+  - "nominali aşmaz" ifadesi yalnız benzetimin senaryolarıyla sınırlıdır.
+- **AD4 beyanı** (AD5 beyanının eşi): AD4'ün kapısı diğer beşinden mekanik olarak gevşektir. O4 tercih sırasındaki "en
+  küçük Holm p" AD4'ü kayırabilir. AD4 geçerse okumada bu beyan yanında yazılır.
+- **Betimsel tek düzeyli p'ler:** her aday için yalnız gün ve yalnız birim p'si raporlanır (blok 10, 20 bps, iki
+  pencere). Kapıya girmezler. O1 çıkarsa "saptanmadı; kapı temkinli" okumasının dayanağı bunlardır.
 
 **Netleştirmeler** (kural değişmedi; kodda karşılığı olan tanımlar):
 1. **Birleşim kapısı (O4):**
    - birleşim tek denemedir, m = 1, Holm yok;
    - kapı: 2019 tek yönlü p ≤ 0,10 ve 2020 nokta tahmini > 0;
-   - taban AD1; birleşim AD4 içeriyorsa birim gruptur.
-2. **Deneme kaydının 16 satırı:**
+   - taban AD1; birleşim AD4 içeriyorsa birim gruptur;
+   - m = 1, "aynı kapı"nın olası okumalarının en gevşeğidir (alternatif m = 7: altı aday ve birleşim). Bileşenler aynı
+     pencerede seçildiği için birleşim neredeyse mekanik geçer. Sonuçtan önce seçildiği için kalır; en gevşek okuma
+     olarak beyan edilir;
+   - birleşim de adaylar gibi adlandırılır: mekanizma etiketi (2019 maliyetsiz, düzeltmesiz p) ve O2/O3 (kendi sabit
+     portföyüne karşı; birleşimin eğitim penceresi ortalama ağırlığından).
+2. **Deneme kaydının satırları** (yapılandırma × pencere):
    - 6 aday × 2 pencere;
    - AD1 × 2. AD1 satırı M8 seçim kuralı karşılaştırmasını taşır: çapraz yarı etiketi ve seçilen noktanın tam pencere
      Sharpe'ı (aynı pencerede seçildiği için yukarı yanlı);
-   - AD1'in sabit portföyü × 2.
+   - AD1'in sabit portföyü × 2;
+   - betimsel: AD5-eğitimsiz × 2, M8 ızgarası i10–i100 × 2 (20 satır), eğitimsiz politika × 2, AD7 × 1;
+   - O4'te birleşim × 2.
 
-   Betimsel satırlar: AD5-eğitimsiz × 2, AD7 × 1. Boş kol replikasyonu ve AD6'nın 40 bps değerlendirmesi aynı
-   yapılandırmaların ölçüleridir, satır eklemez.
+   İlk tur 40 satır; AD7 ile 41, O4'te 43. Betimsel satırlar da N'e girer (Fable önerisi 5). Örtüşme işaretlenir:
+   - aynı yapılandırma × pencere önceki bir kaynakta varsa (F0, F1, M8b) `overlap`;
+   - bu turda tekrarsa (i100 = AD1, i50 = AD2) `same_as`.
+
+   N'e yalnız ikisi de boş satırlar eklenir: ilk turda 15, AD7 ile 16, O4'te 18. M8 kaynağı yalnız sayı olduğu için
+   örtüşmesi düşülmez (N yine alt sınır). Boş kol replikasyonu ve AD6'nın 40 bps değerlendirmesi aynı yapılandırmaların
+   ölçüleridir, satır eklemez.
 3. **Bekçinin üçüncü katmanı:** panel kat sınırında kesilir (iç kat 2019-12-31, 2021 katı 2020-12-31). Koşu dizininin
    eğitim penceresi ve maliyeti katla aynı olmalıdır: 2021 katının politikası 2019'da okunmaz, orada eğitim verisidir.
-   Okuyucu her serinin satırlarını yeniden denetler.
+   Okuyucu her serinin satırlarını yeniden denetler ve okunan en son satırın katın okuma sınırında olduğunu kaydeder
+   (`window_guard`). "Test okunmadı" bilgisi sabit yazılmaz, bu kayıttan türetilir.
 4. **Rastgele sayı akışları:**
    - `SeedSequence(0).spawn(2)`: birincisi gün blokları, ikincisi birim çekilişleri;
    - bütün adaylar ve maliyet tanımları aynı indisleri kullanır;
@@ -417,7 +473,20 @@ Karar: (Fable kapısı, §7.)
    satış engeli sayısı raporlanır.
 9. **Sıra sapması (beyan).** GPU eğitimi (iç kat kontrolü ve AD6, 60 koşu) okuyucu ve `prior` commit'lenmeden önce
    başladı: eşlik geçtikten hemen sonra, temiz ağaçtan, commit `02201f1`. Eğitim yalnız eğitim penceresini okur,
-   değerlendirme okumaz. Değerlendirme bu sürümün commit'inden sonra temiz ağaçtan koşulur.
+   değerlendirme okumaz. Değerlendirme bu sürümün commit'inden sonra temiz ağaçtan koşulur. Eğitim commit'i (02201f1)
+   ile değerlendirme commit'i ayrıdır; sağlık kaydı ikisini ayrı tutar.
+10. **Tercih sırasının üçüncü anahtarı:** aynı O sınıfında ve aynı Holm p'sinde aile sırası geçerlidir (AD2, AD3, AD4,
+    AD5, AD6a, AD6b). B = 10.000'de p = 0 olabilir ve Holm'un tekdüzeleştirmesi eşitliği olası kılar.
+11. **Sağlık bekçisi.** Okuyucu şu durumlarda okumaz, hata verir:
+    - eşlik geçmemiş, kirli ağaçtan ya da okuyucunun kopyasından farklı kodla üretilmiş;
+    - eğitim eksik, kirli ağaçtan ya da karışık commit'li;
+    - bir değerlendirme işi eksik ya da kirli ağaçtan; ana işler birden çok commit'ten; üreten kod (`f3_lib.py`,
+      `run_f3_eval.py` SHA'sı) okuyucununkinden farklı;
+    - bir seri dosyasının SHA'sı manifestodakinden farklı.
+
+    O4 birleşim işleri ilk okumadan sonra koşulduğu için ayrı commit'ten olabilir; kod SHA'sı yine aynı olmalıdır.
+12. **Eşlik yeniden** (Fable zorunlu 4): temiz ağaçtan, commit 88a36fe; 24/24, 24/24 ve 20/20 bit-eş
+    (`measurements/phase12-f3/parity.json`).
 
 ## 4. F4'e notlar (bilgi)
 
@@ -512,3 +581,18 @@ diyordu.
 
 **Kullanıcı kararları (2026-12-17).** Kapsam notu: M9 yürütme katmanı içerebilir (K-F12-8, §2). Takvim: F3 19–20.12'de
 koşulur (plan §5).
+
+**F2 v0.4.1, koşu öncesi kapı (Fable, 2026-12-17).** Paket: kod, denetim sonuçları, bootstrap bulgusu, 9 netleştirme.
+Karar **"şu değişikliklerle koşulabilir"**; kapı kuralı ve bootstrap yöntemi değişmedi. Dört zorunlu madde değerlendirme
+commit'inden önce kapandı:
+
+| # | Kaynak | Bulgu | Karar |
+|---|---|---|---|
+| 34 | Fable ZORUNLU | Benzetim yalnız α = 0,10'u ölçüyor; kapının en sıkı eşiği 0,0167. Bu eşikte güç alternatiflerin yaklaşık yarısı | Kabul: benzetim iki eşikte ve güç satırlarıyla temiz ağaçtan yeniden koşuldu; §3 güç beyanına not, tablo §3.1 |
+| 35 | Fable ZORUNLU | "Aile hatası ≤ 0,10" bu hâliyle yazılamaz: AD4'ün p'si yalnız gün yöntemiyle; benzetim bağımsız Gauss günlerle sınırlı | Kabul: iddia beş adayla daraltıldı; AD4 yalnız koşullu boş durumda nominal; AD4 beyanı (AD5'in eşi); benzetim sınırı (§3.1) |
+| 36 | Fable ZORUNLU | Okuyucuda birleşim yolu eksik: O2/O3 ve mekanizma yok; tercih sırasının üçüncü anahtarı protokolde yok | Kabul: birleşim maliyetsiz p, mekanizma ve O2/O3 alır; netleştirme 10 (aile sırası); `test_f3_lib` 6 O4 ve `--combo` yolunu sınar |
+| 37 | Fable ZORUNLU | Sağlık yalnız raporluyor; var olan dosya atlanıyor; eşlik kaydı kirli ağaçtan; "test okunmadı" sabit yazılmış | Kabul: katı sağlık bekçisi ve dosya SHA denetimi (netleştirme 11); kod SHA'sı manifestoda; eşlik temiz ağaçtan (netleştirme 12); `window_guard` okunan satırlardan |
+| 38 | Fable öneri | İç kat ızgarası ve eğitimsiz politika okunuyor ama deneme kaydına yazılmıyor | Kabul: satırlar eklendi, örtüşme işaretli (netleştirme 2) |
+| 39 | Fable öneri | İki tek düzeyli p betimsel raporlansın; kapıya girmediği koşudan önce yazılsın | Kabul (§3.1 Karar) |
+| 40 | Fable not | Benzetimde çekilişler tekrarlar arasında sabit; S4 tam değiştirilebilir değil; JSON'da SHA ve commit yok; protokol dizgisi v0.4 | Kabul: her tekrarda yeniden çekiliş; SHA, commit ve temiz bayrağı; S4 notu; dizge v0.4.1 |
+| 41 | Fable not | Çift sayım açıklaması literatürle uyumlu (Owen 2007) | Kabul: atıf §3.1'de. Künye doğrulandı; içerik iddiası Fable'ın tam metin okumasına dayanır |

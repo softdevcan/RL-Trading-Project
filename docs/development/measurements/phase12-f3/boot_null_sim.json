@@ -1,0 +1,190 @@
+{
+ "question": "iki duzeyli bootstrap bos durumda nominali tutuyor mu; Holm esiginde gucu (F2 §3 kosu oncesi denetim)",
+ "units": 12,
+ "days": 250,
+ "n_boot": 1000,
+ "reps": 300,
+ "block": 10,
+ "alphas": {
+  "0,10": 0.1,
+  "0,0167 (Holm en siki)": 0.016666666666666666
+ },
+ "mc_se_at_0_10": 0.017320508075688773,
+ "scenarios": {
+  "S1 saf gurultu": [
+   0.0,
+   0.002,
+   0.0
+  ],
+  "S2 tohum etkisi = gurultu": [
+   0.00012,
+   0.002,
+   0.0
+  ],
+  "S3 tohum etkisi baskin": [
+   0.0004,
+   0.002,
+   0.0
+  ],
+  "S4 piyasa duyarliligi farki": [
+   0.0,
+   0.002,
+   0.15
+  ],
+  "S5 karma": [
+   0.00012,
+   0.002,
+   0.1
+  ]
+ },
+ "scenario_params": [
+  "tohum etkisi sd",
+  "gunluk gurultu sd",
+  "piyasa duyarliligi sd"
+ ],
+ "noise": {
+  "market_sd": 0.01,
+  "unit_sd": 0.004,
+  "noise_sd": 0.002
+ },
+ "null_rejection": {
+  "S1 saf gurultu": {
+   "iki_duzey": {
+    "0,10": 0.017,
+    "0,0167 (Holm en siki)": 0.0
+   },
+   "yalniz_gun": {
+    "0,10": 0.093,
+    "0,0167 (Holm en siki)": 0.01
+   },
+   "yalniz_birim": {
+    "0,10": 0.14,
+    "0,0167 (Holm en siki)": 0.043
+   }
+  },
+  "S2 tohum etkisi = gurultu": {
+   "iki_duzey": {
+    "0,10": 0.04,
+    "0,0167 (Holm en siki)": 0.0
+   },
+   "yalniz_gun": {
+    "0,10": 0.137,
+    "0,0167 (Holm en siki)": 0.043
+   },
+   "yalniz_birim": {
+    "0,10": 0.12,
+    "0,0167 (Holm en siki)": 0.037
+   }
+  },
+  "S3 tohum etkisi baskin": {
+   "iki_duzey": {
+    "0,10": 0.077,
+    "0,0167 (Holm en siki)": 0.003
+   },
+   "yalniz_gun": {
+    "0,10": 0.273,
+    "0,0167 (Holm en siki)": 0.17
+   },
+   "yalniz_birim": {
+    "0,10": 0.107,
+    "0,0167 (Holm en siki)": 0.013
+   }
+  },
+  "S4 piyasa duyarliligi farki": {
+   "iki_duzey": {
+    "0,10": 0.03,
+    "0,0167 (Holm en siki)": 0.0
+   },
+   "yalniz_gun": {
+    "0,10": 0.127,
+    "0,0167 (Holm en siki)": 0.03
+   },
+   "yalniz_birim": {
+    "0,10": 0.143,
+    "0,0167 (Holm en siki)": 0.047
+   }
+  },
+  "S5 karma": {
+   "iki_duzey": {
+    "0,10": 0.043,
+    "0,0167 (Holm en siki)": 0.003
+   },
+   "yalniz_gun": {
+    "0,10": 0.16,
+    "0,0167 (Holm en siki)": 0.053
+   },
+   "yalniz_birim": {
+    "0,10": 0.13,
+    "0,0167 (Holm en siki)": 0.043
+   }
+  }
+ },
+ "power": {
+  "S1 saf gurultu": {
+   "0.15": {
+    "iki_duzey": {
+     "0,10": 0.443,
+     "0,0167 (Holm en siki)": 0.06
+    },
+    "yalniz_gun": {
+     "0,10": 0.75,
+     "0,0167 (Holm en siki)": 0.447
+    },
+    "yalniz_birim": {
+     "0,10": 0.777,
+     "0,0167 (Holm en siki)": 0.49
+    }
+   },
+   "0.25": {
+    "iki_duzey": {
+     "0,10": 0.87,
+     "0,0167 (Holm en siki)": 0.403
+    },
+    "yalniz_gun": {
+     "0,10": 0.98,
+     "0,0167 (Holm en siki)": 0.883
+    },
+    "yalniz_birim": {
+     "0,10": 0.987,
+     "0,0167 (Holm en siki)": 0.88
+    }
+   }
+  },
+  "S2 tohum etkisi = gurultu": {
+   "0.15": {
+    "iki_duzey": {
+     "0,10": 0.407,
+     "0,0167 (Holm en siki)": 0.073
+    },
+    "yalniz_gun": {
+     "0,10": 0.697,
+     "0,0167 (Holm en siki)": 0.44
+    },
+    "yalniz_birim": {
+     "0,10": 0.627,
+     "0,0167 (Holm en siki)": 0.39
+    }
+   },
+   "0.25": {
+    "iki_duzey": {
+     "0,10": 0.783,
+     "0,0167 (Holm en siki)": 0.337
+    },
+    "yalniz_gun": {
+     "0,10": 0.957,
+     "0,0167 (Holm en siki)": 0.823
+    },
+    "yalniz_birim": {
+     "0,10": 0.92,
+     "0,0167 (Holm en siki)": 0.76
+    }
+   }
+  }
+ },
+ "limits": "gunler bagimsiz ve Gauss (otokorelasyon ve oynaklik kumelenmesi yok); oranlar bu gurultu duzeyine ozgu",
+ "script_sha256": "81be3952e2c73d625ef239425df9327fe4e79accc69d5f15952c526389ffa30e",
+ "lib_sha256": "312eafb61ee1031207900d84e7f109f3c4960321ca3969becde4e09f6606d9f3",
+ "commit": "88a36fecec4a67c57d477d13fb93c45eebb1976b",
+ "clean": true,
+ "seconds": 161.8
+}
