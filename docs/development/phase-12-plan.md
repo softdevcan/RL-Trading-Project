@@ -571,6 +571,9 @@ commit mesajında (101f5b3).
   topluluk sonucu yine birebir üretiliyor. Dördüncü koşul yeni commit'le de ilk yürütme gününden önce sağlanıyor.
 - **D2 sözleşmesine eklenenler:** M9 günlük kaydı `code_sha256` taşır; deponun kuruluş damgası saat dilimlidir; ürün
   portföyü (tam sayı lot) araştırma deposuna yazılmaz.
+- **Fable ikinci okuma: "uygun"**, on iki bulgunun hepsi kapandı. Ek öneriyle kabul bayrağı yalnız adıyla verilen bozuk
+  denetimleri kabul eder ve inceleme kaydı ister (`--accept-integrity log,code --event-ref ...`); bozuk küme listeden
+  farklıysa okuma yine durur. Defteri üreten kodun SHA listesi yalnız defter çekirdeğini içerecek (D2; Fable notu).
 - **Sırada:** D2.
 
 ## Versiyon geçmişi

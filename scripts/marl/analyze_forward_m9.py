@@ -11,8 +11,9 @@ Denetim sirasi (§7; Fable uygunluk denetimi 1): once BUTUNLUK denetimleri (`INT
 strateji kumesi, pencere butunlugu, ilk yurutme gunu, yapilandirma, deponun dondurmadan sonra kurulmasi, gunluk seans
 sayaci, defteri ureten kod; F3 serileri olan makinede topluluk yolu esligi). Biri bozuksa okuma Sharpe hesaplamadan ve
 dosya yazmadan DURUR: once duzeltilebilir bir veri olayi mi diye bakilir (§7; M8 ileri okuma eki §5). Duzeltilemiyorsa
-`--accept-integrity` ile okuma UYARILI yapilir (nedenler uc etiket satirinda). Girdi kaymasi okumayi durdurmaz, UYARILI
-yapar. `--preflight`: yalniz butunluk denetimleri (Sharpe yok, dosya yok); D2 defteri kurulunca bir kez ve okumadan once.
+`--accept-integrity <bozuk denetimlerin adlari> --event-ref <inceleme kaydi>` ile okuma UYARILI yapilir (nedenler uc
+etiket satirinda); bozuk kume adlarla verilen listeden farkliysa yine durur (Fable ikinci okuma ek 1). Girdi kaymasi
+okumayi durdurmaz, UYARILI yapar. `--preflight`: yalniz butunluk denetimleri (Sharpe yok, dosya yok); D2 defteri kurulunca bir kez ve okumadan once.
 
 K1 (birincil, §5): T = (1/G) Σ_g [SR(topluluk_g) - ort SR(uyeler_g)], 20 bps, G = 3 sabit grup.
   T0 ayni hesap maliyetsiz (f3_lib.priced, 0 bps), Tm = T - T0; uyelerin ortalama Sharpe'i (20 bps).
@@ -697,6 +698,13 @@ def apply_status(out: dict, reasons: list) -> dict:
     return out
 
 
+def accepted_integrity(failed: list, accepted: str | None) -> bool:
+    """--accept-integrity yalniz ADIYLA verilen bozuk denetimleri kabul eder: bozuk kume listeyle AYNI olmali; yeni ortaya
+    cikan bir bozukluk 'once dur' adimini atlamasin (Fable ikinci okuma ek 1)."""
+    acc = {x.strip() for x in (accepted or '').split(',') if x.strip()}
+    return bool(failed) and set(failed) == acc
+
+
 def output_path(mode: str, out: str | None = None, fixed: dict | None = None) -> str:
     """Tek okuma bekcisi (Fable uygunluk 3): cikti SABIT yolda; baska --out reddedilir, dosya varsa durur."""
     fixed = fixed or {'final': FINAL_OUT, 'interim': INTERIM_OUT}
@@ -927,10 +935,12 @@ def self_test(out_path: str | None = None) -> int:
     f16 = freeze_check({'created_at': '2027-01-04T19:30:00+00:00'}, '2026-12-17T21:00:00+03:00')
     f16b = freeze_check({'created_at': '2026-12-17T18:30:00+00:00'}, '2026-12-17T21:40:00+03:00')
     chk("16. UYARILI nedeni K1, K1-R ve K1-M8 satirlarinda; beyanlar ve okuma sonrasi adim tanimli; depo damgasi saat "
-        "dilimiyle karsilastirilir",
+        "dilimiyle karsilastirilir; kabul bayragi yalniz adiyla verilen bozuk kumeyi kabul eder",
         all(o16[k_]['label_line'].endswith('UYARILI: girdi kayması') for k_, _, _ in K1_ARMS)
         and o16['status'] == 'UYARILI' and len(DECLARATIONS) >= 5 and AFTER_READING
-        and f16['ok'] and not f16b['ok'] and not freeze_check({'created_at': 'x'}, '')['ok'])
+        and f16['ok'] and not f16b['ok'] and not freeze_check({'created_at': 'x'}, '')['ok']
+        and accepted_integrity(['log', 'code'], 'code, log') and not accepted_integrity(['log', 'code'], 'log')
+        and not accepted_integrity(['log'], 'log,code') and not accepted_integrity([], 'log'))
     # 17 devir tanimi: ilk gun (tam nakitten alim) haric
     ser17 = {mem_sid('m9', 201): {'R': np.full(5, 0.001), 'X': np.full(5, 0.0005), 'turnover': np.array([1.0, .2, .2, .2, .2]),
                                   'cash_weight': np.zeros(5), 'n_sell_blocked': np.zeros(5), 'eff_n': np.full(5, 10.0)}}
@@ -968,8 +978,9 @@ def main():
     ap.add_argument('--self-test', action='store_true')
     ap.add_argument('--preflight', action='store_true', help='yalniz butunluk denetimleri (Sharpe yok, dosya yok)')
     ap.add_argument('--interim', action='store_true', help='126. seans ara bakisi (betimsel)')
-    ap.add_argument('--accept-integrity', action='store_true',
-                    help='butunluk bozuk ve duzeltilemez (veri olayi incelendi): okuma UYARILI yapilir (§7)')
+    ap.add_argument('--accept-integrity', default=None, metavar='AD1,AD2',
+                    help='adlari verilen bozuk butunluk denetimleri incelendi ve duzeltilemez: okuma UYARILI (§7)')
+    ap.add_argument('--event-ref', default=None, help='--accept-integrity ile zorunlu: veri olayi incelemesinin kaydi')
     ap.add_argument('--out', default=None, help='yalniz --self-test; okumada yol sabittir')
     a = ap.parse_args()
     if a.self_test:
@@ -983,12 +994,13 @@ def main():
     if rows.empty:
         raise SystemExit("defter bos")
     chk, failed, wdates = integrity(rows, meta, INTERIM_SESSIONS if a.interim else L_SESSIONS)
-    if failed and not a.accept_integrity:
+    if failed and not (accepted_integrity(failed, a.accept_integrity) and (a.event_ref or '').strip()):
         raise SystemExit(f"butunluk denetimi bozuk: {', '.join(failed)}. Okuma yapilmadi (Sharpe hesaplanmadi). Once "
                          "duzeltilebilir bir veri olayi mi diye bak (§7, M8 ileri okuma eki §5); duzeltilemiyorsa "
-                         "--accept-integrity ile UYARILI okuma. Ayrinti: --preflight")
+                         f"--accept-integrity {','.join(failed)} --event-ref <inceleme kaydi> ile UYARILI okuma. "
+                         "Ayrinti: --preflight")
     chk['m8_reading_first'] = {'ok': True, 'path': M8_READING.replace(os.sep, '/')}
-    chk['integrity_override'] = bool(failed)
+    chk['integrity_override'] = {'accepted': sorted(failed), 'event_ref': a.event_ref} if failed else None
     if a.interim:
         out = {'interim': interim(rows), 'checks': chk, 'declarations': DECLARATIONS}
         reasons = list(failed)
