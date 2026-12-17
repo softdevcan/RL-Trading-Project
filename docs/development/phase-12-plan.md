@@ -166,9 +166,9 @@ beşine bakarak seçmek demektir. M8 de altı yılın hepsini zaten okudu; R1 ve
 | F1b Ek teşhisler | (1) **Seçim gürültüsü:** tek yıllık Sharpe'la (SE ~0,1–0,2) 10 kontrol noktasından seçim çoğunlukla gürültü (ilk nokta 72'de 20 kez seçildi). Yarıya bölünmüş doğrulama ya da bootstrap ile seçim güvenilirliği ölçülür. (2) **Optimizasyon:** 6000 karelik bölünmemiş toplu üzerinde 10 epoch, lr 5e-4 (M8 §1: "varsayılan, kanıt değil"); KL ve kırpma oranı. (3) **Gözlem sinyali:** gözlemden ertesi günün fazla getirisini tahmin eden denetimli bir sonda. Hiçbir şey bulmazsa hiçbir eğitim süreci yardım etmez; bu da bir bulgudur. (4) **Öğrenilen tek davranış devir mi?** (S-esm devri 0,23 → 0,75). | ev + iş |
 | F2 Aday havuzu | **1. kademe (eğitim süreci; çıkarım yoluna dokunmaz):** mini toplu, lr ve entropi takvimi, KL ile erken durdurma, çok yıllı ya da blok bootstrap seçim ölçütü, kontrol noktası ortalaması, tohum topluluğu. **2. kademe (ortam; yalnız F0/F1 oraya işaret ederse):** eylem biçimi, ödül ölçeği, gözlem normalizasyonu. Bunlar `marl/` çekirdeğine, `frozen_policy.py`'ye ve `sim_ledger`'a dokunur; M8 için bit-eş kalmaları gerekir. Bu yüzden nesil sürümlü kod ve yeni S2/S3 eşliği ister. | iş + Fable + hakem-rl |
 | F3 Tarama | Seçilen adaylarla kısa, az tohumlu tarama, yalnız §F pencere kurallarıyla. Keşif olarak beyan edilir. Atılanlar dahil **her yapılandırma M9'un DSR'ı için deneme sayılır**; kayıt K-F12-3 duman koşularından ayrı tutulur. | ev, GPU |
-| F4 Ön kayıt | M9 v1.0: kollar, bütçe, tohumlar, seçim kuralı, hipotezler. Ön kayıtlı kollar arasında **eğitimsiz referans** ve **M8'in birebir yapılandırmasının yeniden koşusu** (kontrol) bulunur. Aynı panel düzeltmesi, maliyet, kol başına tohum ve boş kol. Güç beyanı: 126 seansta en küçük saptanabilir etki ~0,25 Sharpe. İleri başlangıç: dondurma commit'i ve gönderilmiş etiket `m9-prereg-v1`'den sonraki ilk seans. Kapılar: hakem-rl + hakem-finans → Fable **G-F**. | iş |
+| F4 Ön kayıt | M9 v1.0: kollar, bütçe, tohumlar, seçim kuralı, hipotezler. Ön kayıtlı kollar arasında **eğitimsiz referans** ve **M8'in birebir yapılandırmasının yeniden koşusu** (kontrol) bulunur. Aynı panel düzeltmesi, maliyet, kol başına tohum ve boş kol. Güç beyanı: 126 seansta en küçük saptanabilir etki ~0,25 Sharpe. İleri başlangıç: dondurma commit'i ve gönderilmiş etiket `m9-prereg-v1`'den sonraki ilk seans. Kapılar: hakem-rl + hakem-finans → Fable **G-F**. *(2026-12-17 notu, Fable G-F K6 ve B2: güç beyanı gerçek testle ölçüldü ve ön kayıt §6'dadır (kalibre eşik p ≤ 0,001; etki gözlenen kadar sürerse 126 seansta güç 0,54–0,65). İleri başlangıcın tek tanımı ön kayıt §4'tedir: etiketten önce yazılan ilk yürütme günü ve dört koşul.)* | iş |
 | F5 Uzun eğitim | Ön kayda göre nihai koşular: kaldığı yerden süren koşucu, kontrol noktaları, sağlık kaydı. Bütçe ölçüsü: M8 432 koşuyu ~16,5 saatte bitirdi (kat başına 162–166 dk, 3 eş zamanlı koşu). Bir hafta sonu bunun ~2–2,5 katı GPU süresi verir. | ev, GPU |
-| F6 Yayımlama | Önce dondurulmuş politikanın VDS'in CPU torch'unda eşliği (S2), sonra yayımlama. Model dondurulur, kendi ileri testi D2 ile yayımlandığı günden başlar. Geçmeyen model de raporlanır. | iş + ev |
+| F6 Yayımlama | Önce dondurulmuş politikanın VDS'in CPU torch'unda eşliği (S2), sonra yayımlama. Model dondurulur, kendi ileri testi D2 ile yayımlandığı günden başlar. Geçmeyen model de raporlanır. *(2026-12-17 notu, Fable G-F B2: M9'un ileri testi yayımlama gününden değil, ön kayıt §4'teki ilk yürütme gününden başlar. Yayımlama sonra olursa defter geriye doldurma kuralıyla tamamlanır.)* | iş + ev |
 
 ### G. Kapanış
 
@@ -484,7 +484,17 @@ takvim yeniden sıralandı.
 - **İkinci okuma:** iki hakem de Kabul dedi. Küçük notlar v0.3'te işlendi: yarım dizin silinmeden taşınır, `--repro` ile
   yeniden başlatılan koşu ayrı dizinde tekrarlanır (öz-test 7/7), eşik "yaklaşık sınır" beyanı, rejim aralığının sınırı,
   çelişir için okuma cümlesi, ara bakış ayrı satır.
-- **Sırada:** Fable G-F, kullanıcı kararları K-F4-1..4, dondurma.
+- **Fable G-F (v0.3):** "şu değişikliklerle dondurulabilir" (3 BÜYÜK, 6 KÜÇÜK). Hepsi v0.4'te işlendi:
+  - Testin boyutu gerçek testle ölçüldü (`scripts/marl/f4_size.py` → `measurements/phase12-f4/size_m9.json`). Nominal 0,05
+    eşiği, gerçek etki sıfırken 2019 günlerinde 0,07, 2020 günlerinde 0,10–0,19 oranında "destekler" diyordu. Eşik, tam
+    koşudan önce yazılan kuralla p ≤ 0,001'e kalibre edildi. Bu eşikte etki gözlenen kadar sürerse güç 126 seansta
+    0,54–0,65, 252 seansta 0,84–0,86.
+  - Eğitimsiz topluluk ölçüldü (`scripts/marl/f4_untrained_ad4.py` → `measurements/phase12-f4/untrained_ad4.json`): T
+    2019'da +0,168, 2020'de +0,117, M9 adayınınkiyle aynı büyüklükte. K1 mekanik bir yürütme etkisini sınar. Eğitimin
+    katkısı K4'te (eğitimsiz topluluk), günlük kararlarınki K3'te (sabit portföy) betimsel okunur.
+  - Tek başlangıç tanımı: etiketten önce yazılan ilk yürütme günü (öneri 2027-01-04) ve dört koşul; geriye doldurma kuralı;
+    okuma kodu bölümü. Plan F4 ve F6 satırlarına tarihli not eklendi.
+- **Sırada:** Fable ikinci okuma, kullanıcı kararları K-F4-1..4, dondurma.
 
 ## Versiyon geçmişi
 
