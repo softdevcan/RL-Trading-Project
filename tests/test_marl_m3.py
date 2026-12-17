@@ -10,7 +10,8 @@ Kontroller:
   3. Kisa MAPPO kosusu (use_state False / True) tamamlanir; ayni tohumla iki kosu ayni politika ozetini verir.
   4. M3 kosucusu: politika kaydet/yukle -> ayni agirlik; deterministik degerlendirme iki kez bit-es, tam pencere,
      egitim norm_stats'i ile; baslangic std'si (R7) olcek eslemesine gecer; baseline'lar ayni muhasebeyle
-     (nakit X = 0, al-tut ilk gunden sonra devir 0, 1/N sonlu ve tam yatirimli).
+     (nakit X = 0, al-tut ilk gunden sonra devir 0, 1/N sonlu ve tam yatirimli). M8 kontrol noktalari; Faz 12 F2 AD7
+     KL ile erken durdurma kancasi (tetiklenmeyen esik kancasiz kosuyla bit-es, kucuk esik adim atlar).
 
     venv-marl\\Scripts\\python tests/test_marl_m3.py
 """
@@ -214,6 +215,19 @@ check("M8 A1: kontrol noktalari iter 1/2/3 (kare 200/400/600), son nokta = son p
       and R.state_digest(_last) == R.state_digest(_e_ck.policy.state_dict()) and digest(_e_ck) == digest(_e_no)
       and R.checkpoint_iters(600_000, 6000, 10) == list(range(10, 101, 10)),
       f"{[(c['iter'], c['frames']) for c in _idx]}")
+# Faz 12 F2 AD7: KL ile erken durdurma kancasi (varsayilan kapali). Tetiklenmeyen esik = kancasiz kosu (bit-es);
+# cok kucuk esik adim atlar ve atlanan adim sayisini iterasyon basina kaydeder.
+_e_hi = R.build_experiment(CFG, **_cb)
+_st_hi = R.install_kl_stop(_e_hi, 1e9)
+_e_hi.run()
+_e_lo = R.build_experiment(CFG, **_cb)
+_st_lo = R.install_kl_stop(_e_lo, 1e-12)
+_e_lo.run()
+check("F2 AD7 KL kancasi: tetiklenmeyen esik kancasiz kosuyla bit-es; cok kucuk esik adim atlar (iterasyon basina 2 adim, "
+      "atlanan sayi kaydi), egitim tamamlanir",
+      digest(_e_hi) == digest(_e_no) and _st_hi['skips'] == [0, 0, 0] and _st_lo['per_iter'] == 2
+      and len(_st_lo['skips']) == 3 and sum(_st_lo['skips']) >= 1 and _e_lo.total_frames >= 600
+      and digest(_e_lo) != digest(_e_no), f"{_st_hi['skips']} {_st_lo['skips']} {_st_lo['per_iter']}")
 ecfg = {**CFG, 'mode': 'eval', 'start_row': 180, 'end_row': 259,
         'norm_stats_path': os.path.join(rd, 'norm_stats.json')}
 s1 = R.deterministic_rollout(el.policy, ecfg)

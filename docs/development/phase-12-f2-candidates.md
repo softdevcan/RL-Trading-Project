@@ -1,10 +1,11 @@
 # Faz 12 F2 — M9 aday havuzu ve F3 eleme protokolü
 
-**Durum:** v0.4 (2026-12-17) · F0 ve F1 okunduktan sonra, F3 koşusundan ÖNCE yazıldı · v0.1 → v0.2: hakem-rl
+**Durum:** v0.4.1 (2026-12-17) · F0 ve F1 okunduktan sonra, F3 koşusundan ÖNCE yazıldı · v0.1 → v0.2: hakem-rl
 (Büyük revizyon) ve hakem-finans (Küçük revizyon) bulguları işlendi · v0.2 → v0.3: ikinci okumalar (hakem-rl Küçük
 revizyon, hakem-finans Kabul), KÜÇÜK notlar işlendi · v0.3 → v0.4: son kapı Fable **"şu değişikliklerle koşulabilir"**;
 5 zorunlu ve 3 önerilen değişiklik ile ek onaydaki 4 küçük değişiklik işlendi (§7) · kullanıcı kararları alındı (kapsam
-notu K-F12-8; F3 19–20.12) · koşudan önce kalan: §3 Sıra'daki denetimler · üst belge [phase-12-plan.md](phase-12-plan.md) §4
+notu K-F12-8; F3 19–20.12) · v0.4 → v0.4.1 (koşudan önce): kod yazımında netleştirmeler ve koşu öncesi denetim
+sonuçları (§3.1) · üst belge [phase-12-plan.md](phase-12-plan.md) §4
 F2, F3 · kanıt [F1 tasarımı](phase-12-f1-design.md) §6, plan §9.2.2 ve §9.2.4
 
 ## 0. Soru ve pencere kuralı
@@ -342,6 +343,81 @@ sayılamaz.
 5. CPU: eğitimsiz eleme iki pencerede; AD5-eğitimsiz.
 6. Okuma: önce kapı, sonra okuma tablosu, sonra betimsel.
 7. İkinci tur yalnız tur sınırıyla.
+
+### 3.1 Koşu öncesi denetimler ve kod yazımında netleştirmeler (v0.4.1, koşudan önce)
+
+Kod:
+- `scripts/marl/f3_lib.py`: bekçi, sarmalayıcılar, bootstrap, kapı, okuma tablosu.
+- `run_f3_train.py`: eğitim.
+- `f3_untrained.py`: eğitimsiz ağırlıklar, venv-marl, F0 kurulumuyla.
+- `run_f3_eval.py`: günlük seriler; Sharpe yazdırmaz.
+- `read_f3.py`: okuma.
+- `f3_prior.py`: `prior` (`measurements/phase12-f3/prior.json`).
+- `f3_boot_null.py`: bootstrap denetimi.
+
+Test `tests/test_f3_lib.py`, 9 kontrol.
+
+**Denetim sonuçları** (§3 Sıra 2):
+
+| Denetim | Sonuç | Kaynak |
+|---|---|---|
+| Bekçinin olumsuz testi | Şunlar reddedilir: 'test' adı, kat sınırı ötesi satır (iç katta 2020, 2021 katında test satırı), bilinmeyen kat, başka katın politikası, yanlış maliyet. Kesilmiş panelde defter sınır ötesine adım atamaz | `test_f3_lib` 2 |
+| Değerlendirici eşliği | Kimlik sarmalayıcılarıyla AD1, 2021 katında F0 arşiviyle 24/24 bit-eş: 20 bps ve maliyetsiz Sharpe, gün sayısı, iki pencere. Eğitimsiz ağırlıklar F0'ın "init" değerleriyle 24/24 bit-eş | `measurements/phase12-f3/parity.json` |
+| İç kat eşliği | Eğitim sarmalayıcısı tohum 101'de M8 boyut ölçümünün 10 kontrol noktasını bit-eş üretti (`params_sha` 10/10, son politika, panel). Değerlendirici iç kat penceresinde boyut ölçümünün kayıtlı 2019 Sharpe'larını 20/20 bit-eş üretti (iki dizin × 10 nokta) | `train_manifest.json`, `parity.json` |
+| AD6 | Eğitim komutu M8 komutuyla birebir aynı, yalnız `--cost-bps` farklı. Değerlendirme maliyeti eğitimden bağımsız: defter 20 bps'de kurulur, 40 bps D4 yeniden fiyatlamasıyla | `test_f3_lib` 1a |
+| Bootstrap ve Holm | Ekilmiş etki yakalanır, Holm el hesabı tutar. **Boş durumda yöntem temkinli** (aşağıda) | `test_f3_lib` 4, `boot_null_sim.json` |
+
+**Bootstrap bulgusu.** Sentetik boş durumda iki düzeyli yöntemin red oranı nominal 0,10 yerine 0,02–0,07 çıktı.
+Kurulum: aday ve taban aynı dağılımdan; 12 birim, 250 gün, blok 10, 300 tekrar (MC SE ~0,017).
+- Neden (akıl yürütme): birimler arası yayılımın bir kısmı aynı günlük gürültüden gelir. Gün ve birim yeniden örneklemesi
+  bu bileşeni iki kez sayar.
+- Alternatifler nominali aşıyor. Yalnız gün blokları (birimler sabit), tohum etkisinin baskın olduğu senaryoda 0,27 verir.
+  Yalnız birim çekilişi 0,11–0,14 verir.
+
+| Boş senaryo | İki düzeyli | Yalnız gün | Yalnız birim |
+|---|---|---|---|
+| S1 saf gürültü | 0,020 | 0,097 | 0,133 |
+| S2 tohum etkisi = gürültü | 0,043 | 0,127 | 0,110 |
+| S3 tohum etkisi baskın | 0,073 | 0,270 | 0,107 |
+| S4 piyasa duyarlılığı farkı | 0,037 | 0,137 | 0,140 |
+| S5 karma | 0,047 | 0,153 | 0,130 |
+
+Karar: (Fable kapısı, §7.)
+
+**Netleştirmeler** (kural değişmedi; kodda karşılığı olan tanımlar):
+1. **Birleşim kapısı (O4):**
+   - birleşim tek denemedir, m = 1, Holm yok;
+   - kapı: 2019 tek yönlü p ≤ 0,10 ve 2020 nokta tahmini > 0;
+   - taban AD1; birleşim AD4 içeriyorsa birim gruptur.
+2. **Deneme kaydının 16 satırı:**
+   - 6 aday × 2 pencere;
+   - AD1 × 2. AD1 satırı M8 seçim kuralı karşılaştırmasını taşır: çapraz yarı etiketi ve seçilen noktanın tam pencere
+     Sharpe'ı (aynı pencerede seçildiği için yukarı yanlı);
+   - AD1'in sabit portföyü × 2.
+
+   Betimsel satırlar: AD5-eğitimsiz × 2, AD7 × 1. Boş kol replikasyonu ve AD6'nın 40 bps değerlendirmesi aynı
+   yapılandırmaların ölçüleridir, satır eklemez.
+3. **Bekçinin üçüncü katmanı:** panel kat sınırında kesilir (iç kat 2019-12-31, 2021 katı 2020-12-31). Koşu dizininin
+   eğitim penceresi ve maliyeti katla aynı olmalıdır: 2021 katının politikası 2019'da okunmaz, orada eğitim verisidir.
+   Okuyucu her serinin satırlarını yeniden denetler.
+4. **Rastgele sayı akışları:**
+   - `SeedSequence(0).spawn(2)`: birincisi gün blokları, ikincisi birim çekilişleri;
+   - bütün adaylar ve maliyet tanımları aynı indisleri kullanır;
+   - birim çekilişleri iki pencerede aynıdır.
+5. **Boş kol replikasyonu** (2021, betimsel):
+   - AD2–AD5, taban AD1, birimler s213–224;
+   - AD4 grupları {213–216}, {217–220}, {221–224};
+   - nokta tahmini ve düzeltmesiz p; sabit portföy kurulmaz.
+6. **AD6'nın 40 bps değerlendirmesi:** aday ve taban aynı D4 yeniden fiyatlamasıyla.
+7. **AD3/AD4 getiri ortalaması serisi:**
+   - üyeler: AD3'te 60–100. noktalar, AD4'te grubun AD1'leri;
+   - üyelerin kendi ağırlık yollarıyla maliyetsiz günlük getirilerinin ortalaması alınır;
+   - rf panelin kendisidir.
+8. **AD5 ve bant:** `weights.Constraints` varsayılanında bant 0'dır; "bant içi kalan işlem payı" uygulanamaz. Yalnız
+   satış engeli sayısı raporlanır.
+9. **Sıra sapması (beyan).** GPU eğitimi (iç kat kontrolü ve AD6, 60 koşu) okuyucu ve `prior` commit'lenmeden önce
+   başladı: eşlik geçtikten hemen sonra, temiz ağaçtan, commit `02201f1`. Eğitim yalnız eğitim penceresini okur,
+   değerlendirme okumaz. Değerlendirme bu sürümün commit'inden sonra temiz ağaçtan koşulur.
 
 ## 4. F4'e notlar (bilgi)
 

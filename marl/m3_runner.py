@@ -118,6 +118,75 @@ def build_experiment(task_cfg: dict, algo: str = 'mappo', seed: int = 0, frames:
                       critic_model_config=MlpConfig.get_from_yaml(), seed=seed, config=cfg, **kw)
 
 
+def install_kl_stop(exp, stop: float) -> dict:
+    """Faz 12 F2 AD7 (aile disi betimsel teshis; phase-12-f2-candidates.md §2.3): bir iterasyonun epoch dongusunde
+    yaklasik KL (`kl_approx`, toplama politikasina gore; ortak eylemli kolda ortak KL) `stop`u asarsa o iterasyonun kalan
+    adimlari atlanir. Denetim kayip hesaplandiktan sonra, geri yayilimdan ONCE yapilir: adim k'nin kaybi k-1 guncelleme
+    sonrasi politikayi olcer (SB3 `target_kl` kurali, durdurma = 1,5 x hedef). Atlanan adim bir onceki adimin kaydini
+    tasir; her adimda `kl_skipped` (0/1) yazilir. VARSAYILAN KAPALI: build_experiment bunu cagirmaz, M8 bit-es kalir.
+
+    BenchMARL 1.4.0 `Experiment._optimizer_loop`un kopyasi + KL denetimi; surum farkinda hata. Donus: durum sozlugu
+    ('skips': iterasyon basina atlanan adim sayisi, 'per_iter': iterasyon basina adim)."""
+    import benchmarl
+
+    if benchmarl.__version__ != '1.4.0':
+        raise RuntimeError(f"install_kl_stop BenchMARL 1.4.0 dongusunun kopyasi: {benchmarl.__version__}")
+    if not stop > 0:
+        raise ValueError(f"stop > 0 olmali: {stop}")
+    on = exp.on_policy
+    per_iter = exp.config.n_optimizer_steps(on) * -(-exp.config.train_batch_size(on) // exp.config.train_minibatch_size(on))
+    state = {'stop': float(stop), 'per_iter': int(per_iter), 'n': 0, 'stopped': False, 'last': None, 'skips': [],
+             'kl_at_stop': []}
+    dev = exp.config.train_device
+
+    def loop(group: str):
+        if state['n'] % per_iter == 0:
+            state['stopped'] = False
+            state['skips'].append(0)
+            state['kl_at_stop'].append(None)
+        state['n'] += 1
+        if state['stopped']:
+            state['skips'][-1] += 1
+            td = state['last'].clone()
+            td.set('kl_skipped', torch.ones((), device=dev))
+            return td
+        subdata = exp.replay_buffers[group].sample().to(dev)
+        loss_vals = exp.losses[group](subdata)
+        training_td = loss_vals.detach()
+        kl = float(training_td['kl_approx']) if 'kl_approx' in training_td.keys() else None
+        if kl is not None and kl > state['stop']:
+            state['stopped'] = True
+            state['skips'][-1] += 1
+            state['kl_at_stop'][-1] = kl
+            for name in exp.optimizers[group].keys():      # yigma icin ayni anahtarlar (adim atilmadi: 0)
+                training_td.set(f"grad_norm_{name}", torch.zeros((), device=dev))
+            training_td.set('kl_skipped', torch.ones((), device=dev))
+            state['last'] = training_td
+            return training_td
+        loss_vals = exp.algorithm.process_loss_vals(group, loss_vals)
+        for loss_name, loss_value in loss_vals.items():
+            if loss_name in exp.optimizers[group].keys():
+                optimizer = exp.optimizers[group][loss_name]
+                loss_value.backward()
+                grad_norm = exp._grad_clip(optimizer)
+                training_td.set(f"grad_norm_{loss_name}", torch.tensor(grad_norm, device=dev))
+                optimizer.step()
+                optimizer.zero_grad()
+        exp.replay_buffers[group].update_tensordict_priority(subdata)
+        if exp.target_updaters[group] is not None:
+            exp.target_updaters[group].step()
+        callback_loss = exp._on_train_step(subdata, group)
+        if callback_loss is not None:
+            training_td.update(callback_loss)
+        training_td.set('kl_skipped', torch.zeros((), device=dev))
+        state['last'] = training_td
+        return training_td
+
+    exp._optimizer_loop = loop
+    exp.kl_stop_state = state
+    return state
+
+
 def save_policy(exp, task_cfg: dict, run_meta: dict, out_dir: str) -> dict:
     """Politika agirliklari + egitim ortaminin norm_stats'i + yeniden kurulum bilgisi (K1 alanlari)."""
     os.makedirs(out_dir, exist_ok=True)

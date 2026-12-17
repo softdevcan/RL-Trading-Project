@@ -146,7 +146,7 @@ venv-marl\Scripts\python tests/test_marl_env.py  # Faz 10/M2 PettingZoo ortami: 
                                            #          K2 60 adim, deger = prod(1+R), eksik hucre, held-out olcek, tam sayi <-> kesirli,
                                            #          listeleme kilidi, satis engeli + kontrol kolu, DSR yalniz alpha=0 + isinma bekcisi, TorchRL sarmalayici (36, ~10 sn; YALNIZ venv-marl)
 venv-marl\Scripts\python tests/test_marl_m3.py  # Faz 10/M3 BenchMARL gorevi: tek grup, bolum sonu terminated=False +
-                                           #          GAE bootstrap, MAPPO anahtar baglantisi, kisa MAPPO (iki elestirmen), tohum bit-es, kaydet/yukle + deterministik eval, ayni muhasebeyle baseline, R7 baslangic gurultusu, M6b S-reg yayin blogu (extras_path), M8 kontrol noktalari (esit aralik, son = son politika, kayitsiz kosuyla bit-es) (20, ~2 dk)
+                                           #          GAE bootstrap, MAPPO anahtar baglantisi, kisa MAPPO (iki elestirmen), tohum bit-es, kaydet/yukle + deterministik eval, ayni muhasebeyle baseline, R7 baslangic gurultusu, M6b S-reg yayin blogu (extras_path), M8 kontrol noktalari (esit aralik, son = son politika, kayitsiz kosuyla bit-es), Faz 12 F2 AD7 KL erken durdurma kancasi (tetiklenmeyen esik bit-es, kucuk esik adim atlar) (21, ~2 dk)
 venv-marl\Scripts\python tests/test_marl_sarl.py  # Faz 10/M8 A2 SARL kollari: tek-ajan gorunumu MARL ile muhasebe bit-es + takim odulu
                                            #          (alpha 0 / 0,25), toplu yol bit-es, esmimari = MARL ajan MLP'si (ayni agirlikla ayni
                                            #          loc/scale), kisa MAPPO iki kol + tohum + kaydet/yukle + deterministik eval (4, ~1 dk; YALNIZ venv-marl)
@@ -169,6 +169,12 @@ python tests/test_f1_lib.py               # Faz 12/F1 egitim dinamigi saf hesapl
                                            #          v0.2 capraz yari secim kazanci el hesabi + >= 3/4 tohum kurali, odul ayrisimi kimligi, optimizasyon bayraklari
                                            #          (KL eylem boyutuna bolunur; ortak eylemde kirpma kurala girmez), sabit hedefli portfoy = rule_series('ew')
                                            #          bit-es (tum hisseler gecerli pencere; panel yoksa atlanir) (17, < 10 sn; ana venv)
+python tests/test_f3_lib.py               # Faz 12/F3 M9 aday elemesi (F2 belgesi §3, v0.4.1): egitim duzenleyicisi komutu M8 / boyut olcumuyle ayni +
+                                           #          is sayilari + bekci + ic kat esligi karari; pencere bekcisi (test adi, kat siniri otesi, baska katin politikasi,
+                                           #          maliyet; kesilmis panel); sarmalayicilar kimlik bit-es + AD5 = 0,75 w~ + 0,25 u; bootstrap (kimlik indisi =
+                                           #          excess_sharpe, degistirilebilir bos durumda nominali asmaz, ekilmis etki, Holm); okuma tablosu O1-O4 (esitlikte aile
+                                           #          sirasi, birlesim adlandirmasi, deneme kaydi ortusmesi); okuyucu uctan uca sentetik agacta: O4 + --combo birlesim yolu,
+                                           #          42 satir, saglik bekcisi kirli seriyi ve SHA farkini reddeder (9, ~1 dk; ana venv; 2/3/6 panel ve M8 kosusu yoksa atlanir)
 python tests/test_api_contract.py         # Faz 12/A1 pano <-> API sozlesmesi (U26 sinifi): kalan sayfalarin (K-F12-5: training/hyperopt/models/daily_trading
                                            #          HARIC) api.* sonucundan okudugu anahtar yollari (AST, scripts/audit/contract_keys.py; yardimci isleve 2 duzey,
                                            #          yedek zinciri = grup) <-> OpenAPI semasi (response_model'li uclar) ya da kayitli sema (tests/fixtures/api_contract_schema.json);
