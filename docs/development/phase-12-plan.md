@@ -810,6 +810,36 @@ commit mesajında (101f5b3).
   - §9.2.13 N3 geçerli: altı çekirdek dosya bu tarihten M9 okumasına kadar değişmemeli.
   - Ocak marj denetiminin yeni sürümü (2027-01-08..14) çekirdek dosyalara dokunmaz.
 
+#### 9.2.15 B3 yolculuk tasarımı v0.3; Fable G-B geçti (2026-12-18)
+
+- **Belge:** [phase-12-b3-journey.md](phase-12-b3-journey.md) v0.3 (taslak; uygulama B4 onayından sonra).
+  - Standart kullanıcı: Başla → Stratejiler (nesil başına bir blok: bir öğrenen strateji ve dört kural, sabit sıra) →
+    portföy başlat (strateji, sermaye, başlangıç) → Portföylerim (nesle göre gruplu).
+  - Araştırmacı: Araştırma bölümü (İleri test M8 / M9, Nesiller, Deneyler, Veri, İşler) ve Yönetim.
+  - Tek rota tablosu: menü, arama, kırıntı, sıradaki adım ve sayfa koruması aynı kaynaktan.
+- **Ölçüm:** `measurements/phase12-b3/` (envanter commit dc0dd98; sınıflama `scripts/audit/b3_route_classes.py`).
+  - 90 uçtan 54'ü kalkar, 36'sı kalır; yeni tasarımın `trading/health` kararıyla 55 / 35.
+  - Arşivden sonra `RequireWriter` taşıyan tek uç veri güncellemesi; araştırmacıya geçer.
+- **Bulgu (B2a):** M9'un iki ileri test ucu (`forward/m9/view`, `forward/m9/product`) her girişli hesaba açık ve tek
+  eğitim üyelerinin günlük serisini veriyor; K-F12-10'un gizlemesi yalnız tablo sütununda.
+  - Seri 2027-01-04'te birikmeye başlıyor.
+  - Öneri (belge karar 8): ayrı küçük bir PR ve dağıtımla o günden önce araştırmacıya alınır.
+- **K-F12-5 ile ilişki:** MARL eğitim paneli Veri sayfasının dosyasından kuruluyor (`prepare_panel_m2.py:61`); U14,
+  U15 ve U19 SB3'e özgü değil.
+  - Öneri: Veri sayfası Araştırma'da kalır.
+  - Karar 1a: U14, U15, U19 şimdi. Karar 1b: D5, D6 iş bilgisayarındaki eşlemeden sonra.
+  - Tahmin ve Akademik sayfaları arşive önerildi (karar 2, 3).
+- **G-B (Fable):**
+  - v0.1 KOŞULLU GEÇTİ: 3 BÜYÜK ve 1 KÜÇÜK koşul, 4 KÜÇÜK bulgu, 2 öneri; v0.2'de işlendi.
+  - İkinci okuma GEÇTİ; dört küçük not v0.3'te işlendi.
+  - Ayrıntı belge §11; maliyet `review-panel.md`.
+- **Bekleyen (B4, kullanıcı):** belge §9'daki sekiz karar. Kaldırma listesi onaysız uygulanmaz. Fable'a göre açıkça
+  sunulacaklar:
+  - karar 4'ün beyan edilen sapması (tohum kuralı ileri test başladıktan sonra yazıldı);
+  - karar 5'in plan güncellemesi (kabul edilirse yeni tarihli alt bölüm; §4 D1 satırı silinmez);
+  - karar 8'in son tarihi: 2027-01-04.
+- **Sıradaki:** B4 → B2a (2027-01-04'ten önce) → C0 → B2 → C1 → C2 → D1 tasarımı → E → güvenlik paketi → G.
+
 ## Versiyon geçmişi
 
 - v0.2 (2026-12-16): G-P bulguları işlendi (§8).
