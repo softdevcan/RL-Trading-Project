@@ -1,0 +1,227 @@
+{
+ "ensemble": {
+  "n": 3,
+  "n_equal": 3,
+  "units": {
+   "g201": {
+    "equal": true,
+    "per_key": {
+     "R": true,
+     "X": true,
+     "rf": true,
+     "turnover": true,
+     "cash_weight": true,
+     "n_sell_blocked": true
+    }
+   },
+   "g205": {
+    "equal": true,
+    "per_key": {
+     "R": true,
+     "X": true,
+     "rf": true,
+     "turnover": true,
+     "cash_weight": true,
+     "n_sell_blocked": true
+    }
+   },
+   "g209": {
+    "equal": true,
+    "per_key": {
+     "R": true,
+     "X": true,
+     "rf": true,
+     "turnover": true,
+     "cash_weight": true,
+     "n_sell_blocked": true
+    }
+   }
+  }
+ },
+ "static": {
+  "n": 3,
+  "n_equal": 3,
+  "units": {
+   "g201": {
+    "equal": true,
+    "per_key": {
+     "R": true,
+     "X": true,
+     "turnover": true
+    }
+   },
+   "g205": {
+    "equal": true,
+    "per_key": {
+     "R": true,
+     "X": true,
+     "turnover": true
+    }
+   },
+   "g209": {
+    "equal": true,
+    "per_key": {
+     "R": true,
+     "X": true,
+     "turnover": true
+    }
+   }
+  }
+ },
+ "smooth": {
+  "n": 12,
+  "n_equal": 12,
+  "units": {
+   "s201": {
+    "equal": true,
+    "per_key": {
+     "R": true,
+     "X": true,
+     "rf": true,
+     "turnover": true,
+     "cash_weight": true,
+     "n_sell_blocked": true
+    }
+   },
+   "s202": {
+    "equal": true,
+    "per_key": {
+     "R": true,
+     "X": true,
+     "rf": true,
+     "turnover": true,
+     "cash_weight": true,
+     "n_sell_blocked": true
+    }
+   },
+   "s203": {
+    "equal": true,
+    "per_key": {
+     "R": true,
+     "X": true,
+     "rf": true,
+     "turnover": true,
+     "cash_weight": true,
+     "n_sell_blocked": true
+    }
+   },
+   "s204": {
+    "equal": true,
+    "per_key": {
+     "R": true,
+     "X": true,
+     "rf": true,
+     "turnover": true,
+     "cash_weight": true,
+     "n_sell_blocked": true
+    }
+   },
+   "s205": {
+    "equal": true,
+    "per_key": {
+     "R": true,
+     "X": true,
+     "rf": true,
+     "turnover": true,
+     "cash_weight": true,
+     "n_sell_blocked": true
+    }
+   },
+   "s206": {
+    "equal": true,
+    "per_key": {
+     "R": true,
+     "X": true,
+     "rf": true,
+     "turnover": true,
+     "cash_weight": true,
+     "n_sell_blocked": true
+    }
+   },
+   "s207": {
+    "equal": true,
+    "per_key": {
+     "R": true,
+     "X": true,
+     "rf": true,
+     "turnover": true,
+     "cash_weight": true,
+     "n_sell_blocked": true
+    }
+   },
+   "s208": {
+    "equal": true,
+    "per_key": {
+     "R": true,
+     "X": true,
+     "rf": true,
+     "turnover": true,
+     "cash_weight": true,
+     "n_sell_blocked": true
+    }
+   },
+   "s209": {
+    "equal": true,
+    "per_key": {
+     "R": true,
+     "X": true,
+     "rf": true,
+     "turnover": true,
+     "cash_weight": true,
+     "n_sell_blocked": true
+    }
+   },
+   "s210": {
+    "equal": true,
+    "per_key": {
+     "R": true,
+     "X": true,
+     "rf": true,
+     "turnover": true,
+     "cash_weight": true,
+     "n_sell_blocked": true
+    }
+   },
+   "s211": {
+    "equal": true,
+    "per_key": {
+     "R": true,
+     "X": true,
+     "rf": true,
+     "turnover": true,
+     "cash_weight": true,
+     "n_sell_blocked": true
+    }
+   },
+   "s212": {
+    "equal": true,
+    "per_key": {
+     "R": true,
+     "X": true,
+     "rf": true,
+     "turnover": true,
+     "cash_weight": true,
+     "n_sell_blocked": true
+    }
+   }
+  }
+ },
+ "window": {
+  "fold": "2021",
+  "name": "val",
+  "rows": [
+   1650,
+   1901
+  ],
+  "first_exec": "2020-01-02",
+  "last_exec": "2020-12-31"
+ },
+ "all_equal": true,
+ "protocol": "phase-12-m9-prereg.md v1.0 §4 (kosul 3), §7; F3 2020 serileri (tasarim penceresi)",
+ "eta": 0.25,
+ "script_sha256": "06596d39d45dd5e8c9fb2f5887c915e6691581bba7f3bc99696021c7d918ed1d",
+ "ledger_sha256": "f797e56f5692d98e1e9ee534d21fa4717aaa936e98cf282ce8544c2c7f48ae66",
+ "commit": "06173cbf4d60bb1fa68f12c8d5597cfc78bdd45b",
+ "clean": true,
+ "seconds": 3.3
+}

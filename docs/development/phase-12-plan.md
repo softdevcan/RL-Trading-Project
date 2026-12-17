@@ -504,6 +504,45 @@ takvim yeniden sıralandı.
   `m9-prereg-v1` (gönderildi).
 - **Sırada:** F5 (eşlik, sonra 24 koşu), politika arşivi, topluluk yolu eşliği, okuma betiği; hepsi 2027-01-04'ten önce.
 
+#### 9.2.8 F5: M9 eğitimi ve ilk yürütme günü öncesi koşullar (2026-12-17)
+
+Ön kayıt §4 dört koşul ister; ilk yürütme günü 2027-01-04. Bu bölüm dördünün durumunu ve kanıtını verir. Başarım
+okunmadı: hiçbir adım ileri defteri, test pencerelerini ya da kol sıralamasını açmadı.
+
+- **Eşlik (eğitimden önce):** dondurma commit'inden (decc586) `run_m9_train.py --jobs parity`. Tohum 201 ve 202'nin 10
+  kontrol noktası, son politika ve panel SHA'ları M8 2026 M-none koşularıyla bit-eş (354 sn).
+- **Eğitim:** 24/24 koşu (M9-üye 201–212, M9-boş 213–224), 2.751 sn GPU, 3 eş zamanlı. Tek commit (decc586), temiz ağaç,
+  yeniden başlatılan koşu yok. Yapı denetimi 24/24: ayarlar M8 referansıyla aynı, eğitim penceresi 59..3363, 10 kontrol
+  noktası. Kayıt `measurements/phase12-f5/train_manifest.json`.
+- **Eğitimsiz politikalar (K4):** 12 tohum, F0 kurulumu, M9 normalizasyonu (`scripts/marl/m9_untrained.py`).
+  Commit'lenmiş betik ağırlıkları yeniden kurup kayıtla karşılaştırdı: 12/12 aynı. Ağırlıklar yalnız tohuma bağlı;
+  F3 katlarındaki aynı tohumlu eğitimsiz ağlarla aynı özet.
+- **Koşul 1:** `m9-prereg-v1` etiketi gönderildi (2026-12-17).
+- **Koşul 2, arşivler:** `scripts/marl/archive_m9.py` iki arşiv kurdu ve `verify_archive`'dan geçirdi.
+  - `data/marl/frozen/m9`: 36 politika (M9-üye, M9-boş, eğitimsiz), 144 dosya.
+  - `data/marl/frozen/m8-2026-final`: 12 politika (M8 2026 M-none `ckpt_0100`), 48 dosya.
+  - Kopyadan önce kaynak denetimi: M9 son politikası = 100. kontrol noktası; M8 `ckpt_0100` = M8 kaydı = M8 son politikası.
+  - Sabit portföy hedefleri (K3) M9 topluluğunun eğitim penceresindeki ortalama ağırlığından (F3 kurulumu), grup başına.
+    Manifest'e yazıldı.
+  - SHA'lar ve hedefler `measurements/phase12-f5/archives.json`'da. M8'in ileri defter arşivi (`m8-2026`) değişmedi:
+    manifest SHA'sı S0 kaydıyla aynı.
+- **Koşul 3, topluluk yolu:** `marl/sim_ledger.py`'ye üç sınıf eklendi: topluluk, kısmi uyarlama (AD5) ve sabit portföy.
+  - F3'ün 2020 serileriyle bit-eş: topluluk 3/3, sabit portföy 3/3, AD5 12/12 (`scripts/marl/m9_ledger_parity.py` →
+    `measurements/phase12-f5/ledger_parity.json`).
+  - M8 yolu değişmedi (`test_marl_sim_ledger` 5/5).
+- **Koşul 4, okuma kodu:** `scripts/marl/analyze_forward_m9.py`, öz-test 13/13 (`measurements/phase12-f5/reader_selftest.json`).
+  - Öz-test F3'ün 2020 topluluk sonucunu birebir yeniden üretir: T +0,108, T₀, grup değerleri, blok 10/5/20 p'leri, grup
+    t-testi p 0,0051 ve boş kol sonucu.
+  - Defter sözleşmesi 91 strateji: 48 üye, 12 topluluk, 3 sabit portföy, 24 AD5, 4 kural. Satır biçimi M8 ile aynı, ek
+    olarak etkin hisse sayısı sütunu.
+  - Tanımsız Sharpe yeniden örneklerde de 0 alınır (§5; M8 ileri okuma eki ile aynı). F3 2020 serilerinde tanımsız yok;
+    yöntem orada F3 ile aynı sonucu verir.
+- **Kod commit'i:** 06173cb. Ölçümler bu commit'ten, temiz ağaçta koşuldu.
+- **Sırada:**
+  - D2: M9 ileri defteri (günlük iş genellemesi, M8 bayt-eşlik testi, hata yalıtımı) ve ikinci simülasyon görünümü.
+    İlk yürütme gününden sonra kurulursa geriye doldurma kuralı geçerli (§4).
+  - VDS dağıtımı (kullanıcı).
+
 ## Versiyon geçmişi
 
 - v0.2 (2026-12-16): G-P bulguları işlendi (§8).

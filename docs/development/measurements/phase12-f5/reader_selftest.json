@@ -1,0 +1,67 @@
+{
+ "protocol": "phase-12-m9-prereg.md v1.0 §7 (okuma kodu; ilk yurutme gunu oncesi kosul 4)",
+ "n_ok": 13,
+ "n_fail": 0,
+ "checks": [
+  {
+   "name": "1. nokta SR = excess_sharpe(R, rf = R - X); tanimsiz (tam nakit) -> (0, True)",
+   "ok": true
+  },
+  {
+   "name": "2. defter sozlesmesi: 91 benzersiz strateji (48 uye, 12 topluluk, 3 sabit, 24 AD5, 4 kural)",
+   "ok": true
+  },
+  {
+   "name": "3. pencere tam ilk 252 seans (fazla 5 seans okunmaz); 200 seansta okuma durur",
+   "ok": true
+  },
+  {
+   "name": "4. etiket: p <= 0,001 destekler; T < 0 ve ust sinir < 0 celisir; digerleri belirsiz",
+   "ok": true
+  },
+  {
+   "name": "5. okuma cumlesi secimi (§5): destekler +/- rejim, celisir Tm <= 0 / > 0, belirsiz S3 / S4",
+   "ok": true
+  },
+  {
+   "name": "6. buyuk etki: destekler, p <= 0,001; K1 / K1-R / K1-M8 ve betimsel sema (§7) tam; ara bakis yalniz nokta",
+   "ok": true
+  },
+  {
+   "name": "7. ortak gun indisleri: topluluk = uyeler (ozdes seri) -> T = 0, T* = 0, p = 1, belirsiz",
+   "ok": true
+  },
+  {
+   "name": "8. buyuk negatif etki -> celisir (S5 cumlesi); kucuk negatif -> 'belirsiz (nokta tahmini negatif)'",
+   "ok": true
+  },
+  {
+   "name": "9. uyelerin ortalama Sharpe'i <= 0 -> 'rejim koşullu' notu ve S2 cumlesi",
+   "ok": true
+  },
+  {
+   "name": "10. tanimsiz uye -> SR 0 + tanimsiz_uyarisi; eksik uyeli grup K1'e girmez (EKSIK_GRUP, 2 grup); tam grup yoksa EKSIK",
+   "ok": true
+  },
+  {
+   "name": "11. cumleler: destekler + sabit portfoyun altinda K3a; egitimsiz T > T/2 (T > 0) U1; T <= 0 iken U1 yok; K4a",
+   "ok": true
+  },
+  {
+   "name": "12. F3 2020 AD4: T +0.1083 (kayit +0.1083), T0, T_g ve p (blok 10/5/20: 0.0002/0.0/0.0002) F3 kaydiyla ayni; grup t-testi p 0.0051 (F2 §6.2: 0,0051); bos kol T ve p ayni",
+   "ok": true
+  },
+  {
+   "name": "13. cikti dosyasi varsa okuma durur (ikinci okuma yok)",
+   "ok": true
+  }
+ ],
+ "provenance": {
+  "commit": "06173cbf4d60bb1fa68f12c8d5597cfc78bdd45b",
+  "git_dirty": false,
+  "script_sha256": "9871a2fef8dced97a8764aed69ab9069c77b871a2d8bf051394a9e01da18a15d",
+  "f3_lib_sha256": "312eafb61ee1031207900d84e7f109f3c4960321ca3969becde4e09f6606d9f3",
+  "prereg_sha256": "861e4f68f05789a6e22532e6922d647865cf72e0f349b5b338a8ec974af2a3c2",
+  "prereg_tag": "decc586e971ea475e99f2bc638c410b9267f94f9"
+ }
+}
