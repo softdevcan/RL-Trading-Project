@@ -1,9 +1,10 @@
 # Faz 12 F4 — M9 ön kaydı
 
-**Durum:** v0.4 TASLAK (2026-12-17) · dondurulmadı · girdi: F3 sonucu ([F2 belgesi](phase-12-f2-candidates.md) §6: okuma
+**Durum:** v0.5 TASLAK (2026-12-17) · dondurulmadı · girdi: F3 sonucu ([F2 belgesi](phase-12-f2-candidates.md) §6: okuma
 O3, M9 önerisi AD4) ve plan kararları K-F12-1, K-F12-8, K-F12-9 · danışma: hakem-rl + hakem-finans iki okuma yaptı (ilk
 okumada ikisi de küçük revizyon, ikinci okumada ikisi de Kabul); son kapı Fable **G-F** ilk okumada "şu değişikliklerle
-dondurulabilir" dedi (3 BÜYÜK, 6 KÜÇÜK), v0.4 bunları işler (§12) · dondurma: kullanıcı onayıyla commit ve gönderilmiş
+dondurulabilir" dedi (3 BÜYÜK, 6 KÜÇÜK), v0.4 bunları işledi; ikinci okumada "dondurulabilir" (5 KÜÇÜK, v0.5'te
+işlendi; §12) · dondurma: kullanıcı onayıyla commit ve gönderilmiş
 etiket `m9-prereg-v1` · üst belge [phase-12-plan.md](phase-12-plan.md) §4 F4–F6.
 
 ## 0. Özet
@@ -26,9 +27,10 @@ etiket `m9-prereg-v1` · üst belge [phase-12-plan.md](phase-12-plan.md) §4 F4�
   (§4; K-F4-4). L kullanıcı kararıdır (K-F4-1, öneri 252). Okuma bir kez yapılır.
 - **Test ve güç** (§5, §6; Fable G-F B1): bootstrap testi nominal %5 eşiğinde fazla "destekler" diyordu. Gerçek etkinin
   sıfır olduğu yapay ileri pencerelerde bu oran 2019 günlerinde 0,07, 2020 günlerinde 0,10–0,19 idi. Eşik, koşudan önce
-  yazılan kuralla tasarım pencerelerinde kalibre edildi: **p ≤ 0,001**. Bu eşikte etki gözlenen kadar sürerse güç 126
-  seansta 0,54–0,65, 252 seansta 0,84–0,86; yarısı kadarsa 0,11–0,25 ve 0,22–0,27. Boş kol gruplarında 0,34–0,35. Etki
-  altı aday arasından seçilmiş iki görülmüş yıldan alındı; gerçek etki daha küçük olabilir.
+  yazılan kuralla tasarım pencerelerinde kalibre edildi: **p ≤ 0,001**. Bağımsız doğrulama koşusunda (gerçek testteki
+  10.000 tekrar, yeni tohum) bu eşikte gerçek etki sıfırken red oranı en çok 0,036 idi. Etki gözlenen kadar sürerse güç
+  126 seansta 0,49–0,62, 252 seansta 0,80–0,82; yarısı kadarsa 0,09–0,21 ve 0,18–0,24. Boş kol gruplarında 0,31–0,35.
+  Etki altı aday arasından seçilmiş iki görülmüş yıldan alındı; gerçek etki daha küçük olabilir.
 
 ## 1. Soru ve hipotez
 
@@ -201,13 +203,14 @@ kendi üyelerinin ortalamasından daha yüksek maliyet sonrası fazla getiri Sha
   - Eşik koşudan önce yazılan kuralla seçildi: altı durumun (3 gün havuzu × 2 pencere uzunluğu) hepsinde boyutu ≤ 0,05
     tutan en büyük p değeri. Aynı kuralla kalibre edilen iki düzeltilmiş yöntemden (temel ve BC bootstrap) hiçbiri daha
     yüksek güç vermedi: BC benzetim hatası içinde aynı (en küçük güç 0,331'e karşı 0,337), temel daha düşük (0,214).
-  - Bu eşikte boyut 0,004–0,045'tir. Eşik en kötü durumdan (boş kol grupları) gelir; ana gruplarda test tutucudur.
+  - Bu eşikte boyut, bağımsız doğrulama koşusunda (B = 10.000, yeni tohum) 0,006–0,036'dır; seçim koşusunda
+    0,004–0,045'ti. Eşik en kötü durumdan (boş kol grupları) gelir; ana gruplarda test tutucudur.
 - **Etiket (önceden):** her yerde "K1 yürütme katmanı testi (topluluk, üyelerine göre): <etiket>" biçiminde yazılır.
   - **üyelerine göre destekler:** p ≤ 0,001;
   - **üyelerine göre çelişir:** T < 0 ve bootstrap'ın tek yönlü %95 üst sınırı < 0;
   - aksi hâlde **belirsiz**. T < 0 ise "belirsiz (nokta tahmini negatif)" yazılır.
-  - Etki sürerse çelişir etiketine pratikte ulaşılmaz: yapay pencerelerde oranı en çok 0,002 idi. Gerçek etki sıfırsa
-    oranı 0,029–0,064'tür (§6). Etki sürerken okuma fiilen "destekler" ile "belirsiz" arasındadır.
+  - Etki sürerse çelişir etiketine pratikte ulaşılmaz: doğrulama koşusunun yapay pencerelerinde oranı en çok 0,004 idi.
+    Gerçek etki sıfırsa oranı 0,031–0,070'tir (§6). Etki sürerken okuma fiilen "destekler" ile "belirsiz" arasındadır.
   - Sonuç tablosunda p, eşik ve T hep birlikte verilir.
 - **Tanımsız Sharpe** (Fable G-F K5; M8 ileri okuma eki §6, §7): bir serinin pencere içindeki fazla getiri standart
   sapması 0 ise (tümüyle nakit) SR 0 alınır. Tanımsız seri sayısı raporlanır; varsa etikete `tanimsiz_uyarisi` eklenir.
@@ -308,7 +311,8 @@ piyasa yolunu paylaştıkları için bağımsız değildir (beyan).
   gruplarında 0,140–0,168.
 
 **Seçilen test: yüzdelik, p ≤ 0,001.** Kalibre eşikte en küçük güç (gözlenen senaryo, altı durum) yüzdelikte 0,337, BC'de
-0,331, temelde 0,214 idi.
+0,331, temelde 0,214 idi. Seçim koşusunun boyut ve güç tablosu (iç bootstrap B = 1.000, eşiğin seçildiği çekilişler; yalnız
+seçim kaydı olarak):
 
 | Gün havuzu | Gözlenen T | Boyut (126 / 252) | Güç, gözlenen (126 / 252) | Güç, yarı (126 / 252) |
 |---|---|---|---|---|
@@ -323,13 +327,24 @@ piyasa yolunu paylaştıkları için bağımsız değildir (beyan).
   üç senaryo (`f4_size.py --validate` → `measurements/phase12-f4/size_m9_validation.json`).
 - Eşik bu koşuya göre değişmez. Herhangi bir durumda boyut 0,064'ü (0,05 + iki benzetim hatası) aşarsa ön kayıt G-F'e geri
   döner. Aşmazsa §0, §6 ve K-F4-1'in boyut ve güç sayıları bu koşudan yazılır.
-- Sonuç: koşuda.
+- **Sonuç: geçti** (commit 5ce9b57, temiz ağaç). En büyük boyut 0,036 (boş kol grupları, 126 seans). Bu belgedeki boyut ve
+  güç sayıları bundan sonra bu koşudandır:
 
-- **"Belirsiz" olasılığı** ≈ 1 − güç; çelişir oranı gözlenen senaryoda en çok 0,002, boş senaryoda 0,029–0,064
-  (`contradict_rate`). Etki gözlenen kadar sürerse ana gruplarda "belirsiz" olasılığı 126 seansta 0,35–0,46, 252 seansta
-  0,14–0,16.
-- **Eşik kesiklidir** ve en kötü durumdan (boş kol grupları, 252 seans) gelir. Benzetim hatası içinde (1.000 dış pencere)
-  bir basamak oynayabilir. Gerçek testte B = 10.000'dir; eşik aynı kuyruk payıdır.
+| Gün havuzu | Gözlenen T | Boyut (126 / 252) | Güç, gözlenen (126 / 252) | Güç, yarı (126 / 252) |
+|---|---|---|---|---|
+| 2019 | +0,143 | 0,009 / 0,006 | 0,49 / 0,82 | 0,09 / 0,18 |
+| 2020 | +0,108 | 0,019 / 0,021 | 0,62 / 0,80 | 0,21 / 0,24 |
+| 2020, boş kol grupları | +0,100 | 0,036 / 0,024 | 0,31 / 0,35 | 0,13 / 0,15 |
+
+- Güç, seçim koşusundakinden (B = 1.000) 0,01–0,06 düşük. Fable'ın beklediği yön budur: 10.000 tekrarla "p ≤ 0,001" daha
+  keskin bir sınırdır.
+- Nominal 0,05'te boyut doğrulama koşusunda da aşılıyor: 2019'da 0,078, 2020'de 0,107–0,137, boş kol gruplarında 0,176.
+
+- **"Belirsiz" olasılığı** ≈ 1 − güç; çelişir oranı doğrulama koşusunda gözlenen senaryoda en çok 0,004, boş senaryoda
+  0,031–0,070 (`contradict_rate`). Etki gözlenen kadar sürerse ana gruplarda "belirsiz" olasılığı 126 seansta 0,38–0,51,
+  252 seansta 0,18–0,20.
+- **Eşik kesiklidir** ve seçim koşusunun en kötü durumundan (boş kol grupları, 252 seans) gelir. Seçim koşusunda boyut,
+  eşiğin seçildiği çekilişlerde ölçüldü; bu yüzden bağımsız doğrulama koşusu yapıldı (yukarıda).
 - **Sınır:** yapay pencereler iki tek yılın günlerinden kurulur ve koşullu boş durumu (gruplar sabit) sınar. İleri dönemin
   rejimi farklıysa boyut da güç de farklıdır. Bu güç "etki sürerse" gücüdür; etkinin süreceğine dair kanıt değildir.
 
@@ -473,11 +488,12 @@ Gerekirse yeni bir ön kayıt yazılır ve deneme sayısına eklenir.
 
 - **K-F4-1 ileri pencere uzunluğu L.**
   - **Öneri 252 seans** (ilk yürütme günü 2027-01-04 ise ~2027 sonu), 126. seansta betimsel ara bakışla (§4).
-    - Kalibre testte, etki gözlenen kadar sürerse güç 0,84–0,86; yarısı kadarsa 0,22–0,27 (§6).
+    - Kalibre testte, etki gözlenen kadar sürerse güç 0,80–0,82; yarısı kadarsa 0,18–0,24 (§6, doğrulama koşusu).
     - Ara bakış ~2027 Temmuz'da, M8'in ileri okumasından sonra betimsel bir sonuç verir.
-  - Seçenek 126 seans (~2027 Temmuz): daha erken etiketli sonuç.
-    - Güç 0,54–0,65 (gözlenen) ve 0,11–0,25 (yarı).
-    - "Belirsiz" sonuç olasılığı etki sürse bile 0,35–0,46.
+  - Seçenek 126 seans (~2027 Temmuz): daha erken etiketli sonuç. 252 seçilirse 2027 sonundan önce yalnız aralıksız ve
+    etiketsiz ara bakış vardır; daha önce etiketli bir sonuç gerekiyorsa bu seçenek seçilmelidir (Fable G-F ikinci okuma A4).
+    - Güç 0,49–0,62 (gözlenen) ve 0,09–0,21 (yarı).
+    - "Belirsiz" sonuç olasılığı etki sürse bile 0,38–0,51.
     - Bu seçilirse ara bakış kalkar, metindeki L 126 olur.
 - **K-F4-2 ürün portföyü.** Standart kullanıcının ikinci simülasyonda göreceği tek lot portföyü.
   - **Öneri 1. grup** {201–204}: sınanan nesnenin kendisi.
@@ -496,8 +512,8 @@ Gerekirse yeni bir ön kayıt yazılır ve deneme sayısına eklenir.
 
 ## 11. Sıra ve bütçe
 
-1. Bu taslak (v0.4; Fable G-F ilk okuması işlendi) → Fable ikinci okuma → kullanıcı kararları (K-F4-1..4) → dondurma
-   (commit + etiket `m9-prereg-v1`; etiket gönderimi kullanıcı onayıyla).
+1. Bu taslak (v0.5; Fable G-F iki okuma, ikincisinde "dondurulabilir", notlar ve doğrulama koşusu işlendi) → kullanıcı
+   kararları (K-F4-1..4) → dondurma (commit + etiket `m9-prereg-v1`; etiket gönderimi kullanıcı onayıyla).
 2. Eğitimden önceki denetimler (§7): eşlik koşusu ~6 dk GPU.
 3. F5 eğitim: 24 koşu, ~45 dk GPU; yapı denetimi manifest'te.
 4. Arşiv, topluluk yolu eşliği, okuma betiği, ikinci simülasyonun defteri (F6, D paketi); hepsi ilk yürütme gününden önce
@@ -559,6 +575,21 @@ işlendi.
 | K5 | KÜÇÜK | Tanımsız Sharpe; ürün grubunda eksik üye | SR 0 ve uyarı (§5); sıradaki tam gruba mekanik geçiş (§2) |
 | K6 | KÜÇÜK | Plan F4 satırındaki "~0,25" | Plan satırına tarihli not |
 
+**Fable G-F ikinci okuma (v0.4, 2026-12-17; SendMessage):** "dondurulabilir". İlk okumanın 9 maddesi kapandı; §0, §5, §6
+ve K-F4-1 sayıları ölçüm dosyalarıyla karşılaştırıldı. 5 KÜÇÜK not, hepsi v0.5'te:
+
+| # | Fable | Not | Yapılan |
+|---|---|---|---|
+| A1 | KÜÇÜK | Boyut eşiğin seçildiği çekilişlerde ve B = 1.000 ile ölçüldü; gerçek test B = 10.000 | Doğrulama koşusu, kuralı koşudan önce yazılarak (yöntem ve eşik sabit, yeni tohum, B = 10.000; boyut > 0,064 ise G-F'e geri): geçti, en büyük boyut 0,036. Sayılar bu koşudan (§0, §5, §6, K-F4-1) |
+| A2 | KÜÇÜK | K1'in adı eğitilmiş modelin sınandığı izlenimi veriyor | K1 "yürütme katmanı testi (topluluk, üyelerine göre)"; §0'a "eğitime ya da günlük kararlara dair doğrulayıcı hipotez yok" cümlesi |
+| A3 | KÜÇÜK | "Eğitimsiz T > M9 T'nin yarısı" M9 T ≤ 0 iken anlamsız | Kural yalnız M9 T > 0 iken uygulanır (§5) |
+| A4 | KÜÇÜK | Takvim sorusu kullanıcıya açıkça sorulmalı | K-F4-1'e not (§10); soru kullanıcıya soruldu |
+| A5 | KÜÇÜK | Kayma kuralında takdir payı | Kayma 20 seansı aşarsa yeni sürüm (§4) |
+
+Fable'ın iki sorumuza yanıtı: kalibrasyon ve kuralın iki kez değişmesi kabul edilebilir (ikisi de tam koşudan önce, yalnız
+boş senaryoya bakılarak; yeni kural mevcut yöntemi yalnız eşitlikte kayırıyor); K1 birincil kalsın, çünkü gücü olan tek
+soru bu; ama yeniden adlandırılsın (A2).
+
 Fable'ın K-F4 görüşleri: K-F4-1 B1'den sonra karara bağlanmalı (yön: 252, etiketsiz ve aralıksız ara bakış); K-F4-2 1. grup;
 K-F4-3 2026-11-09; K-F4-4 bir başlangıç tarihi olmalı. Sıralı (O'Brien-Fleming) tasarım önerilmedi.
 
@@ -576,3 +607,6 @@ R2 kapanmadan F5'in başlamamasını istedi; ikisi metinde ve koşucuda kapandı
 - v0.4 (2026-12-17): Fable G-F ilk okuması işlendi (§12). Testin boyutu ve gücü gerçek testle ölçüldü; eşik p ≤ 0,001'e
   kalibre edildi. Eğitimsiz topluluk ölçüldü; K1'in mekanik niteliği ve K4 karşıtlığı yazıldı. Tek başlangıç tanımı
   (öneri 2027-01-04), geriye doldurma kuralı ve okuma kodu bölümü eklendi.
+- v0.5 (2026-12-17): Fable G-F ikinci okuması ("dondurulabilir") notları işlendi: bağımsız doğrulama koşusu (B = 10.000,
+  yeni tohum; geçti, en büyük boyut 0,036) ve sayılar ondan; K1 "yürütme katmanı testi" adını aldı; eğitimsiz-T kuralı
+  yalnız M9 T > 0 iken; kayma sınırı 20 seans; K-F4-1'e takvim notu.

@@ -494,7 +494,12 @@ takvim yeniden sıralandı.
     katkısı K4'te (eğitimsiz topluluk), günlük kararlarınki K3'te (sabit portföy) betimsel okunur.
   - Tek başlangıç tanımı: etiketten önce yazılan ilk yürütme günü (öneri 2027-01-04) ve dört koşul; geriye doldurma kuralı;
     okuma kodu bölümü. Plan F4 ve F6 satırlarına tarihli not eklendi.
-- **Sırada:** Fable ikinci okuma, kullanıcı kararları K-F4-1..4, dondurma.
+- **Fable G-F ikinci okuma (v0.4):** "dondurulabilir"; 5 küçük not v0.5'te işlendi.
+  - Bağımsız doğrulama koşusu (`f4_size.py --validate` → `measurements/phase12-f4/size_m9_validation.json`): eşik sabit,
+    gerçek testteki 10.000 tekrar, yeni tohum; kural koşudan önce yazıldı. Geçti: gerçek etki sıfırken en büyük red oranı
+    0,036. Etki gözlenen kadar sürerse güç 126 seansta 0,49–0,62, 252 seansta 0,80–0,82.
+  - K1 "yürütme katmanı testi" adını aldı; ön kayıtta eğitime ya da günlük kararlara dair doğrulayıcı hipotez yok.
+- **Sırada:** kullanıcı kararları K-F4-1..4, dondurma.
 
 ## Versiyon geçmişi
 
