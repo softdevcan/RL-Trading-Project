@@ -64,7 +64,7 @@
    "ok": true
   },
   {
-   "name": "16. UYARILI nedeni K1, K1-R ve K1-M8 satirlarinda; beyanlar ve okuma sonrasi adim tanimli; depo damgasi saat dilimiyle karsilastirilir",
+   "name": "16. UYARILI nedeni K1, K1-R ve K1-M8 satirlarinda; beyanlar ve okuma sonrasi adim tanimli; depo damgasi saat dilimiyle karsilastirilir; kabul bayragi yalniz adiyla verilen bozuk kumeyi kabul eder",
    "ok": true
   },
   {
@@ -73,9 +73,9 @@
   }
  ],
  "provenance": {
-  "commit": "101f5b380e9016255375dd15ba283514ef0eec29",
+  "commit": "1425974522700c54c86ee58f38c964791c5de37b",
   "git_dirty": false,
-  "script_sha256": "b3fea9f809b771710b0a9b41504ed0a139a421c9ef5665e0d4c9f73fb4eb8456",
+  "script_sha256": "b81f3575fa60abd84e0c0b8aae81a581cbb91d3b9ee33b7b38f1068140667db3",
   "f3_lib_sha256": "312eafb61ee1031207900d84e7f109f3c4960321ca3969becde4e09f6606d9f3",
   "prereg_sha256": "861e4f68f05789a6e22532e6922d647865cf72e0f349b5b338a8ec974af2a3c2",
   "prereg_tag": "decc586e971ea475e99f2bc638c410b9267f94f9"
