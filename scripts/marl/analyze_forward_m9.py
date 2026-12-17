@@ -40,7 +40,7 @@ Defter sozlesmesi (D2 isi; `forward_job` deposu bicimi): `data/marl/forward/m9/l
 sutunlari M8 ile ayni + `eff_n` (etkin hisse, `f0_lib.weight_metrics` tanimi, yurutulen agirlik); strateji kimlikleri
 `strategy_ids()` (91); depo meta alanlari `STORE_META_KEYS` (`created_at` saat dilimli); gunluk
 `data/marl/forward/m9/log.jsonl`: kayit turu 'ledger' (`ledger.n_sessions`, `ledger.new_dates`, `code_sha256` = defteri
-ureten cekirdek dosyalarin SHA'si) ve 'start_slip'. Urun portfoyu (tam sayi lot) bu depoya YAZILMAZ (Fable uygunluk
+ureten cekirdek dosyalarin satir sonu LF'e cevrilmis SHA'si; Windows calisma kopyasi CRLF, VDS LF) ve 'start_slip'. Urun portfoyu (tam sayi lot) bu depoya YAZILMAZ (Fable uygunluk
 notu 10). Sozlesme degisirse okumadan ONCE burada da degisir (commit gerekceli).
 
     python scripts/marl/analyze_forward_m9.py --self-test [--out docs/development/measurements/phase12-f5/reader_selftest.json]
@@ -605,9 +605,19 @@ def log_check(entries: list, n_rows: int) -> dict:
     return {'ok': last_n is not None and last_n == n_rows, 'last_logged_sessions': last_n, 'ledger_rows': n_rows}
 
 
+def code_ref() -> str | None:
+    """Topluluk yolu esliginin kodu: ledger_parity.json commit'indeki `marl/sim_ledger.py` git nesnesinin SHA'si (satir
+    sonu LF). Kayittaki `ledger_sha256` Windows calisma kopyasinin ham (CRLF) SHA'sidir; VDS'te (Linux, LF) ayni kod
+    farkli SHA verir. Karsilastirma bu yuzden LF'te (D2 gunlugu da LF'e cevirerek yazar). git ya da commit yoksa None."""
+    with open(PARITY_JSON, encoding='utf-8') as fh:
+        commit = json.load(fh)['commit']
+    r = subprocess.run(['git', 'show', f'{commit}:marl/sim_ledger.py'], capture_output=True)
+    return hashlib.sha256(r.stdout).hexdigest() if r.returncode == 0 and r.stdout else None
+
+
 def code_check(entries: list, ref_sha: str | None, wdates: list) -> dict:
     """Defteri ureten kod (§4 kod dondurulur; Fable uygunluk 7): penceredeki gunleri yazan her gunluk kaydinin
-    `code_sha256`'si ayni ve icindeki `marl/sim_ledger.py`, topluluk yolu esliginin (ledger_parity.json) SHA'si."""
+    `code_sha256`'si ayni ve icindeki `marl/sim_ledger.py`, topluluk yolu esliginin kodu (`code_ref`, LF)."""
     w = set(wdates)
     runs = [e for e in entries if e.get('kind') == 'ledger' and set((e.get('ledger') or {}).get('new_dates') or []) & w]
     shas = [e.get('code_sha256') for e in runs]
@@ -656,8 +666,7 @@ def parity_check() -> dict:
 def integrity(rows: pd.DataFrame, meta: dict, n: int | None) -> tuple[dict, list, list]:
     """Butunluk denetimleri (§7; INTEGRITY). n: pencere (okuma L, ara bakis 126; on denetim None = defterdeki her sey).
     Sharpe hesaplamaz. Donus: (denetimler, bozuk denetimler, pencere tarihleri)."""
-    with open(PARITY_JSON, encoding='utf-8') as fh:
-        ref_sha = json.load(fh)['ledger_sha256']
+    ref_sha = code_ref()
     c = archive_checks()
     c['panel_chain'], a = panel_chain_check()
     pdates = [str(d) for d in a['dates']] if a is not None else []
@@ -947,6 +956,22 @@ def self_test(out_path: str | None = None) -> int:
     at = arm_table(ser17)
     chk("17. devir: pencerenin ilk gunu haric (F3 tanimi), tanim ciktida",
         abs(at['per_strategy'][mem_sid('m9', 201)]['turnover'] - 0.2) < 1e-15 and at['turnover_definition'] == TURNOVER_DEF)
+    # 18 defteri ureten kod: satir yazan kayitlarin kod SHA'si tek ve esligin kodu (LF); pencere disi kayit sayilmaz
+    ref = 'a' * 64
+    e_ok = [{'kind': 'ledger', 'ledger': {'new_dates': ['d1']}, 'code_sha256': {'marl/sim_ledger.py': ref, 'x': '1'}},
+            {'kind': 'ledger', 'ledger': {'new_dates': []}, 'code_sha256': None},
+            {'kind': 'ledger', 'ledger': {'new_dates': ['d9']}, 'code_sha256': {'marl/sim_ledger.py': 'b' * 64}}]
+    e_two = e_ok[:1] + [{'kind': 'ledger', 'ledger': {'new_dates': ['d2']},
+                         'code_sha256': {'marl/sim_ledger.py': ref, 'x': '2'}}]
+    cr = code_ref()
+    with open(os.path.join('marl', 'sim_ledger.py'), 'rb') as fh:
+        lf = hashlib.sha256(fh.read().replace(b'\r\n', b'\n')).hexdigest()
+    chk("18. kod denetimi: penceredeki satir yazan kayitlarin kod SHA'si tek ve esligin kodu; pencere disi kayit ve "
+        "satir yazmayan kayit sayilmaz; ikinci kod surumu ya da farkli sim_ledger bozuk; referans git nesnesi (LF) = "
+        "calisma kopyasi",
+        code_check(e_ok, ref, ['d1', 'd2'])['ok'] and not code_check(e_two, ref, ['d1', 'd2'])['ok']
+        and not code_check(e_ok, 'c' * 64, ['d1'])['ok'] and not code_check([], ref, ['d1'])['ok']
+        and cr is not None and cr == lf)       # calisma kopyasi (LF'e cevrilmis) = esligi gecen kod
     n_ok = sum(ok_all)
     print(f"\n{'=' * 60}\nSonuc: {n_ok} gecti, {len(ok_all) - n_ok} kaldi")
     if out_path:
