@@ -83,10 +83,13 @@ scripts/
 # ve on kayit listesi (forward_policies_2026) imaja girer.
 !scripts/marl/forward_panel_m8.py
 !scripts/marl/handover_parity.py
+# Faz 12 F6: M9 politikalarinin VDS CPU esligi (S2) imajda kosulur; referansi asagida.
+!scripts/marl/m9_f6_parity.py
 docs/
 !docs/development/measurements/phase10-m8/m8_reading.json
 # Faz 12 D2: M9 ileri defteri (ikinci simulasyon) arsivleri on kayitli bu listeye karsi dogrular (marl/forward_m9.py).
 !docs/development/measurements/phase12-f5/archives.json
+!docs/development/measurements/phase12-f6/vds_ref.json
 *.ipynb
 .ipynb_checkpoints/
 reviews/

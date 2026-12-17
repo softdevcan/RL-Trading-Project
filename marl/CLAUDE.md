@@ -114,6 +114,7 @@ degistirirsen o belgeyi AYNI commit'te guncelle; belge ile kod ayrisirsa kod hat
 - `python scripts/marl/analyze_forward_m8.py --self-test` (9, ana venv; S6 ileri veri okumasi; kural ek `phase-11-m8-forward-annex.md`, koda ustun)
 - `python scripts/marl/analyze_forward_m9.py --self-test` (18, ana venv; Faz 12 M9 ileri okumasi; kural on kayit `phase-12-m9-prereg.md` v1.0, koda ustun; 12. kontrol F3 serileri olan makinede). `--preflight` yalniz butunluk denetimleri (Sharpe yok, dosya yok); okuma butunluk bozuksa yazmadan durur; kabul yalniz adla (`--accept-integrity log,code --event-ref ...`)
 - `python scripts/marl/m9_ledger_parity.py` (ana venv; M9 defter siniflari F3 2020 serileriyle bit-es; F3 serileri olan makinede)
+- F6 eslik (S2, <= 1e-6): `python scripts/marl/m9_f6_parity.py obs` -> `venv-marl\Scripts\python scripts/marl/m9_f6_ref.py` -> `python scripts/marl/m9_f6_parity.py local --out docs/development/measurements/phase12-f6/s2_local.json` (sade ileri gecis <-> BenchMARL, 48 uye; VDS referansini da yazar); VDS'te `m9_f6_parity.py vds` (imajda). Gozlemler uyenin kendi defter gidisinden (2026-11-02..11-09, egitim verisi); basarim yazilmaz
 - `python scripts/marl/analyze_m8.py --self-test` (11, ana venv; M8 okuma + `--status` saglik kaydi)
 - `venv-marl\Scripts\python tests/test_marl_env.py` (36, yalniz venv-marl)
 - `venv-marl\Scripts\python tests/test_marl_m3.py` (21, yalniz venv-marl; BenchMARL gorevi, bolum sonu bootstrap, tohum, kaydet/yukle, deterministik eval, baseline, R7, M8 kontrol noktalari, F2 AD7 KL kancasi)
