@@ -576,6 +576,53 @@ commit mesajında (101f5b3).
   farklıysa okuma yine durur. Defteri üreten kodun SHA listesi yalnız defter çekirdeğini içerecek (D2; Fable notu).
 - **Sırada:** D2.
 
+#### 9.2.10 D2 arka ucu: nesil yapılandırması, M9 ileri defteri, hata yalıtımı (2026-12-17)
+
+- **Nesil yapılandırması** (`marl/generations.py`). Her ileri test bir nesil nesnesidir: ad, ilk yürütme günü, okuma
+  seansı, arşivler, ön kayıt, politika listesi, günlük iş modülü. M8 nesnesi bugünkü sabitleri bayt bayt verir;
+  `forward_job` sabitleri artık buradan gelir. Test bu değerleri dondurulmuş literal değerlerle karşılaştırır.
+- **M9 ileri defteri** (`marl/forward_m9.py`):
+  - ön kaydın 91 stratejisi (48 üye, 12 topluluk, 3 sabit portföy, 24 yumuşatılmış, 4 kural), okuma betiğinin
+    listesiyle aynı sırada;
+  - panel, M8'in kesinleşmiş ileri panelidir; ikinci bir çekim yapılmaz;
+  - ürün portföyü (1. grup topluluğu, tam sayı lot) araştırma deposuna yazılmaz;
+  - günlük kayıt okuma betiğinin beklediği alanları taşır: seans sayısı, yeni günler ve defter çekirdeğinin SHA'sı
+    (satır sonundan bağımsız).
+- **Hata yalıtımı.** Günlük iş önce M8'i koşar ve M8 günlüğüne yazar. Ardından aynı kilit ve tek yazar denetimi altında
+  sonraki nesiller kendi `try` bloklarında koşar.
+  - M9'un çökmesi ya da modülünün yüklenememesi M8'in ilerlemesini ve günlük kaydını değiştirmez.
+  - Hata raporda nesil adıyla görünür; pano servisi M9 uyarılarını ortak listeye ekler.
+  - M9 arşivi yoksa ilk yürütme gününden önce "başlamadı" ve uyarı, sonra "hata" döner; M8 etkilenmez.
+- **M8 bayt eşliği.** D2 öncesi `forward_job` (68dee10, main) ile yenisi, aynı girdide 6 gün boyunca bayt bayt aynı
+  defter dosyalarını ve aynı M8 günlük kaydını üretir. Bu, M9 normal koşarken de çökerken de geçerlidir.
+- **Okuma sözleşmesi.** Test, sentetik bir M9 deposunda okuma betiğinin bütünlük denetimlerini koşar. Hepsi geçer;
+  eksik satır, değiştirilmiş meta ve eksik pencere yakalanır.
+- **Bulgu ve düzeltme.** İlk regresyon koşusunda M8 testi günlük işi geçici bir kökte çalıştırırken M9 gerçek yola iki
+  "başlamadı" satırı yazdı. Yalnız bu makinedeydi; silindi.
+  - Düzeltme: ileri kök yönlendirilmişse günlük iş sonraki nesilleri atlar.
+  - Test bunu ve test boyunca gerçek M9 deposunun oluşmadığını denetler.
+- **Testler:**
+
+  | Test | Sonuç |
+  |---|---|
+  | `test_marl_forward_m9` (yeni) | 6/6 |
+  | `test_marl_forward_job` | 6/6 |
+  | `test_marl_forward_api` | 6/6 |
+  | `test_marl_sim_ledger` | 5/5 |
+  | `test_marl_sim_book` | 7/7 |
+  | `test_marl_frozen` | 4/4 |
+  | `test_api_contract` | 4/4 |
+
+- **VDS için.** İmaj ön kayıtlı arşiv listesini (`archives.json`) içerir (`.dockerignore` beyaz listesi). İlk yürütme
+  gününden (2027-01-04) önce iki adım gerekir, ikisi de kullanıcının:
+  - M9 arşivleri (`data/marl/frozen/m9`, `data/marl/frozen/m8-2026-final`) VDS'e kopyalanır;
+  - yeni imaj dağıtılır.
+- **Kalan (D2'nin ikinci yarısı): ikinci simülasyon görünümü.**
+  - M9 defteri panoda günlük görünür (ön kayıt §9, pano ara görünümü).
+  - M8-son-nokta karşılaştırmaları (K1-M8, K2) M8'in ileri okumasından önce üretilmez (ön kayıt §4, Fable G-F K3).
+  - Nesil karşılaştırması yapılmaz.
+  - Paket görünümle kapanınca sürüm 2.32.0 olur.
+
 ## Versiyon geçmişi
 
 - v0.2 (2026-12-16): G-P bulguları işlendi (§8).

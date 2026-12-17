@@ -122,6 +122,12 @@ python tests/test_marl_forward_job.py       # Faz 11/S4 gunluk is (marl/forward_
                                            #          ilk ileri gun yokken depo yok, her gun = 4 gun bosluk sonrasi = tek seferde = dogrudan defter (bit-es),
                                            #          idempotent (SHA), cokme kurtarma + strateji/panel/baslangic bekcileri, tek yazar WRITER; §3.20 hata gizlenmez:
                                            #          panel cekimi hatasi -> 'panel_hatasi' + pano uyarisi, anahtar maskeli (6, ~10 sn; ana venv, ag yok; veri yoksa 1 ve 6 kosar)
+python tests/test_marl_forward_m9.py        # Faz 12/D2 nesil genellemesi + M9 ileri defteri (marl/generations.py, marl/forward_m9.py): M8 sabitleri literal
+                                           #          degerlerle ayni; D2 oncesi forward_job (68dee10, git show) ile 6 gun state.json + rows.csv + M8 gunluk kaydi bayt-es
+                                           #          (M9 normal / cokmus); M9 sozlesmesi = okuyucu (91 strateji, arsiv SHA, sabit portfoy = archives.json); 91 stratejili defter:
+                                           #          gunluk = bosluk sonrasi = tek sefer, urun toplulugu dogrudan sim_ledger ile esit, idempotent, gunlukte code_sha256 (LF);
+                                           #          okuyucu butunlugu sentetik depoda + 3 mutasyon; hata yalitimi (M9 cokmesi / modul yuklenemezse M8 ayni; ileri kok
+                                           #          yonlendirilmisse M9 atlanir, gercek M9 deposu olusmaz; servis uyarilari) (6, ~20 sn; ana venv; arsivler yoksa 2-5 atlanir)
 python tests/test_marl_forward_api.py       # Faz 11/S4 /api/marl/forward/*: MARL_FORWARD_AUTORUN varsayilan kapali, status 401/200, run viewer 403 /
                                            #          admin 200 + denetim kaydi (tetik sahte), zamanlayici kurali; S5 view/product 401/200/422 + lot tablosu muhasebesi (lot x kapanis + nakit = deger) + /dash/simulation
                                            #          sayfa ve callback'leri; §3.14 ana sayfa: one cikan M-none (bos kol haric) + kurallar ustte, M8 grafigi = snapshot

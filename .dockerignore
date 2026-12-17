@@ -85,6 +85,8 @@ scripts/
 !scripts/marl/handover_parity.py
 docs/
 !docs/development/measurements/phase10-m8/m8_reading.json
+# Faz 12 D2: M9 ileri defteri (ikinci simulasyon) arsivleri on kayitli bu listeye karsi dogrular (marl/forward_m9.py).
+!docs/development/measurements/phase12-f5/archives.json
 *.ipynb
 .ipynb_checkpoints/
 reviews/

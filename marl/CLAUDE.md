@@ -35,6 +35,19 @@ degistirirsen o belgeyi AYNI commit'te guncelle; belge ile kod ayrisirsa kod hat
   (defteri gecici dizinde bastan kurar, bit-es ister) iki makinede kosulur. Imajda git yok: commit `GIT_COMMIT` build-arg'indan.
   HATA GIZLENMEZ (plan §3.20): panel cekimi hatasinda defter eldeki gunlerle ilerler ama durum `panel_hatasi`; pano uyarilari
   `run_alerts` -> `status()['alerts']` (ana sayfa + simulasyon bandi). Yeni durma sebebi eklersen `GATE_TEXT`'e de ekle.
+- `generations.py` (Faz 12 D2, plan §4 D2): ileri test nesilleri (`Generation`: ad, ilk ileri gun, okuma seansi, arsivler,
+  on kayit, politika listesi, is modulu). `M8` bugunku sabitleri bayt bayt verir; `forward_job` sabitleri buradan gelir ve
+  `test_marl_forward_m9` 1. kontrol bunlari literal degerlerle karsilastirir. M8 degerlerini DEGISTIRME. `LATER` = M8'den
+  sonra kosan nesiller (bugun yalniz M9).
+- `forward_m9.py` (Faz 12 D2): M9 ileri defteri (on kayit `phase-12-m9-prereg.md` v1.0 §4; 91 strateji = okuyucunun
+  `strategy_ids`'i, sira dahil). `run_daily` M8'i bitirip gunlugune yazdiktan SONRA, ayni kilit ve tek yazar denetimi
+  altinda `run_later` -> `forward_m9.run` cagirir; her nesil kendi try'inda, cokmesi M8'i durdurmaz (rapor
+  `generations` altinda). Panel = M8'in kesinlesmis ileri paneli, salt okunur (ikinci cekim yok). Depo
+  `data/marl/forward/m9/` (ledger/ + log.jsonl). Urun portfoyu (`ensemble/m9/g201`, tam sayi lot) depoya YAZILMAZ.
+  Gunluk kaydi `ledger.n_sessions`, `ledger.new_dates` ve `code_sha256` (defter cekirdegi, LF normalize) tasir: okuyucu
+  (`analyze_forward_m9.py`) bunlari denetler; sozlesmeyi degistirirsen okuyucu oz-testini ve `--preflight`'i kos.
+  Ileri kok yonlendirilmisse (`FP.FWD_ROOT` != `generations.M8.root`; test, gecici kurulum) `run_daily` sonraki
+  nesilleri ATLAR; testte M9 yollarini `run(store_dir=, log_path=)` ile ver, gercek M9 deposuna yazma.
 - `margin_coverage.py` (Faz 11 S4): ileri marj kapsami = min(panel son gunu, son kaynak denetimi + 31 gun); denetim kaydi
   `margin_source_checks.json` (git'te, ELLE eklenir; aylik). `limit_down_gaps(verified_until=None)` varsayilani sabit (ortam/M8).
 - `sim_ledger.py` (Faz 11 S3): sanal para defteri, ANA venv. Ortamin AYNI cekirdegi (`step_fractional`, `fill_prices` +
@@ -92,6 +105,7 @@ degistirirsen o belgeyi AYNI commit'te guncelle; belge ile kod ayrisirsa kod hat
   durur. Secim `selection.py` = `evaluation/rl_folds.py` (parite testi); tanim degisirse ikisi birlikte degisir.
 - `python tests/test_marl_core.py` (63, ana venv)
 - `python tests/test_marl_forward_job.py` (6, ana venv; S4: marj kapsami, her gun = bosluk sonrasi = tek seferde bit-es, idempotent, cokme kurtarma + bekciler, tek yazar WRITER, §3.20 hata gizlenmez)
+- `python tests/test_marl_forward_m9.py` (6, ana venv, ~20 sn; D2: M8 sabitleri + D2 oncesi forward_job (68dee10) ile 6 gun bayt-es, M9 sozlesmesi = okuyucu, 91 stratejili defter gunluk = bosluk sonrasi = tek sefer + urun toplulugu dogrudan defterle esit, okuyucu butunlugu sentetik depoda, hata yalitimi; arsivler yoksa 2-5 atlanir)
 - `python tests/test_marl_sim_book.py` (7, ana venv, veri gerekmez; §3.13 gunluk defter ozdesligi, ort. maliyet, sayfa render)
 - `python tests/test_marl_sim_ledger.py` (5, ana venv; S3 defter: M8/rule_series bit-es, JSON durumla devam bit-es, mutasyon, ileri panelde marj kapsami hatasi, S5 tam sayi mod)
 - `python tests/test_marl_forward_panel.py` (7, ana venv; S1 ileri panel: sifir satirla bit-es, zincir, gun kapisi, rows.csv yaz/oku round_trip bit-es, append + B0 + mutasyon, Is Yatirim eski yanit/hata yeniden istenir, §3.20 yarida kesilme kurtarma)
