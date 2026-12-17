@@ -153,23 +153,24 @@ def summarize(res: dict, raw: dict) -> dict:
 
 def main() -> None:
     t0 = time.time()
+
+    def git(*a):
+        return subprocess.run(['git', *a], capture_output=True, text=True, cwd=ROOT).stdout.strip()
+    state = {'commit': git('rev-parse', 'HEAD'), 'clean': git('status', '--porcelain') == ''}   # kosu basindaki durum
     with open(os.path.abspath(__file__), 'rb') as fh:
         sha = hashlib.sha256(fh.read()).hexdigest()
     res, raw = {}, {}
     for p in POOLS:
         res[p], raw[p] = pool(p)
     sel = summarize(res, raw)
-
-    def git(*a):
-        return subprocess.run(['git', *a], capture_output=True, text=True, cwd=ROOT).stdout.strip()
     out = {'protocol': 'F4 v0.4 (Fable G-F B1): K1 testinin boyutu ve gucu, ic ice benzetim (yalniz 2019/2020)',
            'settings': {'lengths': list(LENGTHS), 'n_outer': N_OUT, 'b_inner': B_IN, 'block': BLOCK, 'seed': SEED,
                         'alpha': ALPHA, 'cost_bps_round_trip': 20},
            'selection_rule': ('her yordam alti hucrede boyut <= 0,05 olacak esikle kalibre edilir (a*_m = min(0,05; bos '
                               'senaryodaki p %5 yuzdeliklerinin en kucugu)); gozlenen senaryodaki en kucuk duzeltilmis gucu '
                               'en yuksek yordam secilir; esitlikte yuzdelik, bc, temel'),
-           'pools': res, 'selection': sel, 'script_sha256': sha, 'commit': git('rev-parse', 'HEAD'),
-           'clean': git('status', '--porcelain') == '', 'test_read': False, 'seconds': round(time.time() - t0, 1)}
+           'pools': res, 'selection': sel, 'script_sha256': sha, **state, 'test_read': False,
+           'seconds': round(time.time() - t0, 1)}
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w', encoding='utf-8') as fh:
         json.dump(out, fh, indent=1)

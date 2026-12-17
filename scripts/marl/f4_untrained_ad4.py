@@ -9,6 +9,8 @@ egitimsiz uyeler arasindaki T, egitilmis M-none'inkiyle ayni buyuklukteyse kazan
 - Topluluk: `f3_lib.Config(ckpt='init', ens=4)`, ayni gruplar {201-204}, {205-208}, {209-212}; yalniz 'val' penceresi.
 - Pencere bekcisi f3_lib'de (panel kat sinirinda kesilir; yalniz dogrulama). Test yillari ve ileri defter okunmaz.
 - Seriler results/phase12_f4/untrained_ad4/<kat>/g<ilk tohum>.npz; ozet measurements/phase12-f4/untrained_ad4.json.
+- Ek (egitimin katkisi): egitilmis topluluk (F3 AD4) ile egitimsiz topluluk arasindaki Sharpe farki ve egitilmis toplulugun
+  kendi sabit portfoyu (F3 AD4 static_val_*), grup basina, 20 bps.
 
   python scripts/marl/f4_untrained_ad4.py
 """
@@ -62,11 +64,22 @@ def excess(a: dict, bps: float) -> np.ndarray:
     return L.excess(a['val_R'], a['val_X'], a['val_turnover'], bps)
 
 
+def trained(fold: str, unit: tuple) -> dict:
+    with np.load(os.path.join(E.OUT, fold, 'M-none', 'AD4', L.unit_id(unit) + '.npz')) as z:
+        return {k: z[k] for k in z.files}
+
+
 def fold_summary(fold: str) -> dict:
     out = {'year': YEAR[fold], 'groups': {}}
     T = {20: [], 0: []}
+    D = {'trained_minus_untrained': [], 'trained_minus_static': []}
     for g in L.GROUPS['M-none']:
         ens = series(fold, g)
+        tr = trained(fold, g)
+        if int(tr['val_rows'][1]) != int(ens['val_rows'][1]):
+            raise SystemExit(f'{fold} g{g[0]}: egitilmis/egitimsiz pencere satirlari farkli')
+        sr_tr = _sr(excess(tr, 20))
+        sr_st = _sr(L.excess(tr['static_val_R'], tr['static_val_X'], tr['static_val_turnover'], 20))
         mems = [member(fold, s) for s in g]
         if int(ens['val_rows'][1]) != int(mems[0]['val_rows'][1]):
             raise SystemExit(f'{fold} g{g[0]}: pencere satirlari farkli')
@@ -78,21 +91,30 @@ def fold_summary(fold: str) -> dict:
         rec['turnover_ensemble'] = float(np.mean(ens['val_turnover']))
         rec['turnover_members'] = float(np.mean([np.mean(m['val_turnover']) for m in mems]))
         rec['member_mean_sr_20bps'] = float(np.mean([_sr(excess(m, 20)) for m in mems]))
+        rec['sr_untrained_ensemble'] = _sr(excess(ens, 20))
+        rec['sr_trained_ensemble'] = sr_tr
+        rec['sr_trained_static'] = sr_st
+        D['trained_minus_untrained'].append(sr_tr - rec['sr_untrained_ensemble'])
+        D['trained_minus_static'].append(sr_tr - sr_st)
         out['groups'][f'g{g[0]}'] = rec
     out['T'] = float(np.mean(T[20]))
     out['T0_cost_free'] = float(np.mean(T[0]))
     out['Tm_cost_component'] = out['T'] - out['T0_cost_free']
+    out['trained_minus_untrained_ensemble'] = float(np.mean(D['trained_minus_untrained']))
+    out['trained_minus_static'] = float(np.mean(D['trained_minus_static']))
+    out['n_groups_trained_above_untrained'] = int(np.sum(np.array(D['trained_minus_untrained']) > 0))
     return out
 
 
 def main() -> None:
     t0 = time.time()
-    res = {fold: fold_summary(fold) for fold in ('inner', '2021')}
-    with open(os.path.abspath(__file__), 'rb') as fh:
-        sha = hashlib.sha256(fh.read()).hexdigest()
 
     def git(*a):
         return subprocess.run(['git', *a], capture_output=True, text=True, cwd=ROOT).stdout.strip()
+    state = {'commit': git('rev-parse', 'HEAD'), 'clean': git('status', '--porcelain') == ''}   # kosu basindaki durum
+    with open(os.path.abspath(__file__), 'rb') as fh:
+        sha = hashlib.sha256(fh.read()).hexdigest()
+    res = {fold: fold_summary(fold) for fold in ('inner', '2021')}
     ref = os.path.join('docs', 'development', 'measurements', 'phase12-f4', 'power_m9.json')
     with open(ref, encoding='utf-8') as fh:
         pw = json.load(fh)['k1']
@@ -100,15 +122,15 @@ def main() -> None:
            'config': CFG.to_dict(), 'groups': [list(g) for g in L.GROUPS['M-none']], 'folds': res,
            'trained_reference': {'2019': {'T': pw['2019']['observed_full_window'], 'T0': pw['2019']['observed_cost_free']},
                                  '2020': {'T': pw['2020']['observed_full_window'], 'T0': pw['2020']['observed_cost_free']}},
-           'script_sha256': sha, 'commit': git('rev-parse', 'HEAD'), 'clean': git('status', '--porcelain') == '',
-           'test_read': False, 'seconds': round(time.time() - t0, 1)}
+           'script_sha256': sha, **state, 'test_read': False, 'seconds': round(time.time() - t0, 1)}
     with open(OUT, 'w', encoding='utf-8') as fh:
         json.dump(out, fh, indent=1)
     for f, r in res.items():
         tr = out['trained_reference'][r['year']]
         print(f"{r['year']}: egitimsiz T {r['T']:+.3f} (T0 {r['T0_cost_free']:+.3f}, Tm {r['Tm_cost_component']:+.3f}) | "
-              f"egitilmis T {tr['T']:+.3f} (T0 {tr['T0']:+.3f}) | devir topluluk/uye "
-              + ', '.join(f"{v['turnover_ensemble']:.3f}/{v['turnover_members']:.3f}" for v in r['groups'].values()))
+              f"egitilmis T {tr['T']:+.3f} (T0 {tr['T0']:+.3f}) | SR egitilmis - egitimsiz topluluk "
+              f"{r['trained_minus_untrained_ensemble']:+.3f} ({r['n_groups_trained_above_untrained']}/3 grup), "
+              f"egitilmis - sabit {r['trained_minus_static']:+.3f}")
     print('yazildi', OUT, out['seconds'], 'sn')
 
 
