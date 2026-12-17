@@ -481,7 +481,10 @@ takvim yeniden sıralandı.
   - M9 eğitim koşucusu `scripts/marl/run_m9_train.py` yazıldı: M8 komutuyla aynı, iki tohumlu eşlik, M9 yolu yapı
     denetimi, öz-test 6/6.
   - K-F4-1 önerisi 252 seans oldu; 126. seansta betimsel ara bakış yapılır.
-- **Sırada:** hakemlerin ikinci okuması, Fable G-F, kullanıcı kararları K-F4-1..4, dondurma.
+- **İkinci okuma:** iki hakem de Kabul dedi. Küçük notlar v0.3'te işlendi: yarım dizin silinmeden taşınır, `--repro` ile
+  yeniden başlatılan koşu ayrı dizinde tekrarlanır (öz-test 7/7), eşik "yaklaşık sınır" beyanı, rejim aralığının sınırı,
+  çelişir için okuma cümlesi, ara bakış ayrı satır.
+- **Sırada:** Fable G-F, kullanıcı kararları K-F4-1..4, dondurma.
 
 ## Versiyon geçmişi
 

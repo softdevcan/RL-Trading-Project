@@ -553,7 +553,7 @@
    "ad": "Faz 12 denetim, sadeleştirme, M9 yeniden eğitim",
    "durum": "sürüyor (plan v0.2; 2026-12-17)",
    "sinif": "suruyor",
-   "siradaki": "F4: uzmanların ikinci okuması → Fable G-F → kullanıcı kararları K-F4-1..4 → dondurma; B3 tasarımı; F5 eğitim ön kayıttan sonra"
+   "siradaki": "F4: Fable G-F → kullanıcı kararları K-F4-1..4 → dondurma; B3 tasarımı; F5 eğitim ön kayıttan sonra"
   },
   {
    "ad": "Sunucu dağıtımı (VDS, CI/CD)",
@@ -698,7 +698,7 @@
    "uretim_commit": "0e9d374"
   },
   "docs/development/system-map.md": {
-   "tablo_sha256": "9c1f9b025638bea9dd4dc9e8d6d418f34c4cdf268fb6e3f9c8f5e70fa437d381",
+   "tablo_sha256": "c06509ec77685de55759334f3cf811fa6cb6ece64ea797516c0bfd4a36402d4e",
    "uretim_commit": null
   }
  }

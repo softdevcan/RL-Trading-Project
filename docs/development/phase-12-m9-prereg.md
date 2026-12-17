@@ -1,8 +1,8 @@
 # Faz 12 F4 — M9 ön kaydı
 
-**Durum:** v0.2 TASLAK (2026-12-17) · dondurulmadı · girdi: F3 sonucu ([F2 belgesi](phase-12-f2-candidates.md) §6: okuma
-O3, M9 önerisi AD4) ve plan kararları K-F12-1, K-F12-8, K-F12-9 · danışma: hakem-rl + hakem-finans ilk okuma yapıldı
-(ikisi de küçük revizyon; §12), son kapı Fable **G-F** (plan §4 F4) · dondurma: kullanıcı onayıyla commit ve gönderilmiş
+**Durum:** v0.3 TASLAK (2026-12-17) · dondurulmadı · girdi: F3 sonucu ([F2 belgesi](phase-12-f2-candidates.md) §6: okuma
+O3, M9 önerisi AD4) ve plan kararları K-F12-1, K-F12-8, K-F12-9 · danışma: hakem-rl + hakem-finans iki okuma yaptı (ilk
+okumada ikisi de küçük revizyon, ikinci okumada ikisi de Kabul; §12), son kapı Fable **G-F** (plan §4 F4) · dondurma: kullanıcı onayıyla commit ve gönderilmiş
 etiket `m9-prereg-v1` · üst belge [phase-12-plan.md](phase-12-plan.md) §4 F4–F6.
 
 ## 0. Özet
@@ -100,7 +100,8 @@ kendi üyelerinin ortalamasından daha yüksek maliyet sonrası fazla getiri Sha
 - **Koşucu:** `scripts/marl/run_m9_train.py`.
   - M8'in eğitim komutunu (`run_m8.train_cmd`, 2026 katı, M-none) birebir kurar; tek fark eğitim sonudur.
   - Bekçi ön kayıtta olmayan işi, tohumu ve pencereyi reddeder.
-  - Öz-test 6/6 geçti: komut eşliği, M9 penceresi, bekçi, panel satırları, yapı denetimi ve 4 mutasyon.
+  - Öz-test 7/7 geçti: komut eşliği, M9 penceresi, bekçi, panel satırları, yapı denetimi, 4 mutasyon ve yarım dizin
+    işleyişi.
 - **Tohum ve tekrar üretim:**
   - Tohumlama BenchMARL `Experiment` içinde `seed_everything` ile yapılır: Python `random`, NumPy, torch ve torch.cuda.
   - Eğitim GPU'da (cuda), örnekleme CPU'da, iş parçacığı 1, 3 eş zamanlı koşu: M8 ve F3 ile aynı.
@@ -109,9 +110,11 @@ kendi üyelerinin ortalamasından daha yüksek maliyet sonrası fazla getiri Sha
     2.6.0+cu124, BenchMARL 1.4.0, TorchRL 0.7.2. Başka donanımda tekrar üretim iddia edilmez. Arşiv SHA'ları bu koşunun
     kaydıdır.
 - **Yarım kalan koşu:**
-  - Kontrol noktasından sürdürülmez; aynı tohumla sıfırdan yeniden başlar.
-  - Başlangıç sayısı `run.log`'dan sayılır ve manifest'te `restarted` listesine yazılır.
-  - Yeniden başlatılan koşu olursa, biri ayrı bir dizinde bir kez daha sıfırdan koşulur ve SHA'ları karşılaştırılır. Fark
+  - Kontrol noktasından sürdürülmez; aynı tohumla boş bir dizinde sıfırdan yeniden başlar.
+  - Yarım dizin silinmez: yanına `s<tohum>.yarim<k>` adıyla taşınır. Başlangıç sayısı (`n_starts`) taşınan dizinlerden ve
+    `run.log`'dan sayılır; manifest'te `restarted` listesine yazılır.
+  - Yeniden başlatılan her koşu `run_m9_train.py --repro` ile ayrı bir dizinde (`train/repro/`) aynı komut ve bekçiyle bir
+    kez daha sıfırdan koşulur. Manifest'in `repro` bölümü kontrol noktası ve son politika SHA'larını karşılaştırır. Fark
     raporlanır; okumada ilk tamamlanan koşu kullanılır.
 - **Hata kuralı:** çöken koşu aynı tohumla bir kez yeniden başlatılır. İkinci çöküşte hücre eksiktir. Eksik üyesi olan
   grup K1'e girmez; sayısı raporlanır.
@@ -129,6 +132,8 @@ kendi üyelerinin ortalamasından daha yüksek maliyet sonrası fazla getiri Sha
 - **Ara bakış** (yalnız L = 252 seçilirse): 126. seansta betimsel ara bakış yapılır.
   - Verilenler: T, T₀, T_m, üyelerin ortalama Sharpe'ı ve gün bloklu %90 güven aralığı.
   - Etiket yok, durdurma yok. Ara bakıştan sonra hiçbir şey değişmez (§9).
+  - Sonuç tablosunda ara bakış ayrı bir satırdır. Ara bakışın %90 aralığı, nihai okumanın tek yönlü %95 sınırıyla
+    karıştırılmaz.
   - Böylece M9'un ilk betimsel sonucu M8'in ileri okumasıyla aynı dönemde görülür.
 - **2026-11-10..başlangıç arası** satırlar eğitimde de okumada da yoktur.
   - Yalnız gözlem geçmişi olarak girer (göstergelerin geriye bakan penceresi).
@@ -173,9 +178,12 @@ kendi üyelerinin ortalamasından daha yüksek maliyet sonrası fazla getiri Sha
   - Üyelerin ortalama Sharpe'ı ≤ 0 ise etiketin yanına **"rejim koşullu"** notu eklenir: ortalama alma bileşeni o rejimde
     T'yi aşağı çeker. 126 seanslık yapay pencerelerin %27–40'ında üye ortalaması ≤ 0'dı; o pencerelerde T'nin ortalaması
     0,014–0,095'e düştü (§6).
+  - Bu aralık yalnız 2019 ve 2020 gün havuzundan gelir; iki yılda da üyelerin Sharpe'ı pozitifti. Derin negatif bir rejim
+    ölçülmedi. T₀ üyelerin Sharpe düzeyiyle ölçeklendiği için böyle bir pencerede T₀ bu aralıktan çok daha negatif
+    olabilir.
   - **T_m neden tek başına sınanmıyor?** T_m yapay pencerelerin hepsinde pozitifti (§6). Devri düşüren ortalamanın
-    neredeyse mekanik sonucudur; sınaması bilgi taşımaz. T, bu avantajın ortalama bileşeninin piyasaya bağlı işaretine
-    rağmen sürüp sürmediğini sorar.
+    neredeyse mekanik sonucudur; sınaması bilgi taşımaz. T, devir avantajının net olarak sürüp sürmediğini sorar. T₀
+    üyeler kazanırken T'yi yukarı, kaybederken aşağı iter; bu yüzden T₀ her zaman ayrı raporlanır.
 - **Önceden yazılan okuma cümleleri:**
   - destekler ve üye ortalaması > 0: "Topluluğun maliyet sonrası avantajı yeni veride üyelerine göre sürdü. Kaynağı devir
     düşüşü (T_m) ve ortalama alma (T₀)."
@@ -184,6 +192,10 @@ kendi üyelerinin ortalamasından daha yüksek maliyet sonrası fazla getiri Sha
   - belirsiz, T_m > 0, T₀ < 0 ve rejim koşullu: "Devir düşüşü sürdü. Ortalama alma, üyelerin negatif getirisiyle T'yi
     aşağı çekti. K1 bu pencerede ayırt edilemedi."
   - diğer belirsizler: "K1 bu pencerede ayırt edilemedi (güç §6)."
+  - çelişir: "Bu pencerede topluluk, üyelerinin ortalamasından düşük maliyet sonrası Sharpe verdi." Ardından iki durumdan
+    biri yazılır:
+    - T_m ≤ 0 ise "devir avantajı kayboldu";
+    - T_m > 0 ise "ortalama almanın negatif katkısı (T₀) devir avantajını aştı".
   - **K3 ile birlikte:**
     - destekler ve topluluk sabit portföyün altında: "Topluluk üyelerinin işlem maliyetini düşürüyor; ama günlük kararlar
       sabit ortalama ağırlığa göre değer katmıyor (F3'teki O3 tablosu sürüyor)."
@@ -303,6 +315,9 @@ Düzeltme yalnız M8 ileri okuma eki §5'in olay kurallarıyla yapılır ve olay
     büyük kayma budur (COVID yılı). 2019'da oran 0,0007, eğitim pencerelerinde 0,0013–0,0014'tü
     (`measurements/phase12-f4/input_support_design.json`, commit c10a1e9, temiz ağaç).
   - F3'ün kanıtı (AD4, 2020'de de kapıyı geçti) en fazla bu düzeyde bir kaymayı kapsar.
+  - Eşik yaklaşık bir sınırdır, tam eşdeğer bir ölçüm değildir. 0,0082, `m8-v1` panelinde ve 2021 katının istatistikleriyle
+    ölçüldü. İleri ölçüm ise nedensel yama kuralıyla kurulan panelde ve M9'un daha uzun penceresinin istatistikleriyle
+    yapılır. Eşik okumadan sonra değiştirilmez (§9).
   - Oran eşiği aşarsa okuma UYARILI olur, nedeni "girdi kayması" diye yazılır.
 
 ## 8. Beyanlar (F2 §6.5, Fable okuması, hakem okumaları)
@@ -367,7 +382,7 @@ Gerekirse yeni bir ön kayıt yazılır ve deneme sayısına eklenir.
 
 ## 11. Sıra ve bütçe
 
-1. Bu taslak (v0.2) → hakemlerin ikinci okuması → Fable G-F → kullanıcı kararları (K-F4-1..4) → dondurma (commit + etiket
+1. Bu taslak (v0.3; hakemlerin ikinci okuması Kabul) → Fable G-F → kullanıcı kararları (K-F4-1..4) → dondurma (commit + etiket
    `m9-prereg-v1`; etiket gönderimi kullanıcı onayıyla).
 2. Eğitimden önceki denetimler (§7): eşlik koşusu ~6 dk GPU.
 3. F5 eğitim: 24 koşu, ~45 dk GPU; yapı denetimi manifest'te.
@@ -381,7 +396,7 @@ Gerekirse yeni bir ön kayıt yazılır ve deneme sayısına eklenir.
 
 | # | Hakem | İtiraz | Yapılan |
 |---|---|---|---|
-| R1 | hakem-rl BÜYÜK | Eşlik M9 yolunu sınamıyor; koşucuda M9 katı yok; tek tohum | Yeni koşucu `run_m9_train.py` (eşlik aynı koşucuyla, koşucu değişikliğinden sonra); eşlik 2 tohum; M9 yolu için yapı denetimi (ayarlar, görev, normalizasyon penceresi, kontrol noktaları), öz-test 6/6 (§3, §7) |
+| R1 | hakem-rl BÜYÜK | Eşlik M9 yolunu sınamıyor; koşucuda M9 katı yok; tek tohum | Yeni koşucu `run_m9_train.py` (eşlik aynı koşucuyla, koşucu değişikliğinden sonra); eşlik 2 tohum; M9 yolu için yapı denetimi (ayarlar, görev, normalizasyon penceresi, kontrol noktaları), öz-test 6/6, v0.3'te 7/7 (§3, §7) |
 | R2 | hakem-rl BÜYÜK | Tohumlama ve GPU belirlenimciliği tanımsız; tutmazsa kural yok | Tohumlamanın yeri, aygıt ve bayraklar, F3'teki GPU eşliği, tekrar üretimin kapsamı (yalnız bu makine) ve tutmama kuralı yazıldı (§3, §7) |
 | R3 | hakem-rl | Yeniden başlatma ve "kaldığı yerden" belirsiz | Sıfırdan başlar, kontrol noktasından sürdürülmez; `restarted` kaydı ve koşullu SHA karşılaştırması (§3) |
 | R4 | hakem-rl | Girdi kayması eşiği yok | Eşik tasarım pencerelerinden ölçüldü (0,0082 = 2020 düzeyi), aşılırsa UYARILI (§7; `input_support_design.json`) |
@@ -398,12 +413,30 @@ Gerekirse yeni bir ön kayıt yazılır ve deneme sayısına eklenir.
 | F7 | hakem-finans | Başlangıç ertelenebilir; M8 ile ortak piyasa yolu | Mekanik başlangıç takvimi; ortak yol ve DSR'de bağımsız olmama beyanı (§4, §5, beyan 8) |
 | F-not | hakem-finans | "tek yönlü bootstrap p"; normal yaklaşımın çarpıklığı; K2 asimetrisi | Üçü de yazıldı (§5, §6, §1) |
 
+**İkinci okuma (v0.2, 2026-12-17; aynı hakemler SendMessage ile):** ikisi de **Kabul**. Bütün ilk okuma maddeleri kapandı,
+yalnız R3 kısmen açıktı; aşağıdaki küçük notlarla kapandı. Notlar dondurmadan önce v0.3'te işlendi.
+
+| # | Hakem | Not | Yapılan |
+|---|---|---|---|
+| N1 | hakem-rl | Yarım dizin temizlenmiyor; eski dosyalar karışabilir | Yarım dizin silinmeden `s<tohum>.yarim<k>` olarak taşınır, koşu boş dizinde başlar; öz-test 7/7 (§3) |
+| N2 | hakem-rl | "Ayrı dizinde tekrar koş" adımının kodu yok | `run_m9_train.py --repro` ve manifest `repro` bölümü; aynı komut ve bekçi (§3) |
+| N3 | hakem-rl | Girdi kayması eşiği tam eşdeğer karşılaştırma değil | "Yaklaşık sınır" beyanı (§7) |
+| Y1 | hakem-finans | Rejim aralığı yalnız 2019/2020 havuzundan | Derin negatif rejim ölçülmedi beyanı (§5) |
+| Y2 | hakem-finans | "Rağmen" ifadesi tek yönlü | T₀'ın iki yönlü etkisi yazıldı (§5) |
+| Y3 | hakem-finans | Çelişir için okuma cümlesi yok | İki durumlu çelişir cümlesi önceden yazıldı (§5) |
+| Y4 | hakem-finans | Ara bakışın %90 aralığı nihai %95 sınırıyla karışmasın | Ara bakış sonuç tablosunda ayrı satır (§4) |
+
+Her iki hakem de K-F4-1 önerisini (252 seans ve 126'da etiketsiz, durdurmasız ara bakış) savunulabilir buldu. §9 pencere
+uzunluğunu ve ürün portföyünün grubunu sonradan değiştirmeyi yasakladığı için sıralı test sorunu doğmuyor.
+
 **Kullanıcı kararlarına notlar:** iki hakem de K-F4-2 (1. grup) ve K-F4-3 (2026-11-09) önerisine katıldı. hakem-rl R1 ve
 R2 kapanmadan F5'in başlamamasını istedi; ikisi metinde ve koşucuda kapandı, eşlik koşusu F5'ten önce koşulur.
 
 ## Versiyon geçmişi
 
 - v0.1 (2026-12-17): ilk taslak; F3 sonucu, K-F12-9 ve güç ölçümüyle.
+- v0.3 (2026-12-17): ikinci okuma (iki hakem Kabul) notları işlendi: yarım dizin taşıma, `--repro`, eşik beyanı, rejim
+  aralığının sınırı, çelişir cümlesi, ara bakış satırı (§12).
 - v0.2 (2026-12-17): hakem-rl ve hakem-finans ilk okuması işlendi (§12). Güç üç senaryo, ayrışım ve maliyet duyarlılığıyla
   yeniden ölçüldü. Girdi kayması eşiği ölçüldü. M9 eğitim koşucusu yazıldı. K-F4-1 önerisi 252 seans ve 126'da betimsel ara
   bakış oldu.

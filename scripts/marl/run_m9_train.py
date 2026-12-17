@@ -12,8 +12,11 @@ Yapi denetimi (manifest, M9 yolu): her M9 kosusunun args'i, gorev yapilandirmasi
 (2026 M-none s201) tohum, pencere ve yol disinda ayni; egitim penceresi ve norm_stats satirlari 59..3363
 (2013-08-27..2026-11-09); 10 kontrol noktasi M8 ile ayni iterasyon ve karede, dosyalari var.
 Cikti results/phase12_m9/train/<is>/s<tohum>/ (train_m3: ckpt/, policy.pt, meta.json, norm_stats.json, train.json, run.log).
-Kaldigi yerden surer: biten kosu atlanir; yarim kalan kosu kontrol noktasindan SURDURULMEZ, ayni tohumla sifirdan baslar
-(baslangic sayisi run.log'dan `n_starts`). Kosular temiz agactan yapilir; train.json commit ve git durumunu kendisi yazar.
+Kaldigi yerden surer: biten kosu atlanir; yarim kalan kosu kontrol noktasindan SURDURULMEZ. Yarim dizin silinmez, yanina
+`s<tohum>.yarim<k>` adiyla tasinir ve kosu bos dizinde ayni tohumla sifirdan baslar (`n_starts` = 1 + tasinan dizin sayisi).
+`--repro`: yeniden baslatilmis her kosu results/phase12_m9/train/repro/<is>/s<tohum>/ altinda ayni komutla bir kez daha
+sifirdan kosulur; manifest `repro` bolumu SHA'lari karsilastirir (on kayit §3). Kosular temiz agactan yapilir; train.json
+commit ve git durumunu kendisi yazar.
 
   venv-marl/Scripts/python scripts/marl/run_m9_train.py --self-test
   venv-marl/Scripts/python scripts/marl/run_m9_train.py --jobs parity
@@ -88,12 +91,30 @@ def _load(p: str) -> dict | None:
         return json.load(fh)
 
 
-def run_job(job: tuple, device: str, wait) -> tuple:
+def partial_dirs(d: str) -> list:
+    base, name = os.path.split(d)
+    if not os.path.isdir(base):
+        return []
+    return sorted(x for x in os.listdir(base) if x.startswith(name + '.yarim'))
+
+
+def prepare_dir(d: str) -> str | None:
+    """Bos kosu dizini hazirlar. Yarim kalmis (bitmemis, bos olmayan) dizin silinmez, `<d>.yarim<k>` olarak tasinir;
+    tasinan yol doner. Biten dizine dokunulmaz."""
+    moved = None
+    if os.path.isdir(d) and not done(d) and os.listdir(d):
+        moved = f"{d}.yarim{len(partial_dirs(d)) + 1}"
+        os.rename(d, moved)
+    os.makedirs(d, exist_ok=True)
+    return moved
+
+
+def run_job(job: tuple, device: str, wait, d: str | None = None) -> tuple:
     g, seed = job
-    d = run_dir(g, seed)
+    d = d or run_dir(g, seed)
     if done(d):
         return job, 0, 0.0, 'var'
-    os.makedirs(d, exist_ok=True)
+    prepare_dir(d)
     if wait is not None:
         wait()
     cmd = train_cmd(g, seed, d, device)
@@ -106,11 +127,34 @@ def run_job(job: tuple, device: str, wait) -> tuple:
 
 
 def n_starts(d: str) -> int:
+    """Baslangic sayisi: tasinan yarim dizinler + (varsa) gecerli dizindeki run.log baslangic satirlari."""
     p = os.path.join(d, 'run.log')
-    if not os.path.exists(p):
-        return 0
-    with open(p, encoding='utf-8', errors='replace') as fh:
-        return sum(1 for ln in fh if ln.startswith('# '))
+    cur = 0
+    if os.path.exists(p):
+        with open(p, encoding='utf-8', errors='replace') as fh:
+            cur = sum(1 for ln in fh if ln.startswith('# '))
+    return len(partial_dirs(d)) + cur
+
+
+def repro_dir(g: str, seed: int) -> str:
+    return os.path.join(OUT_ROOT, 'repro', g, f's{seed}')
+
+
+def repro_check(recs: list) -> dict:
+    """Yeniden baslatilmis kosularin ayri dizindeki tekrari: kontrol noktasi params_sha'lari ve son politika SHA'si."""
+    out = {}
+    for r in recs:
+        if r.get('n_starts', 0) <= 1 or r['status'] != 'tamam':
+            continue
+        t = _load(os.path.join(repro_dir(r['job'], r['seed']), 'train.json'))
+        key = f"{r['job']}/s{r['seed']}"
+        if t is None:
+            out[key] = {'status': 'kosulmadi'}
+            continue
+        ps = [c.get('params_sha') for c in (t.get('checkpoints') or [])]
+        out[key] = {'status': 'tamam', 'params_match': ps == r.get('params_sha'),
+                    'policy_match': t.get('policy_sha256') == r.get('policy_sha256')}
+    return out
 
 
 def run_record(g: str, seed: int) -> dict:
@@ -205,6 +249,7 @@ def manifest() -> dict:
            'commits': sorted({r['commit'] for r in main_recs if r.get('commit')}),
            'all_clean': all(r.get('clean') for r in recs if r['status'] == 'tamam'),
            'restarted': [f"{r['job']}/s{r['seed']}" for r in recs if r.get('n_starts', 0) > 1],
+           'repro': repro_check(recs),
            'parity': parity_all(pars),
            'structure': structure_check(recs),
            'note': ('M9 egitimi (on kayit §3). Egitim penceresi 2013-06..2026-11-09; dogrulama yili yok, son nokta. '
@@ -265,8 +310,25 @@ def self_test() -> None:
         else:
             g2['ckpt_files'] = g2['ckpt_files'] - {'ckpt_0050.pt'}
         assert structure_issues(g2, ref, '2024-12-31', 2899, m8_win), f'mutasyon yakalanmadi: {mut}'
-    print('oz-test: 6 gecti (M8 komut esligi, M9 penceresi, bekci 4 red, panel satirlari, yapi denetimi M8 s202 gecer + '
-          'M9 penceresinden gecmez, 4 mutasyon)')
+    # yarim dizin: silinmez, tasinir; n_starts sayar; biten dizine dokunulmaz
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        d1 = os.path.join(tmp, 's205')
+        assert prepare_dir(d1) is None and os.path.isdir(d1)
+        with open(os.path.join(d1, 'run.log'), 'w', encoding='utf-8') as fh:
+            fh.write('# bas\nhata\n')
+        os.makedirs(os.path.join(d1, 'ckpt'))
+        moved = prepare_dir(d1)
+        assert moved and moved.endswith('s205.yarim1') and os.path.exists(os.path.join(moved, 'ckpt'))
+        assert os.listdir(d1) == [] and n_starts(d1) == 1
+        with open(os.path.join(d1, 'run.log'), 'w', encoding='utf-8') as fh:
+            fh.write('# bas\n')
+        assert n_starts(d1) == 2
+        for f in ('train.json', 'policy.pt'):
+            open(os.path.join(d1, f), 'w').close()
+        assert prepare_dir(d1) is None and os.path.exists(os.path.join(d1, 'policy.pt')), 'biten dizin tasindi'
+    print('oz-test: 7 gecti (M8 komut esligi, M9 penceresi, bekci 4 red, panel satirlari, yapi denetimi M8 s202 gecer + '
+          'M9 penceresinden gecmez, 4 mutasyon, yarim dizin tasinir + n_starts + biten dizine dokunulmaz)')
 
 
 def main() -> None:
@@ -278,6 +340,7 @@ def main() -> None:
     ap.add_argument('--max-wait', type=int, default=12 * 3600)
     ap.add_argument('--manifest-only', action='store_true')
     ap.add_argument('--self-test', action='store_true')
+    ap.add_argument('--repro', action='store_true', help='yeniden baslatilmis kosulari ayri dizinde bir kez daha kos (§3)')
     a = ap.parse_args()
     os.chdir(ROOT)
     if a.self_test:
@@ -288,6 +351,9 @@ def main() -> None:
         if not os.path.exists(PANEL):
             raise SystemExit(f'panel yok: {PANEL}')
         todo = jobs(groups)
+        if a.repro:
+            todo = [(r['job'], r['seed']) for r in (run_record(g, s) for g, s in jobs(JOBS))
+                    if r.get('n_starts', 0) > 1 and r['status'] == 'tamam']
         if 'parity' not in groups:
             par = run_record('parity', 201)
             chk = parity_check(par) if par['status'] == 'tamam' else {'ok': False, 'reason': 'kosulmadi'}
@@ -299,7 +365,8 @@ def main() -> None:
         print(f"{len(todo)} is, {a.workers} paralel, cihaz {a.train_device}", flush=True)
         t0, failed = time.time(), []
         with ThreadPoolExecutor(max_workers=max(1, a.workers)) as ex:
-            for fu in as_completed([ex.submit(run_job, j, a.train_device, wait) for j in todo]):
+            futs = [ex.submit(run_job, j, a.train_device, wait, repro_dir(*j) if a.repro else None) for j in todo]
+            for fu in as_completed(futs):
                 job, rc, sec, how = fu.result()
                 print(f"  {'tamam' if rc == 0 else 'HATA'} {job} {how} ({sec:.0f} sn)", flush=True)
                 if rc != 0:
