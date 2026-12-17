@@ -626,6 +626,36 @@ commit mesajında (101f5b3).
   - Nesil karşılaştırması yapılmaz.
   - Paket görünümle kapanınca sürüm 2.32.0 olur.
 
+#### 9.2.11 F6 yerel eşlik: dondurulmuş M9 politikaları ↔ eğitim yığını (S2) ve VDS referansı (2026-12-17)
+
+- **Ne ölçüldü.** M9'un 48 üye politikası (m9 arşivi 36, m8-2026-final 12) iki yoldan çalıştırıldı:
+  - defterin kullandığı sade ileri geçiş (`FrozenPolicy`, ana ortam);
+  - eğitim yığını (BenchMARL `load_policy`, deterministik; venv-marl).
+- **Gözlemler** defterin üretim yolundan geldi: her üyenin kendi defter gidişi, tam nakitle başlar.
+  - Karar satırları 2026-11-02..11-09. Bu satırlar M9 için eğitim verisidir, hiçbir test penceresinde ve ileri veride
+    değildir.
+  - Ayrıca 256 tohumlu rastgele gözlem (doygunluk yoklaması).
+  - Başarım hesaplanmadı ve yazılmadı.
+- **Sonuç: 48/48 geçti, fark tam 0.** Loc ve eylem, gidiş ve rastgele gözlemlerde bit-eş
+  (`measurements/phase12-f6/s2_local.json`; betikler commit 6f0398a, temiz ağaç, ilk koşuyla birebir aynı). Ölçüt
+  S2: ≤ 1e-6 (Faz 11 §3 S2).
+- **VDS referansı** (`measurements/phase12-f6/vds_ref.json`, 150 KB): bu makinedeki sade ileri geçiş çıktıları
+  (float32) ve 91 stratejili defterin pencere serileri. VDS kipi önce arşiv ve panel SHA'larını denetler, sonra aynı
+  girdiden aynı gidişi kurup karşılaştırır.
+
+  | Sınama (bu makinede) | S2 | Defter | Çıkış |
+  |---|---|---|---|
+  | Referansın kendisi | geçti, fark 0, 48/48 bit-eş | 91/91 bit-eş | 0 |
+  | Bir loc değerine +2e-6 | kaldı | bit-eş | 1 |
+  | Bir R değerine +1e-17 | geçti | fark var (90/91) | 0 |
+
+- **Kullanıcı adımı (VDS, ilk yürütme gününden önce):** arşivlerin kopyası, D2'yi içeren sürümün dağıtımı,
+  `m9_f6_parity.py vds` (`docs/deployment/ci-cd.md` §4).
+  - Kabul: S2 geçti.
+  - Defter bit-eşliği bilgi olarak beyan edilir. M8 devrinde dikkatli iki kolda float32 son basamak farkı vardı
+    (Faz 11 §3.10); M9 üyelerinin hepsi iletişimsiz MLP, M8'de bit-eş çıkan mimari.
+- İş parçacığı sayısı üretimdeki gibi sabitlenmedi (günlük iş sabitlemiyor); kullanılan değer sonuç dosyasına yazılır.
+
 ## Versiyon geçmişi
 
 - v0.2 (2026-12-16): G-P bulguları işlendi (§8).
