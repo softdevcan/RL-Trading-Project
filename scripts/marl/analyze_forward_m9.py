@@ -1,10 +1,18 @@
 """Faz 12 F6: M9 ileri veri okumasi (ANA venv). Kural `docs/development/phase-12-m9-prereg.md` v1.0 (etiket
 `m9-prereg-v1`); on kayit koda ustundur (§7).
 
-Tek okuma: defterde en az L = 252 yurutme seansi birikince YALNIZ ilk 252 seans okunur; cikti dosyasi varsa DURUR.
+Tek okuma: defterde en az L = 252 yurutme seansi birikince YALNIZ ilk 252 seans okunur. Cikti SABIT yola yazilir
+(FINAL_OUT; ara bakis INTERIM_OUT); dosya varsa ya da baska bir --out verilirse DURUR (Fable uygunluk denetimi 3).
 Ara bakis (`--interim`, 126. seans; §4): YALNIZ T, T0, Tm, uyelerin ortalama Sharpe'i ve devir; guven araligi, p ve
 etiket YOK. Ara bakis ve K1-M8 / K2 tablolari M8'in ileri okumasindan once uretilmez (§4, Fable G-F K3): bekci M8
 okuma dosyasini ister.
+
+Denetim sirasi (§7; Fable uygunluk denetimi 1): once BUTUNLUK denetimleri (`INTEGRITY`: arsivler, panel zinciri, defter
+strateji kumesi, pencere butunlugu, ilk yurutme gunu, yapilandirma, deponun dondurmadan sonra kurulmasi, gunluk seans
+sayaci, defteri ureten kod; F3 serileri olan makinede topluluk yolu esligi). Biri bozuksa okuma Sharpe hesaplamadan ve
+dosya yazmadan DURUR: once duzeltilebilir bir veri olayi mi diye bakilir (§7; M8 ileri okuma eki §5). Duzeltilemiyorsa
+`--accept-integrity` ile okuma UYARILI yapilir (nedenler uc etiket satirinda). Girdi kaymasi okumayi durdurmaz, UYARILI
+yapar. `--preflight`: yalniz butunluk denetimleri (Sharpe yok, dosya yok); D2 defteri kurulunca bir kez ve okumadan once.
 
 K1 (birincil, §5): T = (1/G) Σ_g [SR(topluluk_g) - ort SR(uyeler_g)], 20 bps, G = 3 sabit grup.
   T0 ayni hesap maliyetsiz (f3_lib.priced, 0 bps), Tm = T - T0; uyelerin ortalama Sharpe'i (20 bps).
@@ -14,22 +22,30 @@ K1 (birincil, §5): T = (1/G) Σ_g [SR(topluluk_g) - ort SR(uyeler_g)], 20 bps, 
   siniri < 0) / 'belirsiz' ('belirsiz (nokta tahmini negatif)' T < 0 iken). Etiketle ayni satirda kosullu bos durum
   beyani. Yaninda: T_g ve isaret sayisi, grup t-testi (sd = G - 1, tek yonlu), blok 5 ve 20 p, devir. Uyelerin
   ortalamasi <= 0 -> 'rejim kosullu'. Tanimsiz Sharpe -> 0 ve 'tanimsiz_uyarisi'. Eksik uyeli grup K1'e girmez.
-K1-R (bos kol gruplari) ve K1-M8 (M8-son-nokta toplulugu): ayni alanlar, betimsel.
+K1-R (bos kol gruplari) ve K1-M8 (M8-son-nokta toplulugu): ayni alanlar, betimsel; etiket satirlari kendi onekiyle
+  ('K1-R (betimsel ...', 'K1-M8 (betimsel ...'; birincil K1 ile karismasin, Fable uygunluk 4).
 Betimsel (§5): K2 (M9 - M8-son-nokta toplulugu), K3 (M9 - sabit portfoy), K4 (M9 - egitimsiz topluluk), egitimsiz T,
   AD5 (eta 0,25; M9 ve M8-son-nokta uyeleri), kurallar (ew, bh, minvar, hrp): Δ ve gun bloklu %95 GA (ayni indisler);
   devir, nakit, etkin hisse, satis engeli; 0/10/25/50 bps ex post; girdi destegi (|z| > 5, esik 0,0082; §7);
   DSR (N >= 180). Betimsel karsitliklarda 'ustun' ya da 'daha iyi' denmez.
 SR = marl.selection.excess_sharpe(R, rf = R - X) (M8 ve F3 okumalariyla ayni islev). Tanimsiz Sharpe -> 0, nokta
 tahmininde ve yeniden orneklerde (§5; M8 ileri okuma eki sr_matrix ile ayni). F3 2020 serilerinde tanimsiz yok: yontem
-orada F3 ile ayni sonucu verir (oz-test 12).
+orada F3 ile ayni sonucu verir (oz-test 12). Duyarlilik alani `p_nan_path`: tanimsiz yeniden ornekler atilarak (F3/F4
+yolu) p; etiket degismez (Fable uygunluk 6).
+Devir (betimsel): gunluk devrin ortalamasi, pencerenin ilk gunu (tam nakitten ilk alim) HARIC; F3 `read_f3.desc_metrics`
+tanimi (Fable uygunluk notu 8). Beyanlar (`declarations`, §4, §5, §9) ve okuma sonrasi adim (`after_reading`) ciktida.
 
 Defter sozlesmesi (D2 isi; `forward_job` deposu bicimi): `data/marl/forward/m9/ledger/{state.json, rows.csv}`; satir
-sutunlari M8 ile ayni + `eff_n` (etkin hisse, `f0_lib.weight_metrics` tanimi); strateji kimlikleri `strategy_ids()`
-(91); depo meta alanlari `STORE_META_KEYS`. Sozlesme degisirse okumadan ONCE burada da degisir (commit gerekceli).
+sutunlari M8 ile ayni + `eff_n` (etkin hisse, `f0_lib.weight_metrics` tanimi, yurutulen agirlik); strateji kimlikleri
+`strategy_ids()` (91); depo meta alanlari `STORE_META_KEYS` (`created_at` saat dilimli); gunluk
+`data/marl/forward/m9/log.jsonl`: kayit turu 'ledger' (`ledger.n_sessions`, `ledger.new_dates`, `code_sha256` = defteri
+ureten cekirdek dosyalarin SHA'si) ve 'start_slip'. Urun portfoyu (tam sayi lot) bu depoya YAZILMAZ (Fable uygunluk
+notu 10). Sozlesme degisirse okumadan ONCE burada da degisir (commit gerekceli).
 
     python scripts/marl/analyze_forward_m9.py --self-test [--out docs/development/measurements/phase12-f5/reader_selftest.json]
-    python scripts/marl/analyze_forward_m9.py --interim --out docs/development/measurements/phase12-forward/m9_interim.json
-    python scripts/marl/analyze_forward_m9.py --out docs/development/measurements/phase12-forward/m9_reading.json
+    python scripts/marl/analyze_forward_m9.py --preflight
+    python scripts/marl/analyze_forward_m9.py --interim       # -> FINAL_OUT yaninda m9_interim.json
+    python scripts/marl/analyze_forward_m9.py                 # -> docs/development/measurements/phase12-forward/m9_reading.json
 """
 from __future__ import annotations
 
@@ -40,6 +56,7 @@ import os
 import subprocess
 import sys
 import tempfile
+from datetime import datetime, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, ROOT)
@@ -69,6 +86,9 @@ STORE_LOG = os.path.join(STORE_DIR, 'log.jsonl')
 STORE_META_KEYS = ('generation', 'forward_start', 'read_sessions', 'cost_bps', 'eta', 'strategy_ids',
                    'archive_manifest_sha256', 'created_at')
 M8_READING = os.path.join('docs', 'development', 'measurements', 'phase11-forward', 'forward_reading.json')
+FINAL_OUT = os.path.join('docs', 'development', 'measurements', 'phase12-forward', 'm9_reading.json')
+INTERIM_OUT = os.path.join('docs', 'development', 'measurements', 'phase12-forward', 'm9_interim.json')
+PARITY_JSON = os.path.join('docs', 'development', 'measurements', 'phase12-f5', 'ledger_parity.json')
 ARCHIVES_JSON = os.path.join('docs', 'development', 'measurements', 'phase12-f5', 'archives.json')
 PARITY_SCRIPT = os.path.join('scripts', 'marl', 'm9_ledger_parity.py')
 F3_EVAL = os.path.join('results', 'phase12_f3', 'eval', '2021')
@@ -83,6 +103,25 @@ RULES = ('ew', 'bh', 'minvar', 'hrp')
 K1_ARMS = (('k1', 'm9', 'birincil'), ('k1_r', 'm9null', 'betimsel'), ('k1_m8', 'm8final', 'betimsel'))
 
 LABEL_PREFIX = 'K1 yürütme katmanı testi (topluluk, üyelerine göre): '
+LABEL_PREFIXES = {'k1': LABEL_PREFIX,
+                  'k1_r': 'K1-R (betimsel, boş kol grupları; birincil sonuç değil): ',
+                  'k1_m8': 'K1-M8 (betimsel, M8-son-nokta topluluğu; birincil sonuç değil): '}
+INTEGRITY = ('archive_m9', 'archive_m8-2026-final', 'panel_chain', 'ledger', 'window', 'start', 'config',
+             'store_after_freeze', 'log', 'code', 'ledger_parity')     # bozuksa okuma durur (§7; Fable uygunluk 1)
+TURNOVER_DEF = ('gunluk devrin ortalamasi; pencerenin ilk gunu (tam nakitten ilk alim) haric '
+                '(F3 read_f3.desc_metrics tanimi)')
+DECLARATIONS = [
+    "Pano ara görünümü (§9): M9 defteri ileri pencere boyunca panoda günlük görünürdü (ikinci simülasyon) ve araştırmacı "
+    "bu görünümü gördü. Pencere, kollar, ölçüt, eşik ve veri kuralı ona göre değişmedi.",
+    "Ortak piyasa yolu (§4): M8 ve M9 ileri okumaları aynı günleri paylaşır; bağımsız örneklem değildir, ortak kanıt gibi "
+    "birleştirilmez.",
+    "Yama farkı (§4): M9'un eğitim verisi m8-v1 kuralıyla, ileri verisi nedensel kuralla kuruldu; farkın K1'e etkisi "
+    "ölçülmedi.",
+    "DSR (§5, beyan 8): N = 180 alt sınırdır; V aynı piyasa yolundaki 11 ilişkili yapılandırmadan ölçülür, büyük "
+    "olasılıkla küçüktür; DSR iyimser yöndedir.",
+    "AD5 karşıtlığının güven aralığı 12 sabit tohuma koşulludur (yalnız gün belirsizliği).",
+]
+AFTER_READING = ["İleri pencerede ölçülen 11 yapılandırma deneme kaydına eklenir (§5; DSR N ≥ 180)."]
 LABELS = {'destekler': 'üyelerine göre destekler', 'celisir': 'üyelerine göre çelişir', 'belirsiz': 'belirsiz',
           'belirsiz_neg': 'belirsiz (nokta tahmini negatif)', 'EKSIK': 'EKSIK (tam grup yok)'}
 CONDITIONAL_NULL = ("koşullu boş durum: eşik 'bu üç grupta etki sıfır' durumunda kalibre edildi; soru dağıtılan, "
@@ -164,7 +203,7 @@ class Boot:
     def __init__(self, ser: dict, n: int, n_boot: int = N_BOOT, blocks: tuple = (BLOCK,) + BLOCKS_SENS):
         self.ser = ser
         self.idx = {b: L.day_indices(n, n_boot, b, SEED) for b in blocks}
-        self._c, self.n_undef = {}, {}
+        self._c, self._raw, self.n_undef = {}, {}, {}
 
     def S(self, sid: str, block: int = BLOCK) -> np.ndarray:
         k = (sid, block)
@@ -172,8 +211,14 @@ class Boot:
             s = L.boot_sharpe(xe(self.ser[sid])[None, :], self.idx[block])[0]
             bad = ~np.isfinite(s)
             self.n_undef[k] = int(bad.sum())
+            self._raw[k] = s
             self._c[k] = np.where(bad, 0.0, s)
         return self._c[k]
+
+    def S_raw(self, sid: str, block: int = BLOCK) -> np.ndarray:
+        """Tanimsiz yeniden ornek NaN kalir (F3/F4 yolu); yalniz duyarlilik alani `p_nan_path` icin."""
+        self.S(sid, block)
+        return self._raw[(sid, block)]
 
 
 def _ttest_one_sided(x) -> float | None:
@@ -214,10 +259,12 @@ def k1_point(ser: dict, arm: str, groups: list, bps: float) -> tuple[float, list
     return float(np.mean(tg)), tg, und
 
 
-def k1_tstar(boot: Boot, arm: str, groups: list, block: int) -> np.ndarray:
-    """read_f3.boot_p grup yolu: Sc [G, B] - Sbase [G, B] (uyelerin bootstrap Sharpe ortalamasi), gruplar sabit."""
-    Sc = np.stack([boot.S(ens_sid(arm, g), block) for g in groups])
-    Sb = np.stack([np.stack([boot.S(mem_sid(arm, s), block) for s in g]).mean(axis=0) for g in groups])
+def k1_tstar(boot: Boot, arm: str, groups: list, block: int, raw: bool = False) -> np.ndarray:
+    """read_f3.boot_p grup yolu: Sc [G, B] - Sbase [G, B] (uyelerin bootstrap Sharpe ortalamasi), gruplar sabit.
+    raw: tanimsiz yeniden ornekler NaN (duyarlilik); varsayilan 0 (§5)."""
+    f = boot.S_raw if raw else boot.S
+    Sc = np.stack([f(ens_sid(arm, g), block) for g in groups])
+    Sb = np.stack([np.stack([f(mem_sid(arm, s), block) for s in g]).mean(axis=0) for g in groups])
     return L.paired_boot(Sc, Sb, None)
 
 
@@ -230,8 +277,8 @@ def present_groups(ser: dict, arm: str) -> tuple[list, list]:
     return ok, missing
 
 
-def k1_stats(ser: dict, boot: Boot | None, arm: str, role: str) -> dict:
-    """K1 alanlari (§7 sema). boot None -> yalniz nokta tahminleri (ara bakis)."""
+def k1_stats(ser: dict, boot: Boot | None, arm: str, role: str, key: str = 'k1') -> dict:
+    """K1 alanlari (§7 sema). boot None -> yalniz nokta tahminleri (ara bakis). key: etiket oneki (k1 | k1_r | k1_m8)."""
     groups, missing = present_groups(ser, arm)
     out = {k: None for k in K1_FIELDS}
     out.update({'arm': arm, 'role': role, 'threshold': THRESHOLD,
@@ -250,8 +297,9 @@ def k1_stats(ser: dict, boot: Boot | None, arm: str, role: str) -> dict:
                 'regime_conditional': regime,
                 'undefined': {'n': len(set(und) | set(und0)), 'sids_20bps': sorted(set(und)),
                               'sids_0bps': sorted(set(und0))},
-                'turnover': {'ensemble': float(np.mean([ser[s]['turnover'].mean() for s in ens_sids])),
-                             'members': float(np.mean([ser[s]['turnover'].mean() for s in mem_sids]))}})
+                'turnover': {'ensemble': float(np.mean([ser[s]['turnover'][1:].mean() for s in ens_sids])),
+                             'members': float(np.mean([ser[s]['turnover'][1:].mean() for s in mem_sids])),
+                             'definition': TURNOVER_DEF}})
     if boot is None:
         return out
     ts = {b: k1_tstar(boot, arm, groups, b) for b in boot.idx}
@@ -262,13 +310,16 @@ def k1_stats(ser: dict, boot: Boot | None, arm: str, role: str) -> dict:
     label = LABELS['belirsiz_neg'] if (v == 'belirsiz' and T < 0) else LABELS[v]
     notes = (['rejim koşullu'] if regime else []) + flags
     n_bu = sum(boot.n_undef.get((x, BLOCK), 0) for x in ens_sids + mem_sids)
+    pn = L.p_one_sided(k1_tstar(boot, arm, groups, BLOCK, raw=True))
     out.update({'p': pr['p'], 'n_boot_undefined_sr': n_bu, 'upper95_one_sided': upper,
+                'p_nan_path': {'p': pn['p'], 'n_nan': pn['n_nan'],
+                               'note': 'duyarlilik: tanimsiz yeniden ornekler atilir (F3/F4 yolu); etiket p ile'},
                 'ci90': [float(np.nanpercentile(ts[BLOCK], 5)), upper],
                 'p_block5': L.p_one_sided(ts[5])['p'] if 5 in ts else None,
                 'p_block20': L.p_one_sided(ts[20])['p'] if 20 in ts else None,
                 'p_ttest': _ttest_one_sided(Tg), 'verdict': v, 'label': label, 'flags': flags,
                 'sentence': k1_sentence(v, T0, T - T0, regime),
-                'label_line': LABEL_PREFIX + label + ''.join(f'; {n}' for n in notes) + ' — ' + CONDITIONAL_NULL})
+                'label_line': LABEL_PREFIXES[key] + label + ''.join(f'; {n}' for n in notes) + ' — ' + CONDITIONAL_NULL})
     return out
 
 
@@ -337,7 +388,7 @@ def arm_table(ser: dict) -> dict:
     """Devir, nakit, etkin hisse, satis engeli ve 0/10/25/50 bps ex post Sharpe (strateji ve kol ortalamasi)."""
     per = {}
     for sid, s in ser.items():
-        per[sid] = {'sr_20bps': sr_point(s)[0], 'turnover': float(np.mean(s['turnover'])),
+        per[sid] = {'sr_20bps': sr_point(s)[0], 'turnover': float(np.mean(s['turnover'][1:])),
                     'cash': float(np.mean(s['cash_weight'])), 'eff_n': float(np.mean(s['eff_n'])),
                     'sell_blocked': int(np.sum(s['n_sell_blocked'])),
                     'cost_ex_post': {str(b): sr_point(s, float(b))[0] for b in COST_GRID}}
@@ -351,7 +402,7 @@ def arm_table(ser: dict) -> dict:
                    **{m: float(np.mean([r[m] for r in rs])) for m in ('turnover', 'cash', 'eff_n')},
                    'sell_blocked': int(sum(r['sell_blocked'] for r in rs)),
                    'cost_ex_post': {str(b): float(np.mean([r['cost_ex_post'][str(b)] for r in rs])) for b in COST_GRID}}
-    return {'per_strategy': per, 'per_arm': summ}
+    return {'per_strategy': per, 'per_arm': summ, 'turnover_definition': TURNOVER_DEF}
 
 
 DSR_CONFIGS = {'M9-topluluk': ('ensemble', 'm9'), 'M9-uye': ('policy', 'm9'), 'M9-bos toplulugu': ('ensemble', 'm9null'),
@@ -393,6 +444,8 @@ def window(rows: pd.DataFrame, n: int) -> tuple[list, dict]:
         elif d != dates:
             raise SystemExit(f"{sid}: tarihler diger stratejilerden farkli")
         h = g.iloc[:n]
+        if (np.diff(h['row'].to_numpy(np.int64)) != 1).any():
+            raise SystemExit(f"{sid}: ilk {n} seansta atlanmis satir var (row ardisik degil); okuma yapilmaz")
         ser[sid] = {c: h[c].to_numpy(float) for c in SERIES_COLS}
     return dates, ser
 
@@ -402,7 +455,7 @@ def analyze(rows: pd.DataFrame, n_sessions: int = L_SESSIONS, n_boot: int = N_BO
     boot = Boot(ser, len(dates), n_boot)
     out = {'window': {'first': dates[0], 'last': dates[-1], 'n_sessions': len(dates)}}
     for key, arm, role in K1_ARMS:
-        out[key] = k1_stats(ser, boot, arm, role)
+        out[key] = k1_stats(ser, boot, arm, role, key)
     out['descriptive'] = descriptive(ser, boot, out['k1'])
     out['descriptive']['arms'] = arm_table(ser)
     out['descriptive']['cost_ex_post'] = {k: v['cost_ex_post'] for k, v in out['descriptive']['arms']['per_arm'].items()}
@@ -469,12 +522,104 @@ def input_support(dates: list) -> dict:
     return {'per_feature': per, 'mean_fwd_gt5': m, 'threshold': INPUT_DRIFT_MAX, 'exceeds': m > INPUT_DRIFT_MAX}
 
 
-def checks(rows: pd.DataFrame, meta: dict, dates: list, support: dict) -> dict:
-    from marl import forward_panel as FP
-    from marl import frozen as FZ
-    from marl import panel as PN
-    c = {}
+def _log_entries() -> list:
+    if not os.path.exists(STORE_LOG):
+        return []
+    with open(STORE_LOG, encoding='utf-8') as fh:
+        return [json.loads(x) for x in fh if x.strip()]
+
+
+def _ts(s: str) -> datetime:
+    """ISO damga; saat dilimsiz damga UTC sayilir (VDS konteyneri UTC; D2 deposu saat dilimli yazar)."""
+    d = datetime.fromisoformat(str(s))
+    return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+
+
+def window_integrity(rows: pd.DataFrame, pdates: list, n: int | None) -> tuple[dict, list]:
+    """Pencere butunlugu (§4, §7; Fable uygunluk 2): her stratejide ilk n satir (n None: hepsi) ardisik `row`, her satirin
+    tarihi panelin o satirindaki tarih, tarihler stratejiler arasi ayni. Donus: (denetim, pencere tarihleri)."""
+    pdates = [str(d) for d in pdates]
+    bad, ref = [], None
+    for sid, g in rows.groupby('sid'):
+        g = g.sort_values('row')
+        h = g if n is None else g.iloc[:n]
+        r, d = h['row'].to_numpy(np.int64), [str(x) for x in h['date']]
+        if n is not None and len(d) < n:
+            bad.append(f'{sid}: {len(d)} < {n} seans')
+            continue
+        if r.size and (np.diff(r) != 1).any():
+            bad.append(f'{sid}: row ardisik degil')
+        if r.size and (r.min() < 0 or r.max() >= len(pdates) or [pdates[i] for i in r] != d):
+            bad.append(f'{sid}: row/tarih paneldeki satirla ayni degil')
+        if ref is None:
+            ref = d
+        elif d != ref:
+            bad.append(f'{sid}: tarihler diger stratejilerden farkli')
+    ref = ref or []
+    return ({'ok': not bad and bool(ref), 'n_sessions': len(ref), 'first': ref[0] if ref else None,
+             'last': ref[-1] if ref else None, 'n_problems': len(bad), 'problems': bad[:10]}, ref)
+
+
+def start_check(first: str | None, pdates: list, slips: list) -> dict:
+    """§4 ilk yurutme gunu: planlanan = panelde FORWARD_START ve sonrasindaki ilk seans. Kayma yalniz ileri (one
+    alinmaz), 'start_slip' gunluk kaydiyla ve en fazla MAX_SLIP seans (Fable uygunluk 2)."""
+    pdates = [str(d) for d in pdates]
+    planned = next((d for d in pdates if d >= FORWARD_START), None)
+    out = {'planned': FORWARD_START, 'planned_first_session': planned, 'first': first, 'slip_events': slips}
+    if first is None or planned is None:
+        return {**out, 'ok': None, 'note': 'defter ya da ileri gun yok'}
+    if first == planned:
+        return {**out, 'ok': True, 'n_slip_sessions': 0}
+    n_slip = sum(1 for d in pdates if planned <= d < first)
+    return {**out, 'ok': first > planned and bool(slips) and n_slip <= MAX_SLIP, 'n_slip_sessions': n_slip}
+
+
+def config_check(meta: dict) -> dict:
     exp = _expected_archives()
+    cfg = {'generation': 'm9', 'forward_start': FORWARD_START, 'read_sessions': L_SESSIONS, 'cost_bps': COST_BPS,
+           'eta': ETA, 'strategy_ids': strategy_ids(),
+           'archive_manifest_sha256': {k: v['manifest_sha256'] for k, v in exp.items()}}
+    diff = sorted(k for k in cfg if meta.get(k) != cfg[k])
+    missing = sorted(set(STORE_META_KEYS) - set(meta))
+    return {'ok': not diff and not missing, 'diff': diff, 'missing_keys': missing}
+
+
+def freeze_check(meta: dict, tag_time: str) -> dict:
+    """Depo on kayit etiketinin commit zamanindan SONRA kuruldu (§4); damgalar saat dilimiyle karsilastirilir."""
+    created = meta.get('created_at') or ''
+    if not tag_time:
+        return {'ok': False, 'error': f'etiket yerelde yok: git fetch origin tag {PREREG_TAG}', 'store_created': created}
+    try:
+        ok = _ts(created) > _ts(tag_time)
+    except (TypeError, ValueError):
+        ok = False
+    return {'ok': ok, 'prereg_tag_time': tag_time, 'store_created': created}
+
+
+def log_check(entries: list, n_rows: int) -> dict:
+    last_n = None
+    for e in entries:
+        if e.get('kind') == 'ledger' and (e.get('ledger') or {}).get('n_sessions') is not None:
+            last_n = e['ledger']['n_sessions']
+    return {'ok': last_n is not None and last_n == n_rows, 'last_logged_sessions': last_n, 'ledger_rows': n_rows}
+
+
+def code_check(entries: list, ref_sha: str | None, wdates: list) -> dict:
+    """Defteri ureten kod (§4 kod dondurulur; Fable uygunluk 7): penceredeki gunleri yazan her gunluk kaydinin
+    `code_sha256`'si ayni ve icindeki `marl/sim_ledger.py`, topluluk yolu esliginin (ledger_parity.json) SHA'si."""
+    w = set(wdates)
+    runs = [e for e in entries if e.get('kind') == 'ledger' and set((e.get('ledger') or {}).get('new_dates') or []) & w]
+    shas = [e.get('code_sha256') for e in runs]
+    distinct = {json.dumps(x, sort_keys=True) for x in shas}
+    seen = sorted({(x or {}).get('marl/sim_ledger.py') or '-' for x in shas})
+    ok = bool(runs) and None not in shas and len(distinct) == 1 and seen == [ref_sha]
+    return {'ok': ok, 'n_writing_runs': len(runs), 'n_distinct_code': len(distinct), 'sim_ledger_ref': ref_sha,
+            'sim_ledger_seen': seen}
+
+
+def archive_checks() -> dict:
+    from marl import frozen as FZ
+    c, exp = {}, _expected_archives()
     for name in ('m9', 'm8-2026-final'):
         dest = os.path.join(FZ.FROZEN_ROOT, name)
         try:
@@ -483,54 +628,84 @@ def checks(rows: pd.DataFrame, meta: dict, dates: list, support: dict) -> dict:
             c[f'archive_{name}'] = {'ok': same, 'n': v.get('n_policies'), 'manifest_same': same}
         except Exception as e:   # noqa: BLE001
             c[f'archive_{name}'] = {'ok': False, 'error': str(e)}
+    return c
+
+
+def panel_chain_check() -> tuple[dict, dict | None]:
+    from marl import forward_panel as FP
+    from marl import panel as PN
     try:
         FP.verify_source()
         a = PN.load_npz(os.path.join(FP.FWD_ROOT, FP.PANEL_FWD))
         p = FP.check_prefix(a, PN.load_npz(FP.PANEL_M8))
-        c['panel_chain'] = {'ok': True, 'rows': p['prefix_rows']}
+        return {'ok': True, 'rows': p['prefix_rows'], 'last': str(a['dates'][-1])}, a
     except Exception as e:   # noqa: BLE001
-        c['panel_chain'] = {'ok': False, 'error': str(e)}
+        return {'ok': False, 'error': str(e)}, None
+
+
+def parity_check() -> dict:
+    """Topluluk yolu esligi yeniden (F3 serileri olan makinede). Dosya yoksa ATLANIR (bozuk sayilmaz); defteri ureten
+    kodun esitligi `code` denetimiyle ayrica baglanir (Fable uygunluk 1: 'dosya yok' ile 'eslik bozuk' ayri)."""
+    if not os.path.isdir(os.path.join(F3_EVAL, 'M-none', 'AD4')):
+        return {'ok': None, 'skipped': 'F3 serileri bu makinede yok; kayit ledger_parity.json'}
     r = subprocess.run([sys.executable, PARITY_SCRIPT], capture_output=True, text=True)
-    c['ledger_parity'] = {'ok': r.returncode == 0, 'tail': (r.stdout or '').strip().splitlines()[-2:]}
-    sids = set(rows['sid'])
-    want = set(strategy_ids())
-    c['ledger'] = {'ok': sids == want, 'n_strategies': len(sids), 'missing': sorted(want - sids),
-                   'extra': sorted(sids - want)}
-    slips = []
-    if os.path.exists(STORE_LOG):
-        with open(STORE_LOG, encoding='utf-8') as fh:
-            slips = [e for e in (json.loads(x) for x in fh if x.strip()) if e.get('kind') == 'start_slip']
-    n_slip = None
-    if dates[0] != FORWARD_START:
-        pdates = list(PN.load_npz(os.path.join(FP.FWD_ROOT, FP.PANEL_FWD))['dates'])
-        n_slip = sum(1 for d in pdates if FORWARD_START <= str(d) < dates[0])
-    c['start'] = {'ok': dates[0] == FORWARD_START or (bool(slips) and n_slip is not None and n_slip <= MAX_SLIP),
-                  'first': dates[0], 'planned': FORWARD_START, 'n_slip_sessions': n_slip, 'slip_events': slips}
-    cfg = {'generation': 'm9', 'forward_start': FORWARD_START, 'read_sessions': L_SESSIONS, 'cost_bps': COST_BPS,
-           'eta': ETA, 'strategy_ids': strategy_ids(),
-           'archive_manifest_sha256': {k: v['manifest_sha256'] for k, v in exp.items()}}
-    diff = sorted(k for k in cfg if meta.get(k) != cfg[k])
-    c['config'] = {'ok': not diff and set(STORE_META_KEYS) <= set(meta), 'diff': diff}
-    tag_time = git('log', '-1', '--format=%cI', PREREG_TAG)
-    created = meta.get('created_at', '')
-    c['store_after_freeze'] = {'ok': bool(tag_time) and created[:19] > tag_time[:19], 'prereg_tag_time': tag_time,
-                               'store_created': created}
-    last_n = None
-    if os.path.exists(STORE_LOG):
-        with open(STORE_LOG, encoding='utf-8') as fh:
-            for line in fh:
-                e = json.loads(line)
-                if e.get('kind') == 'ledger' and (e.get('ledger') or {}).get('n_sessions') is not None:
-                    last_n = e['ledger']['n_sessions']
-    n_rows = int(rows.groupby('sid').size().min()) if len(rows) else 0
-    c['log'] = {'ok': last_n is not None and last_n == n_rows, 'last_logged_sessions': last_n, 'ledger_rows': n_rows}
-    c['input_drift'] = {'ok': not support['exceeds'], 'mean_fwd_gt5': support['mean_fwd_gt5'],
-                        'threshold': INPUT_DRIFT_MAX}
-    c['m8_reading_first'] = {'ok': os.path.exists(M8_READING), 'path': M8_READING.replace(os.sep, '/')}
-    c['all_ok'] = all(v['ok'] for v in c.values() if isinstance(v, dict) and 'ok' in v)
-    c['reasons'] = sorted(('girdi kayması' if k == 'input_drift' else k) for k, v in c.items()
-                          if isinstance(v, dict) and not v.get('ok', True))
-    return c
+    return {'ok': r.returncode == 0, 'tail': (r.stdout or '').strip().splitlines()[-2:]}
+
+
+def integrity(rows: pd.DataFrame, meta: dict, n: int | None) -> tuple[dict, list, list]:
+    """Butunluk denetimleri (§7; INTEGRITY). n: pencere (okuma L, ara bakis 126; on denetim None = defterdeki her sey).
+    Sharpe hesaplamaz. Donus: (denetimler, bozuk denetimler, pencere tarihleri)."""
+    with open(PARITY_JSON, encoding='utf-8') as fh:
+        ref_sha = json.load(fh)['ledger_sha256']
+    c = archive_checks()
+    c['panel_chain'], a = panel_chain_check()
+    pdates = [str(d) for d in a['dates']] if a is not None else []
+    entries = _log_entries()
+    want, sids = set(strategy_ids()), set(rows['sid']) if len(rows) else set()
+    empty = {'ok': None, 'note': 'defter henuz kurulmadi'}
+    if not len(rows):
+        for k in ('ledger', 'window', 'start', 'config', 'store_after_freeze', 'log', 'code'):
+            c[k] = dict(empty)
+        wdates = []
+    else:
+        c['ledger'] = {'ok': sids == want, 'n_strategies': len(sids), 'missing': sorted(want - sids),
+                       'extra': sorted(sids - want)}
+        c['window'], wdates = window_integrity(rows, pdates, n)
+        c['start'] = start_check(wdates[0] if wdates else None, pdates,
+                                 [e for e in entries if e.get('kind') == 'start_slip'])
+        c['config'] = config_check(meta)
+        c['store_after_freeze'] = freeze_check(meta, git('log', '-1', '--format=%cI', PREREG_TAG))
+        c['log'] = log_check(entries, int(rows.groupby('sid').size().min()))
+        c['code'] = code_check(entries, ref_sha, wdates)
+    c['ledger_parity'] = parity_check()
+    failed = [k for k in INTEGRITY if (c.get(k) or {}).get('ok') is False]
+    return c, failed, wdates
+
+
+def drift_check(support: dict) -> dict:
+    """Girdi kaymasi (§7): esik asilirsa okuma UYARILI (durmaz)."""
+    return {'ok': not support['exceeds'], 'mean_fwd_gt5': support['mean_fwd_gt5'], 'threshold': INPUT_DRIFT_MAX}
+
+
+def apply_status(out: dict, reasons: list) -> dict:
+    """UYARILI nedenleri uc etiket satirina da yazilir (K1, K1-R, K1-M8; Fable uygunluk 4)."""
+    out['status'] = 'UYARILI' if reasons else 'TAMAM'
+    if reasons:
+        for key, _, _ in K1_ARMS:
+            if (out.get(key) or {}).get('label_line'):
+                out[key]['label_line'] += f" — UYARILI: {', '.join(reasons)}"
+    return out
+
+
+def output_path(mode: str, out: str | None = None, fixed: dict | None = None) -> str:
+    """Tek okuma bekcisi (Fable uygunluk 3): cikti SABIT yolda; baska --out reddedilir, dosya varsa durur."""
+    fixed = fixed or {'final': FINAL_OUT, 'interim': INTERIM_OUT}
+    p = fixed[mode]
+    if out is not None and os.path.normcase(os.path.abspath(out)) != os.path.normcase(os.path.abspath(p)):
+        raise SystemExit(f"cikti yolu sabit: {p} (baska yol ikinci okuma acar; reddedildi)")
+    if os.path.exists(p):
+        raise SystemExit(f"okuma zaten yapildi: {p} (ikinci okuma yok)")
+    return p
 
 
 def provenance() -> dict:
@@ -645,7 +820,10 @@ def self_test(out_path: str | None = None) -> int:
         and all(set(K1_FIELDS) <= set(out[x]) for x in ('k1_r', 'k1_m8')) and set(DESC_FIELDS) - {'input_support'}
         <= set(out['descriptive']) and set(out['interim']) == {'window', 'T', 'T0', 'Tm', 'member_mean_sr', 'turnover', 'note'}
         and out['interim']['window']['n_sessions'] == 126 and k['label_line'].startswith(LABEL_PREFIX)
-        and CONDITIONAL_NULL in k['label_line'] and out['k1_r']['role'] == 'betimsel')
+        and CONDITIONAL_NULL in k['label_line'] and out['k1_r']['role'] == 'betimsel'
+        and out['k1_r']['label_line'].startswith(LABEL_PREFIXES['k1_r'])
+        and out['k1_m8']['label_line'].startswith(LABEL_PREFIXES['k1_m8'])
+        and k['p_nan_path']['p'] == k['p'] and k['p_nan_path']['n_nan'] == 0)
     # 7 etki yok (uyeler ozdes, topluluk = uye): T* her tekrarda 0 -> p = 1, belirsiz
     o0 = analyze(_synth(L_SESSIONS, eff=0.0, ident=True), n_boot=nb)
     chk("7. ortak gun indisleri: topluluk = uyeler (ozdes seri) -> T = 0, T* = 0, p = 1, belirsiz",
@@ -665,9 +843,11 @@ def self_test(out_path: str | None = None) -> int:
     ou = analyze(_synth(L_SESSIONS, eff=0.002, undef_sids=[mem_sid('m9', 201)]), n_boot=nb)
     om = analyze(_synth(L_SESSIONS, eff=0.002, drop_sids=[mem_sid('m9', 205)]), n_boot=nb)
     oa = k1_stats({}, None, 'm9', 'birincil')
-    chk("10. tanimsiz uye -> SR 0 + tanimsiz_uyarisi; eksik uyeli grup K1'e girmez (EKSIK_GRUP, 2 grup); tam grup yoksa EKSIK",
+    chk("10. tanimsiz uye -> SR 0 + tanimsiz_uyarisi (duyarlilik p_nan_path NaN sayar); eksik uyeli grup K1'e girmez "
+        "(EKSIK_GRUP, 2 grup); tam grup yoksa EKSIK",
         'tanimsiz_uyarisi' in ou['k1']['flags'] and mem_sid('m9', 201) in ou['k1']['undefined']['sids_20bps']
         and ou['k1']['p'] is not None and ou['k1']['n_boot_undefined_sr'] == nb
+        and ou['k1']['p_nan_path']['n_nan'] > 0
         and om['k1']['n_groups'] == 2 and 'EKSIK_GRUP' in om['k1']['flags'] and oa['verdict'] == 'EKSIK')
     # 11 egitimsiz kol kurali (yalniz T > 0) ve K3 / K4 cumleleri
     d = {'k3': {'delta': -0.1}, 'k4': {'delta': -0.2}, 'untrained_T': {'delta': 0.06}}
@@ -704,13 +884,59 @@ def self_test(out_path: str | None = None) -> int:
     else:
         recs.append({'name': '12. F3 2020 AD4 yeniden uretimi', 'ok': None, 'skipped': True})
         print("[ATLANDI] 12. F3 2020 serileri / ozeti yok (yalniz F3'un kostugu makinede)")
-    # 13 tek okuma ve M8 sira bekcisi
+    # 13 tek okuma: sabit yol, baska --out reddedilir, dosya varsa durur
     with tempfile.TemporaryDirectory() as tmp:
         p = os.path.join(tmp, 'r.json')
         with open(p, 'w', encoding='utf-8') as fh:
             fh.write('{}')
         r = subprocess.run([sys.executable, os.path.abspath(__file__), '--out', p], capture_output=True, text=True)
-        chk("13. cikti dosyasi varsa okuma durur (ikinci okuma yok)", r.returncode != 0 and 'zaten' in (r.stdout + r.stderr))
+        msgs = []
+        for mode, out_, fixed in (('final', None, {'final': p}), ('interim', p, {'interim': p}),
+                                  ('final', os.path.join(tmp, 'x.json'), {'final': os.path.join(tmp, 'y.json')})):
+            try:
+                output_path(mode, out_, fixed)
+                msgs.append('gecti')
+            except SystemExit as e:
+                msgs.append(str(e))
+        ok13 = (r.returncode != 0 and 'sabit' in (r.stdout + r.stderr) and 'zaten' in msgs[0] and 'zaten' in msgs[1]
+                and 'sabit' in msgs[2])
+        chk("13. tek okuma: cikti yolu sabit (baska --out reddedilir), dosya varsa okuma durur", ok13)
+    # 14 pencere butunlugu (Fable uygunluk 2)
+    syn = _synth(10, n_extra=0)
+    pd_ = sorted(set(syn['date']))
+    pdates = ['2026-12-30', '2026-12-31'] + pd_
+    syn = syn.assign(row=syn['row'] - 5000 + 2)
+    w_ok, wd = window_integrity(syn, pdates, 10)
+    gap = syn[~((syn['sid'] == mem_sid('m9', 201)) & (syn['row'] == 6))]
+    w_gap, _ = window_integrity(gap, pdates, None)
+    w_shift, _ = window_integrity(syn.assign(row=syn['row'] + 1), pdates + ['2027-01-18'], 10)
+    w_short, _ = window_integrity(syn, pdates, 11)
+    chk("14. pencere butunlugu: ardisik row + panel tarihiyle ayni + stratejiler arasi ayni; atlanan seans, kayik satir "
+        "ve eksik seans bozuk",
+        w_ok['ok'] and wd == pd_ and not w_gap['ok'] and not w_shift['ok'] and not w_short['ok'])
+    # 15 ilk yurutme gunu (§4): one alinmaz, kayma kayitli ve <= 20 seans
+    pdx = pd.bdate_range('2026-12-28', periods=40).strftime('%Y-%m-%d').tolist()
+    ev = [{'kind': 'start_slip'}]
+    chk("15. ilk yurutme gunu: planlanan seans tamam; erken baslangic bozuk; kayma kayitsiz bozuk, kayitli <= 20 tamam, "
+        "> 20 bozuk; defter yoksa denetim yok",
+        start_check(FORWARD_START, pdx, [])['ok'] is True and start_check('2026-12-31', pdx, ev)['ok'] is False
+        and start_check(pdx[10], pdx, [])['ok'] is False and start_check(pdx[10], pdx, ev)['ok'] is True
+        and start_check(pdx[30], pdx, ev)['ok'] is False and start_check(None, pdx, [])['ok'] is None)
+    # 16 UYARILI eki uc etiket satirinda; beyanlar; saat dilimli damga
+    o16 = apply_status({k_: {'label_line': 'x'} for k_, _, _ in K1_ARMS}, ['girdi kayması'])
+    f16 = freeze_check({'created_at': '2027-01-04T19:30:00+00:00'}, '2026-12-17T21:00:00+03:00')
+    f16b = freeze_check({'created_at': '2026-12-17T18:30:00+00:00'}, '2026-12-17T21:40:00+03:00')
+    chk("16. UYARILI nedeni K1, K1-R ve K1-M8 satirlarinda; beyanlar ve okuma sonrasi adim tanimli; depo damgasi saat "
+        "dilimiyle karsilastirilir",
+        all(o16[k_]['label_line'].endswith('UYARILI: girdi kayması') for k_, _, _ in K1_ARMS)
+        and o16['status'] == 'UYARILI' and len(DECLARATIONS) >= 5 and AFTER_READING
+        and f16['ok'] and not f16b['ok'] and not freeze_check({'created_at': 'x'}, '')['ok'])
+    # 17 devir tanimi: ilk gun (tam nakitten alim) haric
+    ser17 = {mem_sid('m9', 201): {'R': np.full(5, 0.001), 'X': np.full(5, 0.0005), 'turnover': np.array([1.0, .2, .2, .2, .2]),
+                                  'cash_weight': np.zeros(5), 'n_sell_blocked': np.zeros(5), 'eff_n': np.full(5, 10.0)}}
+    at = arm_table(ser17)
+    chk("17. devir: pencerenin ilk gunu haric (F3 tanimi), tanim ciktida",
+        abs(at['per_strategy'][mem_sid('m9', 201)]['turnover'] - 0.2) < 1e-15 and at['turnover_definition'] == TURNOVER_DEF)
     n_ok = sum(ok_all)
     print(f"\n{'=' * 60}\nSonuc: {n_ok} gecti, {len(ok_all) - n_ok} kaldi")
     if out_path:
@@ -722,40 +948,70 @@ def self_test(out_path: str | None = None) -> int:
     return 0 if all(ok_all) else 1
 
 
+def preflight() -> int:
+    """On denetim (Fable uygunluk 1): yalniz butunluk denetimleri; Sharpe hesaplanmaz, dosya yazilmaz. D2 defteri
+    kurulunca bir kez ve okumadan once kosulur. Defter yoksa depodan bagimsiz denetimler kosar. 0 = bozuk denetim yok."""
+    from marl import forward_job as FJ
+    meta, _, rows = FJ.load_store(STORE)
+    c, failed, wdates = integrity(rows, meta, None)
+    for k in INTEGRITY:
+        v = c.get(k) or {}
+        tag = {True: 'OK', False: 'BOZUK', None: '--'}[v.get('ok')]
+        extra = {x: v[x] for x in v if x not in ('ok', 'slip_events', 'problems')}
+        print(f"[{tag}] {k}: {json.dumps(extra, ensure_ascii=False, default=str)[:200]}")
+    print(f"\n{'=' * 60}\non denetim: {len(failed)} bozuk ({', '.join(failed) or '-'}); defterde {len(wdates)} seans")
+    return 1 if failed else 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--self-test', action='store_true')
+    ap.add_argument('--preflight', action='store_true', help='yalniz butunluk denetimleri (Sharpe yok, dosya yok)')
     ap.add_argument('--interim', action='store_true', help='126. seans ara bakisi (betimsel)')
-    ap.add_argument('--out', default=None)
+    ap.add_argument('--accept-integrity', action='store_true',
+                    help='butunluk bozuk ve duzeltilemez (veri olayi incelendi): okuma UYARILI yapilir (§7)')
+    ap.add_argument('--out', default=None, help='yalniz --self-test; okumada yol sabittir')
     a = ap.parse_args()
     if a.self_test:
         sys.exit(self_test(a.out))
-    if not a.out:
-        raise SystemExit('--out gerekli')
-    if os.path.exists(a.out):
-        raise SystemExit(f"okuma zaten yapildi: {a.out} (ikinci okuma yok)")
+    if a.preflight:
+        sys.exit(preflight())
+    path = output_path('interim' if a.interim else 'final', a.out)
     require_m8_first()
     from marl import forward_job as FJ
     meta, _, rows = FJ.load_store(STORE)
     if rows.empty:
         raise SystemExit("defter bos")
+    chk, failed, wdates = integrity(rows, meta, INTERIM_SESSIONS if a.interim else L_SESSIONS)
+    if failed and not a.accept_integrity:
+        raise SystemExit(f"butunluk denetimi bozuk: {', '.join(failed)}. Okuma yapilmadi (Sharpe hesaplanmadi). Once "
+                         "duzeltilebilir bir veri olayi mi diye bak (§7, M8 ileri okuma eki §5); duzeltilemiyorsa "
+                         "--accept-integrity ile UYARILI okuma. Ayrinti: --preflight")
+    chk['m8_reading_first'] = {'ok': True, 'path': M8_READING.replace(os.sep, '/')}
+    chk['integrity_override'] = bool(failed)
     if a.interim:
-        out = {'interim': interim(rows), 'provenance': provenance(), 'prereg': PREREG}
+        out = {'interim': interim(rows), 'checks': chk, 'declarations': DECLARATIONS}
+        reasons = list(failed)
+        out['status'] = 'UYARILI' if reasons else 'TAMAM'
     else:
+        support = input_support(wdates)
+        chk['input_drift'] = drift_check(support)
         out = analyze(rows)
-        dates, _ = window(rows, L_SESSIONS)
-        out['descriptive']['input_support'] = input_support(dates)
-        out['checks'] = checks(rows, meta, dates, out['descriptive']['input_support'])
-        out['status'] = 'TAMAM' if out['checks']['all_ok'] else 'UYARILI'
-        if out['status'] == 'UYARILI':
-            out['k1']['label_line'] += f" — UYARILI: {', '.join(out['checks']['reasons'])}"
-        out['provenance'] = provenance()
-        out['prereg'] = PREREG
-    os.makedirs(os.path.dirname(a.out), exist_ok=True)
-    with open(a.out, 'w', encoding='utf-8') as fh:
+        out['descriptive']['input_support'] = support
+        reasons = list(failed) + (['girdi kayması'] if support['exceeds'] else [])
+        apply_status(out, reasons)
+        out['checks'] = chk
+        out['declarations'] = DECLARATIONS
+        out['after_reading'] = AFTER_READING
+    chk['all_ok'] = not reasons
+    chk['reasons'] = reasons
+    out['provenance'] = provenance()
+    out['prereg'] = PREREG
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w', encoding='utf-8') as fh:
         json.dump(out, fh, indent=1, ensure_ascii=False, default=str)
     if a.interim:
-        print('ara bakis yazildi (betimsel):', a.out)
+        print('ara bakis yazildi (betimsel):', path)
     else:
         print(out['k1']['label_line'])
         print('durum:', out['status'])

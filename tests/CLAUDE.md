@@ -144,7 +144,10 @@ python scripts/marl/analyze_forward_m8.py --self-test  # Faz 11/S6 ileri veri ok
 python scripts/marl/analyze_forward_m9.py --self-test  # Faz 12/F6 M9 ileri okumasi (on kayit phase-12-m9-prereg.md v1.0, koda ustun): SR ve tanimsiz -> 0,
                                            #          91 strateji sozlesmesi, pencere tam 252, etiket (esik 0,001) ve okuma cumleleri, ortak gun indisleri, celisir /
                                            #          belirsiz (negatif), rejim kosullu, tanimsiz / eksik grup, F3 2020 AD4 yeniden uretimi (T, T0, T_g, p blok 10/5/20,
-                                           #          grup t-testi, bos kol), tek okuma (13, ~10 sn; ana venv; 12. kontrol F3 serileri olan makinede, yoksa atlanir)
+                                           #          grup t-testi, bos kol), tek okuma (sabit yol), pencere butunlugu (ardisik row, panel tarihi), ilk
+                                           #          yurutme gunu ve kayma kurali, UYARILI eki uc satirda + beyanlar + saat dilimli damga, devir tanimi
+                                           #          (17, ~10 sn; ana venv; 12. kontrol F3 serileri olan makinede, yoksa atlanir). `--preflight`: yalniz
+                                           #          butunluk denetimleri (Sharpe yok, dosya yok); D2 defteri kurulunca ve okumadan once
 python scripts/marl/m9_ledger_parity.py    # Faz 12/F5 defter M9 siniflari (sim_ledger Ensemble / Static / Smooth) F3 2020 serileriyle bit-es (3 + 3 + 12;
                                            #          ~5 sn; ana venv; F3 serileri olan makinede)
 python scripts/marl/analyze_m8.py --self-test  # M8 okuma: etiketler, Holm, eksik -> EKSIK, kirli agac -> UYARILI, tanimsiz uyarisi, --status test acmaz, deneme kaydi (11, ~40 sn; ana venv)
