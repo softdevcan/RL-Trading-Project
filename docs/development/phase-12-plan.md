@@ -35,6 +35,7 @@ Faz 12'nin dört hedefi var:
 | K-F12-6 (2026-12-17, §7.2) | **B2 rol eşlemesi kabul:** `admin` → araştırmacı, `user` → standart kullanıcı, `viewer` → `user`. |
 | K-F12-7 (2026-12-17, §7.3) | Mevcut `user` çalışma alanlarındaki eski modeller ve kâğıt portföyler **arşive alınır** (silinmez, arayüzde görünmez); D1 sanal portföyü temiz başlar. |
 | K-F12-8 (2026-12-17, F2 §2) | **K-F12-1 kapsam notu:** M9 bir **yürütme katmanı** da içerebilir (eğitilmiş politikanın kararlarının uygulanış biçimi: kontrol noktası ortalaması, tohum topluluğu, kısmi uyarlama). İleri sınamada M8 politikaları aynı katmanla da raporlanır; kazancın eğitimden mi katmandan mı geldiği böyle ayrılır. |
+| K-F12-9 (2026-12-17, F2 §6.5) | F3 ilk turundan sonra **ikinci tur açılmaz; doğrudan F4.** M9 önerisi AD4 (4 tohumluk topluluk); M9'un eğitim süreci M8 ile aynıdır. K-F12-1'in "daha iyi bir eğitim süreci" hedefi bu turda karşılanmadı; M9, K-F12-8 kapsam notuyla (yürütme katmanı) tanımlanır ve bu, F4 ön kaydında beyan edilir. |
 
 ## 2. Değişmezler
 
@@ -461,7 +462,9 @@ takvim yeniden sıralandı.
   kapsam notuyla (yürütme katmanı) tanımlanıyor.
 - **Danışma:** Fable sonuç okuması "şu değişikliklerle kabul". 4 zorunlu madde yorum cümleleriyle ilgiliydi, işlendi
   (F2 §7 #46–#55). Fable'ın önerisi ikinci tur açmadan F4; istenirse tek eğitim katmanı adayı AD8.
-- **Sırada:** kullanıcı kararı (ikinci tur ya da doğrudan F4), F4 ön kaydı (M9 v1.0, kapı G-F).
+- **Kullanıcı kararı (K-F12-9, 2026-12-17):** ikinci tur açılmaz; doğrudan F4. Dal gönderildi, PR #76 güncellendi.
+- **Sırada:** F4 ön kaydı (M9 v1.0; hakem-rl + hakem-finans, son kapı Fable G-F). Nihai uzun eğitim (F5) ön kayıt
+  dondurulduktan sonra.
 
 ## Versiyon geçmişi
 

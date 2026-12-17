@@ -765,7 +765,7 @@ Betimsel tutarlılık (kapı değil):
   - Kullanıcı yine de eğitim katmanında bir deneme isterse tek aday AD8 olur; gerekçesi "AD5 sınırda kaldı" diye açık
     beyan edilir.
 
-  Karar kullanıcınındır.
+  Karar kullanıcınındır. **Karar (2026-12-17, plan K-F12-9):** ikinci tur açılmadı; doğrudan F4.
 
 ## 7. Danışma
 
