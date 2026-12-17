@@ -466,6 +466,23 @@ takvim yeniden sıralandı.
 - **Sırada:** F4 ön kaydı (M9 v1.0; hakem-rl + hakem-finans, son kapı Fable G-F). Nihai uzun eğitim (F5) ön kayıt
   dondurulduktan sonra.
 
+#### 9.2.7 F4 M9 ön kaydı taslağı (2026-12-17; tam metin [phase-12-m9-prereg.md](phase-12-m9-prereg.md))
+
+- **v0.1:** M9 = M-none'ın M8 yapılandırmasıyla 2013-06..2026-11-09 penceresinde yeniden eğitimi ve dörder tohumluk üç
+  topluluk. Birincil soru K1: topluluk, kendi üyelerinin ortalamasından yüksek maliyet sonrası Sharpe verir mi? K2, K3,
+  K1-R ve K1-M8 betimsel.
+- **Uzman okuması:** hakem-rl ve hakem-finans paralel okudu; ikisi de küçük revizyon dedi (4 BÜYÜK, 11 KÜÇÜK). Hepsi kabul
+  edildi (ön kayıt §12).
+  - Güç üç etki senaryosuyla yeniden ölçüldü (`measurements/phase12-f4/power_m9.json`, commit 48429ba). Etki gözlenen kadar
+    sürerse 126 seansta 0,43–0,59, 252 seansta 0,68–0,88; yarısı kadarsa 0,18–0,24 ve 0,28–0,41.
+  - T iki bileşene ayrıldı. Maliyetsiz bileşenin (ortalama alma) işareti üyelerin getirisine bağlı. Maliyet bileşeni her
+    yapay pencerede pozitif. "Rejim koşullu" notu ve okuma cümleleri önceden yazıldı.
+  - Girdi kayması eşiği tasarım pencerelerinden ölçüldü (`input_support_design.json`; 2020 düzeyi 0,0082).
+  - M9 eğitim koşucusu `scripts/marl/run_m9_train.py` yazıldı: M8 komutuyla aynı, iki tohumlu eşlik, M9 yolu yapı
+    denetimi, öz-test 6/6.
+  - K-F4-1 önerisi 252 seans oldu; 126. seansta betimsel ara bakış yapılır.
+- **Sırada:** hakemlerin ikinci okuması, Fable G-F, kullanıcı kararları K-F4-1..4, dondurma.
+
 ## Versiyon geçmişi
 
 - v0.2 (2026-12-16): G-P bulguları işlendi (§8).
