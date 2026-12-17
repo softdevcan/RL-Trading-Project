@@ -129,7 +129,8 @@ python tests/test_marl_forward_m9.py        # Faz 12/D2 nesil genellemesi + M9 i
                                            #          okuyucu butunlugu sentetik depoda + 3 mutasyon; hata yalitimi (M9 cokmesi / modul yuklenemezse M8 ayni; ileri kok
                                            #          yonlendirilmisse M9 atlanir, gercek M9 deposu olusmaz; servis uyarilari); ikinci simulasyon gorunumu (forward_views.m9_*,
                                            #          /api/marl/forward/m9/*, pages/simulation_m9.py) sentetik depoda: sabit sira, m8final yok (veri, etiket, API 422), urun
-                                           #          portfoyunun kesirli esi arastirma defteriyle bit-es, sayfa kurulur (7, ~25 sn; ana venv; arsivler yoksa 2-5 ve 7 atlanir)
+                                           #          portfoyunun kesirli esi arastirma defteriyle bit-es, sayfa kurulur; m8final kilidi yalniz tam pencereli M8 okumasiyla
+                                           #          acilir; tek egitim Sharpe'i M8 okumasina kadar gizli (K-F12-10) (7, ~25 sn; ana venv; arsivler yoksa 2-5 ve 7 atlanir)
 python tests/test_marl_forward_api.py       # Faz 11/S4 /api/marl/forward/*: MARL_FORWARD_AUTORUN varsayilan kapali, status 401/200, run viewer 403 /
                                            #          admin 200 + denetim kaydi (tetik sahte), zamanlayici kurali; S5 view/product 401/200/422 + lot tablosu muhasebesi (lot x kapanis + nakit = deger) + /dash/simulation
                                            #          sayfa ve callback'leri; Faz 12 D2 M9 uclari 401 / 200 (arsiv yoksa 409) / M8-son-nokta 422 + /dash/simulation-m9 sayfa ve

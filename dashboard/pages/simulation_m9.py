@@ -261,7 +261,11 @@ def register_callbacks(app):
         shown = [k for k in (keys or []) if k in labels]
         sub = select_view(v, shown)
         tips = {"n": plain.note_text("m9_col_n"), "ret": plain.note_text("m9_col_ret")}
-        return srv_store.put(sub, all=ref, shown=shown), compare_table(v, shown, unit_note=UNIT_NOTE, tips=tips), opts
+        note = UNIT_NOTE
+        if v.get("sharpe_hidden"):     # plan §9.2.13 K3 (K-F12-10): veri katmani vermez; nedeni notta ve ipucunda
+            note += " · " + plain.note_text("m9_sharpe_hidden")
+            tips["sharpe"] = plain.note_text("m9_sharpe_hidden")
+        return srv_store.put(sub, all=ref, shown=shown), compare_table(v, shown, unit_note=note, tips=tips), opts
 
     @app.callback(
         Output("sim9-book", "data"), Output("sim9-sel", "data"), Output("sim9-book-msg", "children"),

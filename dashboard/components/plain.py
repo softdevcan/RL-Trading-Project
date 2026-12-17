@@ -120,6 +120,8 @@ NOTES = {
                    "ise kesirli ağırlıkla tutulur; ikisi biraz farklıdır, fark portföy tablosunun başlığında yazar."),
     "m9_col_n": "Kaç seri: topluluk ve sabit portföyde 3 grup, tek eğitimlerde 12 tohum, kurallarda 1.",
     "m9_col_ret": "Pencere başından bugüne toplam getiri; gruplarda üyelerin ortalaması ± std.",
+    "m9_sharpe_hidden": ("Tek eğitim satırlarında Sharpe, M8'in ileri okumasından (~Mayıs 2027) önce gösterilmez: "
+                         "topluluğun ve üyelerinin Sharpe'ı yan yana, M9'un birincil testini erken okuturdu (ön kayıt)."),
 }
 
 

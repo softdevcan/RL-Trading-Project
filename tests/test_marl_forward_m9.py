@@ -338,6 +338,7 @@ else:
     ok7 = va['dates'] == DAYS[1:] and va['n_sessions'] == 5 and all(rej)
     ok7 &= [r['key'] for r in va['table']] == V.m9_keys() == P9.ALL_KEYS and 'm8final' not in json.dumps(va)
     n_by = {r['key']: r['n'] for r in va['table']}
+    by_sr = {r['key']: r['excess_sharpe'] for r in va['table']}
     ok7 &= n_by['ensemble/m9'] == n_by['static/m9'] == n_by['ensemble/m9null'] == 3 and n_by['policy/m9'] == 12
     ok7 &= {m['unit'] for r in va['table'] if r['key'] == 'ensemble/m9' for m in r['members']} == {'grup'}
     research = A_[1][A_[1]['sid'] == FM9.PRODUCT_SID]
@@ -366,6 +367,19 @@ else:
         with mock.patch.object(V, 'M8_FORWARD_READING', p7):
             gate[name] = (V.m8_read(), 'ensemble/m8final' in V.m9_keys(), V.m9_visible('policy/m8final/s201'))
     ok7 &= all(v == (False, False, False) for k, v in gate.items() if k != 'tam') and gate['tam'] == (True, True, True)
+    # K-F12-10 (plan §9.2.13 K3): M8 okumasina kadar tek egitim satirlarinda (satir + uye) Sharpe yok, topluluk/kural var;
+    # tam okuma dosyasiyla acilir. Gorunumun onbellek damgasi okuma dosyasini da izler.
+    hid = {r['key'] for r in va['table'] if r['key'].split('/')[0] in V.M9_SHARPE_HIDDEN_KINDS}
+    ok7 &= set(va['sharpe_hidden']) == hid == {'policy/m9', 'smooth/m9', 'policy/untrained', 'policy/m9null'}
+    ok7 &= all(r['excess_sharpe'] is None and r['excess_sharpe_std'] is None
+               and all(m['excess_sharpe'] is None for m in r.get('members') or []) for r in va['table'] if r['key'] in hid)
+    ok7 &= by_sr['ensemble/m9'] is not None and by_sr['rule/ew'] is not None
+    with ExitStack() as cm:
+        cm.enter_context(mock.patch.object(FM9, 'LEDGER_DIR', os.path.join(tmp, 'daily', 'ledger')))
+        cm.enter_context(mock.patch.object(FM9, 'forward_market', lambda: (FJ.truncate(FULL, DAYS[-1]), VU, '2026-11-20')))
+        cm.enter_context(mock.patch.object(V, 'M8_FORWARD_READING', os.path.join(tmp, 'm8_reading_tam.json')))
+        vo = V.m9_view(('ensemble/m9', 'policy/m9', 'ensemble/m8final'))
+    ok7 &= vo['sharpe_hidden'] == [] and next(r for r in vo['table'] if r['key'] == 'policy/m9')['excess_sharpe'] is not None
     check("7. ikinci simulasyon gorunumu (D2): gorunum sabit sirada, m8final yok (veri, etiket, API 422), gruplar 3 / tohumlar "
           "12; urun portfoyunun kesirli esi arastirma defteriyle bit-es; API uclari gorunumle ayni; sayfa (secenekler 64, "
           "paneller, grafik, tablo, serit 5/252, yerlesim) kurulur; m8final kilidi yalniz tam pencereli M8 okumasiyla acilir "

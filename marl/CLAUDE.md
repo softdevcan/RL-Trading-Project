@@ -28,7 +28,9 @@ degistirirsen o belgeyi AYNI commit'te guncelle; belge ile kod ayrisirsa kod hat
   Faz 12 D2 M9 bolumu (`m9_view`, `m9_product`, `m9_strategy_ids`): M8 ile ORTAK cekirdek (`_view_from`, `_product_book`);
   M8 ciktisi yeniden duzenleme oncesiyle bayt-es KALMALI. M8-son-nokta (m8final) stratejileri M8 ileri okumasi
   (`measurements/phase11-forward/forward_reading.json`) var olana kadar gorunumde, urunde ve API'de YOK (on kayit §4);
-  nesil karsilastirmasi (M8 ile M9 ayni tabloda) yok. Urun portfoyu tam sayi lot, depoya yazilmaz.
+  nesil karsilastirmasi (M8 ile M9 ayni tabloda) yok. Urun portfoyu tam sayi lot, depoya yazilmaz. `m8_read` yalniz tam
+  pencereli (126) okuma dosyasiyla acar. Tek egitim satirlarinin Sharpe'i M8 okumasina kadar yok (K-F12-10,
+  `M9_SHARPE_HIDDEN_KINDS`; topluluk + uye Sharpe'i yan yana K1'in T'si olurdu).
 - `orders.step_integer` (Faz 11 S5): tam sayi modu adimi; ortam (`_step_integer`) ve defter (`LedgerState(integer=True)`) AYNI
   fonksiyonu cagirir. Kesirli yol (`step_fractional`) ayri ve S3 paritesiyle sabit.
 - `forward_job.py` (Faz 11 S4): gunluk is `run_daily` (arsiv dogrula -> S1 panel -> marj kapsami -> defter); ANA venv. Defter deposu

@@ -319,6 +319,9 @@ M9_LABELS_AFTER_M8 = {'ensemble/m8final': 'M8 son nokta topluluğu', 'policy/m8f
 M9_DEFAULT_VIEW = ('ensemble/m9', 'rule/ew', 'rule/minvar')
 M8_FORWARD_READING = os.path.join('docs', 'development', 'measurements', 'phase11-forward', 'forward_reading.json')
 _M9_UNIT = {'ensemble': ('g', 'grup'), 'static': ('g', 'grup'), 'policy': ('s', 'tohum'), 'smooth': ('s', 'tohum')}
+# Tek egitim satirlarinin Sharpe'i M8 ileri okumasina kadar YOK (plan §9.2.13 K3, kullanici karari K-F12-10; on kayit §4
+# ara bakis sirasi): topluluk ile uyelerinin Sharpe ortalamasi yan yana K1'in T'sini verir. Getiri ve diger alanlar kalir.
+M9_SHARPE_HIDDEN_KINDS = ('policy', 'smooth')
 
 
 def m8_read() -> bool:
@@ -427,7 +430,20 @@ def _m9_view(keys) -> dict:
             kind = mem['sid'].split('/')[0]
             mem['unit'] = _M9_UNIT.get(kind, ('', ''))[1]
     out['generation'] = 'm9'
+    out['sharpe_hidden'] = [] if m8_read() else _hide_member_sharpe(out['table'])
     return out
+
+
+def _hide_member_sharpe(table: list) -> list:
+    """Tek egitim satirlarinda (M9_SHARPE_HIDDEN_KINDS) satir ve uye Sharpe'ini siler; gizlenen anahtarlari dondurur."""
+    hidden = []
+    for row in table:
+        if row['key'].split('/')[0] in M9_SHARPE_HIDDEN_KINDS:
+            row['excess_sharpe'] = row['excess_sharpe_std'] = None
+            for mem in row.get('members') or []:
+                mem['excess_sharpe'] = None
+            hidden.append(row['key'])
+    return hidden
 
 
 def m9_product(sid: str, capital: float) -> dict:

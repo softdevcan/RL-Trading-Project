@@ -111,6 +111,8 @@ UI degisikliginden sonra `python tests/test_theme_contrast.py` ve `python tests/
   M8-son-nokta (m8final) M8 ileri okumasindan once hicbir yerde gorunmez (on kayit §4; veri katmani da vermez).
 - Strateji adlari `plain.M9_STRATEGIES`, aciklama `plain.M9_EXPLAIN` (sayi YOK); urun notu `plain.NOTES['m9_product']`
   (on kayit §2: urun tablosu arastirma defterinden farklidir). Sayfa ARA GORUNUM (on kayit §9): okuma sayilmaz.
+- Tek egitim satirlarinin (`policy/*`, `smooth/*`) Sharpe'i M8 ileri okumasina kadar YOK (K-F12-10; veri katmani
+  `forward_views.M9_SHARPE_HIDDEN_KINDS`, `sharpe_hidden`). Sayfada degerden Sharpe yeniden hesaplama yazma.
 - Menudeki yeri gecici (Simulasyon'un alti); menu duzeni E paketinde.
 
 ### Performans (Faz 11 §3.19)

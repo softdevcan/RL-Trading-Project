@@ -36,6 +36,7 @@ Faz 12'nin dört hedefi var:
 | K-F12-7 (2026-12-17, §7.3) | Mevcut `user` çalışma alanlarındaki eski modeller ve kâğıt portföyler **arşive alınır** (silinmez, arayüzde görünmez); D1 sanal portföyü temiz başlar. |
 | K-F12-8 (2026-12-17, F2 §2) | **K-F12-1 kapsam notu:** M9 bir **yürütme katmanı** da içerebilir (eğitilmiş politikanın kararlarının uygulanış biçimi: kontrol noktası ortalaması, tohum topluluğu, kısmi uyarlama). İleri sınamada M8 politikaları aynı katmanla da raporlanır; kazancın eğitimden mi katmandan mı geldiği böyle ayrılır. |
 | K-F12-9 (2026-12-17, F2 §6.5) | F3 ilk turundan sonra **ikinci tur açılmaz; doğrudan F4.** M9 önerisi AD4 (4 tohumluk topluluk); M9'un eğitim süreci M8 ile aynıdır. K-F12-1'in "daha iyi bir eğitim süreci" hedefi bu turda karşılanmadı; M9, K-F12-8 kapsam notuyla (yürütme katmanı) tanımlanır ve bu, F4 ön kaydında beyan edilir. |
+| K-F12-10 (2026-12-17, §9.2.13 K3) | İkinci simülasyon tablosunda **tek eğitim satırlarının (`policy/*`, `smooth/*`) Sharpe'ı M8'in ileri okumasına kadar gösterilmez**; API de vermez. Toplam getiri ve diğer sütunlar ile topluluk, sabit portföy ve kural Sharpe'ları görünür. Neden: topluluk ile üyelerinin Sharpe ortalaması yan yana M9'un birincil testinin (K1) istatistiğini verir; ön kayıt §4 ara bakışın M8 okumasından önce üretilmemesini istiyor (Fable D2 uygunluk okuması, seçenek a). M8 okuma dosyası gelince kendiliğinden açılır. |
 
 ## 2. Değişmezler
 
@@ -750,6 +751,12 @@ commit mesajında (101f5b3).
       katmanını etkiler; çekirdek SHA değişmez.
     - (b) Tabloya dokunulmaz; okuyucudaki beyan cümlesi güçlendirilir ("T panodan M8 okumasından önce
       hesaplanabilirdi").
+  - **Karar K-F12-10 (kullanıcı, 2026-12-17): (a).** Uygulandı:
+    - `forward_views.m9_view` tek eğitim satırlarında satırın ve üyelerin Sharpe'ını vermez (`sharpe_hidden`);
+    - sayfa nedeni tablo notunda ve sütun başlığının ipucunda yazar;
+    - M8 okuma dosyası gelince kendiliğinden açılır;
+    - `test_marl_forward_m9` 7. kontrol gizli ve açık hâli sınar; iki bozma (gizlenecek tür listesini boşaltmak, üye
+      Sharpe'ını bırakmak) kontrolü kırdı.
 - **N1 (yapıldı):** m8final kilidi artık yalnız tam pencereli (`window.n_sessions` = 126) M8 okumasıyla açılıyor. Yok,
   boş, bozuk ya da taslak dosya kilidi açmaz (`forward_views.m8_read`). `test_marl_forward_m9` 7. kontrol altı durumu
   sınıyor.
