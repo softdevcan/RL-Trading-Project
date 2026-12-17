@@ -29,7 +29,17 @@ gosterdi; kural butun yordamlari ayni boyutta karsilastiracak bicime getirildi):
   3. Alti hucredeki en kucuk duzeltilmis gucu en yuksek yordam secilir; esitlikte yuzdelik (v0.3), sonra bc, sonra temel.
   On kayit kurali: p_m <= a*_m (yordam ve esik §5'e sabitlenir).
 
-  python scripts/marl/f4_size.py
+DOGRULAMA KOSUSU (--validate; Fable G-F ikinci okuma A1; kural kosudan once yazildi, 2026-12-17):
+  - Yordam ve esik SABIT: yuzdelik, p <= 0,001 (size_m9.json'daki secim; farkliysa betik durur).
+  - Yeni tohum (25261217; ilk kosunun tohum araligiyla ortusmez), ic bootstrap B = 10.000 (gercek testle ayni), dis pencere
+    1.000, ayni alti hucre ve uc senaryo.
+  - Yalniz boyut ve guc raporlanir; esik bu kosuya gore DEGISMEZ.
+  - Herhangi bir hucrede bos senaryodaki red orani 0,064'u (0,05 + 2 benzetim hatasi) asarsa on kayit G-F'e geri doner.
+    Asmazsa on kayit §0, §6 ve K-F4-1'in boyut ve guc sayilari bu kosudan yazilir.
+  - Cikti measurements/phase12-f4/size_m9_validation.json.
+
+  python scripts/marl/f4_size.py              # secim kosusu (yapildi, commit b910e11)
+  python scripts/marl/f4_size.py --validate   # dogrulama kosusu
 """
 from __future__ import annotations
 
@@ -39,6 +49,7 @@ import os
 import subprocess
 import sys
 import time
+from concurrent.futures import ProcessPoolExecutor
 
 os.environ.setdefault('OMP_NUM_THREADS', '1')
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -59,9 +70,11 @@ POOLS = {'2019': ('inner', 'M-none'), '2020': ('2021', 'M-none'), '2020_null_gro
 SCENARIOS = ('bos', 'yari', 'gozlenen')
 METHODS = ('yuzdelik', 'temel', 'bc')
 SQ = np.sqrt(L.PERIODS)
+VALIDATE = {'seed': 25261217, 'b_inner': 10_000, 'method': 'yuzdelik', 'threshold': 0.001, 'size_limit': 0.064,
+            'out': os.path.join('docs', 'development', 'measurements', 'phase12-f4', 'size_m9_validation.json')}
 
 
-def _ms(X: np.ndarray, idx: np.ndarray, chunk: int = 250) -> tuple[np.ndarray, np.ndarray]:
+def _ms(X: np.ndarray, idx: np.ndarray, chunk: int = 1000) -> tuple[np.ndarray, np.ndarray]:
     """X [U, n], idx [B, m] -> ortalama ve sd (ddof 1) [U, B]."""
     U, B = X.shape[0], idx.shape[0]
     m, s = np.empty((U, B)), np.empty((U, B))
@@ -86,14 +99,15 @@ def pvalues(Tstar: np.ndarray, That: float) -> dict:
             'bc': float(norm.cdf(norm.ppf(a0) - 2 * z0))}
 
 
-def cell(ens: np.ndarray, mem: list, deltas: dict, length: int, seed: int) -> dict:
+def cell(ens: np.ndarray, mem: list, deltas: dict, length: int, seed: int, b_in: int | None = None) -> dict:
+    b_in = b_in or B_IN
     n, G = ens.shape[1], ens.shape[0]
     outer = P.windows(n, length, b=N_OUT, block=BLOCK, seed=seed)
     recs = {sc: {'p': {m: [] for m in METHODS}, 'That': []} for sc in SCENARIOS}
     for o in range(N_OUT):
         w = outer[o]
         E, M = ens[:, w], [m[:, w] for m in mem]
-        inner = P.windows(length, length, b=B_IN, block=BLOCK, seed=seed + 1 + o)
+        inner = P.windows(length, length, b=b_in, block=BLOCK, seed=seed + 1 + o)
         full = np.arange(length)[None, :]
         me, se = _ms(E, inner)                                   # [G, B]
         me0, se0 = _ms(E, full)                                  # [G, 1]
@@ -111,13 +125,18 @@ def cell(ens: np.ndarray, mem: list, deltas: dict, length: int, seed: int) -> di
             for sc in SCENARIOS}
 
 
-def pool(name: str) -> dict:
+def setup(name: str):
     fold, arm = POOLS[name]
     ens, mem = P._series(fold, arm, 20.0)
     full = np.arange(ens.shape[1])[None, :]
     Tg = np.array([L.boot_sharpe(ens[i:i + 1], full)[0, 0] - L.boot_sharpe(mem[i], full)[:, 0].mean()
                    for i in range(ens.shape[0])])
     deltas = {'bos': shifts(ens, mem, np.zeros_like(Tg)), 'yari': shifts(ens, mem, Tg / 2), 'gozlenen': np.zeros_like(Tg)}
+    return ens, mem, Tg, deltas
+
+
+def pool(name: str) -> dict:
+    ens, mem, Tg, deltas = setup(name)
     res = {'n_days': int(ens.shape[1]), 'observed_T_g': [float(x) for x in Tg], 'observed_T': float(Tg.mean()),
            'daily_shift': {k: [float(x) for x in v] for k, v in deltas.items()}}
     raw = {}
@@ -189,5 +208,59 @@ def main() -> None:
     print('yazildi', OUT, out['seconds'], 'sn')
 
 
+def _validate_cell(job: tuple) -> tuple:
+    name, i = job
+    ens, mem, Tg, deltas = setup(name)
+    seed = VALIDATE['seed'] + 100_000 * i + 10_000 * list(POOLS).index(name)
+    raw = cell(ens, mem, deltas, LENGTHS[i], seed, b_in=VALIDATE['b_inner'])
+    thr, out = VALIDATE['threshold'], {}
+    for sc in SCENARIOS:
+        p, T = raw[sc]['p'][VALIDATE['method']], raw[sc]['That']
+        out[sc] = {'reject_threshold': float(np.mean(p <= thr)), 'reject_05': float(np.mean(p <= ALPHA)),
+                   'contradict_rate': float(np.mean((p > 1 - ALPHA) & (T < 0))),
+                   'mean_That': float(np.mean(T)), 'sd_That': float(np.std(T, ddof=1))}
+    return name, str(LENGTHS[i]), {'observed_T': float(Tg.mean()), 'seed': seed, **out}
+
+
+def validate() -> None:
+    t0 = time.time()
+
+    def git(*a):
+        return subprocess.run(['git', *a], capture_output=True, text=True, cwd=ROOT).stdout.strip()
+    state = {'commit': git('rev-parse', 'HEAD'), 'clean': git('status', '--porcelain') == ''}   # kosu basindaki durum
+    with open(os.path.abspath(__file__), 'rb') as fh:
+        sha = hashlib.sha256(fh.read()).hexdigest()
+    with open(OUT, encoding='utf-8') as fh:
+        sel = json.load(fh)['selection']
+    if sel['method'] != VALIDATE['method'] or abs(sel['threshold'] - VALIDATE['threshold']) > 1e-12:
+        raise SystemExit(f"size_m9.json secimi ({sel['method']}, {sel['threshold']}) dogrulama sabitleriyle ayni degil")
+    jobs = [(p, i) for p in POOLS for i in range(len(LENGTHS))]
+    with ProcessPoolExecutor(max_workers=len(jobs)) as ex:
+        got = list(ex.map(_validate_cell, jobs))
+    cells = {}
+    for name, n, rec in got:
+        cells.setdefault(name, {})[n] = rec
+    size_max = max(cells[p][n]['bos']['reject_threshold'] for p in cells for n in cells[p])
+    verdict = 'gecti' if size_max <= VALIDATE['size_limit'] else 'G-F_e_geri'
+    out = {'protocol': 'F4 v0.4 dogrulama kosusu (Fable G-F ikinci okuma A1): sabit yordam ve esikle boyut ve guc, yeni tohum',
+           'settings': {'lengths': list(LENGTHS), 'n_outer': N_OUT, 'b_inner': VALIDATE['b_inner'], 'block': BLOCK,
+                        'seed': VALIDATE['seed'], 'method': VALIDATE['method'], 'threshold': VALIDATE['threshold'],
+                        'size_limit': VALIDATE['size_limit'], 'cost_bps_round_trip': 20},
+           'rule': ('esik bu kosuya gore degismez; bos senaryoda herhangi bir hucrede red orani > 0,064 ise G-F e geri; '
+                    'degilse on kayit §0, §6 ve K-F4-1 boyut ve guc sayilari bu kosudan'),
+           'cells': cells, 'size_max': size_max, 'verdict': verdict, 'script_sha256': sha, **state, 'test_read': False,
+           'seconds': round(time.time() - t0, 1)}
+    with open(VALIDATE['out'], 'w', encoding='utf-8') as fh:
+        json.dump(out, fh, indent=1)
+    for p in POOLS:
+        for n in LENGTHS:
+            c = cells[p][str(n)]
+            print(f"{p} L{n}: boyut {c['bos']['reject_threshold']:.3f} | guc yari {c['yari']['reject_threshold']:.3f} "
+                  f"gozlenen {c['gozlenen']['reject_threshold']:.3f} | celisir bos {c['bos']['contradict_rate']:.3f} "
+                  f"gozlenen {c['gozlenen']['contradict_rate']:.3f}")
+    print('en buyuk boyut', round(size_max, 3), '->', verdict)
+    print('yazildi', VALIDATE['out'], out['seconds'], 'sn')
+
+
 if __name__ == '__main__':
-    main()
+    validate() if '--validate' in sys.argv else main()

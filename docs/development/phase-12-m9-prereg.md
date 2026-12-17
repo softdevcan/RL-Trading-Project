@@ -12,13 +12,16 @@ etiket `m9-prereg-v1` · üst belge [phase-12-plan.md](phase-12-plan.md) §4 F4�
   tohumluk üç topluluk kurulur. Topluluğun günlük kararı, dört politikanın hedef ağırlıklarının ortalamasıdır.
 - **Eğitim süreci M8 ile aynıdır.** K-F12-1'in "daha iyi bir eğitim süreci" hedefi F3'te karşılanmadı (K-F12-9). M9'un
   M8'den farkı yürütme katmanı (topluluk, K-F12-8) ve güncel eğitim verisidir.
-- **Birincil soru (K1):** topluluk, kendi üyelerinin ortalamasından yüksek maliyet sonrası Sharpe verir mi? F3'te bu fark
+- **Birincil soru (K1, yürütme katmanı testi):** topluluk, kendi üyelerinin ortalamasından yüksek maliyet sonrası Sharpe
+  verir mi? F3'te bu fark
   2019'da +0,143, 2020'de +0,108 idi. Farkın çoğu devir düşüşünden (maliyet bileşeni) geliyordu.
 - **K1 mekanik bir etkiyi sınar.** Eğitimsiz politikalardan aynı biçimde kurulan topluluk da tasarım pencerelerinde aynı
   büyüklükte fark verdi: 2019'da +0,168, 2020'de +0,117 (§1). "Destekler" M9'un bir strateji olarak işe yaradığını
   göstermez; eğitimden bağımsız bir yürütme etkisinin yeni veride sürdüğünü gösterir. Eğitimin katkısını K4 (eğitimsiz
   topluluk), günlük kararların katkısını K3 (sabit portföy) gösterir; ikisi de betimseldir. Tasarım pencerelerinde M9
   adayı sabit portföyün iki yılda da altındaydı, eğitimsiz topluluğa göre farkın işareti yıldan yıla değişti.
+- **Bu ön kayıtta M9'un eğitimine ya da günlük kararlarının değerine dair doğrulayıcı hipotez yoktur.** O sorular K3 ve
+  K4'te yalnız betimsel okunur (Fable G-F ikinci okuma A2).
 - **Doğrulayıcı tek kanıt:** ileri pencerenin ilk L seansı. İlk yürütme günü etiketten önce yazılır: öneri 2027-01-04
   (§4; K-F4-4). L kullanıcı kararıdır (K-F4-1, öneri 252). Okuma bir kez yapılır.
 - **Test ve güç** (§5, §6; Fable G-F B1): bootstrap testi nominal %5 eşiğinde fazla "destekler" diyordu. Gerçek etkinin
@@ -29,7 +32,7 @@ etiket `m9-prereg-v1` · üst belge [phase-12-plan.md](phase-12-plan.md) §4 F4�
 
 ## 1. Soru ve hipotez
 
-**K1 (birincil, tek hipotez; F2 §6.5 beyan 2):** M9'un dörder tohumluk toplulukları, ileri pencerenin ilk L seansında
+**K1 — yürütme katmanı testi (topluluk, üyelerine göre; birincil, tek hipotez; F2 §6.5 beyan 2):** M9'un dörder tohumluk toplulukları, ileri pencerenin ilk L seansında
 kendi üyelerinin ortalamasından daha yüksek maliyet sonrası fazla getiri Sharpe'ı üretir mi? Tek yönlü; yön F3'te koşudan
 önce yazılan protokolle seçildi.
 
@@ -148,6 +151,8 @@ kendi üyelerinin ortalamasından daha yüksek maliyet sonrası fazla getiri Sha
   - Dört koşul daha önce sağlansa da başlangıç öne alınmaz.
   - Biri gecikirse ilk yürütme günü, en geç sağlanan koşulun commit'inden (etiket için gönderiminden) sonraki ilk seanstır.
     Kayma ve nedeni olay tarihli `log.jsonl`'a yazılır. Pencere yine tam ilk L seanstır.
+  - Kayma 20 seansı aşarsa ilk yürütme günü ön kaydın yeni sürümüyle (v1.x) yeniden yazılır. Yeni tarih yine önceden
+    yazılır, kayma beyan edilir (Fable G-F ikinci okuma A5).
   - F5 eğitimi dondurmadan sonraki ilk uygun günde başlar; arşiv ve SHA commit'i eğitim bittikten sonraki ilk iş gününde
     yapılır.
 - **İlk karar satırı:** ilk yürütme gününden önceki son panel satırı (M8 ileri okuma eki §2 kuralı,
@@ -185,7 +190,7 @@ kendi üyelerinin ortalamasından daha yüksek maliyet sonrası fazla getiri Sha
 
 ## 5. İstatistik ve karar kuralı
 
-**K1 (birincil).**
+**K1 — yürütme katmanı testi (birincil).**
 - **Birim:** üç sabit grup.
 - **Belirsizlik:** gün bloklu dairesel bootstrap (blok 10, B = 10.000, tohum 0). Gruplar sabit kalır; F3'teki AD4
   yöntemidir.
@@ -197,7 +202,7 @@ kendi üyelerinin ortalamasından daha yüksek maliyet sonrası fazla getiri Sha
     tutan en büyük p değeri. Aynı kuralla kalibre edilen iki düzeltilmiş yöntemden (temel ve BC bootstrap) hiçbiri daha
     yüksek güç vermedi: BC benzetim hatası içinde aynı (en küçük güç 0,331'e karşı 0,337), temel daha düşük (0,214).
   - Bu eşikte boyut 0,004–0,045'tir. Eşik en kötü durumdan (boş kol grupları) gelir; ana gruplarda test tutucudur.
-- **Etiket (önceden; her yerde "üyelerine göre" diye yazılır):**
+- **Etiket (önceden):** her yerde "K1 yürütme katmanı testi (topluluk, üyelerine göre): <etiket>" biçiminde yazılır.
   - **üyelerine göre destekler:** p ≤ 0,001;
   - **üyelerine göre çelişir:** T < 0 ve bootstrap'ın tek yönlü %95 üst sınırı < 0;
   - aksi hâlde **belirsiz**. T < 0 ise "belirsiz (nokta tahmini negatif)" yazılır.
@@ -243,7 +248,8 @@ kendi üyelerinin ortalamasından daha yüksek maliyet sonrası fazla getiri Sha
       portföyün üstünde. K3 betimseldir: tek pencere, karar kuralı yok."
   - **Eğitimsiz kolla birlikte (Fable G-F B3):**
     - Eğitimsiz topluluğun T'si M9'un T'sinin yarısından büyükse: "Kazanç eğitimden değil, yürütme katmanından geliyor."
-      Tasarım pencerelerinde durum buydu (§1).
+      Tasarım pencerelerinde durum buydu (§1). Kural yalnız M9'un T'si > 0 iken uygulanır; değilse bu cümle yazılmaz
+      (Fable G-F ikinci okuma A3).
     - K4'te M9 topluluğu eğitimsiz topluluğun altındaysa: "Bu pencerede eğitim, aynı katmandaki eğitimsiz politikalara göre
       değer katmadı." Üstündeyse: "Bu pencerede M9 topluluğunun nokta tahmini eğitimsiz topluluğun üstünde. K4 betimseldir:
       tek pencere, karar kuralı yok."
@@ -309,6 +315,15 @@ piyasa yolunu paylaştıkları için bağımsız değildir (beyan).
 | 2019 | +0,143 | 0,010 / 0,004 | 0,54 / 0,84 | 0,11 / 0,22 |
 | 2020 | +0,108 | 0,032 / 0,012 | 0,65 / 0,86 | 0,25 / 0,27 |
 | 2020, boş kol grupları | +0,100 | 0,038 / 0,045 | 0,34 / 0,35 | 0,15 / 0,15 |
+
+**Doğrulama koşusu** (Fable G-F ikinci okuma A1; kural koşudan önce yazıldı): yukarıdaki boyut eşiğin seçildiği
+çekilişlerde ölçüldüğü için kural gereği ≤ 0,05'tir; bağımsız bir doğrulama değildir. Güç de iç bootstrap B = 1.000 ile
+ölçüldü, gerçek test B = 10.000'dir.
+- Yöntem ve eşik sabit (yüzdelik, p ≤ 0,001). Yeni tohum; iç bootstrap B = 10.000; 1.000 dış pencere; aynı altı durum ve
+  üç senaryo (`f4_size.py --validate` → `measurements/phase12-f4/size_m9_validation.json`).
+- Eşik bu koşuya göre değişmez. Herhangi bir durumda boyut 0,064'ü (0,05 + iki benzetim hatası) aşarsa ön kayıt G-F'e geri
+  döner. Aşmazsa §0, §6 ve K-F4-1'in boyut ve güç sayıları bu koşudan yazılır.
+- Sonuç: koşuda.
 
 - **"Belirsiz" olasılığı** ≈ 1 − güç; çelişir oranı gözlenen senaryoda en çok 0,002, boş senaryoda 0,029–0,064
   (`contradict_rate`). Etki gözlenen kadar sürerse ana gruplarda "belirsiz" olasılığı 126 seansta 0,35–0,46, 252 seansta
