@@ -36,6 +36,9 @@ UI degisikliginden sonra `python tests/test_theme_contrast.py` ve `python tests/
   aksi halde ust cubuktaki kirinti o sayfada sessizce bosalir
   (`tests/test_topbar.py` yapisal bekci). `NEXT_STEP` haritasi da yalnizca
   var olan rotalara isaret etmeli.
+- **Yalniz admine acik sayfa:** menu maddesine `"admin_only": True` (ya da Yonetim grubu). Kenar cubugu ve arama
+  `sidebar.visible_groups()`, router `sidebar.ADMIN_ONLY_ROUTES` uzerinden ayni isaretten okur; `app.py`'de sayfa
+  korumasini tek tek yazma. Uca ayrica `RequireAdmin` (Faz 12 B2a).
 - Arama role duyarli: `viewer`/`user` icin Yonetim grubu onerilmez.
 - **Bildirimler OLAY GUNLUGU DEGIL, DURUM OZETI**: `GET /api/account/notifications`
   bellekteki calisma durumlarindan uretir (`trading._training_states`,
@@ -113,7 +116,8 @@ UI degisikliginden sonra `python tests/test_theme_contrast.py` ve `python tests/
   (on kayit §2: urun tablosu arastirma defterinden farklidir). Sayfa ARA GORUNUM (on kayit §9): okuma sayilmaz.
 - Tek egitim satirlarinin (`policy/*`, `smooth/*`) Sharpe'i M8 ileri okumasina kadar YOK (K-F12-10; veri katmani
   `forward_views.M9_SHARPE_HIDDEN_KINDS`, `sharpe_hidden`). Sayfada degerden Sharpe yeniden hesaplama yazma.
-- Menudeki yeri gecici (Simulasyon'un alti); menu duzeni E paketinde.
+- Menudeki yeri gecici (Simulasyon'un alti); menu duzeni E paketinde. Faz 12 B2a'dan beri yalniz arastirmaciya
+  (admin): menu maddesi `admin_only`, uclar `RequireAdmin` (B3 karar 8).
 
 ### Performans (Faz 11 §3.19)
 - `dcc.Store` icerigi tarayicida durur ve onu Input/State alan HER callback'te sunucuya GERI YUKLENIR (gövde

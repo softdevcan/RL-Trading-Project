@@ -30,9 +30,8 @@ import dash_bootstrap_components as dbc
 
 import dashboard.api_client as api
 
-from dashboard.auth_context import is_admin
 from dashboard.theme import TOPBAR_STYLE
-from dashboard.components.sidebar import ADMIN_GROUP, NAV_GROUPS
+from dashboard.components.sidebar import ADMIN_GROUP, NAV_GROUPS, visible_groups
 
 # Yol -> (grup, sayfa adi). Kenar cubugunun menu modelinden uretilir ki
 # iki yerde ayri liste tutulmasin.
@@ -64,10 +63,10 @@ NEXT_STEP = {
 def _search_options() -> list[dict]:
     """Komut paleti secenekleri: gidilebilen her sayfa.
 
-    Admin grubu yalnizca admin icin eklenir — arama kutusu yetkisi olmayan
-    bir sayfayi onermemeli (rota zaten korumali, ama oneri de yaniltmamali).
+    Admin grubu ve `admin_only` maddeler yalnizca admin icin eklenir — arama kutusu yetkisi olmayan
+    bir sayfayi onermemeli (rota zaten korumali, ama oneri de yaniltmamali). Liste kenar cubuguyla ortak.
     """
-    groups = list(NAV_GROUPS) + ([ADMIN_GROUP] if is_admin() else [])
+    groups = visible_groups()
     options = [
         {"label": f"{group} · {item['label']}", "value": item["href"]}
         for group, items in groups

@@ -12,14 +12,18 @@ import dash_bootstrap_components as dbc
 from dashboard.auth_context import current_user, display_name, is_admin
 from dashboard.theme import BLUE, BORDER, TEXT, TEXT_MUTED, SIDEBAR_STYLE
 
-# Gruplar sirayla cizilir; admin grubu yalnizca admin icin eklenir.
+# Gruplar sirayla cizilir; admin grubu yalnizca admin icin eklenir. `admin_only` isaretli madde de yalniz admine
+# gorunur: kenar cubugu ve arama `visible_groups()`, sayfa korumasi (`app.py`) `ADMIN_ONLY_ROUTES` uzerinden ayni
+# isaretten okur (Faz 12 B2a; B3 tasariminin tek rota tablosuna ilk adim).
 NAV_GROUPS = [
     # Faz 11 §3.14: Simulasyon (M8 ileri veri testi) ana sayfanin hemen altinda; etiketler Turkce karakterle.
     ("Analiz", [
         {"label": "Dashboard", "icon": "bi bi-speedometer2", "href": "/dash/"},
         {"label": "Simülasyon", "icon": "bi bi-cash-coin", "href": "/dash/simulation"},
-        # Faz 12 D2: ikinci simülasyon (M9); menünün yeniden düzeni E paketinde (K-F12-4)
-        {"label": "İkinci simülasyon", "icon": "bi bi-cash-stack", "href": "/dash/simulation-m9"},
+        # Faz 12 D2: ikinci simülasyon (M9); menünün yeniden düzeni E paketinde (K-F12-4). B2a (B3 karar 8): yalnız
+        # araştırmacı; sayfa tek eğitim üyelerini gösterir, API uçları da RequireAdmin.
+        {"label": "İkinci simülasyon", "icon": "bi bi-cash-stack", "href": "/dash/simulation-m9",
+         "admin_only": True},
         {"label": "Rehber", "icon": "bi bi-book", "href": "/dash/guide"},
         {"label": "Modeller", "icon": "bi bi-diagram-3", "href": "/dash/models"},
         {"label": "Akademik", "icon": "bi bi-journal-bookmark", "href": "/dash/academic"},
@@ -40,6 +44,23 @@ ADMIN_GROUP = ("Yönetim", [
 ])
 
 ROLE_LABELS = {"admin": "Yönetici", "user": "Kullanıcı", "viewer": "İzleyici"}
+
+# Yalniz admine acik sayfalar: Yonetim grubunun hepsi ve `admin_only` isaretli maddeler. Router bu kumeye bakar.
+ADMIN_ONLY_ROUTES = frozenset(
+    [item["href"] for _group, items in NAV_GROUPS for item in items if item.get("admin_only")]
+    + [item["href"] for item in ADMIN_GROUP[1]]
+)
+
+
+def visible_groups(admin: bool | None = None) -> list:
+    """Kullanicinin gordugu menu gruplari: `admin_only` maddeler ve Yonetim grubu yalniz admine.
+
+    Kenar cubugu ve ust cubuk aramasi ayni listeyi kullanir ki yetkisi olmayan sayfa ikisinde de onerilmesin.
+    """
+    admin = is_admin() if admin is None else admin
+    groups = [(title, [item for item in items if admin or not item.get("admin_only")])
+              for title, items in NAV_GROUPS]
+    return [(title, items) for title, items in groups if items] + ([ADMIN_GROUP] if admin else [])
 
 
 def _nav_link(item: dict) -> html.Div:
@@ -161,7 +182,7 @@ def create_sidebar():
     Not: Kullanici rozeti ve admin grubu role gore degistiginden layout,
     `app.py` icinde her sayfa yuklemesinde yeniden uretilir (callable layout).
     """
-    groups = list(NAV_GROUPS) + ([ADMIN_GROUP] if is_admin() else [])
+    groups = visible_groups()
 
     nav_children = []
     for title, items in groups:

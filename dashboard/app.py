@@ -19,7 +19,7 @@ from dashboard.components import dropdown_tr
 dropdown_tr.install()
 
 from dashboard.theme import BG, CONTENT_STYLE, RED, TEXT_MUTED
-from dashboard.components.sidebar import create_sidebar
+from dashboard.components.sidebar import ADMIN_ONLY_ROUTES, create_sidebar
 from dashboard.components import topbar
 from dashboard.components.topbar import create_topbar
 
@@ -167,6 +167,18 @@ def create_dash_app(prefix: str = "/dash/") -> Dash:
         path = pathname[len(p):] if pathname and pathname.startswith(p) else pathname
         path = path or "/"
 
+        # Yalniz admine acik sayfalar (Yonetim grubu + `admin_only` menu maddeleri; tek kaynak sidebar.ADMIN_ONLY_ROUTES).
+        # URL'i elle yazan kullanici icin de kapali — API tarafi ayrica RequireAdmin ile korunur. Faz 12 B2a: M9
+        # ikinci simulasyon sayfasi bu kumede (B3 karar 8).
+        if f"{p}{path}" in ADMIN_ONLY_ROUTES and not is_admin():
+            return html.Div(
+                [
+                    html.H3("Yetkisiz erişim", style={"color": RED}),
+                    html.P("Bu sayfa yalnızca yöneticiler içindir.", style={"color": TEXT_MUTED}),
+                ],
+                style={"padding": "40px"},
+            )
+
         if path in ("/", ""):
             return home.layout()
         elif path == "/training":
@@ -192,16 +204,7 @@ def create_dash_app(prefix: str = "/dash/") -> Dash:
         elif path == "/simulation-m9":
             return simulation_m9.layout()
         elif path == "/users":
-            # Kullanici yonetimi yalnizca admin. URL'i elle yazan kullanici
-            # icin de kapali — API tarafi ayrica RequireAdmin ile korunur.
-            if not is_admin():
-                return html.Div(
-                    [
-                        html.H3("Yetkisiz erişim", style={"color": RED}),
-                        html.P("Bu sayfa yalnızca yöneticiler içindir.", style={"color": TEXT_MUTED}),
-                    ],
-                    style={"padding": "40px"},
-                )
+            # Kullanici yonetimi yalnizca admin: yukaridaki ADMIN_ONLY_ROUTES korumasi (Yonetim grubu).
             return users.layout()
         return html.Div(
             [

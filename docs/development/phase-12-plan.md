@@ -862,6 +862,33 @@ commit mesajında (101f5b3).
 - Kaldırma listesi (belge §6) artık onaylı. Uygulama belge §8 sırasıyla, her adım kendi PR'ında.
 - **Sıradaki:** B2a (2027-01-04'ten önce) → C0 → B2 → C1 → C2 → D1 tasarımı → E → güvenlik paketi → G.
 
+#### 9.2.17 B2a: M9 ileri test uçları ve sayfası araştırmacıya (2026-12-18, 2.33.0)
+
+- **Neden:** B3 bulgusu (§9.2.15) ve karar 8 (§9.2.16). M9'un iki ileri test ucu her girişli hesaba tek eğitim
+  üyelerinin günlük serisini veriyordu; K-F12-10'un tabloda gizlediği tek eğitim Sharpe'ı bu seriden
+  hesaplanabiliyordu. Seri 2027-01-04'te birikmeye başlıyor.
+- **Değişiklik** (yalnız yetki; defter çekirdeğine dokunulmadı):
+  - `/api/marl/forward/m9/view` ve `/api/marl/forward/m9/product`: `CurrentUser` → `RequireAdmin`.
+  - Menü maddesinde `admin_only` işareti. Kenar çubuğu ve arama `sidebar.visible_groups()`, sayfa koruması
+    `sidebar.ADMIN_ONLY_ROUTES` üzerinden aynı işaretten okur (B3 tek rota tablosuna ilk adım). `/users` koruması da
+    bu kümeye taşındı; davranışı aynı.
+  - `/api/marl/forward/status` herkese açık kalır; M9 durumunda getiri ya da Sharpe alanı yok.
+- **Kanıt:**
+  - `test_marl_forward_api` 6/6. viewer ve user için iki uç ve bir tek eğitim üyesi 403, sayfa "Yetkisiz erişim",
+    menüde ve aramada madde yok. admin için 200, menüde madde var, sayfa ve callback zinciri çalışıyor. Durum
+    yanıtında M9 alan kümesi birebir sabit.
+  - Üç bozma denemesinin her biri testi kırdı (5/6): ucu `CurrentUser`'a geri almak, menü işaretini kaldırmak, M9
+    durumuna Sharpe alanı eklemek.
+  - Çevre testleri yeşil: `test_topbar` 43, `test_guide` 9, `test_marl_forward_m9` 7, `test_api_contract` 4,
+    `test_auth` 29, `test_workspace_isolation` 20, `test_account_profile` 84, `test_dash_props` 4,
+    `test_marl_sim_book` 7.
+  - §2 eşlik kapısı (1), yerel: `handover_parity.py` `bit_es`, en büyük fark 0 (yerel aynada 2 seans;
+    `measurements/phase12-b2a/handover_parity_local.json`). Kapının (3). maddesi uygulanmaz: ortak ileri koda
+    dokunulmadı.
+- **Kalan (kullanıcı onayıyla, 2027-01-04'ten önce):** #77 → #78 → bu PR birleşir; `v2.33.0` etiketi dağıtımı
+  başlatır; §2 eşlik kapısı (2) VDS'te dağıtımdan önce ve sonra.
+- **Sıradaki:** C0 → B2 → C1 → C2 → D1 tasarımı → E → güvenlik paketi → G.
+
 ## Versiyon geçmişi
 
 - v0.2 (2026-12-16): G-P bulguları işlendi (§8).

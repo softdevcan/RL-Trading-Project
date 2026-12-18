@@ -28,6 +28,9 @@
 - `MARL_FORWARD_AUTORUN` varsayilan False (testler TestClient ile lifespan acar); `run_server.py` True yapar. Faz 11 §3.12:
   defterin TEK YAZARI VDS (`.env`: AUTORUN True + `MARL_FORWARD_WRITER_ID`, `data/marl` bind mount); yerel kopyada `WRITER`
   dosyasi farkli kimlik tasidigi icin yerel is 'yazar_degil' der ve dosyaya dokunmaz. Uclar `/api/marl/forward/status` (CurrentUser), `/run` (RequireAdmin + denetim).
+  Faz 12 B2a: M9 (ikinci simulasyon) uclari `/forward/m9/view` ve `/forward/m9/product` RequireAdmin; tek egitim
+  serileri K-F12-10'un gizledigi Sharpe'i hesaplatir. `/forward/status` herkese acik kalir; M9 durum alanlari
+  `test_marl_forward_api` 2. kontrolde birebir sabit (getiri/Sharpe alani eklenirse kirilir).
 
 ## Yapit silme (Faz 8/I)
 - Model: `DELETE /api/trading/models/{name}` (RequireWriter). Panoda: Modeller
