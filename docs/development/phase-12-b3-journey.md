@@ -1,7 +1,7 @@
 # Faz 12 B3 — Hedef yolculuk ve bilgi mimarisi
 
-**Durum:** v0.3 TASLAK (2026-12-18) · Fable kapısı G-B: **GEÇTİ** (ikinci okuma; §11) · kullanıcı onayı (B4):
-bekliyor ·
+**Durum:** v1.0 ONAYLANDI (2026-12-18) · Fable kapısı G-B: **GEÇTİ** (ikinci okuma; §11) · kullanıcı onayı (B4):
+**verildi**, sekiz kararın hepsi önerildiği gibi (§9; plan §9.2.16, K-F12-11…13) ·
 plan [phase-12-plan.md](phase-12-plan.md) §4 B3
 **Girdiler:** canlı denetim [phase-12-ux-audit.md](phase-12-ux-audit.md) v0.4 (U1–U39), benzer ürünler
 [phase-12-b1-benchmarks.md](phase-12-b1-benchmarks.md) (15 kalıp), plan §1 (K-F12-1…10), §2, §4 B–E.
@@ -11,8 +11,8 @@ plan [phase-12-plan.md](phase-12-plan.md) §4 B3
 - `route_classes.json`: her ucu kullanan sayfalar ve B3 kararı (`scripts/audit/b3_route_classes.py`).
   Belgedeki uç sayıları bu dosyadan; elle sayılmadı.
 
-**Kural:** bu belge öneridir. Rol değişikliği (§2), kaldırma listesi (§6) ve karar noktaları (§9), Fable kapısı G-B ve
-kullanıcı onayı (B4) olmadan uygulanmaz.
+**Kural:** Rol değişikliği (§2), kaldırma listesi (§6) ve karar noktaları (§9), Fable kapısı G-B ve kullanıcı onayı
+(B4) olmadan uygulanmazdı; ikisi de 2026-12-18'de tamamlandı. Uygulama §8 sırasıyla yapılır, her adım kendi PR'ında.
 
 ## 0. Özet
 
@@ -533,7 +533,10 @@ araştırmacı bağımlılığı alır (§2 madde 3, 4).
   2027-01-04'ten M9 okumasına kadar hiç değişmez (plan §9.2.13 N3). D1 bunları değiştirmeden, var olan işlevlerle
   türetilmiş görünüm olarak kurulur.
 
-## 9. Karar bekleyen noktalar (B4; öneriyle)
+## 9. Karar noktaları (B4)
+
+**B4 sonucu (2026-12-18):** kullanıcı sekiz kararın hepsini önerildiği gibi kabul etti. Plana yazıldı (§9.2.16):
+karar 5 → K-F12-11, karar 1a → K-F12-12, karar 4 → K-F12-13. Aşağıdaki tablo onaydan önceki hâliyle duruyor.
 
 | # | Soru | Öneri | Neden |
 |---|---|---|---|
@@ -598,6 +601,8 @@ ve karar 8'in 2027-01-04 son tarihi.
 
 ## Versiyon geçmişi
 
+- v1.0 (2026-12-18): B4 kullanıcı onayı; sekiz kararın hepsi öneriyle kabul (plan §9.2.16,
+  K-F12-11…13).
 - v0.3 (2026-12-18): G-B ikinci okuması GEÇTİ; dört küçük not işlendi (§11).
 - v0.2 (2026-12-18): G-B bulguları işlendi (§11); `data/info` ve `data/status` kararları; uç sayıları 54/36
   (yeni tasarımla 55/35).

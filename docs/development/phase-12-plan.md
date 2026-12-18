@@ -37,6 +37,9 @@ Faz 12'nin dört hedefi var:
 | K-F12-8 (2026-12-17, F2 §2) | **K-F12-1 kapsam notu:** M9 bir **yürütme katmanı** da içerebilir (eğitilmiş politikanın kararlarının uygulanış biçimi: kontrol noktası ortalaması, tohum topluluğu, kısmi uyarlama). İleri sınamada M8 politikaları aynı katmanla da raporlanır; kazancın eğitimden mi katmandan mı geldiği böyle ayrılır. |
 | K-F12-9 (2026-12-17, F2 §6.5) | F3 ilk turundan sonra **ikinci tur açılmaz; doğrudan F4.** M9 önerisi AD4 (4 tohumluk topluluk); M9'un eğitim süreci M8 ile aynıdır. K-F12-1'in "daha iyi bir eğitim süreci" hedefi bu turda karşılanmadı; M9, K-F12-8 kapsam notuyla (yürütme katmanı) tanımlanır ve bu, F4 ön kaydında beyan edilir. |
 | K-F12-10 (2026-12-17, §9.2.13 K3) | İkinci simülasyon tablosunda **tek eğitim satırlarının (`policy/*`, `smooth/*`) Sharpe'ı M8'in ileri okumasına kadar gösterilmez**; API de vermez. Toplam getiri ve diğer sütunlar ile topluluk, sabit portföy ve kural Sharpe'ları görünür. Neden: topluluk ile üyelerinin Sharpe ortalaması yan yana M9'un birincil testinin (K1) istatistiğini verir; ön kayıt §4 ara bakışın M8 okumasından önce üretilmemesini istiyor (Fable D2 uygunluk okuması, seçenek a). M8 okuma dosyası gelince kendiliğinden açılır. |
+| K-F12-11 (2026-12-18, §9.2.16; B3 karar 5) | **Geçmiş başlangıç günü v1'de yok.** Standart kullanıcının sanal portföyü en erken bir sonraki işlem günü başlar. Geçmişe dönük başlangıç, başlangıç gününü sonuçlara bakarak seçmeye açık kapı bırakır (B1 kaçınılacak kalıp). §4 D1'in "geriye dönük diye etiketlenir" satırını günceller; satır silinmez. |
+| K-F12-12 (2026-12-18, §9.2.16; B3 karar 1a) | **K-F12-5'in kısmi geri açılışı:** Veri sayfası Araştırma bölümünde kalır; U14, U15 ve U19 (= D4) C'de düzeltilir. Neden: MARL eğitim paneli aynı dosyadan kurulur (`prepare_panel_m2.py:61`). D5 ve D6 iş bilgisayarındaki eşlemeden sonra; yalnız MARL veri yolunu etkileyenler C'ye girer (karar 1b). |
+| K-F12-13 (2026-12-18, §9.2.16; B3 karar 4) | **M8 vitrin stratejisi:** `M-none` kolu, tohum 201 (kolun ilk tohumu); yanında işlem görmeyen "12 eğitimin ortalaması" çizgisi. Kol ileri testten önce (2026-11-22) belirlendi; tohum kuralı ileri test başladıktan sonra yazıldı (kodda 2026-11-25, 41ee9b9). §4 D1'in "kural önceden yazılır" koşulundan bu sapma sayfada ve okumada beyan edilir. |
 
 ## 2. Değişmezler
 
@@ -117,10 +120,11 @@ hata düzeltilmez, alanla birlikte kaldırılır.
   saklanır. Ortak ileri defterin üzerine tam sayı lotla kurulan türetilmiş bir görünümdür (bugünkü
   `/api/marl/forward/product` görünümünün kalıcı ve çoklu hâli). Araştırma deposuna asla yazmaz.
 - **"Strateji" tanımı:** bir kol 12 tohumdur ve ortalaması işlem görebilen bir portföy değildir. Sunulacak tohum ya da
-  topluluk, ileri penceredeki başarıma bakılarak seçilmez. Kural önceden yazılır.
+  topluluk, ileri penceredeki başarıma bakılarak seçilmez. Kural önceden yazılır. (M8 için beyanlı sapma: K-F12-13.)
 - Her öğrenen stratejinin yanında kural portföyleri durur. Vitrinde, 20 bps'de 6 kat ortalamasında hiçbir öğrenen
   kolun kuralları geçmediği yazar (Faz 11 §0.3).
-- Bugünden önceki bir başlangıç günü "geriye dönük" diye etiketlenir.
+- Bugünden önceki bir başlangıç günü "geriye dönük" diye etiketlenir. **Güncellendi (K-F12-11, 2026-12-18):** v1'de
+  geçmiş başlangıç yok; portföy en erken bir sonraki işlem günü başlar.
 
 **D2 Nesil genellemesi (M9 dondurulmaya yaklaşınca).**
 - Nesil bugün her yerde modül sabiti: `forward_job.py` (`FORWARD_START`, `ARCHIVE`, `READING`, `LEDGER_DIR`),
@@ -839,6 +843,24 @@ commit mesajında (101f5b3).
   - karar 5'in plan güncellemesi (kabul edilirse yeni tarihli alt bölüm; §4 D1 satırı silinmez);
   - karar 8'in son tarihi: 2027-01-04.
 - **Sıradaki:** B4 → B2a (2027-01-04'ten önce) → C0 → B2 → C1 → C2 → D1 tasarımı → E → güvenlik paketi → G.
+
+#### 9.2.16 B4: B3 tasarımı onaylandı (2026-12-18)
+
+- **Karar:** kullanıcı B3 belgesinin §9'undaki sekiz kararın hepsini önerildiği gibi kabul etti. Belge v1.0
+  ([phase-12-b3-journey.md](phase-12-b3-journey.md)). Fable'ın açıkça sunulmasını istediği üç karar (4, 5, 8) ayrı
+  sorular olarak soruldu.
+  - Karar 1a → **K-F12-12:** Veri sayfası Araştırma'da kalır; U14, U15, U19 (= D4) C'de düzeltilir. K-F12-5'i
+    yalnız bu üç madde için geri açar: MARL eğitim paneli aynı dosyadan kurulur (`prepare_panel_m2.py:61`).
+  - Karar 1b: D5 ve D6 iş bilgisayarındaki eşlemeden sonra; yalnız MARL veri yolunu etkileyenler C'ye girer.
+  - Karar 2 ve 3: Tahmin ve Akademik sayfaları arşive; kod ve golden test kalır.
+  - Karar 4 → **K-F12-13:** M8 vitrin stratejisi `M-none` tohum 201, yanında işlem görmeyen "12 eğitimin
+    ortalaması" çizgisi. Tohum kuralı ileri test başladıktan sonra yazıldı; sapma beyan edilir.
+  - Karar 5 → **K-F12-11:** geçmiş başlangıç günü v1'de yok. §4 D1 satırı silinmedi, bu kararla güncellendi.
+  - Karar 6: standart kullanıcıda bildirim zili kalkar.
+  - Karar 7: araştırma sayfalarının adresleri korunur (`/dash/simulation`, `/dash/simulation-m9`, `/dash/data`).
+  - Karar 8: B2a ayrı küçük bir PR ve dağıtımla 2027-01-04'ten önce.
+- Kaldırma listesi (belge §6) artık onaylı. Uygulama belge §8 sırasıyla, her adım kendi PR'ında.
+- **Sıradaki:** B2a (2027-01-04'ten önce) → C0 → B2 → C1 → C2 → D1 tasarımı → E → güvenlik paketi → G.
 
 ## Versiyon geçmişi
 
