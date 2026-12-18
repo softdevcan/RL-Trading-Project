@@ -1,0 +1,1059 @@
+{
+ "inventory_commit": "dc0dd98e209cc4648ca5638e5f37aa503117d3d1",
+ "archive_pages": [
+  "academic.py",
+  "daily_trading.py",
+  "hyperopt.py",
+  "models.py",
+  "prediction.py",
+  "training.py"
+ ],
+ "counts": {
+  "kalan": 22,
+  "karisik": 2,
+  "sayfasiz": 34,
+  "yalniz_arsiv": 32
+ },
+ "n_routes": 90,
+ "decisions": {
+  "kalir": 36,
+  "kalkar": 54
+ },
+ "decisions_by_class": {
+  "kalan": {
+   "kalir": 22
+  },
+  "karisik": {
+   "kalkar": 2
+  },
+  "sayfasiz": {
+   "kalir": 14,
+   "kalkar": 20
+  },
+  "yalniz_arsiv": {
+   "kalkar": 32
+  }
+ },
+ "write_routes_by_dep": {
+  "(yok)": 6,
+  "CurrentUser": 4,
+  "RequireAdmin": 6,
+  "RequireWriter": 16
+ },
+ "require_writer_kept": [
+  "POST /api/trading/data/update"
+ ],
+ "routes": [
+  {
+   "method": "GET",
+   "path": "/api/account/activity",
+   "file": "app/api/routes/account.py",
+   "deps": [
+    "CurrentUser"
+   ],
+   "pages": [
+    "account.py"
+   ],
+   "class": "kalan",
+   "decision": "kalir"
+  },
+  {
+   "method": "GET",
+   "path": "/api/account/me",
+   "file": "app/api/routes/account.py",
+   "deps": [
+    "CurrentUser"
+   ],
+   "pages": [
+    "account.py"
+   ],
+   "class": "kalan",
+   "decision": "kalir"
+  },
+  {
+   "method": "GET",
+   "path": "/api/account/notifications",
+   "file": "app/api/routes/account.py",
+   "deps": [
+    "CurrentUser"
+   ],
+   "pages": [
+    "topbar.py"
+   ],
+   "class": "kalan",
+   "decision": "kalir"
+  },
+  {
+   "method": "GET",
+   "path": "/api/account/sessions",
+   "file": "app/api/routes/account.py",
+   "deps": [
+    "CurrentUser"
+   ],
+   "pages": [
+    "account.py"
+   ],
+   "class": "kalan",
+   "decision": "kalir"
+  },
+  {
+   "method": "POST",
+   "path": "/api/account/sessions/revoke-others",
+   "file": "app/api/routes/account.py",
+   "deps": [
+    "CurrentUser"
+   ],
+   "pages": [
+    "account.py"
+   ],
+   "class": "kalan",
+   "decision": "kalir"
+  },
+  {
+   "method": "GET",
+   "path": "/api/admin/audit",
+   "file": "app/api/routes/admin.py",
+   "deps": [
+    "RequireAdmin"
+   ],
+   "pages": [
+    "users.py"
+   ],
+   "class": "kalan",
+   "decision": "kalir"
+  },
+  {
+   "method": "GET",
+   "path": "/api/admin/users",
+   "file": "app/api/routes/admin.py",
+   "deps": [
+    "RequireAdmin"
+   ],
+   "pages": [
+    "users.py"
+   ],
+   "class": "kalan",
+   "decision": "kalir"
+  },
+  {
+   "method": "POST",
+   "path": "/api/admin/users",
+   "file": "app/api/routes/admin.py",
+   "deps": [
+    "RequireAdmin"
+   ],
+   "pages": [
+    "users.py"
+   ],
+   "class": "kalan",
+   "decision": "kalir"
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/admin/users/{user_id}",
+   "file": "app/api/routes/admin.py",
+   "deps": [
+    "RequireAdmin"
+   ],
+   "pages": [
+    "users.py"
+   ],
+   "class": "kalan",
+   "decision": "kalir"
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/admin/users/{user_id}",
+   "file": "app/api/routes/admin.py",
+   "deps": [
+    "RequireAdmin"
+   ],
+   "pages": [
+    "users.py"
+   ],
+   "class": "kalan",
+   "decision": "kalir"
+  },
+  {
+   "method": "POST",
+   "path": "/api/admin/users/{user_id}/password",
+   "file": "app/api/routes/admin.py",
+   "deps": [
+    "RequireAdmin"
+   ],
+   "pages": [
+    "users.py"
+   ],
+   "class": "kalan",
+   "decision": "kalir"
+  },
+  {
+   "method": "GET",
+   "path": "/api/marl/forward/m9/product",
+   "file": "app/api/routes/marl.py",
+   "deps": [
+    "CurrentUser"
+   ],
+   "pages": [
+    "simulation_m9.py"
+   ],
+   "class": "kalan",
+   "decision": "kalir"
+  },
+  {
+   "method": "GET",
+   "path": "/api/marl/forward/m9/view",
+   "file": "app/api/routes/marl.py",
+   "deps": [
+    "CurrentUser"
+   ],
+   "pages": [
+    "simulation_m9.py"
+   ],
+   "class": "kalan",
+   "decision": "kalir"
+  },
+  {
+   "method": "GET",
+   "path": "/api/marl/forward/product",
+   "file": "app/api/routes/marl.py",
+   "deps": [
+    "CurrentUser"
+   ],
+   "pages": [
+    "simulation.py"
+   ],
+   "class": "kalan",
+   "decision": "kalir"
+  },
+  {
+   "method": "POST",
+   "path": "/api/marl/forward/run",
+   "file": "app/api/routes/marl.py",
+   "deps": [
+    "RequireAdmin"
+   ],
+   "pages": [
+    "simulation.py"
+   ],
+   "class": "kalan",
+   "decision": "kalir"
+  },
+  {
+   "method": "GET",
+   "path": "/api/marl/forward/status",
+   "file": "app/api/routes/marl.py",
+   "deps": [
+    "CurrentUser"
+   ],
+   "pages": [
+    "home.py",
+    "simulation.py",
+    "simulation_m9.py"
+   ],
+   "class": "kalan",
+   "decision": "kalir"
+  },
+  {
+   "method": "GET",
+   "path": "/api/marl/forward/view",
+   "file": "app/api/routes/marl.py",
+   "deps": [
+    "CurrentUser"
+   ],
+   "pages": [
+    "home.py",
+    "simulation.py"
+   ],
+   "class": "kalan",
+   "decision": "kalir"
+  },
+  {
+   "method": "GET",
+   "path": "/api/trading/data/catalog",
+   "file": "app/api/routes/trading.py",
+   "deps": [],
+   "pages": [
+    "data.py"
+   ],
+   "class": "kalan",
+   "decision": "kalir"
+  },
+  {
+   "method": "GET",
+   "path": "/api/trading/data/earliest",
+   "file": "app/api/routes/trading.py",
+   "deps": [],
+   "pages": [
+    "data.py"
+   ],
+   "class": "kalan",
+   "decision": "kalir"
+  },
+  {
+   "method": "GET",
+   "path": "/api/trading/data/list",
+   "file": "app/api/routes/trading.py",
+   "deps": [],
+   "pages": [
+    "data.py"
+   ],
+   "class": "kalan",
+   "decision": "kalir"
+  },
+  {
+   "method": "POST",
+   "path": "/api/trading/data/update",
+   "file": "app/api/routes/trading.py",
+   "deps": [
+    "RequireWriter"
+   ],
+   "pages": [
+    "data.py"
+   ],
+   "class": "kalan",
+   "decision": "kalir"
+  },
+  {
+   "method": "GET",
+   "path": "/api/trading/health",
+   "file": "app/api/routes/trading.py",
+   "deps": [],
+   "pages": [
+    "home.py"
+   ],
+   "class": "kalan",
+   "decision": "kalir"
+  },
+  {
+   "method": "GET",
+   "path": "/api/prediction/models",
+   "file": "app/api/routes/prediction.py",
+   "deps": [],
+   "pages": [
+    "home.py",
+    "prediction.py"
+   ],
+   "class": "karisik",
+   "decision": "kalkar"
+  },
+  {
+   "method": "GET",
+   "path": "/api/trading/models",
+   "file": "app/api/routes/trading.py",
+   "deps": [],
+   "pages": [
+    "daily_trading.py",
+    "home.py",
+    "models.py"
+   ],
+   "class": "karisik",
+   "decision": "kalkar"
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/account/profile",
+   "file": "app/api/routes/account.py",
+   "deps": [
+    "CurrentUser"
+   ],
+   "pages": [],
+   "class": "sayfasiz",
+   "decision": "kalir"
+  },
+  {
+   "method": "POST",
+   "path": "/api/admin/users/{user_id}/revoke-sessions",
+   "file": "app/api/routes/admin.py",
+   "deps": [
+    "RequireAdmin"
+   ],
+   "pages": [],
+   "class": "sayfasiz",
+   "decision": "kalir"
+  },
+  {
+   "method": "GET",
+   "path": "/api/config/feature-groups",
+   "file": "app/api/routes/config.py",
+   "deps": [],
+   "pages": [],
+   "class": "sayfasiz",
+   "decision": "kalkar"
+  },
+  {
+   "method": "GET",
+   "path": "/api",
+   "file": "app/api/routes/health.py",
+   "deps": [],
+   "pages": [],
+   "class": "sayfasiz",
+   "decision": "kalir"
+  },
+  {
+   "method": "GET",
+   "path": "/health",
+   "file": "app/api/routes/health.py",
+   "deps": [],
+   "pages": [],
+   "class": "sayfasiz",
+   "decision": "kalir"
+  },
+  {
+   "method": "GET",
+   "path": "/api/hyperopt/health",
+   "file": "app/api/routes/hyperopt.py",
+   "deps": [],
+   "pages": [],
+   "class": "sayfasiz",
+   "decision": "kalkar"
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/hyperopt/studies/{study_id}",
+   "file": "app/api/routes/hyperopt.py",
+   "deps": [
+    "RequireWriter"
+   ],
+   "pages": [],
+   "class": "sayfasiz",
+   "decision": "kalkar"
+  },
+  {
+   "method": "POST",
+   "path": "/api/hyperopt/studies/{study_id}/cancel",
+   "file": "app/api/routes/hyperopt.py",
+   "deps": [
+    "RequireWriter"
+   ],
+   "pages": [],
+   "class": "sayfasiz",
+   "decision": "kalkar"
+  },
+  {
+   "method": "GET",
+   "path": "/items/",
+   "file": "app/api/routes/items.py",
+   "deps": [],
+   "pages": [],
+   "class": "sayfasiz",
+   "decision": "kalkar"
+  },
+  {
+   "method": "POST",
+   "path": "/items/",
+   "file": "app/api/routes/items.py",
+   "deps": [],
+   "pages": [],
+   "class": "sayfasiz",
+   "decision": "kalkar"
+  },
+  {
+   "method": "DELETE",
+   "path": "/items/{item_id}",
+   "file": "app/api/routes/items.py",
+   "deps": [],
+   "pages": [],
+   "class": "sayfasiz",
+   "decision": "kalkar"
+  },
+  {
+   "method": "GET",
+   "path": "/items/{item_id}",
+   "file": "app/api/routes/items.py",
+   "deps": [],
+   "pages": [],
+   "class": "sayfasiz",
+   "decision": "kalkar"
+  },
+  {
+   "method": "PUT",
+   "path": "/items/{item_id}",
+   "file": "app/api/routes/items.py",
+   "deps": [],
+   "pages": [],
+   "class": "sayfasiz",
+   "decision": "kalkar"
+  },
+  {
+   "method": "POST",
+   "path": "/api/prediction/cross-validate",
+   "file": "app/api/routes/prediction.py",
+   "deps": [
+    "RequireWriter"
+   ],
+   "pages": [],
+   "class": "sayfasiz",
+   "decision": "kalkar"
+  },
+  {
+   "method": "GET",
+   "path": "/api/prediction/explain/{symbol}",
+   "file": "app/api/routes/prediction.py",
+   "deps": [],
+   "pages": [],
+   "class": "sayfasiz",
+   "decision": "kalkar"
+  },
+  {
+   "method": "POST",
+   "path": "/api/prediction/optimize",
+   "file": "app/api/routes/prediction.py",
+   "deps": [
+    "RequireWriter"
+   ],
+   "pages": [],
+   "class": "sayfasiz",
+   "decision": "kalkar"
+  },
+  {
+   "method": "GET",
+   "path": "/api/prediction/performance/summary",
+   "file": "app/api/routes/prediction.py",
+   "deps": [],
+   "pages": [],
+   "class": "sayfasiz",
+   "decision": "kalkar"
+  },
+  {
+   "method": "POST",
+   "path": "/api/prediction/train-ensemble",
+   "file": "app/api/routes/prediction.py",
+   "deps": [
+    "RequireWriter"
+   ],
+   "pages": [],
+   "class": "sayfasiz",
+   "decision": "kalkar"
+  },
+  {
+   "method": "GET",
+   "path": "/api/prediction/train/status",
+   "file": "app/api/routes/prediction.py",
+   "deps": [],
+   "pages": [],
+   "class": "sayfasiz",
+   "decision": "kalkar"
+  },
+  {
+   "method": "GET",
+   "path": "/api/trading/data/info",
+   "file": "app/api/routes/trading.py",
+   "deps": [],
+   "pages": [],
+   "class": "sayfasiz",
+   "decision": "kalkar"
+  },
+  {
+   "method": "GET",
+   "path": "/api/trading/data/status",
+   "file": "app/api/routes/trading.py",
+   "deps": [],
+   "pages": [],
+   "class": "sayfasiz",
+   "decision": "kalir"
+  },
+  {
+   "method": "GET",
+   "path": "/api/trading/hyperparameters/{algorithm}",
+   "file": "app/api/routes/trading.py",
+   "deps": [],
+   "pages": [],
+   "class": "sayfasiz",
+   "decision": "kalkar"
+  },
+  {
+   "method": "GET",
+   "path": "/api/trading/latest-portfolio",
+   "file": "app/api/routes/trading.py",
+   "deps": [],
+   "pages": [],
+   "class": "sayfasiz",
+   "decision": "kalkar"
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/trading/models/{model_name}",
+   "file": "app/api/routes/trading.py",
+   "deps": [
+    "RequireWriter"
+   ],
+   "pages": [],
+   "class": "sayfasiz",
+   "decision": "kalkar"
+  },
+  {
+   "method": "POST",
+   "path": "/api/trading/portfolio/reset",
+   "file": "app/api/routes/trading.py",
+   "deps": [
+    "RequireWriter"
+   ],
+   "pages": [],
+   "class": "sayfasiz",
+   "decision": "kalkar"
+  },
+  {
+   "method": "POST",
+   "path": "/auth/change-password",
+   "file": "app/auth/routes.py",
+   "deps": [
+    "CurrentUser"
+   ],
+   "pages": [],
+   "class": "sayfasiz",
+   "decision": "kalir"
+  },
+  {
+   "method": "POST",
+   "path": "/auth/login",
+   "file": "app/auth/routes.py",
+   "deps": [],
+   "pages": [],
+   "class": "sayfasiz",
+   "decision": "kalir"
+  },
+  {
+   "method": "POST",
+   "path": "/auth/logout",
+   "file": "app/auth/routes.py",
+   "deps": [],
+   "pages": [],
+   "class": "sayfasiz",
+   "decision": "kalir"
+  },
+  {
+   "method": "GET",
+   "path": "/auth/me",
+   "file": "app/auth/routes.py",
+   "deps": [
+    "CurrentUser"
+   ],
+   "pages": [],
+   "class": "sayfasiz",
+   "decision": "kalir"
+  },
+  {
+   "method": "PATCH",
+   "path": "/auth/preferences",
+   "file": "app/auth/routes.py",
+   "deps": [
+    "CurrentUser"
+   ],
+   "pages": [],
+   "class": "sayfasiz",
+   "decision": "kalir"
+  },
+  {
+   "method": "POST",
+   "path": "/auth/refresh",
+   "file": "app/auth/routes.py",
+   "deps": [],
+   "pages": [],
+   "class": "sayfasiz",
+   "decision": "kalir"
+  },
+  {
+   "method": "GET",
+   "path": "/change-password",
+   "file": "app/auth/routes.py",
+   "deps": [
+    "CurrentUser"
+   ],
+   "pages": [],
+   "class": "sayfasiz",
+   "decision": "kalir"
+  },
+  {
+   "method": "GET",
+   "path": "/login",
+   "file": "app/auth/routes.py",
+   "deps": [],
+   "pages": [],
+   "class": "sayfasiz",
+   "decision": "kalir"
+  },
+  {
+   "method": "GET",
+   "path": "/logout",
+   "file": "app/auth/routes.py",
+   "deps": [],
+   "pages": [],
+   "class": "sayfasiz",
+   "decision": "kalir"
+  },
+  {
+   "method": "GET",
+   "path": "/api/config/algorithms",
+   "file": "app/api/routes/config.py",
+   "deps": [],
+   "pages": [
+    "hyperopt.py",
+    "training.py"
+   ],
+   "class": "yalniz_arsiv",
+   "decision": "kalkar"
+  },
+  {
+   "method": "GET",
+   "path": "/api/config/phases",
+   "file": "app/api/routes/config.py",
+   "deps": [],
+   "pages": [
+    "hyperopt.py",
+    "training.py"
+   ],
+   "class": "yalniz_arsiv",
+   "decision": "kalkar"
+  },
+  {
+   "method": "GET",
+   "path": "/api/config/reward-types",
+   "file": "app/api/routes/config.py",
+   "deps": [],
+   "pages": [
+    "hyperopt.py"
+   ],
+   "class": "yalniz_arsiv",
+   "decision": "kalkar"
+  },
+  {
+   "method": "GET",
+   "path": "/api/hyperopt/data-range",
+   "file": "app/api/routes/hyperopt.py",
+   "deps": [],
+   "pages": [
+    "hyperopt.py"
+   ],
+   "class": "yalniz_arsiv",
+   "decision": "kalkar"
+  },
+  {
+   "method": "GET",
+   "path": "/api/hyperopt/search-spaces/{algorithm}",
+   "file": "app/api/routes/hyperopt.py",
+   "deps": [],
+   "pages": [
+    "hyperopt.py"
+   ],
+   "class": "yalniz_arsiv",
+   "decision": "kalkar"
+  },
+  {
+   "method": "POST",
+   "path": "/api/hyperopt/start",
+   "file": "app/api/routes/hyperopt.py",
+   "deps": [
+    "RequireWriter"
+   ],
+   "pages": [
+    "hyperopt.py"
+   ],
+   "class": "yalniz_arsiv",
+   "decision": "kalkar"
+  },
+  {
+   "method": "GET",
+   "path": "/api/hyperopt/studies",
+   "file": "app/api/routes/hyperopt.py",
+   "deps": [],
+   "pages": [
+    "hyperopt.py",
+    "training.py"
+   ],
+   "class": "yalniz_arsiv",
+   "decision": "kalkar"
+  },
+  {
+   "method": "GET",
+   "path": "/api/hyperopt/studies/{study_id}",
+   "file": "app/api/routes/hyperopt.py",
+   "deps": [],
+   "pages": [
+    "hyperopt.py"
+   ],
+   "class": "yalniz_arsiv",
+   "decision": "kalkar"
+  },
+  {
+   "method": "GET",
+   "path": "/api/hyperopt/studies/{study_id}/progress",
+   "file": "app/api/routes/hyperopt.py",
+   "deps": [],
+   "pages": [
+    "hyperopt.py"
+   ],
+   "class": "yalniz_arsiv",
+   "decision": "kalkar"
+  },
+  {
+   "method": "GET",
+   "path": "/api/prediction/chart-data/{symbol}",
+   "file": "app/api/routes/prediction.py",
+   "deps": [],
+   "pages": [
+    "prediction.py"
+   ],
+   "class": "yalniz_arsiv",
+   "decision": "kalkar"
+  },
+  {
+   "method": "POST",
+   "path": "/api/prediction/evaluate",
+   "file": "app/api/routes/prediction.py",
+   "deps": [
+    "RequireWriter"
+   ],
+   "pages": [
+    "prediction.py"
+   ],
+   "class": "yalniz_arsiv",
+   "decision": "kalkar"
+  },
+  {
+   "method": "GET",
+   "path": "/api/prediction/gold/history",
+   "file": "app/api/routes/prediction.py",
+   "deps": [],
+   "pages": [
+    "prediction.py"
+   ],
+   "class": "yalniz_arsiv",
+   "decision": "kalkar"
+  },
+  {
+   "method": "GET",
+   "path": "/api/prediction/gold/prices",
+   "file": "app/api/routes/prediction.py",
+   "deps": [],
+   "pages": [
+    "prediction.py"
+   ],
+   "class": "yalniz_arsiv",
+   "decision": "kalkar"
+  },
+  {
+   "method": "GET",
+   "path": "/api/prediction/performance/{symbol}",
+   "file": "app/api/routes/prediction.py",
+   "deps": [],
+   "pages": [
+    "prediction.py"
+   ],
+   "class": "yalniz_arsiv",
+   "decision": "kalkar"
+  },
+  {
+   "method": "POST",
+   "path": "/api/prediction/predict",
+   "file": "app/api/routes/prediction.py",
+   "deps": [
+    "RequireWriter"
+   ],
+   "pages": [
+    "prediction.py"
+   ],
+   "class": "yalniz_arsiv",
+   "decision": "kalkar"
+  },
+  {
+   "method": "GET",
+   "path": "/api/prediction/predictions/{symbol}",
+   "file": "app/api/routes/prediction.py",
+   "deps": [],
+   "pages": [
+    "prediction.py"
+   ],
+   "class": "yalniz_arsiv",
+   "decision": "kalkar"
+  },
+  {
+   "method": "GET",
+   "path": "/api/prediction/price-history",
+   "file": "app/api/routes/prediction.py",
+   "deps": [],
+   "pages": [
+    "prediction.py"
+   ],
+   "class": "yalniz_arsiv",
+   "decision": "kalkar"
+  },
+  {
+   "method": "GET",
+   "path": "/api/prediction/symbols",
+   "file": "app/api/routes/prediction.py",
+   "deps": [],
+   "pages": [
+    "prediction.py"
+   ],
+   "class": "yalniz_arsiv",
+   "decision": "kalkar"
+  },
+  {
+   "method": "POST",
+   "path": "/api/prediction/train",
+   "file": "app/api/routes/prediction.py",
+   "deps": [
+    "RequireWriter"
+   ],
+   "pages": [
+    "prediction.py"
+   ],
+   "class": "yalniz_arsiv",
+   "decision": "kalkar"
+  },
+  {
+   "method": "GET",
+   "path": "/api/prediction/train/active",
+   "file": "app/api/routes/prediction.py",
+   "deps": [],
+   "pages": [
+    "prediction.py"
+   ],
+   "class": "yalniz_arsiv",
+   "decision": "kalkar"
+  },
+  {
+   "method": "GET",
+   "path": "/api/trading/analysis/best-models",
+   "file": "app/api/routes/trading.py",
+   "deps": [],
+   "pages": [
+    "academic.py"
+   ],
+   "class": "yalniz_arsiv",
+   "decision": "kalkar"
+  },
+  {
+   "method": "POST",
+   "path": "/api/trading/analysis/generate-report",
+   "file": "app/api/routes/trading.py",
+   "deps": [
+    "RequireWriter"
+   ],
+   "pages": [
+    "academic.py"
+   ],
+   "class": "yalniz_arsiv",
+   "decision": "kalkar"
+  },
+  {
+   "method": "GET",
+   "path": "/api/trading/analysis/model-comparison",
+   "file": "app/api/routes/trading.py",
+   "deps": [],
+   "pages": [
+    "academic.py"
+   ],
+   "class": "yalniz_arsiv",
+   "decision": "kalkar"
+  },
+  {
+   "method": "POST",
+   "path": "/api/trading/apply-decision",
+   "file": "app/api/routes/trading.py",
+   "deps": [
+    "RequireWriter"
+   ],
+   "pages": [
+    "daily_trading.py"
+   ],
+   "class": "yalniz_arsiv",
+   "decision": "kalkar"
+  },
+  {
+   "method": "POST",
+   "path": "/api/trading/daily-decision",
+   "file": "app/api/routes/trading.py",
+   "deps": [
+    "RequireWriter"
+   ],
+   "pages": [
+    "daily_trading.py"
+   ],
+   "class": "yalniz_arsiv",
+   "decision": "kalkar"
+  },
+  {
+   "method": "GET",
+   "path": "/api/trading/decisions-history",
+   "file": "app/api/routes/trading.py",
+   "deps": [],
+   "pages": [
+    "daily_trading.py"
+   ],
+   "class": "yalniz_arsiv",
+   "decision": "kalkar"
+  },
+  {
+   "method": "GET",
+   "path": "/api/trading/models/{model_name}/metrics",
+   "file": "app/api/routes/trading.py",
+   "deps": [],
+   "pages": [
+    "models.py"
+   ],
+   "class": "yalniz_arsiv",
+   "decision": "kalkar"
+  },
+  {
+   "method": "GET",
+   "path": "/api/trading/portfolio",
+   "file": "app/api/routes/trading.py",
+   "deps": [
+    "CurrentUser"
+   ],
+   "pages": [
+    "daily_trading.py"
+   ],
+   "class": "yalniz_arsiv",
+   "decision": "kalkar"
+  },
+  {
+   "method": "GET",
+   "path": "/api/trading/portfolio-history",
+   "file": "app/api/routes/trading.py",
+   "deps": [],
+   "pages": [
+    "daily_trading.py"
+   ],
+   "class": "yalniz_arsiv",
+   "decision": "kalkar"
+  },
+  {
+   "method": "POST",
+   "path": "/api/trading/train",
+   "file": "app/api/routes/trading.py",
+   "deps": [
+    "RequireWriter"
+   ],
+   "pages": [
+    "training.py"
+   ],
+   "class": "yalniz_arsiv",
+   "decision": "kalkar"
+  },
+  {
+   "method": "GET",
+   "path": "/api/trading/train/estimate",
+   "file": "app/api/routes/trading.py",
+   "deps": [],
+   "pages": [
+    "training.py"
+   ],
+   "class": "yalniz_arsiv",
+   "decision": "kalkar"
+  },
+  {
+   "method": "GET",
+   "path": "/api/trading/train/status",
+   "file": "app/api/routes/trading.py",
+   "deps": [],
+   "pages": [
+    "training.py"
+   ],
+   "class": "yalniz_arsiv",
+   "decision": "kalkar"
+  }
+ ]
+}
