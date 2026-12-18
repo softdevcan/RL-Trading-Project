@@ -425,14 +425,24 @@ ROLE.update({
 VENUE.update({
  "Cawley2010_SelectionBias":("Journal of Machine Learning Research 11","dergi","K1",2010),
  "Eimer2023_RLHPO":("ICML 2023 (PMLR 202)","konf. CORE A*","K2",2023),
+ "Khemlichi2025_MPLS":("Mathematical Modelling of Engineering Problems","dergi","K3",2025),  # OpenAlex adi yanlis ("and"); Crossref + DOI oneki mmep
 })
 INDEX.update({
  "1471-2105":("SCIE","B"),   # BMC Bioinformatics — MJL'de dogrulanmali
 })
 
 # BibTeX'e ozel alan duzeltmeleri (tablo metnini degistirmez). gen_final.py genel kurali
-# (dergi adindan cilt/sayi/sayfa, "Kitap — Yayinci, ..." -> yayinci) cozemeyen kayitlar icin.
+# (dergi adindan cilt/sayi/sayfa, "Kitap — Yayinci, ..." -> yayinci) ve kunye.json cozemeyen kayitlar icin.
 BIB = {
+ "DeMiguel2009": {"title": "Optimal Versus Naive Diversification: How Inefficient is the 1/N Portfolio Strategy?"},  # kaynakta 1/<i>N</i>
+ "Bailey2017_PBO": {"pages": "39--69"},  # yayıncı sayfası (risk.net): 20(4), Nisan 2017
+ "Hamilton1989_Regime": {"pages": "357--384"},  # JSTOR kaydı yalnız ilk sayfayı verir; IDEAS/RePEc
+ "Khemlichi2025_MPLS": {"pages": "1959--1970"},  # yayıncı sayfası (iieta.org)
+ "NeweyWest1987": {"pages": "703--708"},  # IDEAS/RePEc
+ "Sharpe1966": {"pages": "119--138"},  # Sun2025_CAIS'in Crossref'teki kaynakça kaydı
+ "Beyhan2026_EPFAD": {"journal": "Ekonomi, Politika & Finans Araştırmaları Dergisi"},  # makalenin ilk sayfası; kayıtta Türkçe harfler yok
+ "NiculescuMizil2005_Calib": {"booktitle": "Proceedings of the 22nd International Conference on Machine Learning"},
+ "Fey2019_PyG": {"booktitle": "ICLR 2019 Workshop on Representation Learning on Graphs and Manifolds"},  # arXiv yorumu + rlgm.github.io
  "Candar2022_Thesis": {"booktitle": "Intelligent and Fuzzy Systems (INFUS 2022), LNNS 505"},
  "Hung2026_SelfAttn": {"booktitle": "IEA/AIE 2026, LNCS"},
 }

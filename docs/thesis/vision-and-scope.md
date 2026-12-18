@@ -704,7 +704,7 @@ Bu belge **yaşayan bir dokümandır**:
 - Hao, J., Gao, M., Han, Y. & Gao, Q. (2025). Collaborative Multi-Agent Reinforcement Learning Model for Portfolio Management. *ACM CIBDA 2025*. DOI 10.1145/3746709.3746915 `[K3 hakemli]`
 - Huang, Z. & Tanaka, F. (2022). MSPM: A modularized and scalable multi-agent reinforcement learning-based system for financial portfolio management. *PLoS ONE*. DOI 10.1371/journal.pone.0263689 `[K1 SCIE/SSCI]`
 - Hung, Y. H. & Huang, K. (2026). A Multi-agent Reinforcement Learning Approach with Self-attention for Multi-stock Portfolio Trading. *LNCS — IEA/AIE 2026*. DOI 10.1007/978-981-92-2888-1_19 `[K3 hakemli]`
-- Khemlichi, F., Khamlichi, Y. I. & Ali, S. E. B. (2025). MPLS: A Modular Portfolio Learning System for Adaptive Portfolio Optimization. *Mathematical Modelling and Engineering Problems*. DOI 10.18280/mmep.120612 `[K3 hakemli]`
+- Khemlichi, F., Khamlichi, Y. I. & Ali, S. E. B. (2025). MPLS: A Modular Portfolio Learning System for Adaptive Portfolio Optimization. *Mathematical Modelling of Engineering Problems*. DOI 10.18280/mmep.120612 `[K3 hakemli]`
 - Kim, S. H. & Lee, K. H. (2025). Multi-Asset Multi-Agent Reinforcement Learning for Portfolio Management. *IEEE Access*. DOI 10.1109/access.2025.3632201 `[K1 SCIE/SSCI]`
 - Lee, J., Kim, R., Yi, S. W. & Kang, J. (2020). MAPS: Multi-Agent reinforcement learning-based Portfolio management System. *IJCAI 2020*. DOI 10.24963/ijcai.2020/623 `[K2 konf. A*/A]`
 - Li, Z., Tam, V. & Yeung, K. L. (2024). Developing a Multi-agent and Self-adaptive Framework with Deep Reinforcement Learning for Dynamic Portfolio Risk Management. *AAMAS 2024*. DOI 10.65109/bmry8759 `[K2 konf. A*/A]`
@@ -878,8 +878,8 @@ Bu belge **yaşayan bir dokümandır**:
 
 - Altuner, A. B. & Kilimci, Z. H. (2022). A novel deep reinforcement learning based stock price prediction using knowledge graph and community aware sentiments. *TURKISH JOURNAL OF ELECTRICAL ENGINEERING & COMPUTER SCIENCES*. DOI 10.55730/1300-0632.3862 `[K1 SCIE/SSCI]`
 - Bekaert, G. & Harvey, C. R. (1997). Emerging equity market volatility. *Journal of Financial Economics*. DOI 10.1016/s0304-405x(96)00889-6 `[K1 SCIE/SSCI]`
-- Beyhan, H., Ergin, E. & EREN, B. S. (2026). Dynamic Portfolio Optimization with Deep Reinforcement Learning: Evidence from Borsa Istanbul. *Ekonomi Politika ve Finans Arastirmalari Dergisi*. DOI 10.30784/epfad.1811319 `[K3 hakemli]`
+- Beyhan, H., Ergin, E. & Eren, B. S. (2026). Dynamic Portfolio Optimization with Deep Reinforcement Learning: Evidence from Borsa Istanbul. *Ekonomi Politika ve Finans Arastirmalari Dergisi*. DOI 10.30784/epfad.1811319 `[K3 hakemli]`
 - Candar, M. & Üstündağ, A. (2022). Equity Portfolio Optimization Using Reinforcement Learning: Emerging Market Case. *LNNS 505 (INFUS 2022); ayrıca İTÜ YL tezi*. DOI 10.1007/978-3-031-09176-6_16 `[K3 hakemli]`
 - Karacam, K. & Ulukuş, M. Y. (2026). Inferring latent trading motivations in Borsa Istanbul: A comparative inverse reinforcement learning approach. *Borsa Istanbul Review*. DOI 10.1016/j.bir.2026.100834 `[K1 SCIE/SSCI]`
-- TAŞKIRAN, F. (2026). Inflation surprise and stock returns: Türkiye during a period of high inflation. *Borsa Istanbul Review*. DOI 10.1016/j.bir.2026.100917 `[K1 SCIE/SSCI]`
+- Taşkıran, F. (2026). Inflation surprise and stock returns: Türkiye during a period of high inflation. *Borsa Istanbul Review*. DOI 10.1016/j.bir.2026.100917 `[K1 SCIE/SSCI]`
 - Thongkairat, S. & Yamaka, W. (2025). A Combined Algorithm Approach for Optimizing Portfolio Performance in Automated Trading: A Study of SET50 Stocks. *Mathematics*. DOI 10.3390/math13030461 `[K1 SCIE/SSCI]`

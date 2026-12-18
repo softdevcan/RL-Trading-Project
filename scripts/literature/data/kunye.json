@@ -1,0 +1,1261 @@
+{
+ "Agarwal2021_Precipice": {
+  "url": "https://proceedings.neurips.cc/paper_files/paper/2021/hash/f514cec81cb148559cf475e7426eed5e-Abstract.html",
+  "title": "Deep Reinforcement Learning at the Edge of the Statistical Precipice",
+  "container": "Advances in Neural Information Processing Systems",
+  "year": 2021,
+  "volume": "34",
+  "pages": "29304--29320"
+ },
+ "Akhmedov2026_ConfReward": {
+  "doi": "10.3390/math14122075",
+  "title": "Confidence-Aware Reward Shaping for Crypto Trading: A Comparative Study of Lightweight Uncertainty Estimation Methods",
+  "container": "Mathematics",
+  "year": 2026,
+  "volume": "14",
+  "number": "12",
+  "pages": "2075"
+ },
+ "Akiba2019_Optuna": {
+  "doi": "10.1145/3292500.3330701",
+  "title": "Optuna: A Next-generation Hyperparameter Optimization Framework",
+  "container": "Proceedings of the 25th ACM SIGKDD International Conference on Knowledge Discovery & Data Mining",
+  "year": 2019,
+  "pages": "2623--2631"
+ },
+ "Akyapak2025_ASYU": {
+  "doi": "10.1109/asyu67174.2025.11208408",
+  "title": "A Reinforcement Learning Approach to Stock Trading with Macroeconomic Indicators",
+  "container": "2025 Innovations in Intelligent Systems and Applications Conference (ASYU)",
+  "year": 2025,
+  "pages": "1--6"
+ },
+ "Altuner2022_TJEECS": {
+  "doi": "10.55730/1300-0632.3862",
+  "title": "A novel deep reinforcement learning based stock price prediction using knowledge graph and community aware sentiments",
+  "container": "Turkish Journal of Electrical Engineering and Computer Sciences",
+  "year": 2022,
+  "volume": "30",
+  "number": "4",
+  "pages": "1506--1524"
+ },
+ "Ang2002_RegimeAlloc": {
+  "doi": "10.1093/rfs/15.4.1137",
+  "title": "International Asset Allocation With Regime Shifts",
+  "container": "Review of Financial Studies",
+  "year": 2002,
+  "volume": "15",
+  "number": "4",
+  "pages": "1137--1187"
+ },
+ "Ansari2024": {
+  "doi": "10.1109/access.2024.3418510",
+  "title": "A Multifaceted Approach to Stock Market Trading Using Reinforcement Learning",
+  "container": "IEEE Access",
+  "year": 2024,
+  "volume": "12",
+  "pages": "90041--90060"
+ },
+ "Ayari2025": {
+  "doi": "10.1080/14697688.2025.2592822",
+  "title": "Feature configuration effects in DRL portfolio management: a risk-focused evaluation under market stress",
+  "container": "Quantitative Finance",
+  "year": 2026,
+  "volume": "26",
+  "number": "1",
+  "pages": "119--136"
+ },
+ "BIR2026_InflationSurprise": {
+  "doi": "10.1016/j.bir.2026.100917",
+  "title": "Inflation surprise and stock returns: Türkiye during a period of high inflation",
+  "container": "Borsa Istanbul Review",
+  "year": 2026,
+  "volume": "26",
+  "number": "6",
+  "pages": "100917"
+ },
+ "Bailey2014_DSR": {
+  "doi": "10.3905/jpm.2014.40.5.094",
+  "title": "The Deflated Sharpe Ratio: Correcting for Selection Bias, Backtest Overfitting, and Non-Normality",
+  "container": "The Journal of Portfolio Management",
+  "year": 2014,
+  "volume": "40",
+  "number": "5",
+  "pages": "94--107"
+ },
+ "Bailey2017_PBO": {
+  "doi": "10.21314/jcf.2016.322",
+  "title": "The probability of backtest overfitting",
+  "container": "The Journal of Computational Finance",
+  "year": 2016
+ },
+ "Bekaert1997_EMVol": {
+  "doi": "10.1016/s0304-405x(96)00889-6",
+  "title": "Emerging equity market volatility",
+  "container": "Journal of Financial Economics",
+  "year": 1997,
+  "volume": "43",
+  "number": "1",
+  "pages": "29--77"
+ },
+ "Benjamini1995_FDR": {
+  "doi": "10.1111/j.2517-6161.1995.tb02031.x",
+  "title": "Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing",
+  "container": "Journal of the Royal Statistical Society Series B: Statistical Methodology",
+  "year": 1995,
+  "volume": "57",
+  "number": "1",
+  "pages": "289--300"
+ },
+ "Bergmeir2012_TSCV": {
+  "doi": "10.1016/j.ins.2011.12.028",
+  "title": "On the use of cross-validation for time series predictor evaluation",
+  "container": "Information Sciences",
+  "year": 2012,
+  "volume": "191",
+  "pages": "192--213"
+ },
+ "Bergmeir2018_TSCV": {
+  "doi": "10.1016/j.csda.2017.11.003",
+  "title": "A note on the validity of cross-validation for evaluating autoregressive time series prediction",
+  "container": "Computational Statistics & Data Analysis",
+  "year": 2018,
+  "volume": "120",
+  "pages": "70--83"
+ },
+ "Bergstra2011_TPE": {
+  "url": "https://proceedings.neurips.cc/paper_files/paper/2011/hash/86e8f7ab32cfd12577bc2619bc635690-Abstract.html",
+  "title": "Algorithms for Hyper-Parameter Optimization",
+  "container": "Advances in Neural Information Processing Systems",
+  "year": 2011,
+  "volume": "24"
+ },
+ "Bettini2024_BenchMARL": {
+  "url": "https://www.jmlr.org/papers/v25/23-1612.html",
+  "title": "BenchMARL: Benchmarking Multi-Agent Reinforcement Learning",
+  "container": "Journal of Machine Learning Research",
+  "year": 2024,
+  "volume": "25",
+  "number": "217",
+  "pages": "1--10"
+ },
+ "Beyhan2026_EPFAD": {
+  "doi": "10.30784/epfad.1811319",
+  "title": "Dynamic Portfolio Optimization with Deep Reinforcement Learning: Evidence from Borsa Istanbul",
+  "container": "Ekonomi Politika ve Finans Arastirmalari Dergisi",
+  "year": 2026,
+  "volume": "11",
+  "number": "1",
+  "pages": "106--119"
+ },
+ "Breiman1996_StackedReg": {
+  "doi": "10.1007/bf00117832",
+  "title": "Stacked regressions",
+  "container": "Machine Learning",
+  "year": 1996,
+  "volume": "24",
+  "number": "1",
+  "pages": "49--64"
+ },
+ "Breiman2001_RF": {
+  "doi": "10.1023/a:1010933404324",
+  "title": "Random Forests",
+  "container": "Machine Learning",
+  "year": 2001,
+  "volume": "45",
+  "number": "1",
+  "pages": "5--32"
+ },
+ "Brier1950": {
+  "doi": "10.1175/1520-0493(1950)078<0001:vofeit>2.0.co;2",
+  "title": "VERIFICATION OF FORECASTS EXPRESSED IN TERMS OF PROBABILITY",
+  "container": "Monthly Weather Review",
+  "year": 1950,
+  "volume": "78",
+  "number": "1",
+  "pages": "1--3"
+ },
+ "Brown1992_Survivorship": {
+  "doi": "10.1093/rfs/5.4.553",
+  "title": "Survivorship Bias in Performance Studies",
+  "container": "Review of Financial Studies",
+  "year": 1992,
+  "volume": "5",
+  "number": "4",
+  "pages": "553--580"
+ },
+ "CBAYAR2026_Rebalancing": {
+  "doi": "10.18026/cbayarsos.1905022",
+  "title": "BIST Katılım 30 Endeksi Kapsamındaki Portföylerde Yeniden Dengeleme Stratejilerinin Karşılaştırması",
+  "container": "Celal Bayar Üniversitesi Sosyal Bilimler Dergisi",
+  "year": 2026,
+  "volume": "24",
+  "number": "3",
+  "pages": "1426--1446"
+ },
+ "Candar2022_Thesis": {
+  "doi": "10.1007/978-3-031-09176-6_16",
+  "title": "Equity Portfolio Optimization Using Reinforcement Learning: Emerging Market Case",
+  "container": "Lecture Notes in Networks and Systems",
+  "year": 2022,
+  "pages": "131--139"
+ },
+ "Carnelossi2017_EMDbias": {
+  "doi": "10.1016/j.eswa.2017.03.053",
+  "title": "Bias effect on predicting market trends with EMD",
+  "container": "Expert Systems with Applications",
+  "year": 2017,
+  "volume": "82",
+  "pages": "19--26"
+ },
+ "Cawley2010_SelectionBias": {
+  "url": "https://www.jmlr.org/papers/v11/cawley10a.html",
+  "title": "On Over-fitting in Model Selection and Subsequent Selection Bias in Performance Evaluation",
+  "container": "Journal of Machine Learning Research",
+  "year": 2010,
+  "volume": "11",
+  "number": "70",
+  "pages": "2079--2107"
+ },
+ "Chen2016_XGBoost": {
+  "doi": "10.1145/2939672.2939785",
+  "title": "XGBoost: A Scalable Tree Boosting System",
+  "container": "Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining",
+  "year": 2016,
+  "pages": "785--794"
+ },
+ "Chen2026_MARS": {
+  "doi": "10.1609/aaai.v40i24.39095",
+  "title": "MARS: A Meta-Adaptive Reinforcement Learning Framework for Risk-Aware Multi-Agent Portfolio Management",
+  "container": "Proceedings of the AAAI Conference on Artificial Intelligence",
+  "year": 2026,
+  "volume": "40",
+  "number": "24",
+  "pages": "20092--20099"
+ },
+ "Choi2024_DeepClair": {
+  "doi": "10.1145/3627673.3680008",
+  "title": "DeepClair: Utilizing Market Forecasts for Effective Portfolio Selection",
+  "container": "Proceedings of the 33rd ACM International Conference on Information and Knowledge Management",
+  "year": 2024,
+  "pages": "4414--4422"
+ },
+ "Christianos2021_SePS": {
+  "url": "https://proceedings.mlr.press/v139/christianos21a.html",
+  "title": "Scaling Multi-Agent Reinforcement Learning with Selective Parameter Sharing",
+  "container": "Proceedings of the 38th International Conference on Machine Learning",
+  "year": 2021,
+  "volume": "139",
+  "pages": "1989--1998"
+ },
+ "Colominas2014_ICEEMDAN": {
+  "doi": "10.1016/j.bspc.2014.06.009",
+  "title": "Improved complete ensemble EMD: A suitable tool for biomedical signal processing",
+  "container": "Biomedical Signal Processing and Control",
+  "year": 2014,
+  "volume": "14",
+  "pages": "19--29"
+ },
+ "Coriat2025_HARLF": {
+  "doi": "10.2139/ssrn.5365047",
+  "title": "HARLF: Hierarchical Reinforcement Learning and Lightweight LLM-Driven Sentiment Integration for Financial Portfolio Optimization",
+  "year": 2025
+ },
+ "Croushore2001_RealTime": {
+  "doi": "10.1016/s0304-4076(01)00072-0",
+  "title": "A real-time data set for macroeconomists",
+  "container": "Journal of Econometrics",
+  "year": 2001,
+  "volume": "105",
+  "number": "1",
+  "pages": "111--130"
+ },
+ "Das2019_TarMAC": {
+  "url": "https://proceedings.mlr.press/v97/das19a.html",
+  "title": "TarMAC: Targeted Multi-Agent Communication",
+  "container": "Proceedings of the 36th International Conference on Machine Learning",
+  "year": 2019,
+  "volume": "97",
+  "pages": "1538--1546"
+ },
+ "DeMiguel2009": {
+  "doi": "10.1093/rfs/hhm075",
+  "title": "Optimal Versus Naive Diversification: How Inefficient is the 1/ N Portfolio Strategy?",
+  "container": "Review of Financial Studies",
+  "year": 2009,
+  "volume": "22",
+  "number": "5",
+  "pages": "1915--1953"
+ },
+ "Deng2017_TNNLS": {
+  "doi": "10.1109/tnnls.2016.2522401",
+  "title": "Deep Direct Reinforcement Learning for Financial Signal Representation and Trading",
+  "container": "IEEE Transactions on Neural Networks and Learning Systems",
+  "year": 2017,
+  "volume": "28",
+  "number": "3",
+  "pages": "653--664"
+ },
+ "Diebold1995_DM": {
+  "doi": "10.1080/07350015.1995.10524599",
+  "title": "Comparing Predictive Accuracy",
+  "container": "Journal of Business & Economic Statistics",
+  "year": 1995,
+  "volume": "13",
+  "number": "3",
+  "pages": "253--263"
+ },
+ "Diebold2015_DM20": {
+  "doi": "10.1080/07350015.2014.983236",
+  "title": "Comparing Predictive Accuracy, Twenty Years Later: A Personal Perspective on the Use and Abuse of Diebold–Mariano Tests",
+  "container": "Journal of Business & Economic Statistics",
+  "year": 2015,
+  "volume": "33",
+  "number": "1",
+  "pages": "1--1"
+ },
+ "Eimer2023_RLHPO": {
+  "url": "https://proceedings.mlr.press/v202/eimer23a.html",
+  "title": "Hyperparameters in Reinforcement Learning and How To Tune Them",
+  "container": "Proceedings of the 40th International Conference on Machine Learning",
+  "year": 2023,
+  "volume": "202",
+  "pages": "9104--9149"
+ },
+ "Erdag2026": {
+  "doi": "10.1108/rbf-12-2025-0531",
+  "title": "Structural drivers and forecasting dynamics of the BIST100 index: a hybrid ML/DL approach integrating liquidity, sentiment and macroeconomic factors",
+  "container": "Review of Behavioral Finance",
+  "year": 2026,
+  "volume": "18",
+  "number": "5",
+  "pages": "546--566"
+ },
+ "Ergenc2025": {
+  "doi": "10.2478/revecp-2025-0005",
+  "title": "A Supervised Machine Learning in Financial Forecasting: Identifying Effective Models for the BIST100 Index",
+  "container": "Review of Economic Perspectives",
+  "year": 2025,
+  "volume": "25",
+  "number": "1",
+  "pages": "66--90"
+ },
+ "Fan2025_GraphModeling": {
+  "doi": "10.1609/aaai.v39i16.33813",
+  "title": "Towards Efficient Collaboration via Graph Modeling in Reinforcement Learning",
+  "container": "Proceedings of the AAAI Conference on Artificial Intelligence",
+  "year": 2025,
+  "volume": "39",
+  "number": "16",
+  "pages": "16505--16513"
+ },
+ "Fang2023": {
+  "doi": "10.1145/3580305.3599856",
+  "title": "Learning Multi-Agent Intention-Aware Communication for Optimal Multi-Order Execution in Finance",
+  "container": "Proceedings of the 29th ACM SIGKDD Conference on Knowledge Discovery and Data Mining",
+  "year": 2023,
+  "pages": "4003--4012"
+ },
+ "Feng2019_RelationalRank": {
+  "doi": "10.1145/3309547",
+  "title": "Temporal Relational Ranking for Stock Prediction",
+  "container": "ACM Transactions on Information Systems",
+  "year": 2019,
+  "volume": "37",
+  "number": "2",
+  "pages": "1--30"
+ },
+ "Fischer2018_LSTMFinance": {
+  "doi": "10.1016/j.ejor.2017.11.054",
+  "title": "Deep learning with long short-term memory networks for financial market predictions",
+  "container": "European Journal of Operational Research",
+  "year": 2018,
+  "volume": "270",
+  "number": "2",
+  "pages": "654--669"
+ },
+ "Foerster2016_DIAL": {
+  "url": "https://proceedings.neurips.cc/paper_files/paper/2016/hash/c7635bfd99248a2cdef8249ef7bfbef4-Abstract.html",
+  "title": "Learning to Communicate with Deep Multi-Agent Reinforcement Learning",
+  "container": "Advances in Neural Information Processing Systems",
+  "year": 2016,
+  "volume": "29"
+ },
+ "Foerster2018_COMA": {
+  "doi": "10.1609/aaai.v32i1.11794",
+  "title": "Counterfactual Multi-Agent Policy Gradients",
+  "container": "Proceedings of the AAAI Conference on Artificial Intelligence",
+  "year": 2018,
+  "volume": "32",
+  "number": "1"
+ },
+ "Fujimoto2018_TD3": {
+  "url": "https://proceedings.mlr.press/v80/fujimoto18a.html",
+  "title": "Addressing Function Approximation Error in Actor-Critic Methods",
+  "container": "Proceedings of the 35th International Conference on Machine Learning",
+  "year": 2018,
+  "volume": "80",
+  "pages": "1587--1596"
+ },
+ "Gao2023_StockFormer": {
+  "doi": "10.24963/ijcai.2023/530",
+  "title": "StockFormer: Learning Hybrid Trading Machines with Predictive Coding",
+  "container": "Proceedings of the Thirty-Second International Joint Conference on Artificial Intelligence",
+  "year": 2023,
+  "pages": "4766--4774"
+ },
+ "Graves2005_BiLSTM": {
+  "doi": "10.1016/j.neunet.2005.06.042",
+  "title": "Framewise phoneme classification with bidirectional LSTM and other neural network architectures",
+  "container": "Neural Networks",
+  "year": 2005,
+  "volume": "18",
+  "number": "5-6",
+  "pages": "602--610"
+ },
+ "Gronauer2022_Survey": {
+  "doi": "10.1007/s10462-021-09996-w",
+  "title": "Multi-agent deep reinforcement learning: a survey",
+  "container": "Artificial Intelligence Review",
+  "year": 2022,
+  "volume": "55",
+  "number": "2",
+  "pages": "895--943"
+ },
+ "Gu2020_MLAssetPricing": {
+  "doi": "10.1093/rfs/hhaa009",
+  "title": "Empirical Asset Pricing via Machine Learning",
+  "container": "The Review of Financial Studies",
+  "year": 2020,
+  "volume": "33",
+  "number": "5",
+  "pages": "2223--2273"
+ },
+ "Guo2017_Calibration": {
+  "url": "https://proceedings.mlr.press/v70/guo17a.html",
+  "title": "On Calibration of Modern Neural Networks",
+  "container": "Proceedings of the 34th International Conference on Machine Learning",
+  "year": 2017,
+  "volume": "70",
+  "pages": "1321--1330"
+ },
+ "Guo2023_Email": {
+  "doi": "10.24963/ijcai.2023/15",
+  "title": "Scalable Communication for Multi-Agent Reinforcement Learning via Transformer-Based Email Mechanism",
+  "container": "Proceedings of the Thirty-Second International Joint Conference on Artificial Intelligence",
+  "year": 2023,
+  "pages": "126--134"
+ },
+ "Hambly2023_MF": {
+  "doi": "10.1111/mafi.12382",
+  "title": "Recent advances in reinforcement learning in finance",
+  "container": "Mathematical Finance",
+  "year": 2023,
+  "volume": "33",
+  "number": "3",
+  "pages": "437--503"
+ },
+ "Hamilton1989_Regime": {
+  "doi": "10.2307/1912559",
+  "title": "A New Approach to the Economic Analysis of Nonstationary Time Series and the Business Cycle",
+  "container": "Econometrica",
+  "year": 1989,
+  "volume": "57",
+  "number": "2",
+  "pages": "357"
+ },
+ "Hansen2005_SPA": {
+  "doi": "10.1198/073500105000000063",
+  "title": "A Test for Superior Predictive Ability",
+  "container": "Journal of Business & Economic Statistics",
+  "year": 2005,
+  "volume": "23",
+  "number": "4",
+  "pages": "365--380"
+ },
+ "Hansen2011_MCS": {
+  "doi": "10.3982/ecta5771",
+  "title": "The Model Confidence Set",
+  "container": "Econometrica",
+  "year": 2011,
+  "volume": "79",
+  "number": "2",
+  "pages": "453--497"
+ },
+ "Hao2025": {
+  "doi": "10.1145/3746709.3746915",
+  "title": "Collaborative Multi-Agent Reinforcement Learning Model for Portfolio Management",
+  "container": "Proceedings of the 2025 6th International Conference on Computer Information and Big Data Applications",
+  "year": 2025,
+  "pages": "1208--1214"
+ },
+ "Harvey1997_HLN": {
+  "doi": "10.1016/s0169-2070(96)00719-4",
+  "title": "Testing the equality of prediction mean squared errors",
+  "container": "International Journal of Forecasting",
+  "year": 1997,
+  "volume": "13",
+  "number": "2",
+  "pages": "281--291"
+ },
+ "Harvey2016_CrossSection": {
+  "doi": "10.1093/rfs/hhv059",
+  "title": "… and the Cross-Section of Expected Returns",
+  "container": "Review of Financial Studies",
+  "year": 2016,
+  "volume": "29",
+  "number": "1",
+  "pages": "5--68"
+ },
+ "Henderson2018_Matters": {
+  "doi": "10.1609/aaai.v32i1.11694",
+  "title": "Deep Reinforcement Learning That Matters",
+  "container": "Proceedings of the AAAI Conference on Artificial Intelligence",
+  "year": 2018,
+  "volume": "32",
+  "number": "1"
+ },
+ "HernandezLeal2019_Survey": {
+  "doi": "10.1007/s10458-019-09421-1",
+  "title": "A survey and critique of multiagent deep reinforcement learning",
+  "container": "Autonomous Agents and Multi-Agent Systems",
+  "year": 2019,
+  "volume": "33",
+  "number": "6",
+  "pages": "750--797"
+ },
+ "Hewamalage2023": {
+  "doi": "10.1007/s10618-022-00894-5",
+  "title": "Forecast evaluation for data scientists: common pitfalls and best practices",
+  "container": "Data Mining and Knowledge Discovery",
+  "year": 2023,
+  "volume": "37",
+  "number": "2",
+  "pages": "788--832"
+ },
+ "Hochreiter1997_LSTM": {
+  "doi": "10.1162/neco.1997.9.8.1735",
+  "title": "Long Short-Term Memory",
+  "container": "Neural Computation",
+  "year": 1997,
+  "volume": "9",
+  "number": "8",
+  "pages": "1735--1780"
+ },
+ "Hoerl1970_Ridge": {
+  "doi": "10.1080/00401706.1970.10488634",
+  "title": "Ridge Regression: Biased Estimation for Nonorthogonal Problems",
+  "container": "Technometrics",
+  "year": 1970,
+  "volume": "12",
+  "number": "1",
+  "pages": "55--67"
+ },
+ "Hu2026_CommFormerTKDE": {
+  "doi": "10.1109/tkde.2026.3658366",
+  "title": "Communication Learning in Multi-Agent Systems From Graph Modeling Perspective",
+  "container": "IEEE Transactions on Knowledge and Data Engineering",
+  "year": 2026,
+  "volume": "38",
+  "number": "4",
+  "pages": "2209--2220"
+ },
+ "Huang1998_EMD": {
+  "doi": "10.1098/rspa.1998.0193",
+  "title": "The empirical mode decomposition and the Hilbert spectrum for nonlinear and non-stationary time series analysis",
+  "container": "Proceedings of the Royal Society of London. Series A: Mathematical, Physical and Engineering Sciences",
+  "year": 1998,
+  "volume": "454",
+  "number": "1971",
+  "pages": "903--995"
+ },
+ "Huang2022_MSPM": {
+  "doi": "10.1371/journal.pone.0263689",
+  "title": "MSPM: A modularized and scalable multi-agent reinforcement learning-based system for financial portfolio management",
+  "container": "PLOS ONE",
+  "year": 2022,
+  "volume": "17",
+  "number": "2",
+  "pages": "e0263689"
+ },
+ "Hung2026_SelfAttn": {
+  "doi": "10.1007/978-981-92-2888-1_19",
+  "title": "A Multi-agent Reinforcement Learning Approach with Self-attention for Multi-stock Portfolio Trading",
+  "container": "Lecture Notes in Computer Science",
+  "year": 2027,
+  "pages": "241--253"
+ },
+ "Iqbal2019_MAAC": {
+  "url": "https://proceedings.mlr.press/v97/iqbal19a.html",
+  "title": "Actor-Attention-Critic for Multi-Agent Reinforcement Learning",
+  "container": "Proceedings of the 36th International Conference on Machine Learning",
+  "year": 2019,
+  "volume": "97",
+  "pages": "2961--2970"
+ },
+ "Jain2019_AttnNot": {
+  "doi": "10.18653/v1/n19-1357",
+  "title": "Attention is not Explanation",
+  "container": "Proceedings of the 2019 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies, Volume 1 (Long and Short Papers)",
+  "year": 2019,
+  "pages": "3543--3556"
+ },
+ "Jiang2024_Teammate": {
+  "doi": "10.1016/j.neucom.2024.127638",
+  "title": "Multi-agent cooperative strategy with explicit teammate modeling and targeted informative communication",
+  "container": "Neurocomputing",
+  "year": 2024,
+  "volume": "586",
+  "pages": "127638"
+ },
+ "Kapoor2023_Leakage": {
+  "doi": "10.1016/j.patter.2023.100804",
+  "title": "Leakage and the reproducibility crisis in machine-learning-based science",
+  "container": "Patterns",
+  "year": 2023,
+  "volume": "4",
+  "number": "9",
+  "pages": "100804"
+ },
+ "Karacam2026_BIR": {
+  "doi": "10.1016/j.bir.2026.100834",
+  "title": "Inferring latent trading motivations in Borsa Istanbul: A comparative inverse reinforcement learning approach",
+  "container": "Borsa Istanbul Review",
+  "year": 2026,
+  "volume": "26",
+  "number": "4",
+  "pages": "100834"
+ },
+ "Ke2017_LightGBM": {
+  "url": "https://proceedings.neurips.cc/paper_files/paper/2017/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html",
+  "title": "LightGBM: A Highly Efficient Gradient Boosting Decision Tree",
+  "container": "Advances in Neural Information Processing Systems",
+  "year": 2017,
+  "volume": "30"
+ },
+ "Kelly1956": {
+  "doi": "10.1002/j.1538-7305.1956.tb03809.x",
+  "title": "A New Interpretation of Information Rate",
+  "container": "Bell System Technical Journal",
+  "year": 1956,
+  "volume": "35",
+  "number": "4",
+  "pages": "917--926"
+ },
+ "Khemlichi2025_MPLS": {
+  "doi": "10.18280/mmep.120612",
+  "title": "MPLS: A Modular Portfolio Learning System for Adaptive Portfolio Optimization",
+  "container": "Mathematical Modelling of Engineering Problems",
+  "year": 2025,
+  "volume": "12",
+  "number": "6"
+ },
+ "Kim2025_MAMA": {
+  "doi": "10.1109/access.2025.3632201",
+  "title": "Multi-Asset Multi-Agent Reinforcement Learning for Portfolio Management",
+  "container": "IEEE Access",
+  "year": 2025,
+  "volume": "13",
+  "pages": "194456--194474"
+ },
+ "Kraskov2004_MI": {
+  "doi": "10.1103/physreve.69.066138",
+  "title": "Estimating mutual information",
+  "container": "Physical Review E",
+  "year": 2004,
+  "volume": "69",
+  "number": "6",
+  "pages": "066138"
+ },
+ "Kritzman2010_Turbulence": {
+  "doi": "10.2469/faj.v66.n5.3",
+  "title": "Skulls, Financial Turbulence, and Risk Management",
+  "container": "Financial Analysts Journal",
+  "year": 2010,
+  "volume": "66",
+  "number": "5",
+  "pages": "30--41"
+ },
+ "Ledoit2004_Shrinkage": {
+  "doi": "10.1016/s0047-259x(03)00096-4",
+  "title": "A well-conditioned estimator for large-dimensional covariance matrices",
+  "container": "Journal of Multivariate Analysis",
+  "year": 2004,
+  "volume": "88",
+  "number": "2",
+  "pages": "365--411"
+ },
+ "Ledoit2008_SharpeTest": {
+  "doi": "10.1016/j.jempfin.2008.03.002",
+  "title": "Robust performance hypothesis testing with the Sharpe ratio",
+  "container": "Journal of Empirical Finance",
+  "year": 2008,
+  "volume": "15",
+  "number": "5",
+  "pages": "850--859"
+ },
+ "Lee2020_MAPS": {
+  "doi": "10.24963/ijcai.2020/623",
+  "title": "MAPS: Multi-Agent reinforcement learning-based Portfolio management System.",
+  "container": "Proceedings of the Twenty-Ninth International Joint Conference on Artificial Intelligence",
+  "year": 2020,
+  "pages": "4520--4526"
+ },
+ "Li2024_MASA": {
+  "doi": "10.65109/bmry8759",
+  "title": "Developing a Multi-agent and Self-adaptive Framework with Deep Reinforcement Learning for Dynamic Portfolio Risk Management",
+  "container": "International Joint Conference on Autonomous Agents and Multiagent Systems",
+  "year": 2024,
+  "pages": "1174--1182"
+ },
+ "Liang2018_RLlib": {
+  "url": "https://proceedings.mlr.press/v80/liang18b.html",
+  "title": "RLlib: Abstractions for Distributed Reinforcement Learning",
+  "container": "Proceedings of the 35th International Conference on Machine Learning",
+  "year": 2018,
+  "volume": "80",
+  "pages": "3053--3062"
+ },
+ "Lim2021_TFT": {
+  "doi": "10.1016/j.ijforecast.2021.03.012",
+  "title": "Temporal Fusion Transformers for interpretable multi-horizon time series forecasting",
+  "container": "International Journal of Forecasting",
+  "year": 2021,
+  "volume": "37",
+  "number": "4",
+  "pages": "1748--1764"
+ },
+ "Lin2025_CAROC": {
+  "doi": "10.1080/03081079.2025.2503785",
+  "title": "Enhancing multi-agent communication through credibility and reward-based optimisation",
+  "container": "International Journal of General Systems",
+  "year": 2025,
+  "pages": "1--25"
+ },
+ "Liu2021_FinRL": {
+  "doi": "10.1145/3490354.3494366",
+  "title": "FinRL: deep reinforcement learning framework to automate trading in quantitative finance",
+  "container": "Proceedings of the Second ACM International Conference on AI in Finance",
+  "year": 2021,
+  "pages": "1--9"
+ },
+ "Lo2002_SharpeStats": {
+  "doi": "10.2469/faj.v58.n4.2453",
+  "title": "The Statistics of Sharpe Ratios",
+  "container": "Financial Analysts Journal",
+  "year": 2002,
+  "volume": "58",
+  "number": "4",
+  "pages": "36--52"
+ },
+ "Lones2024_Pitfalls": {
+  "doi": "10.1016/j.patter.2024.101046",
+  "title": "Avoiding common machine learning pitfalls",
+  "container": "Patterns",
+  "year": 2024,
+  "volume": "5",
+  "number": "10",
+  "pages": "101046"
+ },
+ "LopezdePrado2016_HRP": {
+  "doi": "10.3905/jpm.2016.42.4.059",
+  "title": "Building Diversified Portfolios that Outperform Out of Sample",
+  "container": "The Journal of Portfolio Management",
+  "year": 2016,
+  "volume": "42",
+  "number": "4",
+  "pages": "59--69"
+ },
+ "Lowe2017_MADDPG": {
+  "url": "https://proceedings.neurips.cc/paper_files/paper/2017/hash/68a9750337a418a86fe06c1991a1d64c-Abstract.html",
+  "title": "Multi-Agent Actor-Critic for Mixed Cooperative-Competitive Environments",
+  "container": "Advances in Neural Information Processing Systems",
+  "year": 2017,
+  "volume": "30"
+ },
+ "Lundberg2017_SHAP": {
+  "url": "https://proceedings.neurips.cc/paper_files/paper/2017/hash/8a20a8621978632d76c43dfd28b67767-Abstract.html",
+  "title": "A Unified Approach to Interpreting Model Predictions",
+  "container": "Advances in Neural Information Processing Systems",
+  "year": 2017,
+  "volume": "30"
+ },
+ "Lundberg2020_TreeSHAP": {
+  "doi": "10.1038/s42256-019-0138-9",
+  "title": "From local explanations to global understanding with explainable AI for trees",
+  "container": "Nature Machine Intelligence",
+  "year": 2020,
+  "volume": "2",
+  "number": "1",
+  "pages": "56--67"
+ },
+ "Lyu2025_RTSPnO": {
+  "doi": "10.1145/3711896.3737268",
+  "title": "Timing is Important: Risk-aware Fund Allocation based on Time-Series Forecasting",
+  "container": "Proceedings of the 31st ACM SIGKDD Conference on Knowledge Discovery and Data Mining V.2",
+  "year": 2025,
+  "pages": "4694--4704"
+ },
+ "MacLean2010_Kelly": {
+  "doi": "10.1080/14697688.2010.506108",
+  "title": "Long-term capital growth: the good and bad properties of the Kelly and fractional Kelly capital growth criteria",
+  "container": "Quantitative Finance",
+  "year": 2010,
+  "volume": "10",
+  "number": "7",
+  "pages": "681--687"
+ },
+ "ManiShankar2026": {
+  "doi": "10.1007/978-3-032-10783-1_1",
+  "title": "Optimizing Algorithmic Trading Through DRL: A Comparative Analysis of Single-Agent and Multi-Agent Models",
+  "container": "Lecture Notes in Networks and Systems",
+  "year": 2026,
+  "pages": "1--15"
+ },
+ "Mantegna1999_Hierarchy": {
+  "doi": "10.1007/s100510050929",
+  "title": "Hierarchical structure in financial markets",
+  "container": "The European Physical Journal B",
+  "year": 1999,
+  "volume": "11",
+  "number": "1",
+  "pages": "193--197"
+ },
+ "Markowitz1952": {
+  "doi": "10.1111/j.1540-6261.1952.tb01525.x",
+  "title": "PORTFOLIO SELECTION*",
+  "container": "The Journal of Finance",
+  "year": 1952,
+  "volume": "7",
+  "number": "1",
+  "pages": "77--91"
+ },
+ "Millea2022_HRP": {
+  "doi": "10.3390/ijfs11010010",
+  "title": "Using Deep Reinforcement Learning with Hierarchical Risk Parity for Portfolio Optimization",
+  "container": "International Journal of Financial Studies",
+  "year": 2023,
+  "volume": "11",
+  "number": "1",
+  "pages": "10"
+ },
+ "Mnih2016_A3C": {
+  "url": "https://proceedings.mlr.press/v48/mniha16.html",
+  "title": "Asynchronous Methods for Deep Reinforcement Learning",
+  "container": "Proceedings of The 33rd International Conference on Machine Learning",
+  "year": 2016,
+  "volume": "48",
+  "pages": "1928--1937"
+ },
+ "Moody2001": {
+  "doi": "10.1109/72.935097",
+  "title": "Learning to trade via direct reinforcement",
+  "container": "IEEE Transactions on Neural Networks",
+  "year": 2001,
+  "volume": "12",
+  "number": "4",
+  "pages": "875--889"
+ },
+ "Naeini2015_ECE": {
+  "doi": "10.1609/aaai.v29i1.9602",
+  "title": "Obtaining Well Calibrated Probabilities Using Bayesian Binning",
+  "container": "Proceedings of the AAAI Conference on Artificial Intelligence",
+  "year": 2015,
+  "volume": "29",
+  "number": "1"
+ },
+ "NeweyWest1987": {
+  "doi": "10.2307/1913610",
+  "title": "A Simple, Positive Semi-Definite, Heteroskedasticity and Autocorrelation Consistent Covariance Matrix",
+  "container": "Econometrica",
+  "year": 1987,
+  "volume": "55",
+  "number": "3",
+  "pages": "703"
+ },
+ "NiculescuMizil2005_Calib": {
+  "doi": "10.1145/1102351.1102430",
+  "title": "Predicting good probabilities with supervised learning",
+  "container": "Proceedings of the 22nd international conference on Machine learning",
+  "year": 2005,
+  "pages": "625--632"
+ },
+ "Niu2021_MAGIC": {
+  "doi": "10.65109/yhuo7761",
+  "title": "Multi-Agent Graph-Attention Communication and Teaming",
+  "container": "International Joint Conference on Autonomous Agents and Multiagent Systems",
+  "year": 2021,
+  "pages": "964--973"
+ },
+ "Nystrup2018_HMMPortfolio": {
+  "doi": "10.1080/14697688.2017.1342857",
+  "title": "Dynamic portfolio optimization across hidden market regimes",
+  "container": "Quantitative Finance",
+  "year": 2018,
+  "volume": "18",
+  "number": "1",
+  "pages": "83--95"
+ },
+ "Ozturk2026_CWDE": {
+  "doi": "10.35377/saucis...1825313",
+  "title": "Multi-Agent Deep Reinforcement Learning with Dynamic Portfolio Weighting: A Novel Approach to Algorithmic Trading",
+  "container": "Sakarya University Journal of Computer and Information Sciences",
+  "year": 2026,
+  "volume": "9",
+  "number": "2",
+  "pages": "591--608"
+ },
+ "Pang2025_WindLeak": {
+  "doi": "10.1016/j.apm.2025.116376",
+  "title": "Stop unrealistic data preprocessing in wind speed forecasting: approaches and discussions on preventing future data leakage",
+  "container": "Applied Mathematical Modelling",
+  "year": 2026,
+  "volume": "150",
+  "pages": "116376"
+ },
+ "Pippas2025_CSUR": {
+  "doi": "10.1145/3733714",
+  "title": "The Evolution of Reinforcement Learning in Quantitative Finance: A Survey",
+  "container": "ACM Computing Surveys",
+  "year": 2025,
+  "volume": "57",
+  "number": "11",
+  "pages": "1--51"
+ },
+ "Politis1994_StatBoot": {
+  "doi": "10.1080/01621459.1994.10476870",
+  "title": "The Stationary Bootstrap",
+  "container": "Journal of the American Statistical Association",
+  "year": 1994,
+  "volume": "89",
+  "number": "428",
+  "pages": "1303--1313"
+ },
+ "Prokhorenkova2018_CatBoost": {
+  "url": "https://proceedings.neurips.cc/paper_files/paper/2018/hash/14491b756b3a51daac41c24863285549-Abstract.html",
+  "title": "CatBoost: unbiased boosting with categorical features",
+  "container": "Advances in Neural Information Processing Systems",
+  "year": 2018,
+  "volume": "31"
+ },
+ "Raffin2021_SB3": {
+  "url": "https://www.jmlr.org/papers/v22/20-1364.html",
+  "title": "Stable-Baselines3: Reliable Reinforcement Learning Implementations",
+  "container": "Journal of Machine Learning Research",
+  "year": 2021,
+  "volume": "22",
+  "number": "268",
+  "pages": "1--8"
+ },
+ "Rahimikia2025_TSFM": {
+  "doi": "10.2139/ssrn.5770562",
+  "title": "Re(Visiting) Time Series Foundation Models in Finance",
+  "year": 2025
+ },
+ "Rashid2020_QMIX": {
+  "url": "https://www.jmlr.org/papers/v21/20-081.html",
+  "title": "Monotonic Value Function Factorisation for Deep Multi-Agent Reinforcement Learning",
+  "container": "Journal of Machine Learning Research",
+  "year": 2020,
+  "volume": "21",
+  "number": "178",
+  "pages": "1--51"
+ },
+ "Ross2014_MI": {
+  "doi": "10.1371/journal.pone.0087357",
+  "title": "Mutual Information between Discrete and Continuous Data Sets",
+  "container": "PLoS ONE",
+  "year": 2014,
+  "volume": "9",
+  "number": "2",
+  "pages": "e87357"
+ },
+ "Rout2026_Review": {
+  "doi": "10.1007/s10791-026-10336-1",
+  "title": "Systematic review of reinforcement learning for automated equity portfolio management from single agent to multi agent systems",
+  "container": "Discover Computing",
+  "year": 2026,
+  "volume": "29",
+  "number": "1",
+  "pages": "431"
+ },
+ "Sattar2025_RMS": {
+  "doi": "10.1109/access.2025.3546099",
+  "title": "A Novel RMS-Driven Deep Reinforcement Learning for Optimized Portfolio Management in Stock Trading",
+  "container": "IEEE Access",
+  "year": 2025,
+  "volume": "13",
+  "pages": "42813--42835"
+ },
+ "Schuster1997_BiRNN": {
+  "doi": "10.1109/78.650093",
+  "title": "Bidirectional recurrent neural networks",
+  "container": "IEEE Transactions on Signal Processing",
+  "year": 1997,
+  "volume": "45",
+  "number": "11",
+  "pages": "2673--2681"
+ },
+ "Sharpe1966": {
+  "doi": "10.1086/294846",
+  "title": "Mutual Fund Performance",
+  "container": "The Journal of Business",
+  "year": 1966,
+  "volume": "39",
+  "number": "S1",
+  "pages": "119"
+ },
+ "Sortino1994": {
+  "doi": "10.3905/joi.3.3.59",
+  "title": "Performance Measurement in a Downside Risk Framework",
+  "container": "The Journal of Investing",
+  "year": 1994,
+  "volume": "3",
+  "number": "3",
+  "pages": "59--64"
+ },
+ "Sukhbaatar2016_CommNet": {
+  "url": "https://proceedings.neurips.cc/paper_files/paper/2016/hash/55b1927fdafef39c48e5b73b5d61ea60-Abstract.html",
+  "title": "Learning Multiagent Communication with Backpropagation",
+  "container": "Advances in Neural Information Processing Systems",
+  "year": 2016,
+  "volume": "29"
+ },
+ "Sun2021_IMMAC": {
+  "doi": "10.65109/qzej9744",
+  "title": "Intrinsic Motivated Multi-Agent Communication",
+  "container": "International Joint Conference on Autonomous Agents and Multiagent Systems",
+  "year": 2021,
+  "pages": "1668--1670"
+ },
+ "Sun2025_CAIS": {
+  "doi": "10.1007/s40747-025-01884-y",
+  "title": "A novel multi-agent dynamic portfolio optimization learning system based on hierarchical deep reinforcement learning",
+  "container": "Complex & Intelligent Systems",
+  "year": 2025,
+  "volume": "11",
+  "number": "7",
+  "pages": "311"
+ },
+ "Terry2021_PettingZoo": {
+  "url": "https://proceedings.neurips.cc/paper_files/paper/2021/hash/803f7c4c3ff61b71be53a0c803bfb57f-Abstract.html",
+  "title": "PettingZoo: Gym for Multi-Agent Reinforcement Learning",
+  "container": "Advances in Neural Information Processing Systems",
+  "year": 2021,
+  "volume": "34",
+  "pages": "15032--15043"
+ },
+ "Theate2021_ESWA": {
+  "doi": "10.1016/j.eswa.2021.114632",
+  "title": "An application of deep reinforcement learning to algorithmic trading",
+  "container": "Expert Systems with Applications",
+  "year": 2021,
+  "volume": "173",
+  "pages": "114632"
+ },
+ "Thongkairat2025_SET50": {
+  "doi": "10.3390/math13030461",
+  "title": "A Combined Algorithm Approach for Optimizing Portfolio Performance in Automated Trading: A Study of SET50 Stocks",
+  "container": "Mathematics",
+  "year": 2025,
+  "volume": "13",
+  "number": "3",
+  "pages": "461"
+ },
+ "Torres2011_CEEMDAN": {
+  "doi": "10.1109/icassp.2011.5947265",
+  "title": "A complete ensemble empirical mode decomposition with adaptive noise",
+  "container": "2011 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)",
+  "year": 2011,
+  "pages": "4144--4147"
+ },
+ "Valdivieso2026_LeakNotDecomp": {
+  "doi": "10.2139/ssrn.7422299",
+  "title": "Leakage, not decomposition: auditing decompose-then-split hybrids for short-term load forecasting",
+  "year": 2026
+ },
+ "Varma2006_CVBias": {
+  "doi": "10.1186/1471-2105-7-91",
+  "title": "Bias in error estimation when using cross-validation for model selection",
+  "container": "BMC Bioinformatics",
+  "year": 2006,
+  "volume": "7",
+  "number": "1",
+  "pages": "91"
+ },
+ "Vaswani2017_Attention": {
+  "url": "https://proceedings.neurips.cc/paper_files/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html",
+  "title": "Attention is All you Need",
+  "container": "Advances in Neural Information Processing Systems",
+  "year": 2017,
+  "volume": "30"
+ },
+ "Wang2025_ESWAsurvey": {
+  "doi": "10.1016/j.eswa.2025.127540",
+  "title": "A Survey on recent advances in reinforcement learning for intelligent investment decision-making optimization",
+  "container": "Expert Systems with Applications",
+  "year": 2025,
+  "volume": "282",
+  "pages": "127540"
+ },
+ "White2000_RealityCheck": {
+  "doi": "10.1111/1468-0262.00152",
+  "title": "A Reality Check for Data Snooping",
+  "container": "Econometrica",
+  "year": 2000,
+  "volume": "68",
+  "number": "5",
+  "pages": "1097--1126"
+ },
+ "Wiegreffe2019_AttnNotNot": {
+  "doi": "10.18653/v1/d19-1002",
+  "title": "Attention is not not Explanation",
+  "container": "Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing and the 9th International Joint Conference on Natural Language Processing (EMNLP-IJCNLP)",
+  "year": 2019,
+  "pages": "11--20"
+ },
+ "Wolpert1992_Stacking": {
+  "doi": "10.1016/s0893-6080(05)80023-1",
+  "title": "Stacked generalization",
+  "container": "Neural Networks",
+  "year": 1992,
+  "volume": "5",
+  "number": "2",
+  "pages": "241--259"
+ },
+ "Wu2009_EEMD": {
+  "doi": "10.1142/s1793536909000047",
+  "title": "ENSEMBLE EMPIRICAL MODE DECOMPOSITION: A NOISE-ASSISTED DATA ANALYSIS METHOD",
+  "container": "Advances in Adaptive Data Analysis",
+  "year": 2009,
+  "volume": "01",
+  "number": "01",
+  "pages": "1--41"
+ },
+ "Xiong2025_OneTimeDenoise": {
+  "doi": "10.1007/s10489-025-06720-x",
+  "title": "Overestimated stock market forecasts resulting from the one-time denoising",
+  "container": "Applied Intelligence",
+  "year": 2025,
+  "volume": "55",
+  "number": "12",
+  "pages": "856"
+ },
+ "Yan2025": {
+  "doi": "10.3390/electronics14051036",
+  "title": "A Deep-Reinforcement-Learning-Based Multi-Source Information Fusion Portfolio Management Approach via Sector Rotation",
+  "container": "Electronics",
+  "year": 2025,
+  "volume": "14",
+  "number": "5",
+  "pages": "1036"
+ },
+ "Yang2018_MeanField": {
+  "url": "https://proceedings.mlr.press/v80/yang18d.html",
+  "title": "Mean Field Multi-Agent Reinforcement Learning",
+  "container": "Proceedings of the 35th International Conference on Machine Learning",
+  "year": 2018,
+  "volume": "80",
+  "pages": "5571--5580"
+ },
+ "Yang2020_Ensemble": {
+  "doi": "10.1145/3383455.3422540",
+  "title": "Deep reinforcement learning for automated stock trading: an ensemble strategy",
+  "container": "Proceedings of the First ACM International Conference on AI in Finance",
+  "year": 2020,
+  "pages": "1--8"
+ },
+ "Yang2024_EMDleak": {
+  "doi": "10.1038/s41598-024-80018-9",
+  "title": "Research on information leakage in time series prediction based on empirical mode decomposition",
+  "container": "Scientific Reports",
+  "year": 2024,
+  "volume": "14",
+  "number": "1",
+  "pages": "28362"
+ },
+ "Yoffe2024_DebUnc": {
+  "doi": "10.18653/v1/2025.findings-emnlp.1265",
+  "title": "DebUnc: Improving Large Language Model Agent Communication With Uncertainty Metrics",
+  "container": "Findings of the Association for Computational Linguistics: EMNLP 2025",
+  "year": 2025,
+  "pages": "23299--23315"
+ },
+ "Yu2022_MAPPO": {
+  "url": "https://proceedings.neurips.cc/paper_files/paper/2022/hash/9c1535a02f0ce079433344e14d910597-Abstract-Datasets_and_Benchmarks.html",
+  "title": "The Surprising Effectiveness of PPO in Cooperative Multi-Agent Games",
+  "container": "Advances in Neural Information Processing Systems",
+  "year": 2022,
+  "volume": "35",
+  "pages": "24611--24624"
+ },
+ "Yu2024_ADMAC": {
+  "doi": "10.1609/aaai.v38i16.29708",
+  "title": "Robust Communicative Multi-Agent Reinforcement Learning with Active Defense",
+  "container": "Proceedings of the AAAI Conference on Artificial Intelligence",
+  "year": 2024,
+  "volume": "38",
+  "number": "16",
+  "pages": "17575--17582"
+ },
+ "Yuan2026_EAAI": {
+  "doi": "10.1016/j.engappai.2026.114130",
+  "title": "Adaptive multi-agent stock trading decision support system based on deep reinforcement learning",
+  "container": "Engineering Applications of Artificial Intelligence",
+  "year": 2026,
+  "volume": "169",
+  "pages": "114130"
+ },
+ "Zhang2020_DRLTrading": {
+  "doi": "10.3905/jfds.2020.1.030",
+  "title": "Deep Reinforcement Learning for Trading",
+  "container": "The Journal of Financial Data Science",
+  "year": 2020,
+  "volume": "2",
+  "number": "2",
+  "pages": "25--40"
+ },
+ "Zhang2024_RollingCEEMDAN": {
+  "doi": "10.1007/s10614-024-10732-z",
+  "title": "Realized Volatility Forecasting for Stocks and Futures Indices with Rolling CEEMDAN and Machine Learning Models",
+  "container": "Computational Economics",
+  "year": 2025,
+  "volume": "66",
+  "number": "2",
+  "pages": "1215--1268"
+ },
+ "Zhang2025_GAT": {
+  "doi": "10.1038/s41598-025-32408-w",
+  "title": "Graph attention-based heterogeneous multi-agent deep reinforcement learning for adaptive portfolio optimization",
+  "container": "Scientific Reports",
+  "year": 2026,
+  "volume": "16",
+  "number": "1",
+  "pages": "2674"
+ },
+ "Zhang2025_OPS_NeurIPS": {
+  "doi": "10.52202/085713-2762",
+  "title": "Online Portfolio Selection with ML Predictions",
+  "container": "Advances in Neural Information Processing Systems",
+  "year": 2025,
+  "volume": "38",
+  "pages": "91735--91755"
+ },
+ "Zhu2024_CommSurvey": {
+  "doi": "10.1007/s10458-023-09633-6",
+  "title": "A survey of multi-agent deep reinforcement learning with communication",
+  "container": "Autonomous Agents and Multi-Agent Systems",
+  "year": 2024,
+  "volume": "38",
+  "number": "1",
+  "pages": "4"
+ },
+ "Zou2025_StockMARL": {
+  "doi": "10.1016/j.procs.2025.12.091",
+  "title": "StockMARL: A Novel Multi-Agent Reinforcement Learning System to Dynamically Improve Trading Strategies",
+  "container": "Procedia Computer Science",
+  "year": 2025,
+  "volume": "274",
+  "pages": "929--938"
+ }
+}

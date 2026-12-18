@@ -38,6 +38,8 @@ DOI'nin `scripts/literature/data/seed.tsv`'de olmadigini kontrol et (cift kayit 
    python -I -X utf8 scripts/literature/s2_batch.py scripts/literature/data/resolved.json scripts/literature/data/s2.json
    ```
    Yeni anahtar resolved.json'da cikti mi, baslik dogru mu kontrol et.
+   Sonra cilt/sayi/sayfa: `python -X utf8 scripts/literature/kunye.py` (Crossref). Kaynagin DOI'si yoksa (PMLR, NeurIPS,
+   JMLR) once `data/kunye_url.tsv`'ye `key<TAB>yayinci sayfasi` satiri ekle. "BASLIK UYUSMUYOR" uyarisi = yanlis DOI.
 3. `scripts/literature/meta.py` → `ROLE["<key>"] = ("Z|Y|B|I", "tek satir gerekce")` (zorunlu).
    Gerekirse `VENUE` / `INDEX` / `YEAR` / `PDF` duzeltmeleri. Tam metin okunmadiysa gerekceye
    "tam metin okunmali" ekle.
