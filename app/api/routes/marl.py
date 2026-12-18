@@ -3,6 +3,11 @@ Faz 12 D2: ikinci simulasyon (M9) gorunum uclari `/forward/m9/*` (on kayit phase
 
 Okuma herkese (CurrentUser; viewer dahil), yazma (isi tetikleme) yalniz yonetici: defter ortak arastirma alanidir
 (K-F11-3). Pano bu uclari `api_client` uzerinden cagirir.
+
+Istisna, Faz 12 B2a (B3 karar 8): M9 gorunum uclari `/forward/m9/view` ve `/forward/m9/product` yalniz arastirmaciya
+(RequireAdmin). Bu uclar tek egitim uyelerinin gunluk serisini verir; seriden K-F12-10'un tabloda gizledigi tek egitim
+Sharpe'i hesaplanabilir. `/forward/status` herkese acik kalir: M9 durumunda getiri ya da Sharpe alani yok
+(`test_marl_forward_api` 2. kontrol alan kumesini sabitler).
 """
 from __future__ import annotations
 
@@ -77,9 +82,9 @@ def _m9_ready():
 
 
 @router.get("/forward/m9/view")
-def forward_m9_view(user: CurrentUser, keys: str = Query("")):
+def forward_m9_view(user: RequireAdmin, keys: str = Query("")):
     """Ikinci simulasyon (M9): grup (uyelerin ortalamasi +- std) ve kural portfoyleri; ayni pencere, ayni maliyet.
-    M8-son-nokta stratejileri M8'in ileri okumasindan once yok (on kayit §4)."""
+    M8-son-nokta stratejileri M8'in ileri okumasindan once yok (on kayit §4). Yalniz arastirmaci (B2a)."""
     from marl import forward_views as V
     _m9_ready()
     sel = tuple(k for k in keys.split(',') if k) or V.M9_DEFAULT_VIEW
@@ -92,8 +97,9 @@ def forward_m9_view(user: CurrentUser, keys: str = Query("")):
 
 
 @router.get("/forward/m9/product")
-def forward_m9_product(user: CurrentUser, sid: str = Query(""), capital: float = Query(100_000.0, gt=0, le=1e12)):
-    """M9 urun portfoyu: tam sayi lot ve kesirli es (varsayilan on kayitli urun, 1. grup toplulugu). Kayit tutmaz."""
+def forward_m9_product(user: RequireAdmin, sid: str = Query(""), capital: float = Query(100_000.0, gt=0, le=1e12)):
+    """M9 urun portfoyu: tam sayi lot ve kesirli es (varsayilan on kayitli urun, 1. grup toplulugu). Kayit tutmaz.
+    Yalniz arastirmaci (B2a): `sid` her M9 stratejisini (tek egitim uyeleri dahil) kabul eder."""
     from marl import forward_m9 as FM9
     from marl import forward_views as V
     _m9_ready()

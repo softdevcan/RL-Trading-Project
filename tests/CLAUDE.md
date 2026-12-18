@@ -133,8 +133,9 @@ python tests/test_marl_forward_m9.py        # Faz 12/D2 nesil genellemesi + M9 i
                                            #          acilir; tek egitim Sharpe'i M8 okumasina kadar gizli (K-F12-10) (7, ~25 sn; ana venv; arsivler yoksa 2-5 ve 7 atlanir)
 python tests/test_marl_forward_api.py       # Faz 11/S4 /api/marl/forward/*: MARL_FORWARD_AUTORUN varsayilan kapali, status 401/200, run viewer 403 /
                                            #          admin 200 + denetim kaydi (tetik sahte), zamanlayici kurali; S5 view/product 401/200/422 + lot tablosu muhasebesi (lot x kapanis + nakit = deger) + /dash/simulation
-                                           #          sayfa ve callback'leri; Faz 12 D2 M9 uclari 401 / 200 (arsiv yoksa 409) / M8-son-nokta 422 + /dash/simulation-m9 sayfa ve
-                                           #          callback zinciri (gercek M9 deposu); §3.14 ana sayfa: one cikan M-none (bos kol haric) + kurallar ustte, M8 grafigi = snapshot
+                                           #          sayfa ve callback'leri; Faz 12 D2 M9 uclari 401; B2a viewer/user 403 (tek egitim uyesi dahil) + sayfa
+                                           #          "Yetkisiz erisim" + menude/aramada yok, admin 200 (arsiv yoksa 409) / M8-son-nokta 422 + /dash/simulation-m9
+                                           #          sayfa ve callback zinciri (gercek M9 deposu); status'ta M9 alan kumesi sabit (getiri/Sharpe yok); §3.14 ana sayfa: one cikan M-none (bos kol haric) + kurallar ustte, M8 grafigi = snapshot
                                            #          m8_ozet, 2026 test kutusu, son calisma TRT damgasi (6, ~25 sn; arsiv yoksa 5-6 atlanir)
 python tests/test_marl_sim_book.py          # Faz 11 §3.13 simulasyon sayfasi gunluk defteri (forward_views.daily_book): gercek step_integer ile sentetik gunler;
                                            #          sum(katki)+faiz-komisyon = dV, lot x fiyat + nakit = deger, ort. maliyet bagimsiz denetim, islem goremeyen hissede emir yok,

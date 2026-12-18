@@ -4,13 +4,15 @@
 
 Ne dogrular (ag yok; is tetigi sahte fonksiyonla degistirilir):
   1. Ayar varsayilan KAPALI: uygulama acilisi zamanlayiciyi baslatmaz (testler ve Docker ag/defter islemi yapmaz).
-  2. GET /api/marl/forward/status: oturumsuz 401; viewer 200 (ozet alanlari).
+  2. GET /api/marl/forward/status: oturumsuz 401; viewer 200 (ozet alanlari). Faz 12 B2a: M9 durumunun alan kumesi
+     sabit (getiri, deger ya da Sharpe alani yok; yeni alan eklenince kirilir, gozden gecirilir).
   3. POST /api/marl/forward/run: viewer 403 (RequireAdmin), admin 200 + tetik cagrildi + denetim kaydi.
   4. Zamanlayici kurali: hafta sonu / kesim saatinden once / gun bitti / deneme siniri -> calismaz; hafta ici 19+ calisir.
   5. S5 gorunum ve urun portfoyu uclari (401/200/422) + pano sayfasi ve callback'leri (arsiv varsa). Faz 12 D2 ikinci
-     simulasyon (M9) uclari ayni kimlik kuraliyla (401; arsiv yoksa 409, varsa 200 + M8-son-nokta 422) ve /dash/simulation-m9
-     sayfasi + callback zinciri HTTP uzerinden (gercek M9 deposu; ilk yurutme gununden once bos yol, dolu depo
-     test_marl_forward_m9 7. kontrol).
+     simulasyon (M9) uclari oturumsuz 401; Faz 12 B2a (B3 karar 8): viewer ve user icin uclar 403 (tek egitim uyesi
+     dahil), /dash/simulation-m9 "Yetkisiz erisim", menude ve aramada madde yok; admin icin arsiv yoksa 409, varsa
+     200 + M8-son-nokta 422, menude madde var ve sayfa + callback zinciri HTTP uzerinden (gercek M9 deposu; ilk yurutme
+     gununden once bos yol, dolu depo test_marl_forward_m9 7. kontrol).
 """
 from __future__ import annotations
 
@@ -69,6 +71,8 @@ with session_scope() as db:
                 created_by="test", must_change_password=False)
     create_user(db, email="viewer@test.local", password="ViewerPass1", full_name="V", role=Role.VIEWER,
                 created_by="test", must_change_password=False)
+    create_user(db, email="user@test.local", password="UserPassw1", full_name="U", role=Role.USER,
+                created_by="test", must_change_password=False)
 
 from app.main import app  # noqa: E402
 from app.services import marl_forward as MF  # noqa: E402
@@ -87,7 +91,15 @@ with TestClient(app) as c:
     body = r.json() if r.status_code == 200 else {}
     ok2 &= r.status_code == 200 and {'forward_start', 'read_sessions', 'n_sessions', 'scheduler', 'running'} <= set(body)
     ok2 &= body.get('forward_start') == '2026-11-23' and body.get('read_sessions') == 126
-    check(f"2. status: oturumsuz {r0.status_code}, viewer {r.status_code} + ozet alanlari", ok2)
+    # B2a: durum herkese acik kalir; M9 kisminda getiri/deger/Sharpe alani olmamali. Alan kumesi birebir sabit: M9
+    # okunamazsa ('error') ya da yeni alan eklenirse kirilir (yuksek sesli; yeni alan bilincli gozden gecirilir).
+    m9s = (body.get('generations') or {}).get('m9') or {}
+    m9_keys = {'generation', 'label', 'forward_start', 'read_sessions', 'available', 'product_sid', 'n_sessions',
+               'last_date', 'n_strategies', 'last_run', 'alerts'}
+    lr9 = m9s.get('last_run')
+    ok2 &= set(m9s) == m9_keys and (lr9 is None or set(lr9) <= {'as_of', 'status', 'error', 'finished', 'finished_trt'})
+    check(f"2. status: oturumsuz {r0.status_code}, viewer {r.status_code} + ozet alanlari; M9 durum alanlari sabit "
+          f"(getiri/Sharpe yok): {sorted(set(m9s) ^ m9_keys) or 'fark yok'}", ok2)
     rv = c.post("/api/marl/forward/run", headers=csrf(c))
     c.post("/auth/logout", headers=csrf(c))
 with TestClient(app) as c:
@@ -176,12 +188,29 @@ if HAVE:
                                                 .get("figure", {}).get("data", [])) == 9
         # M-none bant (2) + ort. + 2 kural + incelenen + secili gun isareti + gunluk K/Z + dusus
         ok5 &= len(fig.get("data", [])) == 9
-        # Faz 12 D2 ikinci simulasyon: ayni kimlik kurali; arsiv yoksa 409, varsa 200 ve M8-son-nokta 422 (on kayit §4);
-        # sayfa + callback zinciri HTTP uzerinden. Gercek M9 deposu: ilk yurutme gununden once bos (not), sonra dolu.
+        # Faz 12 D2 ikinci simulasyon. B2a (B3 karar 8): uclar ve sayfa yalniz arastirmaciya (admin). viewer ve user icin
+        # uclar 403 (tek egitim uyesi dahil), sayfa "Yetkisiz erisim", menude ve aramada madde yok (layout ikisini de
+        # tasir). Admin icin arsiv yoksa 409, varsa 200 ve M8-son-nokta 422 (on kayit §4); sayfa + callback zinciri HTTP
+        # uzerinden. Gercek M9 deposu: ilk yurutme gununden once bos (not), sonra dolu.
         from marl import forward_m9 as FM9
+
+        def denied(email, pw):
+            login(c, email, pw)
+            codes = [c.get(f"/api/marl/forward/m9/{p}").status_code for p in ("view", "product")]
+            codes.append(c.get("/api/marl/forward/m9/product", params={"sid": FM9.mem_sid('m9', 201)}).status_code)
+            pg = fire(c, "page-content.children", ["/dash/simulation-m9"])
+            pgt = json.dumps(pg.json(), ensure_ascii=False) if pg.status_code == 200 else ''
+            lay = json.dumps(c.get("/dash/_dash-layout").json(), ensure_ascii=False)
+            return (codes == [403, 403, 403] and "Yetkisiz erişim" in pgt and "İkinci Simülasyon" not in pgt
+                    and "/dash/simulation-m9" not in lay and "/dash/simulation" in lay), codes
+        okv, cv = denied("viewer@test.local", "ViewerPass1")
+        oku, cu = denied("user@test.local", "UserPassw1")
+        login(c, "admin@test.local", "AdminPass1")
+        lay_a = json.dumps(c.get("/dash/_dash-layout").json(), ensure_ascii=False)
         r9, p9 = c.get("/api/marl/forward/m9/view"), c.get("/api/marl/forward/m9/product")
         x9 = c.get("/api/marl/forward/m9/product", params={"sid": "policy/m8final/s201"}).status_code
-        ok9 = u9 == [401, 401]
+        ok9 = u9 == [401, 401] and okv and oku and "/dash/simulation-m9" in lay_a
+        print(f"   B2a: viewer {cv}, user {cu} (403 beklenir); admin menude M9: {'/dash/simulation-m9' in lay_a}")
         if FM9.available():
             q9 = p9.json() if p9.status_code == 200 else {}
             ok9 &= r9.status_code == p9.status_code == 200 and x9 == 422 and "m8final" not in r9.text
@@ -206,8 +235,9 @@ if HAVE:
         ok5 &= ok9
     check(f"5. S5 + §3.13: view 401/200 (207 seans, M-none N=12 + 12 tohum satiri), gecersiz anahtar/pencere 422, urun "
           f"200 / sermaye 0 / bilinmeyen strateji 422; lot tablosu ve gunluk defter: lot x kapanis + nakit = deger; "
-          f"pano sayfasi + gorunum + defter + render callback'leri 200 (grafik 9 iz); D2 ikinci simulasyon uclari 401 / "
-          f"200 / M8-son-nokta 422 + sayfa ve callback zinciri 200", ok5)
+          f"pano sayfasi + gorunum + defter + render callback'leri 200 (grafik 9 iz); D2 ikinci simulasyon uclari 401; "
+          f"B2a viewer/user 403 + sayfa yetkisiz + menude yok; admin 200 / M8-son-nokta 422 + sayfa ve callback "
+          f"zinciri 200", ok5)
 
     # 6 §3.14 ana sayfa: sayfa + M8 ozeti (snapshot) + simulasyon kutusu + durum seridi (TRT saati)
     from dashboard.pages import home as H
