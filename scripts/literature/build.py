@@ -1,6 +1,6 @@
 """Seçilmiş kaynakçayı yeniden üretir.
 
-Girdi  : scripts/literature/data/ (resolved.json, s2.json, head.md, foot.md) + meta.py + coverage.py
+Girdi  : scripts/literature/data/ (resolved.json, s2.json, kunye.json, head.md, foot.md) + meta.py + coverage.py
 Çıktı  : docs/thesis/literature-table.md (tamamı), docs/thesis/vision-and-scope.md §9 (kaynakça listesi)
          ve docs/thesis/latex/kaynaklar.bib (tez LaTeX kaynakçası; yalnız bu klasör yerelde varsa —
          tez metni repoda tutulmaz)
@@ -12,6 +12,7 @@ Yeni kaynak eklemek:
     1. data/seed.tsv'ye satır ekle (key, grup, doi:/arxiv:/title:, not)
     2. python scripts/literature/resolve.py data/seed.tsv data/resolved.json   (OpenAlex; ağ gerekir)
        python scripts/literature/s2_batch.py data/resolved.json data/s2.json    (Semantic Scholar atıfları)
+       python scripts/literature/kunye.py    (cilt, sayı, sayfa; DOI yoksa önce data/kunye_url.tsv'ye yayıncı sayfası)
     3. meta.py: ROLE (zorunlu), gerekirse VENUE / INDEX / YEAR / PDF
     4. coverage.py: kaynağı ilgili bileşene bağla
     5. python scripts/literature/build.py

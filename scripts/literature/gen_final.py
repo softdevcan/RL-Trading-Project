@@ -257,7 +257,9 @@ import re as _re
 bib_path = sys.argv[4]
 
 NAME_FIX = {"Marcos López de Prado": "López de Prado, M.", "Christian Schroeder de Witt": "Schroeder de Witt, C.",
-            "Dhiego Carnelossi Furlaneto": "Carnelossi Furlaneto, D.", "Christian A. Schroeder de Witt": "Schroeder de Witt, C. A."}
+            "Dhiego Carnelossi Furlaneto": "Carnelossi Furlaneto, D.", "Christian A. Schroeder de Witt": "Schroeder de Witt, C. A.",
+            "Binali Selman EREN": "Eren, B. S.",
+            "Faruk TAŞKIRAN": "Taşkıran, F."}
 def fmt_name(n):
     n = n.strip()
     if n in NAME_FIX: return NAME_FIX[n]
@@ -304,7 +306,8 @@ open(bib_path, "w", encoding="utf-8").write("\n".join(B))
 print("bib entries", len(sel))
 
 # ---- BibTeX ciktisi (tez LaTeX kaynakcasi; bicim docs/thesis/latex/gazi-numarali.bst) ----
-# Yalniz secilmis kayitlar. Cilt/sayi/sayfa resolved.json'da yok; eklenene kadar bos kalir.
+# Yalniz secilmis kayitlar. Cilt/sayi/sayfa, tam baslik ve tam yayin yeri kunye.json'dan (kunye.py: Crossref ya da
+# yayinci sayfasi); meta.BIB onun ustune yazar. Kaydi olmayan alan bos kalir, tahmin edilmez.
 if len(sys.argv) > 5:
     TEX_ESC = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "#": r"\#", "_": r"\_", "$": r"\$",
                "{": r"\{", "}": r"\}", "~": r"\textasciitilde{}", "^": r"\textasciicircum{}"}
@@ -342,26 +345,43 @@ if len(sys.argv) > 5:
             venue = next((p for p in parts if p and not p.upper().startswith("ISBN") and not re.match(r"^\d+\.\s*bask", p)), "")
         return venue, extra
 
+    kspec = importlib.util.spec_from_file_location("kunye", tools + "/kunye.py")
+    kunye = importlib.util.module_from_spec(kspec); kspec.loader.exec_module(kunye)
+    KUNYE = json.loads(kunye.OUT.read_text(encoding="utf-8")) if kunye.OUT.exists() else {}
+
+    def full_title(ours, theirs):
+        a, b = kunye.words(ours), kunye.words(theirs)
+        return theirs if len(b) > len(a) and b[:len(a)] == a else ours  # yalniz kesik alt baslik tamamlanir
+
     E = ["% URETILDI: python scripts/literature/build.py (kaynak: scripts/literature/data + meta.py).",
          "% ELLE DUZENLEME. Kaynak eklemek: /kaynak-ekle. Anahtarlar = literature-table anahtarlari.", ""]
     for r in sorted(sel, key=lambda r: r["key"]):
         typ, vfield = bib_type(r)
         ident = r["ident"]
+        kun = KUNYE.get(r["key"], {})
+        over = getattr(meta, "BIB", {}).get(r["key"], {})
         doi = (r["doi"] or "").strip()
         doi = doi.lower() if doi.lower().startswith("10.") else doi
+        if not doi or doi.startswith("10.48550"): doi = kun.get("doi", doi)
         f = []
         if r["authors"]: f.append(("author", " and ".join(bib_name(a) for a in r["authors"])))
-        f.append(("title", tex(r["title"])))
+        f.append(("title", tex(over.get("title") or full_title(r["title"], kun.get("title", "")))))
         venue = r["venue"] if r["venue"] and r["venue"] != "?" else ""
         if typ == "misc" and ident.startswith("arxiv:"): venue = "arXiv ön baskısı"
         venue, extra = split_venue(typ, venue)
-        over = getattr(meta, "BIB", {}).get(r["key"], {})
+        if typ in ("article", "inproceedings") and kun.get("container") and not kun["container"].startswith("Lecture Notes"):
+            venue = kun["container"]
+        venue = re.sub(r"^ICLR (\d{4})$", r"International Conference on Learning Representations (ICLR \1)", venue)
         venue = over.get(vfield, venue)
+        extra |= {k: kun[k] for k in ("volume", "number", "pages") if kun.get(k)}
+        if typ == "article" and not extra.get("volume"): extra.pop("pages", None)  # cilt atanmamis: sayfa gecicidir
         if venue: f.append((vfield, tex(venue)))
         for k in ("volume", "number", "pages"):
             v = over.get(k, extra.get(k))
             if v: f.append((k, v))
-        if r["year"]: f.append(("year", str(r["year"])))
+        # Cilt biliniyorsa yil, o cildin yilidir (cevrim ici ilk yayin yili degil)
+        year = kun["year"] if typ == "article" and kun.get("volume") and kun.get("year") else r["year"]
+        if year: f.append(("year", str(year)))
         if doi and not doi.startswith("10.48550"): f.append(("doi", doi))
         if ident.startswith("arxiv:"): f.append(("eprint", ident[6:]))
         url = (meta.MANUAL.get(r["key"], {}) or {}).get("url")
