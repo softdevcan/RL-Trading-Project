@@ -777,6 +777,39 @@ commit mesajında (101f5b3).
   beyandır; ilk yürütme gününden önce gönderim dış kanıt verir. Gönderim kullanıcı onayına bağlı.
 - **N6:** hata yalıtımı ve tek yazar: bulgu yok.
 
+#### 9.2.14 M9 ileri testi için sunucu hazırlığı tamam (2026-12-17, sürüm 2.32.0)
+
+- **Birleştirme:** PR #76 merge commit ile birleşti (483b7dc; ebeveynler 2d06cf7 ve 7900b5e). `m9-prereg-v1` ve ön
+  kaydın koşul commit'leri main'de aynı kimlikle duruyor; §9.2.13 N5 kapandı (gönderim ve birleştirme ilk yürütme
+  gününden önce).
+- **`docs/deployment/ci-cd.md` §4 adımları** (hepsi 2026-12-17; arşiv kopyası ve etiket kullanıcının sözüyle):
+  1. **Arşivler:** `data/marl/frozen/m9` (36 politika) ve `m8-2026-final` (12) sunucuya kopyalandı.
+     - 194 dosya, dosya başına SHA listesiyle bayt-eş; sahibi uid 10001.
+     - Var olan `m8-2026` ve `m8-source` klasörlerine dokunulmadı; üstüne yazmayı reddeden açma kullanıldı.
+  2. **Dağıtım:** `v2.32.0` etiketi gönderildi, `deploy.yml` dağıttı ("dagitildi: v2.32.0"). Sağlık ucu 2.32.0
+     veriyor; önceki sürüm v2.31.3.
+  3. **F6 sunucu eşliği (S2): geçti.** Kayıt `measurements/phase12-f6/vds_result.json` (K2; "VDS'te S2 geçti" iddiası
+     yalnız bu dosyaya dayanır).
+     - 48/48 üye politikada loc ve eylem farkı 0, yani bit-eş. Gözlemler 48/48 aynı. İmaj commit'i 483b7dc, süre 6 sn.
+     - K1'in yoluna gerek kalmadı.
+     - Bilgi (S2 dışı): 91 stratejili defterin pencere serilerinde 46/91 strateji bit-eş. Kalanlarda fark yalnız son
+       basamakta: R ve X için en çok 4,4e-16, değer için 5,8e-11, devir için 2,2e-16.
+     - Politika çıktıları ve gözlemler aynı olduğuna göre fark, iki platformun kayan nokta yolundan geliyor:
+       sunucuda Linux, Python 3.13, torch 2.9 (CPU); referansta Windows, Python 3.12, torch 2.6; numpy ikisinde 2.2.6.
+       M8 devrinde benzeri beyan edilmişti (Faz 11 §3.12).
+     - Defterin tek yazarı sunucu ve okuma sunucu defterinden yapılır; bu fark okumayı değiştirmez. Okumada bilgi
+       olarak yazılır.
+  4. **Yol ve arşiv denetimi (§9.2.13 N2):** açılış işinde (2026-12-17 23:26 TRT) M9 günlüğü `status: baslamadi`.
+     - `archive` alanındaki iki manifest SHA'sı yerel doğrulamayla aynı; `start_date` 2027-01-04.
+     - Depo kurulmadı, yalnız `log.jsonl` var.
+     - M8 aynı çalışmada `degisiklik_yok` döndü: 19 seans, marj kapsamı ufku 2027-01-14.
+- **Düzeltme:** v2.31.3, 2026-12-16'da etiket gönderilince otomatik dağıtılmıştı (dağıtım işi "dagitildi: v2.31.3").
+  §5 takvimindeki "≤ 21.12 v2.31.3 dağıtımı" maddesi o gün yapılmış oldu.
+  - Sürüm etiketi göndermek dağıtımı başlatır; `production` ortamında onay kapısı yok.
+- **Sıradaki:** 2027-01-04 ilk yürütme günü; günlük iş kendiliğinden başlar.
+  - §9.2.13 N3 geçerli: altı çekirdek dosya bu tarihten M9 okumasına kadar değişmemeli.
+  - Ocak marj denetiminin yeni sürümü (2027-01-08..14) çekirdek dosyalara dokunmaz.
+
 ## Versiyon geçmişi
 
 - v0.2 (2026-12-16): G-P bulguları işlendi (§8).

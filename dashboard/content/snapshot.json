@@ -553,7 +553,7 @@
    "ad": "Faz 12 denetim, sadeleştirme, M9 yeniden eğitim",
    "durum": "sürüyor (plan v0.2; 2026-12-17)",
    "sinif": "suruyor",
-   "siradaki": "VDS (kullanıcı, 2027-01-04'ten önce): D2'li sürümün (2.32.0) main'e birleşmesi ve dağıtımı, M9 arşivlerinin kopyası, F6 eşliği m9_f6_parity.py vds; B3 tasarımı"
+   "siradaki": "M9 ilk yürütme günü 2027-01-04 (günlük iş kendiliğinden); B3 tasarımı"
   },
   {
    "ad": "Sunucu dağıtımı (VDS, CI/CD)",
@@ -698,7 +698,7 @@
    "uretim_commit": "0e9d374"
   },
   "docs/development/system-map.md": {
-   "tablo_sha256": "c9541aa1363dbf767f8309fc50954c1d13c36d9bb4055158b8087488587bd654",
+   "tablo_sha256": "99d3c8cc52a851dc08f77684c6212fe0d45f35926b7915f6ea26e33b400ddfd3",
    "uretim_commit": null
   }
  }
