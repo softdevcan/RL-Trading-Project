@@ -889,6 +889,33 @@ commit mesajında (101f5b3).
   başlatır; §2 eşlik kapısı (2) VDS'te dağıtımdan önce ve sonra.
 - **Sıradaki:** C0 → B2 → C1 → C2 → D1 tasarımı → E → güvenlik paketi → G.
 
+#### 9.2.18 B2a dağıtıldı (v2.33.0); §2 eşlik kapısı sunucuda (2026-12-18)
+
+- **Birleştirme ve dağıtım** (kullanıcı onayıyla): #77, #78 ve #79 sırayla main'e birleşti (merge commit 20a5618,
+  040fdd6, b3420a8). `v2.33.0` etiketi tek başına gönderildi, dağıtım işi başarılı. Sağlık ucu 2.33.0. Sunucudaki
+  kodda iki M9 ucu `RequireAdmin` ve menü işareti var; oturumsuz `m9/view` 401.
+- **§2 eşlik kapısı (2), sunucuda dağıtımdan önce ve sonra:**
+  - Sunucunun baştan kurduğu M8 defteri iki sürümde (483b7dc → b3420a8) bayt bayt aynı: satır ve durum SHA-256
+    özetleri birebir, kol bazında fark tablosu aynı (`scripts/audit/b2a_parity_breakdown.py`;
+    `measurements/phase12-b2a/vds_breakdown_before.json`, `vds_breakdown_after.json`). Yeni kod M8 defterini
+    değiştirmedi.
+  - `handover_parity.py` iki ölçümde de `fark_var`, en büyük fark 1,29e-3 TL, 19 seans
+    (`handover_parity_vds_before.json`, `handover_parity_vds_after.json`). Bu, Faz 11 §3.12'deki beyanlı devrin farkı.
+- **Farkın dökümü** (diskteki defter ile sunucunun baştan kurduğu defter; 1.444 satır):
+  - M-gat ve M-self: her biri 228 satır (12 tohum × 19 seans), 2026-11-23'ten. Değer farkı ≤ 1,29e-3 TL ve
+    ≤ 7,7e-4 TL (100.000 TL'de ~1e-8 göreli), `R` ≤ 6,6e-9.
+  - 64 bitlik sayının son basamağı düzeyinde: M-none 17 satır (2026-11-25'ten; `R` ≤ 1,1e-16, değer ≤ 1,5e-11 TL),
+    S-esm 1 satır (devir ≤ 5,6e-17), `rule/hrp` 19 ve `rule/minvar` 18 satır (değer ≤ 1,2e-10 TL).
+- **Farkın kaynağı doğrulandı:** devirde yerelde yazılan son günün (2026-11-24) durumları, sunucunun aynı gün için
+  kurduğu durumlardan farklı (`scripts/audit/b2a_state_1124.py`, `measurements/phase12-b2a/state_1124_compare.json`).
+  - M-gat ve M-self: ağırlık ~1e-7, değer ≤ 3,9e-4 TL.
+  - M-none 12 politikadan 4'ünde ağırlık ≤ 6,9e-18; S-agr, S-esm ve boş kol ≤ 2,8e-17; kurallar ≤ 7,9e-16.
+  - Sunucu defteri bu durumdan devam ettiği için farklar sonraki satırlara taşınıyor. Faz 11 §3.12'deki "M-none ...
+    bit-eş" devir anındaki satırlar içindi; durum dosyasında son basamak farkı o gün de vardı.
+- **M8 ileri okuması için kayıt** (M8 belgeleri değişmez): beyan edilen ortam farkı yalnız dikkatli iki kolda değil;
+  M-none ve kural portföylerinde de 64 bit son basamak düzeyinde var (değerde ≤ 1,2e-10 TL).
+- **Sıradaki:** C0 → B2 → C1 → C2 → D1 tasarımı → E → güvenlik paketi → G. M9 ilk yürütme günü 2027-01-04.
+
 ## Versiyon geçmişi
 
 - v0.2 (2026-12-16): G-P bulguları işlendi (§8).
