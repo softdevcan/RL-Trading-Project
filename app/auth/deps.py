@@ -2,8 +2,8 @@
 
 Yetki matrisi
 -------------
-user   : standart kullanici. Kendi hesabi (`/api/account/*`), strateji vitrini (`/api/marl/catalog`) ve vitrin sayfasi
-         gelene kadar M8 ileri test gorunumu. Baska hicbir `/api` ucu acik degil.
+user   : standart kullanici. Kendi hesabi (`/api/account/*`), strateji vitrini (`/api/marl/catalog`), kendi sanal
+         portfoyleri (`/api/portfolios/*`) ve vitrin sayfasi gelene kadar M8 ileri test gorunumu. Baska hicbir `/api` ucu acik degil.
 admin  : arastirmaci. Veri, egitim, HPO, tahmin, ileri testler, kullanici yonetimi, denetim kaydi.
 
 Arastirma yonlendiricileri (trading, hyperopt, prediction, config, items) `app/main.py`'de kayit aninda `RESEARCHER_ONLY`

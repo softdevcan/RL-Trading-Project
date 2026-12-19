@@ -43,6 +43,9 @@ THEME_OPTIONS = [
 # Denetim kaydindaki ham eylem adlari kullaniciya gosterilmez; /dash/users
 # (admin) ham kodu gosteriyor, burada okunur karsiligi veriliyor.
 ACTION_LABELS = {
+    "portfolio.create": "Sanal portföy başlatıldı",
+    "portfolio.close": "Sanal portföy kapatıldı",
+    "portfolio.cancel": "Sanal portföyden vazgeçildi",
     "login": "Giriş",
     "logout": "Çıkış",
     "password.change": "Parola değişikliği",
