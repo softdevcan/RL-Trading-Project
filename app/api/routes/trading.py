@@ -27,7 +27,7 @@ from app.schemas.trading import (
 )
 from app.core.config import get_settings
 from app.auth import workspace as ws
-from app.auth.deps import CurrentUser, RequireWriter
+from app.auth.deps import CurrentUser, RequireAdmin, RequireWriter
 from app.auth.models import Role
 from app.services import training_eta
 from app.services import background_jobs as jobs
@@ -571,6 +571,24 @@ def _summary_cache_clear() -> None:
     file_summary.clear()
 
 
+def _panel_readiness() -> dict:
+    """"RL/MARL eğitimine hazır mı?" denetimi, eğitimin okuduğu göstergeli panelde (data/panel_update.readiness)."""
+    from app.services import file_summary
+    from data.data_fetcher import DataFetcher
+    from data.panel_update import readiness
+
+    path = os.path.join(_settings.BIST_DIR, RL_PANEL_FILE)
+
+    def build():
+        fetcher = DataFetcher()
+        fetcher.data_dir = os.path.dirname(path) or fetcher.data_dir
+        return readiness(fetcher.load_data(RL_PANEL_FILE), start=_settings.RL_DATA_START)
+    try:
+        return file_summary.get(path, f"readiness:{_settings.RL_DATA_START}", build)
+    except Exception as exc:
+        return {'ready': False, 'problems': [f"panel okunamadı: {exc}"], 'warnings': []}
+
+
 def _panel_summary(path: str) -> dict:
     """BIST paneli özeti: satır, semboller (panel sırası), ilk/son tarih. DataFetcher.load_data ile aynı okuma."""
     from app.services import file_summary
@@ -720,6 +738,7 @@ def get_data_status():
                     'missing_days': _count_missing_trading_days(last_date),
                     'symbols': sm["symbols"],
                     'label': 'BIST-30 Hisseleri',
+                    'readiness': _panel_readiness(),
                 }
             except Exception as exc:
                 status['bist_stocks'] = {
@@ -840,8 +859,8 @@ _DATA_UPDATE_LOCK = threading.Lock()
 
 
 @router.post("/data/update")
-def update_data(request: DataUpdateRequest, user: RequireWriter):
-    """Seçili veri kaynaklarını güncelle (incremental veya tam).
+def update_data(request: DataUpdateRequest, user: RequireAdmin):
+    """Seçili veri kaynaklarını güncelle (incremental veya tam). Yalnız araştırmacı (admin): piyasa verisi ortaktır.
 
     Senkron uç: FastAPI iş parçacığı havuzunda koşar, ağdan veri çekerken olay döngüsünü kilitlemez. Aynı anda tek
     güncelleme (aynı CSV'lere iki yazar olmasın): ikinci istek 409."""
@@ -862,30 +881,28 @@ def _update_data_locked(request: DataUpdateRequest):
 
         if 'bist_stocks' in request.sources:
             from data.data_fetcher import DataFetcher
-            from data.bist30_symbols import get_symbols
+            from data.bist30_symbols import BIST30_SYMBOLS
+            from data.panel_update import BIST_FETCH_START
             from data.technical_indicators import add_indicators_to_multi_symbol_df
 
-            symbols = request.symbols if request.symbols else get_symbols(phase=2)
-            fetcher = DataFetcher(start_date=start_date)
-
+            symbols = request.symbols if request.symbols else list(BIST30_SYMBOLS)
+            unknown = sorted(set(symbols) - set(BIST30_SYMBOLS))
+            if unknown:
+                raise HTTPException(status_code=422, detail=f"Evrende olmayan hisse: {', '.join(unknown)}")
+            # Kurallar data/panel_update.py: istenmeyen ya da çekilemeyen hissenin satırları kalır, geçmiş kısalmaz
+            fetcher = DataFetcher(start_date=request.start_date or BIST_FETCH_START)
             if mode == 'full':
-                df = fetcher.fetch_stock_data(symbols, save=True)
-                df = fetcher.clean_data(df)
-                df = add_indicators_to_multi_symbol_df(df)
-                fetcher.save_data(df, 'stock_data_with_indicators.csv')
-                results['bist_stocks'] = {
-                    'mode': 'full', 'new_rows': len(df), 'total_rows': len(df),
-                }
+                df, result = fetcher.fetch_full(symbols, 'raw_stock_data.csv')
             else:
                 result = fetcher.fetch_incremental(symbols, 'raw_stock_data.csv')
-                try:
-                    df = fetcher.load_data('raw_stock_data.csv')
-                    df = fetcher.clean_data(df)
-                    df = add_indicators_to_multi_symbol_df(df)
-                    fetcher.save_data(df, 'stock_data_with_indicators.csv')
-                except Exception as exc:
-                    logger.warning(f"İndikatörler yeniden hesaplanamadı: {exc}")
-                results['bist_stocks'] = result
+                df = fetcher.load_data('raw_stock_data.csv')
+            try:
+                df = add_indicators_to_multi_symbol_df(fetcher.clean_data(df))
+                fetcher.save_data(df, RL_PANEL_FILE)
+            except Exception as exc:
+                logger.error(f"Göstergeli panel yazılamadı: {exc}", exc_info=True)
+                result['indicator_error'] = str(exc)
+            results['bist_stocks'] = result
 
         if 'gold' in request.sources:
             from data.gold_fetcher import GoldFetcher
@@ -943,6 +960,8 @@ def _update_data_locked(request: DataUpdateRequest):
 
         return {'status': 'success', 'results': results}
 
+    except HTTPException:
+        raise
     except Exception as exc:
         logger.error(f"Veri güncelleme hatası: {exc}", exc_info=True)
         raise HTTPException(status_code=500, detail=str(exc))

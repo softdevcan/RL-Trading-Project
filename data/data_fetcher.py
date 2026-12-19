@@ -11,6 +11,7 @@ from collections import OrderedDict
 from datetime import datetime, timedelta, date
 from typing import List, Dict, Tuple, Optional
 import os
+import threading
 import logging
 import warnings
 
@@ -33,6 +34,9 @@ MARKET_TZ = 'Europe/Istanbul'
 #
 # Yalnizca BIST'i baglar: altin/makro/fundamental ayri fetcher siniflaridir.
 BIST_MIN_START_DATE = '2005-01-01'
+
+# Ortak paneli oku-birlestir-yaz adimlari tek yazarla (Veri sayfasi ve tahmin tazelemesi ayni surecte kosar).
+PANEL_LOCK = threading.RLock()
 
 
 def to_naive_market_dates(values, tz: str = MARKET_TZ) -> pd.DatetimeIndex:
@@ -81,6 +85,27 @@ def _default_cache_maxsize() -> int:
         return int(get_settings().DATA_CACHE_MAXSIZE)
     except Exception:
         return 64
+
+
+def _naive_index(df: pd.DataFrame) -> pd.DataFrame:
+    """(symbol, date) indeksinin tarihlerini ofsetsiz yapar; satir sirasi ve sutunlar ayni."""
+    df = df.copy()
+    df.index = pd.MultiIndex.from_arrays(
+        [df.index.get_level_values('symbol'), to_naive_market_dates(df.index.get_level_values('date'))],
+        names=['symbol', 'date'])
+    return df
+
+
+def _replace(tmp: str, path: str, attempts: int = 10) -> None:
+    """os.replace; Windows'ta hedefi okuyan baska bir islem varsa kisa sure bekler."""
+    for i in range(attempts):
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError:
+            if i == attempts - 1:
+                raise
+            time.sleep(0.2)
 
 
 class DataFetcher:
@@ -260,15 +285,31 @@ class DataFetcher:
         if save:
             self.save_data(combined_df, 'raw_stock_data.csv')
 
-        # Cache the result (LRU — tavan asilirsa en eski girdi atilir)
-        DataFetcher._cache_put(cache_key, combined_df.copy())
-        logger.info(f"✓ Data cached for future use")
+        # Cache the result (LRU — tavan asilirsa en eski girdi atilir). Eksik sonuc onbellege girmez:
+        # girerse "yeniden dene" ayni eksik paneli dondurur.
+        failed = [s for s in symbols if s not in all_data]
+        if failed:
+            logger.warning(f"{len(failed)} hisse çekilemedi: {', '.join(failed)}")
+        else:
+            DataFetcher._cache_put(cache_key, combined_df.copy())
+            logger.info(f"✓ Data cached for future use")
 
         return combined_df
 
     def save_data(self, df: pd.DataFrame, filename: str):
-        """DataFrame'i CSV olarak kaydet"""
+        """DataFrame'i CSV olarak kaydet (gecici dosya + os.replace).
+
+        Ortak panel dosyalari daraltilamaz: hisse dusuren, gecmisi kisaltan ya da son gunu geri alan yazma
+        `PanelShrinkError` ile reddedilir ve dosya degismez (data/panel_update.py, kural 1).
+        """
+        from data import panel_update as pu
         filepath = os.path.join(self.data_dir, filename)
+        if filename in pu.PANEL_FILES and os.path.exists(filepath):
+            lost = pu.losses(self._file_coverage(filepath), pu.coverage(df))
+            if lost:
+                raise pu.PanelShrinkError(
+                    f"{filename} değiştirilmedi, yazma veriyi azaltırdı: {'; '.join(lost[:5])}"
+                    f"{f' (+{len(lost) - 5} hisse)' if len(lost) > 5 else ''}")
         # Tarihleri ofsetsiz yaz: aksi halde yaz/kis saati gecisleri yuzunden
         # dosyada +02:00 ve +03:00 birlikte olusur ve okuma tarafi patlar.
         if 'date' in (df.index.names or []):
@@ -280,8 +321,23 @@ class DataFetcher:
                 names=df.index.names,
             )
         # Reset index to avoid duplicate symbol column in CSV
-        df.to_csv(filepath, index=True)
+        tmp = f"{filepath}.{os.getpid()}.tmp"
+        try:
+            df.to_csv(tmp, index=True)
+            _replace(tmp, filepath)
+        finally:
+            if os.path.exists(tmp):
+                os.remove(tmp)
         logger.info(f"Data saved to {filepath}")
+
+    @staticmethod
+    def _file_coverage(filepath: str) -> pd.DataFrame:
+        """Dosyadaki hisse basina ilk/son gun (yalniz uc sutun okunur)."""
+        from data import panel_update as pu
+        cols = pd.read_csv(filepath, nrows=0).columns
+        df = pd.read_csv(filepath, usecols=[c for c in ('symbol', 'date', 'close') if c in cols])
+        df['date'] = to_naive_market_dates(df['date'])
+        return pu.coverage(df)
 
     def load_data(self, filename: str = 'raw_stock_data.csv') -> pd.DataFrame:
         """Kaydedilmiş veriyi yükle"""
@@ -398,9 +454,12 @@ class DataFetcher:
                 if (last_date + timedelta(days=i)).weekday() < 5
             )
             existing_symbols = df.index.get_level_values('symbol').unique().tolist()
+            from data.panel_update import coverage
+            cov = coverage(df)
             return {
                 'exists': True,
                 'last_date': str(last_date),
+                'symbol_last_dates': {s: str(cov.loc[s, 'last'].date()) for s in symbols if s in cov.index},
                 'missing_days': missing,
                 'symbols': existing_symbols,
             }
@@ -413,81 +472,142 @@ class DataFetcher:
                 'symbols': [],
             }
 
+    def _load_existing(self, filename: str) -> Optional[pd.DataFrame]:
+        """Dosyadaki panel (tarihler ofsetsiz) ya da None. Okunamayan dosyanin ustune YAZILMAZ: hata verir."""
+        if not os.path.exists(os.path.join(self.data_dir, filename)):
+            return None
+        try:
+            df = self.load_data(filename)
+        except Exception as exc:
+            raise ValueError(f"{filename} okunamadı ({exc}); dosyayı elle taşıyıp yeniden deneyin") from exc
+        return _naive_index(df) if len(df) else None
+
     def fetch_incremental(self, symbols: List[str], filename: str = 'raw_stock_data.csv') -> dict:
-        """Sadece eksik günleri çek ve mevcut dosyaya ekle.
+        """Her hissenin kendi eksik gunlerini cek ve dosyaya ekle (kurallar: data/panel_update.py).
 
-        Mevcut dosyadan son tarihi okur, sadece eksik delta'yı çeker ve append eder.
+        Dosyada olmayan hisse panelin basindan, fiyat tabani degismis hisse (temettu, bolunme) kendi basindan cekilir.
+        Istenmeyen hisselerin satirlarina dokunulmaz.
         """
-        today_str = datetime.now().strftime('%Y-%m-%d')
-        filepath = os.path.join(self.data_dir, filename)
+        from data import panel_update as pu
 
-        existing = None
-        if os.path.exists(filepath):
-            try:
-                existing = self.load_data(filename)
-            except Exception as exc:
-                logger.warning(f"Mevcut veri yüklenemedi, tam çekme yapılıyor: {exc}")
-
-        if existing is None or existing.empty:
+        today = datetime.now().date()
+        existing = self._load_existing(filename)
+        if existing is None:
             logger.info(f"Mevcut {filename} bulunamadı, tam çekme yapılıyor...")
-            df = self.fetch_stock_data(symbols, save=True)
-            return {'mode': 'full', 'new_rows': len(df), 'total_rows': len(df)}
+            return self.fetch_full(symbols, filename)[1]
 
-        all_dates = to_naive_market_dates(existing.index.get_level_values('date'))
-        min_last_date = all_dates.max().date()
-        fetch_from = (datetime.combine(min_last_date, datetime.min.time()) + timedelta(days=1)).strftime('%Y-%m-%d')
-
-        if fetch_from > today_str:
+        cov = pu.coverage(existing)
+        groups, _current = pu.plan_incremental(cov, symbols, today)
+        if not groups:
             logger.info(f"{filename} güncel, çekme gerekmez")
-            return {'mode': 'skip', 'new_rows': 0, 'total_rows': len(existing)}
+            return {'mode': 'skip', 'new_rows': 0, 'total_rows': len(existing), 'updated': [], 'no_data': [],
+                    'lagging': pu.lagging(cov)}
 
-        logger.info(f"Eksik BIST verisi çekiliyor: {fetch_from} → {today_str}")
-        delta_fetcher = DataFetcher(start_date=fetch_from, end_date=today_str)
-        new_data = delta_fetcher.fetch_stock_data(symbols, save=False)
+        def fetch(start: str, group: List[str]) -> dict:
+            """{hisse: seri}; hicbir hisse veri dondurmezse bos (tatil ya da ag)."""
+            logger.info(f"Eksik BIST verisi çekiliyor: {len(group)} hisse, {start} → {today}")
+            try:
+                part = _naive_index(DataFetcher(start_date=start, end_date=str(today)
+                                                ).fetch_stock_data(group, save=False))
+            except ValueError as exc:
+                logger.warning(f"{start} → {today}: {exc}")
+                return {}
+            return {s: part.xs(s, level='symbol') for s in group if s in part.index.get_level_values('symbol')}
 
-        # Normalize timezone
-        new_data = new_data.reset_index()
-        new_data['date'] = to_naive_market_dates(new_data['date'])
-        new_data = new_data.set_index(['symbol', 'date'])
+        series, moved = {}, []             # eklenecek satirlar; fiyat tabani degisen hisseler
+        for start, group in sorted(groups.items()):
+            known = [s for s in group if s in cov.index]
+            got = fetch(str((pd.Timestamp(start) - timedelta(days=pu.OVERLAP_DAYS)).date()) if known else start, group)
+            for sym, df in got.items():
+                if sym not in cov.index:
+                    series[sym] = df
+                    continue
+                fresh = df[df.index > cov.loc[sym, 'last']]
+                if not len(fresh):
+                    continue
+                if pu.same_base(existing.xs(sym, level='symbol')['close'], df['close']):
+                    series[sym] = fresh
+                else:
+                    moved.append(sym)
 
-        existing = existing.reset_index()
-        dates_ex = pd.to_datetime(existing['date'])
-        if getattr(dates_ex.dt, 'tz', None) is not None:
-            dates_ex = dates_ex.dt.tz_localize(None)
-        existing['date'] = dates_ex
-        existing = existing.set_index(['symbol', 'date'])
+        rebased, kept = [], {}
+        if moved:
+            logger.info(f"Fiyat tabanı değişen hisseler baştan indiriliyor: {', '.join(moved)}")
+            got = fetch(str(cov.loc[moved, 'first'].min().date()), moved)
+            for sym in moved:
+                new_cov = pu.coverage(pd.concat({sym: got[sym]}, names=['symbol', 'date'])) if sym in got else None
+                why = 'indirilemedi' if new_cov is None or sym not in new_cov.index else \
+                    pu.shorter(cov.loc[sym], new_cov.loc[sym])
+                if why:                    # karisik tabanla eklemektense eski seri kalir
+                    kept[sym] = f'fiyat tabanı değişti, yeni seri alınamadı: {why}'
+                else:
+                    series[sym] = got[sym]
+                    rebased.append(sym)
 
-        # yfinance seans kapanmadan once OHLC'si NaN, volume'u DOLU bir taslak
-        # satir dondurur. Diske yazilirsa iki zarar birden:
-        #   1) panelde tamamen bos bir gun kalir (28.08.2026'da 30 sembolun
-        #      tamami boyle gelmisti),
-        #   2) `min_last_date` o gune kayar, `fetch_from` ertesi gun olur ve o
-        #      seansin GERCEK verisi bir daha HIC cekilmez — kalici bosluk.
-        # Filtre YALNIZCA yeni veriye uygulanir: `existing` ham panel ve icinde
-        # 2005 oncesi duzeltme artefaktlarindan gelen negatif fiyatlar var
-        # (bkz. CLAUDE.md "Veri butunlugu"); onlari burada silmek gecmisi
-        # sessizce degistirirdi.
-        stub_rows = int((~(new_data['close'].notna() & (new_data['close'] > 0))).sum())
-        if stub_rows:
-            new_data = new_data[new_data['close'].notna() & (new_data['close'] > 0)]
-            logger.warning(
-                f"{stub_rows} taslak satir (gecersiz kapanis) diske yazilmadi; "
-                f"o seans bir sonraki cekimde yeniden denenecek"
-            )
+        report = {'mode': 'incremental', 'new_rows': 0, 'skipped_stub_rows': 0, 'total_rows': len(existing),
+                  'fetch_from': min(groups), 'fetch_to': str(today), 'updated': [],
+                  'new_symbols': [s for s in symbols if s not in cov.index], 'rebased': rebased, 'kept': kept}
+        if series:
+            new_data = pd.concat(series, names=['symbol', 'date'])
+            # yfinance seans kapanmadan once OHLC'si NaN, volume'u DOLU bir taslak
+            # satir dondurur. Diske yazilirsa iki zarar birden:
+            #   1) panelde tamamen bos bir gun kalir (28.08.2026'da 30 sembolun
+            #      tamami boyle gelmisti),
+            #   2) hissenin son gunu o gune kayar ve o seansin GERCEK verisi bir
+            #      daha cekilmez (`panel_update.coverage` de bu yuzden gecersiz
+            #      kapanisi saymaz).
+            # Filtre YALNIZCA yeni veriye uygulanir: `existing` ham panel ve icinde
+            # 2005 oncesi duzeltme artefaktlarindan gelen negatif fiyatlar var
+            # (bkz. CLAUDE.md "Veri butunlugu"); onlari burada silmek gecmisi
+            # sessizce degistirirdi.
+            stub_rows = int((~(new_data['close'].notna() & (new_data['close'] > 0))).sum())
+            if stub_rows:
+                new_data = new_data[new_data['close'].notna() & (new_data['close'] > 0)]
+                logger.warning(
+                    f"{stub_rows} taslak satir (gecersiz kapanis) diske yazilmadi; "
+                    f"o seans bir sonraki cekimde yeniden denenecek"
+                )
 
-        combined = pd.concat([existing, new_data])
-        combined = combined[~combined.index.duplicated(keep='last')]
-        combined = combined.sort_index()
+            with PANEL_LOCK:
+                # Cekim surerken dosyayi baska bir guncelleme yazmis olabilir: guncel haliyle birlestir
+                existing = self._load_existing(filename)
+                if existing is not None:
+                    existing = existing[~existing.index.get_level_values('symbol').isin(rebased)]
+                combined = new_data if existing is None else pd.concat([existing, new_data])
+                combined = combined[~combined.index.duplicated(keep='last')]
+                combined = combined.sort_index()
+                self.save_data(combined, filename)
+            cov = pu.coverage(combined)
+            report.update(new_rows=len(new_data), skipped_stub_rows=stub_rows, total_rows=len(combined),
+                          updated=sorted(set(new_data.index.get_level_values('symbol'))))
+        report['no_data'] = [s for group in groups.values() for s in group if s not in report['updated'] and s not in kept]
+        report['lagging'] = pu.lagging(cov)
+        return report
 
-        self.save_data(combined, filename)
-        return {
-            'mode': 'incremental',
-            'new_rows': len(new_data),
-            'skipped_stub_rows': stub_rows,
-            'total_rows': len(combined),
-            'fetch_from': fetch_from,
-            'fetch_to': today_str,
-        }
+    def fetch_full(self, symbols: List[str], filename: str = 'raw_stock_data.csv') -> Tuple[pd.DataFrame, dict]:
+        """Istenen hisseleri bastan indir, dosyadaki digerlerini koru: (yazilan panel, rapor).
+
+        Baslangic dosyadakinden ve `BIST_FETCH_START`'tan gec olamaz: secilen tarih ne olursa olsun gecmis kisalmaz
+        (kurallar: data/panel_update.py).
+        """
+        from data import panel_update as pu
+
+        existing = self._load_existing(filename)
+        starts = [self.start_date, pu.BIST_FETCH_START]
+        if existing is not None:
+            starts.append(str(pu.coverage(existing)['first'].min().date()))
+        start = min(starts)
+        fetched = _naive_index(DataFetcher(start_date=start, end_date=self.end_date, max_workers=self.max_workers
+                                           ).fetch_stock_data(symbols, save=False))
+        with PANEL_LOCK:
+            merged, updated, kept = pu.merge_full(self._load_existing(filename), fetched, symbols)
+            self.save_data(merged, filename)
+        return merged, {
+            'mode': 'full', 'new_rows': int(fetched.index.get_level_values('symbol').isin(updated).sum()),
+            'total_rows': len(merged), 'updated': sorted(updated), 'kept': kept,
+            'no_data': [s for s in symbols if s not in updated and s not in kept],
+            'start_requested': self.start_date, 'start_used': start,
+            'lagging': pu.lagging(pu.coverage(merged))}
 
     def split_data(self, df: pd.DataFrame, train_ratio=0.7, val_ratio=0.15) \
             -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:

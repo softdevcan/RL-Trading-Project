@@ -936,6 +936,49 @@ commit mesajında (101f5b3).
   - Kanıt: `test_check_install` 7/7 (U2'deki beş eksik paket senaryosu dahil).
 - **Sıradaki:** C2 + P8 (2027-01-04'ten önce birleşir).
 
+#### 9.2.20 C2 + P8: ortak piyasa verisinin güncelleme yolu (2026-12-19, 2.35.0)
+
+- **Kök neden:** U14, U15, U19, E6 ve P8 aynı eksikten geliyordu: ortak panel dosyasına yazan hiçbir yol, dosyadaki veriyi
+  azaltıp azaltmadığına bakmıyordu. Düzeltirken aynı kökten iki yol daha bulundu:
+  - tahmin öncesi tazeleme tek hisseyi güncelleyip dosyanın son gününü ilerletiyordu; sonraki toplu güncelleme diğer 29
+    hissede boşluk bırakıyordu;
+  - indirilemeyen hisse sessizce düşüyor, eksik sonuç önbelleğe girdiği için yeniden denemede de eksik kalıyordu.
+- **Kurallar** ([data/panel_update.py](../../data/panel_update.py), saf işlevler):
+  1. `save_data` iki ortak dosyayı daraltan yazmayı reddeder (betikler, testler ve eğitim rotası dahil: U14); yazma atomik.
+  2. Artımlı güncelleme hisse bazında (U19). Dosyada olmayan hisse panelin başından çekilir.
+     **Fiyat tabanı (D5):** çekim dosyayla birkaç seans örtüşür; örtüşen kapanışlar farklıysa kaynak temettü ya da bölünme
+     için geçmişi yeniden ölçeklemiştir ve o hissenin serisi baştan iner. Yeni seri eksikse karışık satır yazılmaz.
+  3. Tam indirme istenmeyen, çekilemeyen ya da kısa gelen hissenin eski serisini korur ve nedeniyle raporlar. Başlangıç
+     2012-01-01'den ve dosyadakinden geç olamaz (U15, E6); "En eski" düğmesi yalnız altın ve dövizi anlatır.
+- **K-F12-12 eşlemesi (D5, D6):** iki bulgunun metni iş bilgisayarından alındı. D5 bu işlevde ve MARL panelini etkiliyor:
+  bu pakette düzeltildi. D6 (altın artımlı çekimi) MARL veri yolunda değil, kapsam dışı kalır.
+- **Yetki (P8):** `POST /api/trading/data/update` `RequireAdmin` (B3 belgesi §8 C0–B2 sırasındaki "veri güncellemesinin
+  araştırmacıya geçmesi"nin öne alınan parçası; rol tablosunun kalanı B2'de). Evren dışı hisse 422. Sayfada düğmeler yalnız
+  araştırmacıya etkin. Ret nedeni artık görünüyor (U23 b).
+- **"RL/MARL için hazır mı?" denetimi:** 30 hisse tam mı, 2013-06'dan önce başlıyor mu, aynı gün bitiyor mu, uzun boşluk var
+  mı, fiyat denetimi geçiyor mu (`prepare_rl_panel`). Veri sayfasında ve `/data/status`'ta. Bugünkü panel hazır; tek uyarı
+  PGSUS'un bilinen 36 seansı (2013-06/07).
+- **"Güncelleme tamamlandı" yalnız eksiksizse yazılır;** gelmeyen, geride kalan ve eskisi korunan hisseler adıyla listelenir.
+- **Kanıt:**
+  - `test_panel_update` 31/31. Altı bozma denemesinin (tek başlangıç tarihi, koruma kapalı, eski yetki, eksik sonucu önbelleğe
+    alma, birleştirmesiz tam indirme, taban denetimi kapalı) altısı da testi kırdı.
+  - D5 gerçek veride (2026-11-09'da biten panelin kopyası ↔ 2026-12-19 çekimi): 30 hissenin 5'inde taban değişmiş (ASELS, BIMAS,
+    FROTO, MGROS, TCELL; kayma 0,0013–0,049; diğer 25'inde fark ≤ 5,5e-8, eşik 1e-5). Eski yol TCELL'in ilk yeni gün getirisini
+    %6,1 yerine %0,9 yazardı. Yeni yolla 2026-11 sonrası günlük getiriler kaynakla ≤ 4,4e-16 farkla aynı (1.050 hücre).
+  - Gerçek kaynak (yfinance, 2026-12-19, geçici dizin): "son 5 yıl" seçiliyken 30/30 hisse 2012-01-01'den indi, 114.140
+    satır, en geç başlayan ODAS 2013-05-21, hepsi 2026-12-18'de bitiyor, hazırlık denetimi geçti (denetim raporu §3'teki
+    açık soru).
+  - **B3 belgesi §5.2 bekçisi:** `test_marl_forward_panel` 7/7, 1. kontrol atlanmadan: "sıfır ileri satır: panel_m8 ile
+    bit-eş (3364 satır, 10 dizi, rf dahil)". §2 eşlik kapısı yerel: `handover_parity` `bit_es`, en büyük fark 0
+    (`measurements/phase12-c2/handover_parity_local.json`). `load_data`, `prepare_rl_panel` ve `with_adx` değişmedi.
+- **Kalan (kullanıcı onayıyla, 2027-01-04'ten önce):** PR'lar birleşir, sürüm etiketi dağıtır, §2 eşlik kapısı (2) VDS'te
+  dağıtımdan önce ve sonra.
+- **Dağıtımdan sonra bir kez "Yeniden İndir (tam)":** taban denetimi yalnız örtüşen son günlere bakar; sunucudaki dosyada eski
+  güncellemelerden kalmış karışık taban varsa onu yalnız tam indirme temizler (M8 ve M9 bu dosyayı okumaz).
+- **Gözlem, düzeltilmedi (planda yok):** makro kaynağı "Güncelle"de de seçilen/varsayılan başlangıçtan baştan yazılıyor;
+  tüketicisi arşivlenecek tahmin hattı.
+- **Sıradaki:** B2 → C1 → D1 tasarımı → E → güvenlik paketi → G.
+
 ## Versiyon geçmişi
 
 - v0.2 (2026-12-16): G-P bulguları işlendi (§8).

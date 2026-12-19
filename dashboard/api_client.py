@@ -154,13 +154,13 @@ def _request(method: str, path: str, json: Optional[Dict] = None) -> Any:
         return None
 
 
-def _post_raw(path: str, json: Optional[Dict] = None) -> Dict:
+def _post_raw(path: str, json: Optional[Dict] = None, timeout: float = TIMEOUT) -> Dict:
     """POST — hata govdesini de dondurur (yonetim ekranlarinda mesaj gerekli)."""
     headers, cookies = _forward_auth()
 
     async def _do():
         async with _client(cookies, headers) as client:
-            r = await client.post(path, json=json, timeout=TIMEOUT)
+            r = await client.post(path, json=json, timeout=timeout)
             try:
                 body = r.json()
             except Exception:
@@ -350,7 +350,12 @@ def get_data_status() -> Dict:
 
 
 def update_data(payload: Dict) -> Dict:
-    return _post("/trading/data/update", json=payload) or {}
+    """Başarıda sunucunun yanıtı; hatada {"status": "error", "detail": gerçek neden} (yetki, çakışma, ret)."""
+    res = _post_raw("/trading/data/update", json=payload, timeout=900)   # 30 hisse + göstergeler + makro
+    if res["ok"]:
+        return res["body"]
+    body = res["body"] if isinstance(res["body"], dict) else {}
+    return {"status": "error", "detail": str(body.get("detail") or f"sunucu hatası ({res['status']})")}
 
 
 def get_earliest_date(source: str = "borsapy") -> Dict:

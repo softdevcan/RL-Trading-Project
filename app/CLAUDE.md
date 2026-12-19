@@ -14,7 +14,8 @@
 - Giris: `/login` (cerez tabanli oturum — Dash WSGI header tasiyamaz)
 - Kapi: `app/auth/middleware.py` — `/dash/*`, `/api/*`, `/docs` korumali;
   acik yollar: `/login`, `/auth/login`, `/auth/refresh`, `/health`, `/static/*`
-- Roller: `viewer` (okuma) / `user` (kendi alaninda yazma) / `admin` (+ kullanici yonetimi)
+- Roller: `viewer` (okuma) / `user` (kendi alaninda yazma) / `admin` (+ kullanici yonetimi, ortak piyasa verisini
+  guncelleme: `POST /api/trading/data/update` `RequireAdmin`, Faz 12 P8)
 - Kayit yok: hesaplari admin acar (`/dash/users` veya `python scripts/create_admin.py`). Betikte parola sifirlama rolu
   yalniz `--role` yazilirsa degistirir, hesabin acik oturumlarini kapatir, kayitsiz e-postada hesap acmaz
 - Dizin cozumleme: `app/auth/workspace.py` → `models_dir()`, `results_dir()`,

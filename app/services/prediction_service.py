@@ -282,11 +282,20 @@ def _gold_metrics_for(symbol: str) -> Optional[List[str]]:
 
 
 def _refresh_stock_bist(symbol: str, source: Optional[str], target: datetime) -> dict:
-    """BIST hisse fiyat verisini incremental guncelle."""
+    """BIST hisse fiyat verisini incremental guncelle.
+
+    Ortak panele tek hissenin eksik gunlerini ekler; evren disi hisse ya da olmayan dosya icin yazmaz (tahmin fiyatini
+    kendisi ceker, `_fetch_symbol_data`).
+    """
+    from data.bist30_symbols import BIST30_SYMBOLS
     from data.data_fetcher import DataFetcher
+    if symbol not in BIST30_SYMBOLS:
+        return {'mode': 'n/a', 'reason': f'{symbol} ortak panelin evreninde degil'}
     fetcher = DataFetcher()
     status = fetcher.get_source_status([symbol])
-    last = status.get('last_date')
+    if not status.get('exists'):
+        return {'mode': 'n/a', 'reason': 'ortak panel yok (Veri sayfasindan indirilir)'}
+    last = (status.get('symbol_last_dates') or {}).get(symbol)
     if last and pd.to_datetime(last).date() >= target.date():
         return {'mode': 'skip', 'last_date': last, 'target': str(target.date())}
     return fetcher.fetch_incremental([symbol])
