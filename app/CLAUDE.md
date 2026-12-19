@@ -15,7 +15,8 @@
 - Kapi: `app/auth/middleware.py` — `/dash/*`, `/api/*`, `/docs` korumali;
   acik yollar: `/login`, `/auth/login`, `/auth/refresh`, `/health`, `/static/*`
 - Roller: `viewer` (okuma) / `user` (kendi alaninda yazma) / `admin` (+ kullanici yonetimi)
-- Kayit yok: hesaplari admin acar (`/dash/users` veya `python scripts/create_admin.py`)
+- Kayit yok: hesaplari admin acar (`/dash/users` veya `python scripts/create_admin.py`). Betikte parola sifirlama rolu
+  yalniz `--role` yazilirsa degistirir, hesabin acik oturumlarini kapatir, kayitsiz e-postada hesap acmaz
 - Dizin cozumleme: `app/auth/workspace.py` → `models_dir()`, `results_dir()`,
   `live_trading_dir()`, `training_runs_dir()`, `find_file(kind, name)`, `use_workspace(user_id)`
 - Faz 6 manifest de kullanici bazli: `prediction/manifest.py` → `runs_dir()`/`find_manifest()`;

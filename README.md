@@ -33,6 +33,7 @@ cd RL-Trading-Project
 python -m venv venv
 # Windows: .\venv\Scripts\activate   |   Linux/macOS: source venv/bin/activate
 pip install -r requirements.txt
+python scripts/check_install.py   # kurulum denetimi: eksik paket, sürüm farkı, açılmayan modül
 cp .env.example .env        # en az EVDS_API_KEY (TCMB EVDS makro verisi); üretimde .env.production.example
 ```
 

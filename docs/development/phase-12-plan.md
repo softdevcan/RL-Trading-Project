@@ -40,6 +40,7 @@ Faz 12'nin dört hedefi var:
 | K-F12-11 (2026-12-18, §9.2.16; B3 karar 5) | **Geçmiş başlangıç günü v1'de yok.** Standart kullanıcının sanal portföyü en erken bir sonraki işlem günü başlar. Geçmişe dönük başlangıç, başlangıç gününü sonuçlara bakarak seçmeye açık kapı bırakır (B1 kaçınılacak kalıp). §4 D1'in "geriye dönük diye etiketlenir" satırını günceller; satır silinmez. |
 | K-F12-12 (2026-12-18, §9.2.16; B3 karar 1a) | **K-F12-5'in kısmi geri açılışı:** Veri sayfası Araştırma bölümünde kalır; U14, U15 ve U19 (= D4) C'de düzeltilir. Neden: MARL eğitim paneli aynı dosyadan kurulur (`prepare_panel_m2.py:61`). D5 ve D6 iş bilgisayarındaki eşlemeden sonra; yalnız MARL veri yolunu etkileyenler C'ye girer (karar 1b). |
 | K-F12-13 (2026-12-18, §9.2.16; B3 karar 4) | **M8 vitrin stratejisi:** `M-none` kolu, tohum 201 (kolun ilk tohumu); yanında işlem görmeyen "12 eğitimin ortalaması" çizgisi. Kol ileri testten önce (2026-11-22) belirlendi; tohum kuralı ileri test başladıktan sonra yazıldı (kodda 2026-11-25, 41ee9b9). §4 D1'in "kural önceden yazılır" koşulundan bu sapma sayfada ve okumada beyan edilir. |
+| K-F12-14 (2026-12-19, §9.2.19) | **C2 öne alındı:** C0 → (C2 + P8) → B2 → C1 → D1. Neden: C2'nin `data/` değişiklikleri 2027-01-04'ten önce birleşmeli (B3 belgesi §5.2) ve P8 ile aynı işlevlere dokunuyor; iki ayrı değişiklik yerine tek pakette yapılır. |
 
 ## 2. Değişmezler
 
@@ -915,6 +916,25 @@ commit mesajında (101f5b3).
 - **M8 ileri okuması için kayıt** (M8 belgeleri değişmez): beyan edilen ortam farkı yalnız dikkatli iki kolda değil;
   M-none ve kural portföylerinde de 64 bit son basamak düzeyinde var (değerde ≤ 1,2e-10 TL).
 - **Sıradaki:** C0 → B2 → C1 → C2 → D1 tasarımı → E → güvenlik paketi → G. M9 ilk yürütme günü 2027-01-04.
+
+#### 9.2.19 C0 ve sıra değişikliği (2026-12-19, 2.34.0)
+
+- **Sıra (K-F12-14, kullanıcı onayı):** C0 → C2 + P8 → B2 → C1 → D1 tasarımı → E → güvenlik paketi → G. S1 ve P8'in metni
+  iş bilgisayarındaki yerel belgeden alındı ve ikisi de `main`'de kod okumasıyla doğrulandı.
+- **S1** ([scripts/create_admin.py](../../scripts/create_admin.py)): parola sıfırlama artık yalnız parolayı değiştirir.
+  - Rol yalnız `--role` açıkça yazılırsa değişir ve eski/yeni değerle ayrı denetim kaydı (`user.update`) yazılır. Yeni
+    hesapta varsayılan rol aynı (admin).
+  - Sıfırlama hesabın açık oturumlarını kapatır (panodaki sıfırlamayla aynı davranış).
+  - `--reset-password` kayıtlı olmayan bir e-posta için hesap açmaz, hata verir (S1 metninde yoktu, düzeltirken görüldü).
+  - Kanıt: `test_auth` 36/36; aynı test eski betikle 31/36 (beş yeni kontrol kırılıyor).
+- **U2** ([scripts/check_install.py](../../scripts/check_install.py)): tek komut, hiçbir şey kurmaz. Bu ortam ↔
+  `requirements.txt`, varsa `venv-marl` ↔ `requirements-marl.txt`, ardından kritik modüllerin gerçekten açılması. Eksik
+  paket ve açılmayan modül hata (çıkış kodu 1), sürüm farkı uyarı.
+  - Bu makinede: `venv` 90/97 uyumlu, 28 kritik modül açılıyor, 0 hata, 7 uyarı; `venv-marl` 6/6.
+  - Düzeltme: §9.2'deki "`nvidia-ml-py` kodda içe aktarılmıyor" taraması `hyperparameter_optimization/`'ı kapsamıyordu.
+    `monitor_resources.py` (elle koşulan izleme aracı) onu `try` içinde kullanıyor; sonuç değişmiyor, eksikliği engellemiyor.
+  - Kanıt: `test_check_install` 7/7 (U2'deki beş eksik paket senaryosu dahil).
+- **Sıradaki:** C2 + P8 (2027-01-04'ten önce birleşir).
 
 ## Versiyon geçmişi
 
