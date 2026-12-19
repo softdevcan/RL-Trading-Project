@@ -6,7 +6,7 @@ kartlari `price_try`, `usd_per_oz` ... ariyor; yanit `{prices: [...], fetched_at
 
 Kontroller:
   1. Kapsam: kalan sayfalarin (K-F12-5 sonrasi: academic, account, data, guide, home, prediction, simulation,
-     simulation_m9 (Faz 12 D2), users + ust cubuk) her `api.*` cagri noktasi siniflanir: okunan yol var / statik izlenemiyor (Store'a, secenek listesine gidiyor).
+     simulation_m9 (Faz 12 D2), strategies / portfolios / portfolio_new / portfolio (Faz 12 D1), users + ust cubuk) her `api.*` cagri noktasi siniflanir: okunan yol var / statik izlenemiyor (Store'a, secenek listesine gidiyor).
      Arsive gidecek dort sayfa (training, hyperopt, models, daily_trading) KAPSAM DISI.
   2. Sema kaynagi: response_model'li uclarda OpenAPI semasi (statik, ag yok); digerlerinde kayitli sema
      `tests/fixtures/api_contract_schema.json` (`--record`: tohumlanmis surec ici uygulama, gecici kimlik + calisma alani,
@@ -220,7 +220,8 @@ READ_CALLS = {   # yalniz okuma; ag gerektirenler (get_earliest_date, altin) kay
     "get_best_models": (), "get_model_comparison": (), "get_prediction_models": (), "get_prediction_symbols": (),
     "get_prediction_active_trainings": (), "get_prediction_performance": ("AKBNK.IS",),
     "get_prediction_history": ("AKBNK.IS",), "get_prediction_chart_data": ("AKBNK.IS",),
-    "get_marl_forward_status": (),
+    "get_marl_forward_status": (), "get_marl_catalog": (),
+    "get_virtual_portfolios": (),          # bos liste: satir ve portfoy alanlari test_portfolios 8. kontrolde gercek yanitla
 }
 
 

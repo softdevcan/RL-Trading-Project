@@ -333,7 +333,8 @@ else:
         except HTTPException as e:
             rej.append(e.status_code == 422)
         st7 = FM9.status(os.path.join(tmp, 'daily', 'ledger'), os.path.join(tmp, 'daily', 'log.jsonl'))
-        cm.enter_context(mock.patch.object(P9.api, 'get_marl_forward_status', lambda: {'generations': {'m9': st7}, 'alerts': []}))
+        cm.enter_context(mock.patch.object(P9.api, 'get_marl_forward_status',
+                                            lambda: P9.api.Result(200, {'generations': {'m9': st7}, 'alerts': []})))
         lay = P9.layout()
     ok7 = va['dates'] == DAYS[1:] and va['n_sessions'] == 5 and all(rej)
     ok7 &= [r['key'] for r in va['table']] == V.m9_keys() == P9.ALL_KEYS and 'm8final' not in json.dumps(va)
@@ -354,7 +355,7 @@ else:
     tab = P9.compare_table(P9.relabel(va), P9.DEFAULT_KEYS, unit_note=P9.UNIT_NOTE)
     ban = json.dumps(P9.banner({'generations': {'m9': st7}}).__repr__())
     ok7 &= len(panels) == 9 and panels[-1] is True and len(fig.data) >= 4 and '5 / 252' in ban and tab is not None
-    ok7 &= sub['lines']['ensemble/m9']['label'] == P9.plain.m9_name('ensemble/m9') and lay is not None
+    ok7 &= sub['lines']['ensemble/m9']['label'] == P9.plain.m9_name('ensemble/m9') and '5 / 252' in str(lay)
     ok7 &= not os.path.exists(G.M9.root) or REAL_M9_BEFORE
     # m8final kilidi (on kayit §4; Fable N1): yalniz tam pencereli M8 okumasi acar; yok / bos / taslak / bozuk = kapali
     gate = {}

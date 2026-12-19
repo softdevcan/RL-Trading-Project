@@ -23,7 +23,8 @@ makale çalışmasının deney altyapısıdır.
 - **İstatistik** (`evaluation/`): PSR/DSR, Diebold-Mariano, Ledoit-Wolf Sharpe farkı, MCS, rliable,
   PBO/CSCV, BH-FDR; tohum, veri anlık görüntüsü (SHA-256), ortam kaydı
 - **Uygulama:** FastAPI backend + Dash pano (`/dash/`); çerez tabanlı oturum, roller
-  (araştırmacı / standart kullanıcı), kullanıcı başına çalışma alanı; kâğıt portföy ve günlük karar; açık/koyu tema
+  (araştırmacı / standart kullanıcı), kullanıcı başına çalışma alanı; sanal portföy (strateji seç, sanal parayla izle);
+  kâğıt portföy ve günlük karar; açık/koyu tema
 
 ## Kurulum
 

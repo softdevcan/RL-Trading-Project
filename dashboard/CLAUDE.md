@@ -35,8 +35,9 @@ UI degisikliginden sonra `python tests/test_theme_contrast.py` ve `python tests/
 - **Sayfa eklemek = `dashboard/routes.py` tablosuna bir satir** (Faz 12 B2): yonlendirici, sayfa korumasi, menu, arama,
   kirinti ve siradaki adim oradan okur. `open_to_all` yazilmayan sayfa yalniz arastirmaciya acik; okudugu uclar da rol
   ister. `app.py`'ye tek tek koruma ya da `elif` yazma.
-- Standart kullaniciya acik sayfada (ana sayfa, simulasyon) arastirma ucu cagirma: `is_admin()` ile ayir. Durum ozeti
-  `simulation.forward_status()` (arastirmaci: `/forward/status`; standart: `/marl/catalog`). Bekci `test_roles` 6.
+  Parametreli yol `<ad>` ile yazilir (`/portfolios/<pid>` -> `layout(pid=...)`); menude ve aramada cikmaz.
+- Standart kullaniciya acik sayfada arastirma ucu cagirma ve arastirmaci sayfasina baglanti verme. Iki gorunumu olan tek sayfa
+  ana sayfa: `home.layout` role gore `start_layout` / `research_layout`. Bekci `test_roles` 6.
 - Bildirim zili yalniz arastirmacida (B3 karar 6).
 - **API cagrisi `Result` doner** (Faz 12 C1, `api_client._fetch`): once `if not r.ok: return error_block(r, "X alınamadı")`
   (eylemde `error_alert`), sonra `r.data`. `r or {}` ve `if not r` TypeError verir: hata "kayit yok" gibi gorunmesin.
@@ -98,7 +99,7 @@ UI degisikliginden sonra `python tests/test_theme_contrast.py` ve `python tests/
 - Günlük işin saat damgaları saat dilimsiz; panoda `finished_trt` kullan (VDS UTC).
 
 ### Sade dil katmani (Faz 11 §3.18)
-- Ana sayfa ve simulasyon sayfasinin USTU alan disindan biri icin (hoca, yatirimci): sade cumle + sayi; ayrinti asagi
+- Ana sayfanin arastirmaci gorunumu ve simulasyon sayfasinin USTU alan disindan biri icin (hoca, yatirimci): sade cumle + sayi; ayrinti asagi
   dogru artar ("Ayrintilar" basligindan sonrasi akademik okur icin). Yeni bir sonuc eklerken once ustteki sade ozete
   bak, sonra ayrintiya koy.
 - Strateji adlari ve tek cumlelik aciklamalar TEK YER `components/plain.py` (sade ad + teknik kod parantezde). Terim
@@ -109,6 +110,15 @@ UI degisikliginden sonra `python tests/test_theme_contrast.py` ve `python tests/
 - Aciklama isareti `plain.info(uid, term=|text=)`: uid sayfada TEKIL olmali (`sim-i-*`, `home-i-*`); metin sozlukten
   ya da `plain.NOTES` (nasil okunur, sonuc sayisi YOK). Bilesen alamayan yerde (DataTable basligi) `plain.note_text`.
 - Ozet grafik kareleri (Oynat) istemcide; noktalarin customdata[2] = strateji anahtari (tiklama `sim-focus`a yazar).
+
+### Sanal portfoy sayfalari (Faz 12 D1)
+- `pages/strategies.py`, `portfolios.py`, `portfolio_new.py`, `portfolio.py`; ortak parcalar (guncellik cipi, tablo, grafik, "Bu
+  benzetim nasil calisir") `components/portfolio_view.py`, siniflar `pf-`. Kaynak yalniz `/api/marl/catalog` ve `/api/portfolios`.
+- Kurallari API uygular; sayfa `can_cancel`, `close_date`, `limits`'e gore dugme cizer, kurali yeniden yazmaz.
+- Nesiller karsilastirilmaz, siralama ve "en iyi" yok; 1/N ve al-tut cizgisi gizlenemez; 1/N portfoyunde fark karti yok; portfoy
+  sayfasinda Sharpe yok (tasarim §2.5). `HOW` metnindeki maliyet koddaki sabitle ayni olmali (bekci `test_portfolios` 8).
+- Islem sonrasi gecis `dcc.Location(refresh="callback-nav")`; adresteki `?strategy=` `url.search`'ten okunur.
+- Sermaye metin alanidir (`parse_capital`): sayi alaninda "100.000" yuz lira okunurdu.
 
 ### Ikinci simulasyon (Faz 12 D2)
 - Sayfa `pages/simulation_m9.py` (`/dash/simulation-m9`, kimlikler `sim9-`); cizim fonksiyonlari M8 sayfasinin saf

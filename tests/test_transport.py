@@ -42,7 +42,8 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 import dashboard.api_client as api  # noqa: E402
 from dashboard.components import srv_store, topbar  # noqa: E402
-from dashboard.pages import account, data, home, simulation, simulation_m9, users  # noqa: E402
+from dashboard.pages import (account, data, home, portfolio, portfolio_new, portfolios, simulation,  # noqa: E402
+                             simulation_m9, strategies, users)
 
 passed = failed = 0
 Result = api.Result
@@ -131,7 +132,9 @@ def transport_checks():
 VALID = ("AUTH_ENABLED", "Kimlik doğrulama kapal", "Aktif oturum bilgisi yok", "Kayıtlı etkinlik yok", "Yeni bildirim yok",
          "Kullanıcı yok", "arşivi bu sunucuda yok", "Henüz ileri veri seansı yok", "Bu pencerede veri yok", "Veri yok",
          "Kayıtlı veri seti yok", "Veri haritası boş", "Kaynak durumu yok", "Henüz veri yok", "UNKNOWN", "0 / 126",
-         "0 / 252", "güncellendi", "başlatıldı", "silindi", "yapıldı", "Portföy yüklenmedi", "eğitimine hazır")
+         "0 / 252", "güncellendi", "başlatıldı", "silindi", "yapıldı", "Portföy yüklenmedi", "eğitimine hazır",
+         "Henüz açık portföyünüz yok", "Portföy bulunamadı", "henüz yok", "Önce bir strateji", "kurulu değil", "kurulu bir strateji",
+         "Bu gün emir yok", "Sıradaki adım")
 
 
 def trig(id_, value=1):
@@ -141,6 +144,13 @@ def trig(id_, value=1):
 def scenarios():
     """(ad, geri cagirma ciktisini ureten islev). Her biri `api._fetch` bozukken kosulur."""
     A, U, D, H, S, M, T = (fns(m) for m in (account, users, data, home, simulation, simulation_m9, topbar))
+    V, P, N, L = (fns(m) for m in (strategies, portfolio, portfolio_new, portfolios))
+    pid, info = "a" * 32, {"names": {"m8/ew": "M8 · 1/N"}, "starts": {"m8": "2026-12-21"},
+                           "limits": {"min_capital": 25e3, "max_capital": 1e7}}
+
+    def wizard():            # katalog gelir, portfoy listesi gelmez
+        with mock.patch.object(api, "get_marl_catalog", lambda: Result(200, {"generations": []})):
+            return portfolio_new.layout()
     ids = [{"type": "users-role-select", "id": "u1"}]
 
     def act(kind, **extra):
@@ -174,12 +184,20 @@ def scenarios():
         ("M9 grafik (defter dusmus)", lambda: M["update_chart"](book9, None, None, "all", "rule/ew", [])),
         ("M9 bant", lambda: simulation_m9.banner(simulation.forward_status())),
         ("bildirimler", lambda: T["refresh_notifications"](0)),
+        ("basla", home.start_layout), ("stratejiler", strategies.layout),
+        ("strateji grafigi", lambda: V["pick_m8"]("m8/ew")), ("portfoylerim", portfolios.layout),
+        ("daha eski", lambda: L["load_older"](1, pid)), ("portfoy baslat sayfasi", portfolio_new.layout),
+        ("portfoy baslat sayfasi (liste)", wizard), ("portfoy olustur", lambda: N["create"](1, "m8/ew", "100.000", info)),
+        ("sanal portfoy", lambda: portfolio.layout(pid)), ("portfoy gunu", lambda: P["pick_day"]("2026-12-21", pid)),
+        ("portfoy kapat", lambda: P["act"](1, {"pid": pid, "action": "close"})),
+        ("portfoyden vazgec", lambda: P["act"](1, {"pid": pid, "action": "cancel"})),
     ]
 
 
 FAULTS = {"500": Result(500), "403": Result(403, {"detail": "Yetki yok (test)"}), "401": Result(401, {"detail": "x"}),
           "sure": Result(0, timeout=30)}
-SHORT = {"ana sayfa ozet", "grafik (defter dusmus)", "M9 grafik (defter dusmus)"}      # grafik basligi: nedensiz kisa cumle
+SHORT = {"ana sayfa ozet", "grafik (defter dusmus)", "M9 grafik (defter dusmus)",      # grafik basligi: nedensiz kisa cumle
+         "strateji grafigi"}
 LEGACY_HOME = {"get_models", "get_prediction_models"}       # ana sayfanin eski modeller bolumu; E'de arsive gider
 
 
@@ -196,7 +214,7 @@ def page_checks():
     typed = typed_functions()
     runs = 0
     for admin in (True, False):
-        patches = [mock.patch.object(m, "is_admin", lambda a=admin: a) for m in (home, simulation, data)]
+        patches = [mock.patch.object(m, "is_admin", lambda a=admin: a) for m in (home, data)]
         for p in patches:
             p.start()
         for label, fault in FAULTS.items():
@@ -222,10 +240,9 @@ def page_checks():
     check(f"3a. hata matrisi: {runs} kosum, hicbirinde hata gecerli bir durum gibi gorunmuyor", not bad,
           "\n    " + "\n    ".join(map(str, bad[:12])))
     check(f"3b. kapsam: tipli {len(typed)} islevin hepsi en az bir kez bozuldu", used == typed, str(sorted(typed - used)))
-    with mock.patch.multiple(api, get_marl_forward_status=lambda: Result(0, timeout=30), get_marl_catalog=lambda: Result(500)):
+    with mock.patch.multiple(api, get_marl_forward_status=lambda: Result(0, timeout=30)):
         s = simulation.forward_status()
-        with mock.patch.object(simulation, "is_admin", lambda: True):
-            page = str(simulation.layout())
+        page = str(simulation.layout())
         poll_off = fns(simulation)["poll"]("forward", 1)[1]
     check("3c. durum okunamayinca pencere 'ileri veri'de kalir (U8) ve yoklama kapanmaz",
           "error" in s and "value='forward'" in page and "Geçmiş pencere" not in page and type(poll_off).__name__ == "NoUpdate",
@@ -233,13 +250,17 @@ def page_checks():
 
     empty = {"get_own_activity": Result(200, []), "get_own_sessions": Result(200, {"sessions": []}),
              "get_notifications": Result(200, []), "list_users": Result(200, []), "get_audit_log": Result(200, []),
-             "get_marl_m9_view": Result(200, {"dates": []}), "get_marl_forward_view": Result(200, {"dates": []})}
+             "get_marl_m9_view": Result(200, {"dates": []}), "get_marl_forward_view": Result(200, {"dates": []}),
+             "get_virtual_portfolios": Result(200, {"open": [], "closed": [], "closed_total": 0, "next": None, "unreadable": [],
+                                                    "freshness": {"state": "yok", "last_update": None},
+                                                    "limits": {"open": 0, "max_open": 5}})}
     with mock.patch.multiple(api, **{k: (lambda *a, _v=v, **kw: _v) for k, v in empty.items()}):
         A, U, T = fns(account), fns(users), fns(topbar)
         txt = [str(A["load_activity"](0)), str(A["load_sessions"](0)), str(T["refresh_notifications"](0)),
-               str(U["_load"](1, 0)), str(fns(simulation_m9)["load_view"](1)), str(fns(simulation)["load_view"]("test2026"))]
+               str(U["_load"](1, 0)), str(fns(simulation_m9)["load_view"](1)), str(fns(simulation)["load_view"]("test2026")),
+               str(portfolios.layout()), str(home.start_layout())]
     want = ["Kayıtlı etkinlik yok", "Aktif oturum bilgisi yok", "Yeni bildirim yok", "Kullanıcı yok",
-            "Henüz ileri veri seansı yok", "Bu pencerede veri yok"]
+            "Henüz ileri veri seansı yok", "Bu pencerede veri yok", "Henüz açık portföyünüz yok", "Sıradaki adım"]
     wrong = [(w, t[:120]) for w, t in zip(want, txt) if w not in t or "alınamadı" in t]
     check("4. bos ama basarili yanit hata gibi gorunmuyor", not wrong, str(wrong))
 
@@ -268,8 +289,9 @@ LEGACY = {
     "get_training_estimate", "get_training_status", "make_prediction", "optimize_prediction", "reset_portfolio",
     "start_hyperopt", "start_training", "train_ensemble", "train_prediction",
 }
-KEPT = [ROOT / "dashboard" / "pages" / f"{m}.py" for m in ("account", "data", "guide", "home", "simulation", "simulation_m9",
-                                                          "users")] + sorted((ROOT / "dashboard" / "components").glob("*.py"))
+KEPT = [ROOT / "dashboard" / "pages" / f"{m}.py" for m in (
+    "account", "data", "guide", "home", "portfolio", "portfolio_new", "portfolios", "simulation", "simulation_m9", "strategies",
+    "users")] + sorted((ROOT / "dashboard" / "components").glob("*.py"))
 
 
 def api_calls(src: str) -> set:

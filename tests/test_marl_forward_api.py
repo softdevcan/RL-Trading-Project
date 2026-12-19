@@ -9,11 +9,11 @@ Ne dogrular (ag yok; is tetigi sahte fonksiyonla degistirilir):
      sabit (getiri, deger ya da Sharpe alani yok; yeni alan eklenince kirilir, gozden gecirilir).
   3. POST /api/marl/forward/run: standart kullanici 403 (RequireAdmin), admin 200 + tetik cagrildi + denetim kaydi.
   4. Zamanlayici kurali: hafta sonu / kesim saatinden once / gun bitti / deneme siniri -> calismaz; hafta ici 19+ calisir.
-  5. S5 gorunum ve urun portfoyu uclari (401/200/422) + pano sayfasi ve callback'leri (arsiv varsa). Faz 12 D2 ikinci
-     simulasyon (M9) uclari oturumsuz 401; Faz 12 B2a (B3 karar 8): standart kullanici icin uclar 403 (tek egitim uyesi
-     dahil), /dash/simulation-m9 "Yetkisiz erisim", menude ve aramada madde yok; admin icin arsiv yoksa 409, varsa
-     200 + M8-son-nokta 422, menude madde var ve sayfa + callback zinciri HTTP uzerinden (gercek M9 deposu; ilk yurutme
-     gununden once bos yol, dolu depo test_marl_forward_m9 7. kontrol).
+  5. S5 gorunum ve urun portfoyu uclari (401/200/422) + pano sayfasi ve callback'leri (arsiv varsa). Iki simulasyon (M8 ve M9)
+     yalniz arastirmaciya (B3 karar 8; M8 Faz 12 D1'den beri): standart kullanici icin uclar 403 (tek egitim uyesi dahil),
+     sayfalar "Yetkisiz erisim", menude ve aramada madde yok. Arastirmaci icin M9 arsivi yoksa 409, varsa 200 + M8-son-nokta
+     422, menude madde var ve sayfa + callback zinciri HTTP uzerinden (gercek M9 deposu; ilk yurutme gununden once bos yol,
+     dolu depo test_marl_forward_m9 7. kontrol).
 """
 from __future__ import annotations
 
@@ -136,7 +136,7 @@ if HAVE:
     with TestClient(app) as c:
         u0 = c.get("/api/marl/forward/view", params={"window": "test2026"}).status_code
         u9 = [c.get(f"/api/marl/forward/m9/{p}").status_code for p in ("view", "product")]
-        login(c, "user@test.local", "UserPassw1")
+        login(c, "admin@test.local", "AdminPass1")
         rv = c.get("/api/marl/forward/view", params={"window": "test2026", "keys": "M-none,rule/ew"})
         v = rv.json() if rv.status_code == 200 else {}
         ok5 = u0 == 401 and rv.status_code == 200 and v.get('n_sessions') == 207 and v['lines']['M-none']['n'] == 12
@@ -198,13 +198,14 @@ if HAVE:
 
         def denied(email, pw):
             login(c, email, pw)
-            codes = [c.get(f"/api/marl/forward/m9/{p}").status_code for p in ("view", "product")]
+            codes = [c.get(f"/api/marl/forward/{p}").status_code for p in ("view", "product", "m9/view", "m9/product")]
+            codes.append(c.get("/api/marl/forward/product", params={"sid": "policy/M-none/s201", "window": "test2026"}).status_code)
             codes.append(c.get("/api/marl/forward/m9/product", params={"sid": FM9.mem_sid('m9', 201)}).status_code)
-            pg = fire(c, "page-content.children", ["/dash/simulation-m9"])
-            pgt = json.dumps(pg.json(), ensure_ascii=False) if pg.status_code == 200 else ''
+            pages = [json.dumps(fire(c, "page-content.children", [f"/dash/{p}"]).json(), ensure_ascii=False)
+                     for p in ("simulation", "simulation-m9")]
             lay = json.dumps(c.get("/dash/_dash-layout").json(), ensure_ascii=False)
-            return (codes == [403, 403, 403] and "Yetkisiz erişim" in pgt and "İkinci Simülasyon" not in pgt
-                    and "/dash/simulation-m9" not in lay and "/dash/simulation" in lay), codes
+            return (codes == [403] * 6 and all("Yetkisiz erişim" in t for t in pages) and "Sanal Para" not in pages[0]
+                    and "İkinci Simülasyon" not in pages[1] and "/dash/simulation" not in lay and "/dash/strategies" in lay), codes
         oku, cu = denied("user@test.local", "UserPassw1")
         login(c, "admin@test.local", "AdminPass1")
         lay_a = json.dumps(c.get("/dash/_dash-layout").json(), ensure_ascii=False)

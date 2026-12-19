@@ -18,7 +18,7 @@
   Panonun ic cagrisi (`api_client._forward_auth`) taze erisim jetonu tasir ve oturumu YENILEMEZ (yeni cerez tarayiciya
   ulasamaz). Kapida yenilemeden sonra donen her yanit `finish()`'ten gecer. Bekci `test_auth` 10
 - Iki rol (Faz 12 B2, K-F12-6): `admin` = arastirmaci (her sey), `user` = standart kullanici (kendi hesabi, strateji
-  vitrini, D1'e kadar M8 gorunumu). `viewer` kalkti; acilista `user`'a tasinir (`service.retire_viewer_role`). Etiketler
+  vitrini, kendi sanal portfoyleri). `viewer` kalkti; acilista `user`'a tasinir (`service.retire_viewer_role`). Etiketler
   `Role.LABELS`. Arastirma yonlendiricileri `app/main.py`'de `RESEARCHER_ONLY` alir (websocket dahil):
   yeni uc kapali baslar. Standart kullaniciya acik uclarin tam listesi `tests/test_roles.py` `OPEN`; bilincli
   guncellenmeden uc acilamaz. Rol degisince oturumlar kapanir (`service.update_user`)
@@ -36,7 +36,7 @@
 - `MARL_FORWARD_AUTORUN` varsayilan False (testler TestClient ile lifespan acar); `run_server.py` True yapar. Faz 11 §3.12:
   defterin TEK YAZARI VDS (`.env`: AUTORUN True + `MARL_FORWARD_WRITER_ID`, `data/marl` bind mount); yerel kopyada `WRITER`
   dosyasi farkli kimlik tasidigi icin yerel is 'yazar_degil' der ve dosyaya dokunmaz. Uclar `/api/marl/forward/status` (RequireAdmin: hata metni ve uyarilar), `/run` (RequireAdmin + denetim).
-  Faz 12 B2a: M9 (ikinci simulasyon) uclari `/forward/m9/view` ve `/forward/m9/product` RequireAdmin; tek egitim
+  Gorunum uclari da RequireAdmin: M8 `/forward/view`, `/forward/product` (Faz 12 D1'den beri) ve M9 `/forward/m9/*` (B2a); tek egitim
   serileri K-F12-10'un gizledigi Sharpe'i hesaplatir. M9 durum alanlari `test_marl_forward_api` 2. kontrolde birebir
   sabit (getiri/Sharpe alani eklenirse kirilir).
 - Standart kullanicinin ucu `GET /api/marl/catalog` (`marl/forward_catalog.py`, Faz 12 B2): nesil basina 1 ogrenen + 4 kural,

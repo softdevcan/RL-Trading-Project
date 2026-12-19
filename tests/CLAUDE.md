@@ -137,11 +137,12 @@ python tests/test_marl_forward_m9.py        # Faz 12/D2 nesil genellemesi + M9 i
                                            #          /api/marl/forward/m9/*, pages/simulation_m9.py) sentetik depoda: sabit sira, m8final yok (veri, etiket, API 422), urun
                                            #          portfoyunun kesirli esi arastirma defteriyle bit-es, sayfa kurulur; m8final kilidi yalniz tam pencereli M8 okumasiyla
                                            #          acilir; tek egitim Sharpe'i M8 okumasina kadar gizli (K-F12-10) (7, ~25 sn; ana venv; arsivler yoksa 2-5 ve 7 atlanir)
-python tests/test_portfolios.py            # Faz 12 D1: sanal portfoy (7 kontrol, ~20 sn): urun gorunumu cekirdegiyle bit-es, sabit lotlar
-                                            # (arsiv ve panel yoksa HATA, atlanmaz), kapatma/ilk gun kurallari, 5 siniri eszamanli, API sahipligi, sid sizmaz
+python tests/test_portfolios.py            # Faz 12 D1: sanal portfoy (8 kontrol, ~25 sn): urun gorunumu cekirdegiyle bit-es, sabit lotlar
+                                            # (arsiv ve panel yoksa HATA, atlanmaz), kapatma/ilk gun kurallari, 5 siniri eszamanli, API sahipligi, sid sizmaz;
+                                            # 8. kontrol sayfalari gercek API ile uctan uca surer (baslat, izle, gun sec, kapat, yeniden baslat)
 python tests/test_marl_forward_api.py       # Faz 11/S4 /api/marl/forward/*: MARL_FORWARD_AUTORUN varsayilan kapali, status 401/403/200, run standart 403 /
                                            #          admin 200 + denetim kaydi (tetik sahte), zamanlayici kurali; S5 view/product 401/200/422 + lot tablosu muhasebesi (lot x kapanis + nakit = deger) + /dash/simulation
-                                           #          sayfa ve callback'leri; Faz 12 D2 M9 uclari 401; B2a standart kullanici 403 (tek egitim uyesi dahil) + sayfa
+                                           #          sayfa ve callback'leri; Faz 12 D2 M9 uclari 401; standart kullanici iki nesilde 403 (tek egitim uyesi dahil) + iki sayfa
                                            #          "Yetkisiz erisim" + menude/aramada yok, admin 200 (arsiv yoksa 409) / M8-son-nokta 422 + /dash/simulation-m9
                                            #          sayfa ve callback zinciri (gercek M9 deposu); status'ta M9 alan kumesi sabit (getiri/Sharpe yok); §3.14 ana sayfa: one cikan M-none (bos kol haric) + kurallar ustte, M8 grafigi = snapshot
                                            #          m8_ozet, 2026 test kutusu, son calisma TRT damgasi (6, ~25 sn; arsiv yoksa 5-6 atlanir)

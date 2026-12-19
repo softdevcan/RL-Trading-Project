@@ -15,6 +15,9 @@ kullanilir, saat sahtedir. Dondurulmus arsiv ve panel GEREKIR; yoksa test ATLANM
   6. API: iki kullanici; baskasininki 404; katalog disi ve sinir disi 422; govdedeki `sid` yok sayilir; hicbir yanitta sid, tohum,
      kol ya da uye anahtari yok; gun dokumu ozdesligi; denetim kaydi; kullanici alani kapaliyken 409.
   7. 1.000 kapali kayitla liste en cok 25 portfoy hesaplar; yeni seans kesinlesmisleri yeniden hesaplatmaz.
+  8. Sayfalar (Faz 12 D1 PR 2), gercek API ve sayfanin kendi islevleriyle uctan uca: Basla adimlari, sihirbaz, bekleyen / acik /
+     kapali portfoy sayfasi, gun secimi, kapatma, ayni stratejiyle yeniden baslatma, 1/N portfoyunde fark karti yok, baskasininki
+     bulunamadi. Sermaye yazimi ve sinir uyarisi; metindeki maliyet koddaki sabitle ayni; sayfalarda ic kimlik yok.
 """
 from __future__ import annotations
 
@@ -335,6 +338,95 @@ ids1, ids2 = [x["id"] for x in P1["closed"]], [x["id"] for x in P2["closed"]]
 check(f"7. 1.000 kapali + 5 acik: ilk liste {n1} hesap (en cok 25), tekrar {n2 - n1}, yeni seansta {n3 - n2} (yalniz aciklar), sonraki sayfa {n4 - n3}",
       n1 <= 25 and n2 == n1 and n3 - n2 <= 5 and n4 - n3 == 20 and P1["closed_total"] == 1000 and len(ids1) == len(ids2) == 20
       and not set(ids1) & set(ids2) and raises(422, lambda: VP.listing(U2, "f" * 32)), f"{n1} {n2} {n3} {n4}")
+
+# 8 ----------------------------------------------------------------------------------------------------------------------
+from types import SimpleNamespace  # noqa: E402
+from unittest import mock  # noqa: E402
+
+from flask import Flask  # noqa: E402
+
+from dashboard.components import portfolio_view as PW  # noqa: E402
+from dashboard.pages import home, portfolio, portfolio_new, portfolios, strategies  # noqa: E402
+
+
+def callbacks(mod):
+    out = {}
+    mod.register_callbacks(SimpleNamespace(callback=lambda *a, **k: lambda f: out.setdefault(f.__name__, f)))
+    return out
+
+
+forms = {"100.000": 100_000.0, "100000": 100_000.0, " 1.250.000,50 TL": 1_250_000.5, "25 000": 25_000.0, "100.5": None, "1.00.000": None,
+         "-5": None, "": None, None: None, "1e6": None, "yüz": None}
+ok8 = {"yazim": {k: portfolio_new.parse_capital(k) for k in forms} == forms}
+lim = {"min_capital": 25_000.0, "max_capital": 10_000_000.0}
+ok8["sinir"] = [bool(portfolio_new.capital_error(t, lim)) for t in ("24.999", "25.000", "10.000.000", "10.000.001", "abc")] \
+    == [True, False, False, True, True]
+ok8["maliyet"] = any(f"binde {SL.COST_BPS_ROUNDTRIP / 10:.0f}'si ({SL.COST_BPS_ROUNDTRIP:.0f} baz puan)" in t for t in PW.HOW)
+ok8["okunamadi"] = [s[0] for s in home.start_steps(None)] == [""] * 4
+texts = []
+
+
+def text(x):
+    texts.append(str(x))
+    return texts[-1]
+
+
+N, P = callbacks(portfolio_new), callbacks(portfolio)
+at("2026-10-05", until="2026-10-05")
+PB.clear()
+with TestClient(app) as c, TestClient(app) as v:
+    login(c, "veli"), login(v, "ali")
+
+    def session(client):
+        return Flask("sayfa").test_request_context("/", headers={"Cookie": "; ".join(f"{k}={x}" for k, x in client.cookies.items())})
+    with session(c):
+        info = {"names": {s: s for s in ("m8/ogrenen", "m8/ew")}, "starts": {"m8": "2026-10-06"}, "limits": lim}
+        steps = [[s[0] for s in home.start_steps(portfolios.api.get_virtual_portfolios().data)]]
+        ok8["sihirbaz"] = "M8 · Öğrenen strateji (M8)" in text(portfolio_new.layout()) and "6 Ekim 2026" in text(
+            portfolio_new.summary("m8/ew", "100.000", info)) and N["preselect"]("?strategy=m8/ew", info) == "m8/ew" \
+            and N["preselect"]("?strategy=policy/x", info) is portfolio_new.no_update
+        href, _ = N["create"](1, "m8/ogrenen", "250.000", info)
+        bad_href, warn = N["create"](1, "m8/ew", "1.000", info)
+        href_ew, _ = N["create"](1, "m8/ew", "100.000", info)
+        pid, pid_ew = href.rsplit("/", 1)[1], href_ew.rsplit("/", 1)[1]
+        ok8["olusturma"] = bad_href is portfolio_new.no_update and "arasında olmalı" in text(warn) and len(pid) == 32
+        wait = text(portfolio.layout(pid))
+        steps.append([s[0] for s in home.start_steps(portfolios.api.get_virtual_portfolios().data)])
+        ok8["bekleyen"] = "Vazgeç" in wait and "İlk işlem günü en erken 6 Ekim 2026" in wait and "pf-chart" not in wait
+        at("2026-10-12", 20, until="2026-10-12")
+        page, page_ew = text(portfolio.layout(pid)), text(portfolio.layout(pid_ew))
+        steps.append([s[0] for s in home.start_steps(portfolios.api.get_virtual_portfolios().data)])
+        det = portfolio.api.get_virtual_portfolio(pid).data
+        ok8["acik"] = all(w in page for w in (PW.tl(det["value"]), PW.ret(det["total_return"]), PW.points(det["diff_ew"]), "1/N'e göre ",
+                                              "ilk işlem günü 6 Eki 2026", "Portföyü kapat")) and "Vazgeç" not in page
+        ok8["1/N"] = "1/N'e göre " not in page_ew and [t.name for t in portfolio.chart(portfolio.api.get_virtual_portfolio(
+            pid_ew).data).data] == ["Al-tut", "Portföyünüz"] and [t.name for t in portfolio.chart(det).data] == [
+            "1/N eşit ağırlık", "Al-tut", "Portföyünüz"]
+        ok8["cizgi"] = list(portfolio.chart(det).data[-1].y) == [250_000.0, *det["series"]["value"]]
+        day = text(P["pick_day"](det["dates"][1], pid))
+        d1 = portfolio.api.get_virtual_portfolio(pid, det["dates"][1]).data["day"]
+        ok8["gun"] = "7 Ekim 2026" in day and PW.tl(d1["value"]) in day and all(h["symbol"] in day for h in d1["holdings"])
+        lst = text(portfolios.layout()) + text(home.start_layout())
+        ok8["liste"] = lst.count(f"/dash/portfolios/{pid}") == 2 and "Açık portföyler (2 / 5)" in lst
+        after, msg, go = P["act"](1, {"pid": pid, "action": "close"})
+        ok8["kapat"] = msg is None and go is portfolio.no_update and "12 Eki 2026 günü kapandı" in text(after) \
+            and "/dash/portfolios/new?strategy=m8/ogrenen" in texts[-1] and "pf-action" not in texts[-1]
+        again_html, again_msg, _ = P["act"](1, {"pid": pid, "action": "close"})       # ikinci sekme: ret nedeni ekranda
+        ok8["ikinci kapat"] = "Portföy kapatılamadı: " in text(again_msg) and "kapandı" in text(again_html)
+        href2, _ = N["create"](1, "m8/ogrenen", "250.000", info)
+        _, _, go = P["act"](1, {"pid": href2.rsplit("/", 1)[1], "action": "cancel"})
+        ok8["vazgec"] = go == "/dash/portfolios" and "Portföy bulunamadı" in text(portfolio.layout(href2.rsplit("/", 1)[1]))
+        text(strategies.layout())
+        ok8["ic kimlik yok"] = not [(w, i) for w in ("policy/", "ensemble/", "rule/", "M-none", "s201", "g201", "'sid'", "seed")
+                                    for i, t in enumerate(texts) if w in t]
+    with session(v):
+        ok8["baskasi"] = "Portföy bulunamadı" in str(portfolio.layout(pid)) and pid not in str(portfolios.layout())
+ok8["adimlar"] = steps == [["sirada", "", "", ""], ["tamam", "tamam", "sirada", ""], ["tamam", "tamam", "tamam", "sirada"]]
+with mock.patch.object(portfolios.api, "get_virtual_portfolio", lambda *a: portfolios.api.Result(500)):
+    ok8["hata"] = "Portföy alınamadı" in str(portfolio.layout(pid)) and "bulunamadı" not in str(portfolio.layout(pid))
+wrong = [k for k, x in ok8.items() if not x]
+check(f"8. sayfalar uctan uca ({len(ok8)} kosul): baslat, bekle, izle, gun sec, kapat, yeniden baslat; sayilar API yanitindan", not wrong,
+      f"{wrong} adimlar: {steps}")
 
 print(f"\n{'=' * 60}\nSonuc: {passed} gecti, {failed} kaldi")
 sys.exit(1 if failed else 0)

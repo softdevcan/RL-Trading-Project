@@ -260,8 +260,8 @@ def scan(path: Path) -> list[ApiRead]:
 
 
 DEFAULT_FILES = [ROOT / "dashboard" / "pages" / f for f in
-                 ("academic.py", "account.py", "data.py", "guide.py", "home.py", "prediction.py", "simulation.py",
-                  "simulation_m9.py", "users.py")] + [ROOT / "dashboard" / "components" / "topbar.py"]
+                 ("academic.py", "account.py", "data.py", "guide.py", "home.py", "portfolio.py", "portfolio_new.py",
+                  "portfolios.py", "prediction.py", "simulation.py", "simulation_m9.py", "strategies.py", "users.py")] + [ROOT / "dashboard" / "components" / "topbar.py"]
 
 
 if __name__ == "__main__":

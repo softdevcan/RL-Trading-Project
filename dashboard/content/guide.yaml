@@ -364,15 +364,36 @@ deneyler:
 sss:
   baslik: Sık sorulanlar
   sorular:
+    - soru: Sanal portföy nasıl başlar, ilk sonucu ne zaman görürüm?
+      cevap: >-
+        Stratejiler sayfasından bir strateji seçip sermayeyi yazarsınız. Portföy bir sonraki işlem gününün açılışında alım
+        yapar; ilk sonuç o akşam, genellikle 19.00 ile 21.00 arasında görünür. Gerçek emir verilmez.
+      terimler: [sanal-portfoy, al-tut, baseline-1n]
+    - soru: Portföyü kapatınca ya da vazgeçince ne olur?
+      cevap: >-
+        İlk günü gelmemiş portföyden vazgeçebilirsiniz, kaydı silinir. Başlamış portföy kapatılır: o günün kapanış değeri son
+        değer olur, portföy listenizde kalır ve yeniden açılamaz. Kötü giden portföyün silinememesi bilinçlidir; yoksa geriye
+        yalnız iyi gidenler kalırdı.
+      terimler: [sanal-portfoy]
+    - soru: '"1/N''e göre" sayısı neyi söylüyor?'
+      cevap: >-
+        Portföyünüzün getirisinden, aynı gün aynı sermayeyle başlayan eşit ağırlıklı portföyün getirisi çıkarılır. Artı değer,
+        parayı hisselere eşit bölmekten daha iyi gittiğini gösterir. Birkaç haftalık fark büyük ölçüde şanstır.
+      terimler: [baseline-1n, sanal-portfoy]
+    - soru: '"Günlük güncelleme gecikti" ya da "durdu" ne demek?'
+      cevap: >-
+        Fiyatlar her işlem günü akşam güncellenir. Bir akşam gelmezse "gecikti", daha uzun sürerse "durdu" yazar ve değerler
+        son güncellenen günde kalır. Güncelleme düzelince eksik günler sırayla hesaplanır; portföyünüz gün kaybetmez.
+      terimler: [sanal-portfoy]
     - soru: Bu sistem para kazandırıyor mu?
       cevap: >-
         Bunu bilmiyoruz ve böyle bir iddiamız yok. Son sınavda (2021–2026, geçmiş veri) hiçbir öğrenen model basit kural
         portföylerini aynı maliyetle geçmedi. Dondurulmuş modeller şimdi yeni günlerde sanal parayla izleniyor; bu izleme
         yeterli gün birikmeden okunmaz.
       terimler: [m8, kural-portfoyleri, ileri-veri-testi]
-    - soru: Ana sayfadaki "öne çıkan model" en iyi model mi?
+    - soru: Araştırmacının ana sayfasındaki "öne çıkan model" en iyi model mi?
       cevap: >-
-        Hayır, bir sıralama değil. Son sınav en iyi kolu seçmez; ana sayfa öğrenen kollar arasında ortalaması en yüksek
+        Hayır, bir sıralama değil. Son sınav en iyi kolu seçmez; sayfa öğrenen kollar arasında ortalaması en yüksek
         olanı, aynı maliyetteki kural portföylerinin yanında gösterir. Kural portföyleri öğrenen kolların hepsinin üstünde.
       terimler: [m8, kural-portfoyleri, sharpe]
     - soru: Neden sahte bir ipucu kullanılıyor?

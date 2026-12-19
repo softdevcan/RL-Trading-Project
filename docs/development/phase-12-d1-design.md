@@ -1,7 +1,7 @@
 # Faz 12 D1 — Sanal portföy: tasarım
 
 **Durum:** v0.3 (2026-12-19) · Fable iki okumada koşullu geçti, koşullar işlendi (§10) · **kullanıcı kararları K-D1-1…4 alındı (2026-12-19, önerildiği gibi; §9)** · PR 1 (kayıt, hesap, API) yazıldı
-(2.39.0, plan §9.2.30); sırada PR 2 (sayfalar)
+(2.39.0, plan §9.2.30) · PR 2 (sayfalar) yazıldı (2.40.0, plan §9.2.31)
 **Üst belgeler:** [plan](phase-12-plan.md) §4 D1 · [B3 yolculuğu](phase-12-b3-journey.md) §3 (onaylı) ·
 [M9 ön kaydı](phase-12-m9-prereg.md) · [M8 ileri veri eki](phase-11-m8-forward-annex.md)
 
@@ -79,7 +79,7 @@ günlük yüzdesi kopyalanmaz.
   kapanan portföye de işlenir.
 - Satış yapılmış sayılmaz ve satış maliyeti düşülmez; sayfa bunu yazar.
 - Kapanan portföy listede kalır, silinemez ve yeniden açılamaz (B3 §3.2). "Kapat ve yeniden başlat", kapatıp sihirbazı aynı
-  stratejiyle açar.
+  stratejiyle açar. (Uygulama, 2026-12-19: iki ayrı adım; kapanmış portföyün sayfasında "Aynı stratejiyle yeni portföy".)
 - **Başlamadan vazgeçme:** bugün `start_date`'ten önceyse portföy iptal edilebilir ve kaydı silinir. Hiç seans görmediği için
   gizlenen bir sonuç yoktur. İlk gün geldikten sonra yalnız kapatılabilir. İki iş ayrı uçtadır (§5): gece yarısı gelen bir
   "vazgeç" isteği kapatmaya dönüşmez.
@@ -176,6 +176,9 @@ kapısıyla birlikte koşulur.
 - **Kural:** hesap süresi sunucu kaydına yazılır. Canlıda 2 sn'yi geçen ilk listede kaldığı yerden sürdürme eklenir: önbellek
   son defter durumunu da tutar, yeni seans yalnız bir adım koşar. Sürdürülen tam lot koşusu altı stratejide ve iki makinede
   tam koşuyla bit-eş çıktı. v1'de yazılmaz; ilk 20 seans dolmadan gerekmez.
+- **Canlı ölçüm (2.39.0, 2026-12-19, M8; [dosya](measurements/phase12-d1/live_timing_vds_v2390.json)):** 20 seanslık 5 portföy
+  0,25–0,28 sn. Yeni açılan süreçte ilk liste 2,0 sn, çoğu bir kerelik kurulum. Sürdürme gerekmiyor; M9 için ölçüm 2027-01-04'ten
+  sonra yinelenir.
 
 ## 4. Kayıt
 

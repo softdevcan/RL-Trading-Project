@@ -1,0 +1,34 @@
+{
+ "ne": "Sanal portfoy hesabinin sunucudaki suresi, 2.39.0 dagitildiktan sonra; gercek kod ve gercek ileri panel, ayri salt okunur surec (marl/portfolio_book.get, forward_catalog.catalog). Getiri kaydedilmez.",
+ "surum": "2.39.0",
+ "tarih": "2026-12-19",
+ "birim": "saniye",
+ "nesil": "m8",
+ "strateji_sayisi": 5,
+ "seans": 20,
+ "ilk_liste_yeni_surec": 2.023,
+ "ilk_liste_dokum": {
+  "m8/ogrenen": 1.808,
+  "m8/ew": 0.017,
+  "m8/bh": 0.014,
+  "m8/minvar": 0.154,
+  "m8/hrp": 0.03
+ },
+ "yeni_5_portfoy": [
+  0.261,
+  0.246,
+  0.283
+ ],
+ "ogrenen_tek_portfoy": [
+  0.034,
+  0.031,
+  0.03,
+  0.032,
+  0.053
+ ],
+ "onbellekten": 0.0,
+ "gun_dokumu_5_portfoy": 0.271,
+ "vitrin_ilk": 0.068,
+ "vitrin_tekrar": 0.003,
+ "not": "Ilk listenin 2 saniyesi surec basina bir kez olan kurulumdur (modul yukleme, panel, politika aglari); sunucu sureci acik kaldigi icin gunluk kullanimda tekrarlanmaz. M9 portfoyu 2027-01-04 oncesinde olculemez."
+}

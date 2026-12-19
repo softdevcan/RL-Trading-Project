@@ -1163,6 +1163,29 @@ Karar K-F12-15. U24'ün kök nedeni.
 - **Bilinen sınır:** hesap süresi sunucu kaydına yazılır; sunucudaki gerçek süre dağıtımdan sonra okunacak (tasarım §3.3).
 - **Sıradaki:** D1 PR 2 (sayfalar, M8 görünüm uçlarının standart kullanıcıya kapanması) → E.
 
+#### 9.2.31 2.39.0 dağıtıldı; D1 PR 2: sanal portföyün sayfaları (2026-12-19, 2.40.0)
+
+- **2.39.0 dağıtımı:** §2 kapısı sunucuda önce ve sonra koşuldu. Ortam alanı dışında birebir aynı: en büyük fark 1,29e-3 TL (bilinen
+  devir farkı), döküm dosyaları bayt-eş (`measurements/phase12-d1/*_v2390_*.json`).
+- **Sunucuda hesap süresi** (`live_timing_vds_v2390.json`): 20 seanslık 5 portföy 0,25–0,28 sn, önbellekten ~0. Süreç açıldıktan
+  sonraki ilk liste 2,0 sn; bunun çoğu bir kerelik kurulum. Tasarımdaki 2 sn kuralı kurulum dışında aşılmıyor, hesap olduğu gibi
+  kalır. M9 portföyünün süresi 2027-01-04'ten sonra ölçülecek.
+- **Sayfalar:** Stratejiler, Portföylerim, Portföy başlat, Portföy ve Başla'nın standart kullanıcı görünümü
+  (`dashboard/pages/`, ortak parçalar `components/portfolio_view.py`). Rota tablosu parametreli adres tanıyor.
+- **Kapanan:** M8'in iki görünüm ucu ve `/dash/simulation` yalnız araştırmacıya. Standart kullanıcıya açık uç sayısı 14'ten 12'ye indi.
+- **Tasarımdan ayrılan tek yer:** "kapat ve yeniden başlat" tek düğme değil. Kullanıcı önce kapatır, sonra kapanmış portföyün
+  sayfasındaki "Aynı stratejiyle yeni portföy" ile başlar. Geri alınamaz iki iş tek tıklamada birleşmesin diye.
+- **Kanıt** (tasarım §7, kabul 6–8):
+  - `test_portfolios` 8: yeni 8. kontrol sayfaları gerçek API ile uçtan uca sürer (19 koşul). `test_roles` 19, `test_transport` 11
+    (328 hata koşusu), `test_marl_forward_api` 6, `test_api_contract` 4.
+  - `test_marl_forward_m9` 7: M9 sayfasının durum denetimi boştaymış (sahte yanıt hiç çağrılmıyordu); düzeltildi, artık ekrandaki seans
+    sayısına bakıyor.
+  - Testin yakaladığı, yedi bilerek yapılan bozmayla sınandı; hepsi yakalandı.
+  - Gerçek tarayıcı (Chrome), standart kullanıcı ve araştırmacı, açık ve koyu tema: başlat → Portföylerim → portföy → gün seç →
+    kapat → yeniden başlat; 820 pikselde yatay taşma yok; konsol ve HTTP hatası yok. Uzun geçmiş görünümü yapay veriyle bakıldı.
+  - §2 kapısı (yerel): `handover_parity` `bit_es`. Altı çekirdek dosyaya ve ileri defterlere dokunulmadı.
+- **Sıradaki:** E.
+
 ## Versiyon geçmişi
 
 - v0.2 (2026-12-16): G-P bulguları işlendi (§8).
