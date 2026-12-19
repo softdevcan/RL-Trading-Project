@@ -1436,3 +1436,39 @@ body .dash-datepicker-input-wrapper .dash-datepicker-input::placeholder,
 .data-map-upd code { color: var(--rlt-text); background: var(--rlt-surface-2); border-radius: 4px; padding: 1px 5px;
                      font-size: 11.5px; word-break: break-word; }
 .data-files-sum { cursor: pointer; color: var(--rlt-text); font-weight: 600; font-size: 14px; }
+
+/* ── Sanal portfoy sayfalari (Faz 12 D1): Basla, Stratejiler, Portfoylerim, Portfoy. Tablo ve yon renkleri `.home-table`,
+   `.sim-*` ailelerinden; burada yalniz yeni parcalar. */
+.pf-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--rlt-text); white-space: nowrap;
+           border: 1px solid var(--rlt-border-strong); border-radius: 999px; padding: 3px 10px; background: var(--rlt-surface); }
+.pf-chip-ok i { color: var(--rlt-profit); }
+.pf-chip-warn i { color: var(--rlt-warn); }
+.pf-chip-bad i { color: var(--rlt-loss); }
+.pf-chip-none i { color: var(--rlt-muted); }
+.pf-chip-warn { border-color: var(--rlt-warn); }
+.pf-chip-bad { border-color: var(--rlt-loss); }
+.pf-link { color: var(--rlt-primary); font-weight: 600; text-decoration: none; }
+.pf-link:hover, .pf-link:focus { text-decoration: underline; color: var(--rlt-primary); }
+.pf-scroll { overflow-x: auto; }
+.pf-scroll .home-table th { white-space: nowrap; }
+/* `.home-table td` rengi sinif rengini eziyor; yon rengi tabloda da gorunsun */
+.pf-scroll .home-table td.sim-pos { color: var(--rlt-profit); }
+.pf-scroll .home-table td.sim-neg { color: var(--rlt-loss); }
+/* nesil gruplari ayri tablolar: sutunlar alt alta hizali */
+.pf-table { table-layout: fixed; min-width: 680px; }
+.pf-table th:first-child { width: 36%; }
+.pf-group { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--rlt-muted); margin: 10px 0 4px; }
+.pf-group:first-child { margin-top: 0; }
+.pf-steps { list-style: none; margin: 0; padding: 0; }
+.pf-step { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--rlt-border);
+           font-size: 14.5px; color: var(--rlt-text); }
+.pf-step:last-child { border-bottom: 0; }
+.pf-step > i { font-size: 17px; color: var(--rlt-muted); flex: none; }
+.pf-step-tamam > i { color: var(--rlt-profit); }
+.pf-step-sirada > i { color: var(--rlt-primary); }
+.pf-step-sirada .pf-step-text { font-weight: 600; }
+.pf-step-text { flex: 1; min-width: 0; }
+.pf-label { display: block; font-size: 13px; font-weight: 600; color: var(--rlt-text); margin-bottom: 4px; }
+.pf-field-error { color: var(--rlt-loss); font-size: 13px; min-height: 18px; }
+.pf-day { min-width: 240px; }
+.pf-orders { max-height: 420px; overflow-y: auto; }

@@ -1,7 +1,10 @@
 """
-Ana sayfa (Faz 11 §3.14): sistemin bugünkü hâli tek bakışta.
+Ana sayfa, role göre iki görünüm.
 
-Sıra:
+Standart kullanıcı (Faz 12 D1, B3 belgesi §3.4; `start_layout`): simülasyona dört adım, kendi portföyleri, sistemin kısa
+tanımı. Yalnız `/api/portfolios` okur. Adımların durumu ziyaretten değil veriden çıkar (`start_steps`).
+
+Araştırmacı (Faz 11 §3.14): sistemin bugünkü hâli tek bakışta. Sıra:
   1. Durum şeridi: ileri veri testi seansı n/126, son günlük çalışma (TRT), fiyat marjı denetiminin geçerlilik ufku,
      sürüm. Kaynak `/api/marl/forward/status`.
   2. "Öne çıkan model": M8 nihai testinin (2021–2026, 20 bps, ön kayıtlı) özeti. Öğrenen kolların ortalama fazla Sharpe'ı
@@ -12,10 +15,8 @@ Sıra:
      ortalaması ± std. Kaynak `/api/marl/forward/view`. Ayrıntı `/dash/simulation`.
   4. Önceki fazların tek ajanlı modelleri (Faz 1–9) ve tahmin modelleri: katlanır bölüm; M8 ile aynı protokolde değil.
 
-Standart kullanıcı (Faz 12 B2): 1. şeritte iş ve marj ayrıntısı yerine güncellik; sağlık rozeti ve 4. bölüm yok.
-
-API: GET /api/marl/forward/view; araştırmacıda ayrıca /api/trading/health, /api/marl/forward/status, /api/trading/models,
-     /api/prediction/models; standart kullanıcıda /api/marl/catalog
+API (araştırmacı): GET /api/marl/forward/view, /api/trading/health, /api/marl/forward/status, /api/trading/models,
+     /api/prediction/models
 """
 
 from __future__ import annotations
@@ -31,13 +32,15 @@ from dash import Input, Output, dcc, html
 import dashboard.api_client as api
 from dashboard.auth_context import is_admin
 from dashboard.components import plain
+from dashboard.components import portfolio_view as PV
+from dashboard.components.fmt import d_full, d_short
 from dashboard.components.metric_card import create_metric_card
 from dashboard.components.page_header import create_page_header
-from dashboard.components.state_block import create_state_block
+from dashboard.components.state_block import create_state_block, error_block
 from dashboard.pages.simulation import ALL_KEYS as SIM_ALL_KEYS
 from dashboard.pages.simulation import LABELS as SIM_LABELS
-from dashboard.pages.simulation import (FRESH_TEXT, NOTE_FORWARD, NOTE_TEST, READ_SESSIONS, RUN_STATUS, _num, d_full,
-                                        d_short, forward_status, job_alerts, select_view, spct)
+from dashboard.pages.simulation import (NOTE_FORWARD, NOTE_TEST, READ_SESSIONS, RUN_STATUS, _num, forward_status,
+                                        job_alerts, select_view, spct)
 from dashboard.theme import (CARD2, GOLD, GREEN, RED, TEXT, TEXT_MUTED, YELLOW, algo_badge_class, apply_theme_template,
                              empty_figure, plot_palette, plot_rgba)
 
@@ -188,10 +191,6 @@ def status_values(st: dict) -> dict:
     n, need = int(st.get("n_sessions") or 0), int(st.get("read_sessions") or READ_SESSIONS)
     base = {"forward": f"{n} / {need}",
             "forward_sub": f"Son defter günü {d_full(st['last_date']) if st.get('last_date') else '—'}"}
-    if st.get("freshness"):                  # standart kullanıcı: iş ve marj ayrıntısı yok
-        fr = st["freshness"]
-        return {**base, "run": FRESH_TEXT.get(fr.get("state"), "bilinmiyor"), "margin": None, "margin_sub": "",
-                "run_sub": f"Son güncelleme {d_full(fr['last_update'])}" if fr.get("last_update") else ""}
     last = st.get("last_run") or {}
     fin = (last.get("finished_trt") or "")[:16].replace("T", " ")
     run = "çalışıyor" if st.get("running") else RUN_STATUS.get(last.get("status"), last.get("status") or "—")
@@ -393,14 +392,70 @@ def _build_pred_models_list(models):
                      *rows])
 
 
+# ── standart kullanıcı: Başla ────────────────────────────────────────────────
+def start_steps(listing: dict | None) -> list:
+    """Saf: [(durum, metin, bağlantı metni, adres)]; durum 'tamam' | 'sirada' | ''. `listing` None: portföyler okunamadı,
+    hiçbir adım tamamlanmış ya da bekliyor gösterilmez."""
+    mine = (listing or {}).get("open", []) + (listing or {}).get("closed", [])
+    has, seen = bool(mine), any(p.get("n_sessions") for p in mine)
+    waiting = [p["earliest_session"] for p in mine if p["status"] == "bekliyor"]
+    first = "İlk işlem gününü bekleyin" + (f" (en erken {d_full(min(waiting))}; o akşam görünür)"
+                                           if waiting and not seen else "; sonuç o akşam görünür")
+    done = [has, has, seen, False]
+    rows = [("Stratejilere bakın", "Stratejiler", "/dash/strategies"),
+            ("Birini seçip sanal parayla portföy başlatın", "Portföy başlat", "/dash/portfolios/new"),
+            (first, None, None), ("Her akşam sonucu izleyin", "Portföylerim", "/dash/portfolios")]
+    nxt = done.index(False)
+    return [("tamam" if done[i] else "sirada" if listing is not None and i == nxt else "", *r) for i, r in enumerate(rows)]
+
+
+def _step(i: int, state: str, text: str, link: str | None, href: str | None) -> html.Li:
+    icon = {"tamam": "bi bi-check-circle-fill", "sirada": "bi bi-arrow-right-circle"}.get(state, "bi bi-circle")
+    said = {"tamam": "Tamam", "sirada": "Sıradaki adım"}.get(state)
+    return html.Li([
+        html.I(className=icon, title=said), html.Span(f"{i}. {text}", className="pf-step-text"),
+        *([html.Span(said, className="visually-hidden")] if said else []),
+        *([html.A(link, href=href, className="btn btn-sm " + ("btn-primary" if state == "sirada"
+                                                              else "btn-outline-secondary"))] if link else []),
+    ], className=f"pf-step pf-step-{state or 'bos'}")
+
+
+def start_layout():
+    r = api.get_virtual_portfolios()
+    data = r.data if r.ok else None
+    return html.Div([
+        create_page_header("Başla", "BIST-30 stratejilerini sanal parayla deneyin; gerçek emir verilmez",
+                           actions=PV.freshness_chip(data["freshness"]) if data else None),
+        dbc.Card([
+            dbc.CardHeader(html.Span("Sanal parayla simülasyona dört adımda başlayın", className="card-title-sm")),
+            dbc.CardBody(html.Ul([_step(i, *s) for i, s in enumerate(start_steps(data), 1)], className="pf-steps")),
+        ], className="mb-4"),
+        dbc.Card([
+            dbc.CardHeader(html.Span("Portföylerim", className="card-title-sm")),
+            dbc.CardBody(PV.grouped(data["open"], "Henüz açık portföyünüz yok.") if data
+                         else error_block(r, "Portföyleriniz alınamadı")),
+        ], className="mb-4"),
+        dbc.Card(dbc.CardBody([
+            html.Div("Bu sistem ne yapar?", className="home-intro-title"),
+            html.P(INTRO, className="home-intro"),
+            html.Div(html.A("Rehber: nasıl çalışır, sınırları ne, terimler ne demek", href="/dash/guide",
+                            className="pf-link"), className="mt-2"),
+        ])),
+    ])
+
+
 # ── sayfa ────────────────────────────────────────────────────────────────────
 def layout():
+    return research_layout() if is_admin() else start_layout()
+
+
+def research_layout():
     m8 = load_m8_summary()
     status = forward_status()
     return html.Div([
         dcc.Interval(id="home-interval", interval=300_000, n_intervals=0),     # defter günde bir değişir
         create_page_header(
-            "Dashboard",
+            "Başla",
             "Yapay zekâ ile portföy yönetimi: ne öğrendik ve şu an gerçek piyasada ne deneniyor",
             actions=html.Div(id="home-status-badge"),
         ),
@@ -429,13 +484,11 @@ def layout():
                 ]),
             ], className="h-100"), lg=5, className="mb-4"),
         ]),
-        *([_legacy_section()] if is_admin() else []),
+        _legacy_section(),
     ])
 
 
 def _legacy_section():
-    """Önceki fazların modelleri: yalnız araştırmacı (okuduğu uçlar da öyle). Yoklayıcısı bölümün içinde, bölüm yoksa
-    geri çağırma hiç tetiklenmez."""
     return html.Details([
         html.Summary("Önceki fazların modelleri (tek ajan, Faz 1–9) ve tahmin modelleri", className="home-legacy-sum"),
         dcc.Interval(id="home-legacy-interval", interval=300_000, n_intervals=0),
@@ -457,8 +510,6 @@ def register_callbacks(app):
     @app.callback(Output("home-status-badge", "children"), Output("home-strip-wrap", "children"),
                   Input("home-interval", "n_intervals"))
     def update_status(_n):
-        if not is_admin():
-            return None, _status_block(forward_status())
         r = api.get_health()
         healthy = r.ok and r.data.get("status") == "healthy"
         badge = dbc.Badge([html.I(className="bi bi-circle-fill me-1", style={"fontSize": "8px"}),

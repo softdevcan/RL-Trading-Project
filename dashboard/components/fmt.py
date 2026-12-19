@@ -5,11 +5,33 @@ Tek kaynak; sayfalar kendi `f"₺{x:,.2f}"` biçimini yazmaz. Türkçe yazım: b
 """
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from zoneinfo import ZoneInfo
 
 MINUS = "−"
 TRT = ZoneInfo("Europe/Istanbul")
+MON = ("Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara")
+MONL = ("Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık")
+DAYL = ("Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar")
+
+
+def _d(s: str) -> date:
+    return date.fromisoformat(str(s)[:10])
+
+
+def d_short(s: str) -> str:
+    d = _d(s)
+    return f"{d.day} {MON[d.month - 1]}"
+
+
+def d_full(s: str) -> str:
+    d = _d(s)
+    return f"{d.day} {MON[d.month - 1]} {d.year}"
+
+
+def d_long(s: str) -> str:
+    d = _d(s)
+    return f"{d.day} {MONL[d.month - 1]} {d.year}, {DAYL[d.weekday()]}"
 
 
 def num(x: float, d: int = 2) -> str:

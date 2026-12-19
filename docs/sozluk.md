@@ -4,11 +4,11 @@
 
 Projede geçen aşama adları, deney kodları, etiketler ve yöntem terimleri. Her terimde önce **sade** tanım (konuyu bilmeyen biri için), sonra **teknik** tanım (koddaki karşılığıyla) gelir. Sözlük deney sonucu içermez; sonuçlar ilgili tasarım belgelerindedir.
 
-**Terim sayısı:** 181 · **Tek kaynak:** [`dashboard/content/glossary.yaml`](../dashboard/content/glossary.yaml) · **Plan:** [system-guide-plan.md](development/system-guide-plan.md)
+**Terim sayısı:** 182 · **Tek kaynak:** [`dashboard/content/glossary.yaml`](../dashboard/content/glossary.yaml) · **Plan:** [system-guide-plan.md](development/system-guide-plan.md)
 
 ## İçindekiler
 
-- **[Sistem ve aşamalar](#kat-sistem)** — [Faz](#faz), [Milestone 0'](#milestone-0p), [M1–M8 (Faz 10 aşamaları)](#m-asamalari), [M8 (nihai koşumlar)](#m8), [İleri veri testi (sanal para simülasyonu)](#ileri-veri-testi), [M3a / M3b](#m3), [M4a / M4b](#m4), [M5](#m5), [K-kararları](#k-kararlari), [K12 yürütme ufku](#k12), [Ön kayıt](#on-kayit), [Hakem paneli](#hakem-paneli), [Geliştirme kapısı](#gelistirme-kapisi), [Deneme kaydı (N)](#deneme-kaydi), [Ansari replikasyonu](#ansari-replikasyonu), [Faz 9 paketleri (A–G, P, R)](#faz-9-paketleri), [Bilinen açıklar (Y kodları)](#bilinen-aciklar), [Protokol açık (protocol_open)](#protokol-acik), [Okuma kuralı (okuma tablosu)](#okuma-kurali), [Durma kuralı](#durma-kurali), [Yasak kurtarma yolları](#yasak-kurtarma), [Ölçüm arşivi](#olcum-arsivi)
+- **[Sistem ve aşamalar](#kat-sistem)** — [Faz](#faz), [Milestone 0'](#milestone-0p), [M1–M8 (Faz 10 aşamaları)](#m-asamalari), [M8 (nihai koşumlar)](#m8), [İleri veri testi (sanal para simülasyonu)](#ileri-veri-testi), [Sanal portföy](#sanal-portfoy), [M3a / M3b](#m3), [M4a / M4b](#m4), [M5](#m5), [K-kararları](#k-kararlari), [K12 yürütme ufku](#k12), [Ön kayıt](#on-kayit), [Hakem paneli](#hakem-paneli), [Geliştirme kapısı](#gelistirme-kapisi), [Deneme kaydı (N)](#deneme-kaydi), [Ansari replikasyonu](#ansari-replikasyonu), [Faz 9 paketleri (A–G, P, R)](#faz-9-paketleri), [Bilinen açıklar (Y kodları)](#bilinen-aciklar), [Protokol açık (protocol_open)](#protokol-acik), [Okuma kuralı (okuma tablosu)](#okuma-kurali), [Durma kuralı](#durma-kurali), [Yasak kurtarma yolları](#yasak-kurtarma), [Ölçüm arşivi](#olcum-arsivi)
 - **[Deney kodları ve etiketler](#kat-deney)** — [Pozitif kontrol (PC060-K12)](#pozitif-kontrol), [Karıştırılmış kontrol](#karistirilmis-kontrol), [Komşu sinyali (σ)](#komsu-sinyali), [Kol](#kol), [A1 / S1 / A1c / S1c](#kol-kodlari-m3), [N / A / G / Z × X / S](#kol-kodlari-m4), [G0 / GL / GLS / GLM / GD](#kol-kodlari-m5), [GEÇTİ](#etiket-gecti), [KISMİ](#etiket-kismi), [GÖZLENMEDİ](#etiket-gozlenmedi), [PİLOT_İŞARETİ](#etiket-pilot), [Tohum](#tohum), [Gürültü tabanı](#gurultu-tabani), [Gerçek sinyal okumaları (O1–O4)](#okuma-o1-o4), [Keşifsel ve doğrulayıcı bulgu](#kesifsel), [R0-N / SR-N](#kol-kodlari-m6), [T0-N / SO / SO-S / SO-S2 / T0-G / SB / SB-S / SB-S2](#kol-kodlari-m5-gercek), [Sıralama tabanı](#siralama-tabani)
 - **[Değerlendirme ve istatistik](#kat-degerlendirme)** — [Sharpe oranı](#sharpe), [Fazla getiri](#fazla-getiri), [Risksiz faiz (A8)](#risksiz-faiz), [D (Sharpe farkı)](#d-farki), [Ortak HAC](#hac), [Tek yönlü p](#tek-yonlu-p), [Holm düzeltmesi](#holm), [Benjamini–Hochberg (BH-FDR)](#bh-fdr), [Güç](#guc), [En küçük tespit edilebilir etki (MDE)](#mde), [Güven aralığı (GA)](#guven-araligi), [Eğitim / doğrulama / test penceresi](#pencereler), [1/N (eşit ağırlık)](#baseline-1n), [Al-tut](#al-tut), [Kural portföyleri (1/N, al-tut, min-varyans, HRP)](#kural-portfoyleri), [Devir](#devir), [İşlem maliyeti (bps)](#islem-maliyeti), [Deflated Sharpe (DSR)](#dsr), [Aşırı uyum olasılığı (PBO)](#pbo), [Model güven kümesi (MCS)](#mcs), [Ledoit–Wolf Sharpe farkı testi](#lw-bootstrap), [Blok bootstrap](#blok-bootstrap), [Diebold–Mariano testi](#diebold-mariano), [Sortino ve Calmar oranları](#sortino-calmar), [Getiri birimi (nominal / reel / USD)](#getiri-birimi), [Tohum gereksinimi](#tohum-gereksinimi), [Tohumlar arası özet (IQM, iyileşme olasılığı)](#tohum-ozetleri)
 - **[Çok ajanlı öğrenme](#kat-marl)** — [S-reg (rejim yayın bloğu)](#s-reg), [Dikkat testleri (maskeleme, tek biçimli dikkat, karıştırılmış mesaj)](#dikkat-testleri), [Çok ajanlı pekiştirmeli öğrenme (MARL)](#marl), [Ajan](#ajan), [MAPPO](#mappo), [SARL (tek ajanlı kıyas kolları)](#sarl), [IPPO](#ippo), [Merkezi eğitim, merkezi olmayan yürütme (CTDE)](#ctde), [Eleştirmen](#elestirmen), [Parametre paylaşımı (K24)](#parametre-paylasimi), [İletişim kolları (none / attn / gat / self)](#iletisim-kollari), [Dikkat (attention)](#dikkat), [Graf (sektör + MST)](#graf), [α (ödül karışımı)](#alfa), [Logit sınırı (5 + ln N)](#logit-siniri), [S-obs](#s-obs), [S-msg](#s-msg), [β (güven ağırlığı)](#beta), [Güven geçidi](#guven-gecidi), [Kare (frame)](#kare), [Bölüm (episode)](#bolum), [BenchMARL / TorchRL](#benchmarl), [Muhasebe (kesirli adım)](#muhasebe), [Hedef ağırlık izdüşümü (risk projeksiyonu)](#izdusum), [Emir dönüşümü](#emir-donusumu), [zlogodds güven terimi](#zlogodds), [Başlangıç eylem gürültüsü (init_std)](#init-std), [Deterministik değerlendirme](#deterministik-degerlendirme)
@@ -79,7 +79,19 @@ Projede geçen aşama adları, deney kodları, etiketler ve yöntem terimleri. H
 
 - Kodda: [`marl/forward_job.py::status`](../marl/forward_job.py), [`marl/forward_views.py::view`](../marl/forward_views.py)
 - Belgede: [phase-11-integration-plan.md](development/phase-11-integration-plan.md), [phase-11-m8-forward-annex.md](development/phase-11-m8-forward-annex.md)
-- İlgili: [M8 (nihai koşumlar)](#m8), [Ön kayıt](#on-kayit), [Kağıt portföy](#kagit-portfoy), [Okuma kuralı (okuma tablosu)](#okuma-kurali)
+- İlgili: [M8 (nihai koşumlar)](#m8), [Ön kayıt](#on-kayit), [Kağıt portföy](#kagit-portfoy), [Okuma kuralı (okuma tablosu)](#okuma-kurali), [Sanal portföy](#sanal-portfoy)
+
+<a id="sanal-portfoy"></a>
+
+### Sanal portföy
+
+**Sade:** Bir kullanıcının seçtiği stratejiyi kendi yazdığı sanal sermayeyle, başlattığı günden sonraki işlem gününden itibaren izlemesi. Gerçek emir verilmez.
+
+**Teknik:** Yalnız kayıt saklanır (strateji, sermaye, ilk gün, kapanış günü); değer, 1/N ve al-tut kıyası ortak ileri veri panelinden tam lot ve 20 bps maliyetle her seferinde yeniden hesaplanır. Dondurulmuş ileri veri defterlerine yazmaz, onların okumasını etkilemez. En çok 5 açık portföy; başlamış portföy silinmez, kapatılır.
+
+- Kodda: [`marl/portfolio_book.py::compute`](../marl/portfolio_book.py), [`app/services/virtual_portfolios.py::create`](../app/services/virtual_portfolios.py)
+- Belgede: [phase-12-d1-design.md](development/phase-12-d1-design.md)
+- İlgili: [İleri veri testi (sanal para simülasyonu)](#ileri-veri-testi), [1/N (eşit ağırlık)](#baseline-1n), [Al-tut](#al-tut), [İşlem maliyeti (bps)](#islem-maliyeti), [Kağıt portföy](#kagit-portfoy)
 
 <a id="m3"></a>
 

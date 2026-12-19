@@ -10,15 +10,13 @@ Sayfa üç soruyu cevaplar: portföyde hangi hisseler var, gün gün ne kazandı
 - İleri veri görünümü ARA GÖRÜNÜMDÜR: tez sonucu değil; ileri test 126. seansta ön kayıtlı kurala göre bir kez okunur
   (phase-11-m8-forward-annex.md). Ürün portföyü (tam lot) ileri teste girmez, kayıt tutmaz.
 
-API: GET /api/marl/forward/status | /view | /product ; POST /api/marl/forward/run. `status` ve `run` yalnız
-araştırmacı; standart kullanıcının üst özeti `/api/marl/catalog`'dan (Faz 12 B2, `forward_status`).
+API: GET /api/marl/forward/status | /view | /product ; POST /api/marl/forward/run. Sayfa ve uçların hepsi yalnız
+araştırmacı (Faz 12 D1); standart kullanıcının gördükleri `pages/strategies.py` ve `pages/portfolios.py`.
 Sayfa açılışta durumu sorar ve iş çalışıyorsa yoklamayı açar (dashboard/CLAUDE.md uzun işler kuralı).
 Render fonksiyonları saf (store sözlüğü -> bileşen); `tests/test_marl_sim_book.py` sentetik defterle çağırır.
 """
 
 from __future__ import annotations
-
-from datetime import date as _date
 
 import dash_bootstrap_components as dbc
 import plotly.graph_objects as go
@@ -27,8 +25,8 @@ from dash.dash_table import DataTable
 from plotly.subplots import make_subplots
 
 import dashboard.api_client as api
-from dashboard.auth_context import is_admin
 from dashboard.components import plain, srv_store
+from dashboard.components.fmt import d_full, d_long, d_short
 from dashboard.components.metric_card import create_metric_card
 from dashboard.components.page_header import create_page_header
 from dashboard.components.state_block import error_alert
@@ -60,9 +58,6 @@ GROUP_KEYS = ("blue", "cyan", "purple", "orange", "gold")     # ilk 5 hisse; son
 GROUP_CSS = (BLUE, CYAN, PURPLE, ORANGE, GOLD)
 OTHER_CSS, CASH_CSS = TEXT_MUTED, "var(--rlt-border-strong)"
 MINUS = "−"
-MON = ("Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara")
-MONL = ("Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık")
-DAYL = ("Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar")
 
 NOTE_FORWARD = ("Ara görünüm — tez sonucu değildir. İleri veri testi 2026-11-23'ten itibaren TAM 126 seans dolunca ön "
                 "kayıtlı kurala göre bir kez okunur (phase-11-m8-forward-annex.md). Buradaki sayılara göre hiçbir "
@@ -94,25 +89,6 @@ def pct(x: float, d: int = 1) -> str:
 
 def spct(x: float, d: int = 2) -> str:
     return _sign(x, 0.5 * 10 ** -(d + 2)) + "%" + _num(x * 100, d)
-
-
-def _d(s: str) -> _date:
-    return _date.fromisoformat(str(s)[:10])
-
-
-def d_short(s: str) -> str:
-    d = _d(s)
-    return f"{d.day} {MON[d.month - 1]}"
-
-
-def d_full(s: str) -> str:
-    d = _d(s)
-    return f"{d.day} {MON[d.month - 1]} {d.year}"
-
-
-def d_long(s: str) -> str:
-    d = _d(s)
-    return f"{d.day} {MONL[d.month - 1]} {d.year}, {DAYL[d.weekday()]}"
 
 
 def _tone(x: float) -> str:
@@ -704,42 +680,18 @@ def diff_figure(view: dict, theme: str | None = None):
     return fig
 
 
-FRESH_TEXT = {"guncel": "güncel", "gecikti": "gecikti", "durdu": "durdu", "yok": "bilinmiyor"}
-
-
-def status_from_catalog(cat: dict) -> dict:
-    """Saf: vitrin ucu -> M8 özeti, `forward/status` ile aynı alan adlarıyla. İş ayrıntısı yok, yalnız güncellik."""
-    m8 = next((g for g in (cat or {}).get("generations") or [] if g.get("id") == "m8"), None)
-    if m8 is None:
-        return {"available": False}
-    return {**{k: m8.get(k) for k in ("available", "forward_start", "read_sessions", "n_sessions", "last_date")},
-            "freshness": cat.get("freshness") or {"last_update": None, "state": "yok"}}
-
-
 def forward_status() -> dict:
-    """Sayfa üstünün durumu (ana sayfa ve M9 da kullanır): araştırmacıda günlük işin tamamı, standart kullanıcıda M8
-    özeti. Okunamadıysa {"error": neden}: "arşiv yok" ya da "seans yok" gibi geçerli bir durumla karışmaz (U39)."""
-    r = api.get_marl_forward_status() if is_admin() else api.get_marl_catalog()
-    if not r.ok:
-        return {"error": r.reason}
-    return r.data if is_admin() else status_from_catalog(r.data)
-
-
-def freshness_text(fr: dict) -> str:
-    day = f", son güncelleme {d_full(fr['last_update'])}" if fr.get("last_update") else ""
-    return FRESH_TEXT.get(fr.get("state"), "bilinmiyor") + day
+    """Sayfa üstünün durumu (araştırmacının ana sayfası ve M9 da kullanır). Okunamadıysa {"error": neden}: "arşiv yok"
+    ya da "seans yok" gibi geçerli bir durumla karışmaz (U39)."""
+    r = api.get_marl_forward_status()
+    return r.data if r.ok else {"error": r.reason}
 
 
 def job_alerts(status: dict) -> list:
-    """Günlük işin uyarıları (`forward_job.run_alerts`, §3.20); sorun yoksa boş liste. Ana sayfa da kullanır.
-    Standart kullanıcıda iş ayrıntısı yerine tek cümle: rakamlar güncel değilse bunu bilir."""
+    """Günlük işin uyarıları (`forward_job.run_alerts`, §3.20); sorun yoksa boş liste. Ana sayfa da kullanır."""
     if (status or {}).get("error"):
         return [dbc.Alert(f"Günlük güncellemenin durumu alınamadı: {status['error']} Aşağıdaki rakamların güncel olup "
                           "olmadığı bilinmiyor.", color="danger", className="mb-3")]
-    fr = (status or {}).get("freshness")
-    if fr and fr.get("state") != "guncel":
-        return [dbc.Alert(f"Günlük güncelleme: {freshness_text(fr)}. Aşağıdaki rakamlar son deftere aittir.",
-                          color="warning", className="mb-3")]
     items = (status or {}).get("alerts") or []
     if not items:
         return []
@@ -761,9 +713,6 @@ def banner(window: str, status: dict) -> list:
     fin = (last.get("finished_trt") or "")[:16].replace("T", " ")     # TRT (§3.14); ham `finished` yazanin yerel saati
     meta = (f"Son defter günü {s.get('last_date') or '—'} · son çalışma {run_txt} {fin + ' TRT' if fin else ''} · "
             f"marj denetimi geçerli {margin}")
-    if s.get("freshness"):
-        meta = (f"Son defter günü {d_full(s['last_date']) if s.get('last_date') else '—'} · günlük güncelleme "
-                f"{freshness_text(s['freshness'])}")
     if s.get("error"):
         meta = "durum alınamadı"
     if window == "forward":
@@ -792,7 +741,7 @@ def layout():
     n = int(status.get("n_sessions") or 0)
     default_window = "forward" if n > 0 or status.get("error") else "test2026"      # bilinmiyorsa "seans yok" sayma (U8)
     admin_btn = dbc.Button([html.I(className="bi bi-play-circle me-2"), "Şimdi çalıştır"],
-                           id="sim-run-btn", color="primary", size="sm") if is_admin() else html.Span(id="sim-run-btn")
+                           id="sim-run-btn", color="primary", size="sm")
     return html.Div([
         dcc.Interval(id="sim-poll", interval=5_000, disabled=not running, n_intervals=0),
         dcc.Store(id="sim-view-all"), dcc.Store(id="sim-view"), dcc.Store(id="sim-book"), dcc.Store(id="sim-sel"),
@@ -936,7 +885,7 @@ def layout():
             ], className="sim-card-head")),
             dbc.CardBody(dcc.Graph(id="sim-diff", figure=empty_figure(), config={"displayModeBar": False})),
         ], className="mb-3"),
-        *([] if not is_admin() else [dbc.Card([
+        dbc.Card([
             dbc.CardHeader(html.Span("Eski tek ajan modelleri", className="card-title-sm")),
             dbc.CardBody([
                 html.P("Faz 1-9'un tek ajanlı modelleri farklı bir ortam, gözlem ve muhasebeyle eğitildi; bu "
@@ -946,7 +895,7 @@ def layout():
                 dbc.Button("Günlük karar ve kağıt portföy", href="/dash/daily-trading", color="secondary",
                            outline=True, size="sm"),
             ]),
-        ])]),
+        ]),
     ])
 
 

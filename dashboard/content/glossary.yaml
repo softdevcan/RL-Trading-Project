@@ -67,7 +67,20 @@
     kural ona göre değişmez. Defterin tek yazarı sunucudur (WRITER).
   belgede: [docs/development/phase-11-integration-plan.md, docs/development/phase-11-m8-forward-annex.md]
   kodda: [marl/forward_job.py::status, marl/forward_views.py::view]
-  ilgili: [m8, on-kayit, kagit-portfoy, okuma-kurali]
+  ilgili: [m8, on-kayit, kagit-portfoy, okuma-kurali, sanal-portfoy]
+
+- id: sanal-portfoy
+  terim: Sanal portföy
+  kategori: sistem
+  sade: >-
+    Bir kullanıcının seçtiği stratejiyi kendi yazdığı sanal sermayeyle, başlattığı günden sonraki işlem gününden itibaren izlemesi. Gerçek emir verilmez.
+  teknik: >-
+    Yalnız kayıt saklanır (strateji, sermaye, ilk gün, kapanış günü); değer, 1/N ve al-tut kıyası ortak ileri veri panelinden
+    tam lot ve 20 bps maliyetle her seferinde yeniden hesaplanır. Dondurulmuş ileri veri defterlerine yazmaz, onların
+    okumasını etkilemez. En çok 5 açık portföy; başlamış portföy silinmez, kapatılır.
+  belgede: [docs/development/phase-12-d1-design.md]
+  kodda: [marl/portfolio_book.py::compute, app/services/virtual_portfolios.py::create]
+  ilgili: [ileri-veri-testi, baseline-1n, al-tut, islem-maliyeti, kagit-portfoy]
 
 - id: m3
   terim: M3a / M3b

@@ -2,11 +2,10 @@
 Faz 12 D2: ikinci simulasyon (M9) gorunum uclari `/forward/m9/*` (on kayit phase-12-m9-prereg.md; ara gorunum).
 
 Roller (Faz 12 B2, B3 belgesi §2 madde 4). Pano bu uclari `api_client` uzerinden cagirir.
-  - Her oturum: `/catalog` (strateji vitrini; tohum, kol ya da uye anahtari yok, guncellik tek alan) ve vitrin sayfasi
-    gelene kadar (D1) M8'in `/forward/view` ile `/forward/product` uclari: bugunku M8 sayfasi bunlarla calisiyor.
+  - Her oturum: yalniz `/catalog` (strateji vitrini; tohum, kol ya da uye anahtari yok, guncellik tek alan).
   - Arastirmaci (RequireAdmin): is durumu (`/forward/status`: hata metni, uyarilar), isi tetikleme (`/forward/run`) ve
-    M9 gorunum uclari. M9 uclari tek egitim uyelerinin gunluk serisini verir; seriden K-F12-10'un tabloda gizledigi tek
-    egitim Sharpe'i hesaplanabilir.
+    iki neslin gorunum uclari (M8 Faz 12 D1'den beri). Bunlar kollarin ve tek egitim uyelerinin gunluk serisini verir;
+    M9'da seriden K-F12-10'un tabloda gizledigi tek egitim Sharpe'i hesaplanabilir.
 """
 from __future__ import annotations
 
@@ -50,7 +49,7 @@ def forward_run(user: RequireAdmin):
 
 
 @router.get("/forward/view")
-def forward_view(user: CurrentUser, window: str = Query("forward"), keys: str = Query("")):
+def forward_view(user: RequireAdmin, window: str = Query("forward"), keys: str = Query("")):
     """Pano grafigi + ozet: kol (12 tohum ortalamasi +- std) ve kural portfoyleri; ayni pencere, ayni maliyet."""
     from marl import forward_views as V
     if not marl_forward.available():
@@ -67,7 +66,7 @@ def forward_view(user: CurrentUser, window: str = Query("forward"), keys: str = 
 
 
 @router.get("/forward/product")
-def forward_product(user: CurrentUser, sid: str = Query(...), capital: float = Query(100_000.0, gt=0, le=1e12),
+def forward_product(user: RequireAdmin, sid: str = Query(...), capital: float = Query(100_000.0, gt=0, le=1e12),
                     window: str = Query("forward")):
     """Urun portfoyu (K-F11-2): secilen strateji tam sayi lotla ve kesirli; fark. Ileri teste girmez, kayit tutmaz."""
     from marl import forward_views as V

@@ -597,3 +597,25 @@ def get_marl_m9_view(keys: List[str]) -> Result:
 def get_marl_m9_product(sid: str, capital: float) -> Result:
     return _fetch("GET", "/marl/forward/m9/product", params={"sid": sid, "capital": capital}, timeout=120)
 
+
+# ── Faz 12 D1: sanal portfoyler (her rol, yalniz oturum sahibininkiler) ──────
+
+def get_virtual_portfolios(before: Optional[str] = None) -> Result:
+    """Aciklar, kapananlarin 20'serlik sayfasi, sinirlar, nesil basina ilk olasi gun, guncellik."""
+    return _fetch("GET", "/portfolios", params={"before": before} if before else None, timeout=60)
+
+
+def get_virtual_portfolio(pid: str, day: Optional[str] = None) -> Result:
+    return _fetch("GET", f"/portfolios/{pid}", params={"day": day} if day else None, timeout=60)
+
+
+def create_virtual_portfolio(strategy: str, capital: float) -> Result:
+    return _fetch("POST", "/portfolios", json={"strategy": strategy, "capital": capital})
+
+
+def close_virtual_portfolio(pid: str) -> Result:
+    return _fetch("POST", f"/portfolios/{pid}/close")
+
+
+def cancel_virtual_portfolio(pid: str) -> Result:
+    return _fetch("DELETE", f"/portfolios/{pid}")

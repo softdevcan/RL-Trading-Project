@@ -132,7 +132,7 @@ def main() -> int:
 
         r = fire(c, "topbar-crumb", ["/dash/"])
         crumb = r.json()["response"]["topbar-crumb"]["children"]
-        check("Dashboard kirintisi", crumb[2]["props"]["children"] == "Dashboard",
+        check("Ana sayfa kirintisi", crumb[2]["props"]["children"] == "Başla",
               f"(got {crumb[2]['props']['children']!r})")
 
         r = fire(c, "topbar-crumb", ["/dash/bilinmeyen"])

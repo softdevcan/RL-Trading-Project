@@ -1,0 +1,24 @@
+{
+ "status": "fark_var",
+ "rows_equal": false,
+ "state_equal": false,
+ "same_shape": true,
+ "max_abs_diff": 0.0012861443392466754,
+ "n_rows": 1520,
+ "n_strategies": 76,
+ "n_sessions": 20,
+ "last_date": "2026-12-18",
+ "archive": {
+  "n_policies": 72,
+  "n_files": 360,
+  "digest_checked": true,
+  "forward_checked": true
+ },
+ "env": {
+  "python": "3.13.18",
+  "numpy": "2.2.6",
+  "torch": "2.9.0+cpu",
+  "machine": "x86_64",
+  "git_commit": "de0c7756cd214c3c5c4cb84d03c99139949210e7"
+ }
+}

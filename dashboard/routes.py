@@ -3,11 +3,15 @@
 Yol, etiket, ikon, menü grubu, kimin açabildiği ve "sıradaki adım" burada durur. Yönlendirici ve sayfa koruması
 (`app.py`), kenar çubuğu (`sidebar.py`), üst çubuğun kırıntısı, araması ve sıradaki adımı (`topbar.py`) bu tablodan okur.
 
+Parametreli yol `<ad>` ile yazılır (`/portfolios/<pid>`): değer `match` ile ayrılır ve `layout(pid=...)` olarak verilir.
+Böyle bir sayfa menüde ve aramada yer almaz. Sabit yol (`/portfolios/new`) parametreliden önce eşleşir.
+
 `open_to_all` yazılmayan sayfa yalnız araştırmacıya açıktır: yeni sayfa kapalı başlar. Menüden gizlemek erişim denetimi
 değildir; sayfanın okuduğu API uçları da rol ister (`app/main.py` `RESEARCHER_ONLY`, `app/api/routes/marl.py`).
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 PREFIX = "/dash"
@@ -15,7 +19,7 @@ PREFIX = "/dash"
 
 @dataclass(frozen=True)
 class Page:
-    path: str                       # "/data"; ana sayfa "/"
+    path: str                       # "/data"; ana sayfa "/"; parametreli "/portfolios/<pid>"
     module: str                     # dashboard/pages/<module>.py -> layout()
     label: str
     icon: str
@@ -28,13 +32,23 @@ class Page:
     def href(self) -> str:
         return PREFIX + self.path
 
+    @property
+    def has_param(self) -> bool:
+        return "<" in self.path
+
 
 # Sıra = menü sırası. Menünün yeniden düzeni E paketinde (K-F12-4).
 PAGES = (
-    Page("/", "home", "Dashboard", "bi bi-speedometer2", "Analiz", open_to_all=True,
-         next=("Simülasyon", "bi bi-cash-coin", "/simulation")),
-    # Vitrin sayfası gelene kadar (D1) standart kullanıcıya açık; M9 sayfası değil (B2a, B3 karar 8)
-    Page("/simulation", "simulation", "Simülasyon", "bi bi-cash-coin", "Analiz", open_to_all=True,
+    Page("/", "home", "Başla", "bi bi-house", "Analiz", open_to_all=True,
+         next=("Stratejiler", "bi bi-collection", "/strategies")),
+    Page("/strategies", "strategies", "Stratejiler", "bi bi-collection", "Analiz", open_to_all=True,
+         next=("Portföylerim", "bi bi-wallet2", "/portfolios")),
+    Page("/portfolios", "portfolios", "Portföylerim", "bi bi-wallet2", "Analiz", open_to_all=True),
+    Page("/portfolios/new", "portfolio_new", "Portföy başlat", "bi bi-plus-circle", "Analiz", open_to_all=True,
+         in_menu=False),
+    Page("/portfolios/<pid>", "portfolio", "Portföy", "bi bi-wallet2", "Analiz", open_to_all=True, in_menu=False),
+    # İki simülasyon sayfası kolları ve tohumları gösterir: yalnız araştırmacı (Faz 12 D1; M9 B2a'dan beri, B3 karar 8)
+    Page("/simulation", "simulation", "Simülasyon", "bi bi-cash-coin", "Analiz",
          next=("M8 sonuçları (Rehber)", "bi bi-book", "/guide")),
     Page("/simulation-m9", "simulation_m9", "İkinci simülasyon", "bi bi-cash-stack", "Analiz"),
     Page("/guide", "guide", "Rehber", "bi bi-book", "Analiz", open_to_all=True),
@@ -56,11 +70,21 @@ PAGES = (
 BY_PATH = {p.path: p for p in PAGES}
 
 
-def find(pathname: str | None) -> Page | None:
-    """Tarayıcı yolu ("/dash/data") -> sayfa; bilinmeyen yol None."""
+def match(pathname: str | None) -> tuple[Page | None, dict]:
+    """Tarayıcı yolu ("/dash/portfolios/ab12") -> (sayfa, {"pid": "ab12"}); bilinmeyen yol (None, {})."""
     path = pathname or ""
-    path = path[len(PREFIX):] if path.startswith(PREFIX) else path
-    return BY_PATH.get(path or "/")
+    path = (path[len(PREFIX):] if path.startswith(PREFIX) else path) or "/"
+    if path in BY_PATH:
+        return BY_PATH[path], {}
+    for p in PAGES:
+        m = re.fullmatch(re.sub(r"<(\w+)>", r"(?P<\1>[^/]+)", p.path), path) if p.has_param else None
+        if m:
+            return p, m.groupdict()
+    return None, {}
+
+
+def find(pathname: str | None) -> Page | None:
+    return match(pathname)[0]
 
 
 def allowed(page: Page, researcher: bool) -> bool:

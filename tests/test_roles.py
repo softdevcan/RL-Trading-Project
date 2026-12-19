@@ -12,7 +12,8 @@ Ne dogrular:
   4. Strateji vitrini: nesil basina 1 ogrenen + 4 kural, sabit sira; yukte tohum, kol ya da uye anahtari yok; kisa
      pencerede Sharpe yok; katalog disi kimlik reddedilir. Guncellik: gunluk kayitlarindan, hafta sonu ve uyari kurallari.
   5. Rol degisimi hesabin oturumlarini kapatir; kalkan rol API'den ve betikten verilemez.
-  6. Standart kullanicinin ana ve simulasyon sayfasi yalniz kendisine acik uclari cagirir (403 uretmez).
+  6. Standart kullaniciya acik her sayfa yalniz ona acik uclari cagirir (403 uretmez); hicbirinde tohum, kol ya da uye
+     kimligi ve arastirmaci sayfalarina baglanti yok.
 """
 from __future__ import annotations
 
@@ -57,12 +58,12 @@ def check(name, ok, detail=""):
 
 
 PW = "TestPass1234"
-# Standart kullaniciya acik API uclari. Liste bilincli kisa: kendi hesabi, vitrin ve (D1'e kadar) M8 gorunumu.
+# Standart kullaniciya acik API uclari. Liste bilincli kisa: kendi hesabi, vitrin ve kendi sanal portfoyleri.
 OPEN = {
     ("GET", "/api/account/me"), ("PATCH", "/api/account/profile"), ("GET", "/api/account/sessions"),
     ("GET", "/api/account/activity"), ("GET", "/api/account/notifications"),
     ("POST", "/api/account/sessions/revoke-others"),
-    ("GET", "/api/marl/catalog"), ("GET", "/api/marl/forward/view"), ("GET", "/api/marl/forward/product"),
+    ("GET", "/api/marl/catalog"),
     ("GET", "/api/portfolios"), ("POST", "/api/portfolios"), ("GET", "/api/portfolios/{pid}"),
     ("POST", "/api/portfolios/{pid}/close"), ("DELETE", "/api/portfolios/{pid}"),
 }
@@ -176,8 +177,9 @@ def main():
                         "crumb": {p.href: fire(c, "topbar-crumb.children", [p.href]) for p in R.PAGES},
                         "layout": json.dumps(c.get("/dash/_dash-layout").json(), ensure_ascii=False)}
     u, a = res["kullanici"], res["arastirmaci"]
-    check("3a. standart kullaniciya acik sayfalar: ana sayfa, simulasyon, Rehber, Hesabim",
-          {p.href for p in R.PAGES if p.open_to_all} == {"/dash/", "/dash/simulation", "/dash/guide", "/dash/account"})
+    check("3a. standart kullaniciya acik sayfalar: Basla, Stratejiler, Portfoylerim (+ baslat, portfoy), Rehber, Hesabim",
+          {p.href for p in R.PAGES if p.open_to_all} == {"/dash/", "/dash/strategies", "/dash/portfolios", "/dash/portfolios/new",
+                                                         "/dash/portfolios/<pid>", "/dash/guide", "/dash/account"})
     check("3b. kapali sayfa adresi yazilinca da acilmiyor; arastirmaciya hepsi acik",
           {h for h, no in u["page"].items() if no} == closed_pages and not any(a["page"].values()),
           str({h for h, no in u["page"].items() if no} ^ closed_pages))
@@ -301,15 +303,20 @@ def main():
     logging.getLogger("dashboard.api_client").addHandler(h)
     with TestClient(app) as c:
         login(c, "kullanici")
-        body = {p: fire(c, "page-content.children", [p]) for p in ("/dash/", "/dash/simulation", "/dash/account")}
-        fire(c, "home-status-badge.children", [1])
-        fire(c, "sim-banner.children", ["forward", 1])
-        fire(c, "account-initials.children", [0, 0]) if any("account-initials" in k for k in _dash_app.callback_map) else None
+        body = {p.href: fire(c, "page-content.children", [p.href.replace("<pid>", "0" * 32)]) for p in R.PAGES if p.open_to_all}
+        body["grafik"] = fire(c, "st-chart-m8.figure", ["m8/ew"]) + fire(c, "st-chart-m9.figure", ["m9/ew"])
+        body["hesap"] = fire(c, "account-initials.children", [0, 0]) if any("account-initials" in k for k in _dash_app.callback_map) \
+            else ""
     denied = [m for m in h.msgs if "403" in m]
-    check("6. standart kullanicinin sayfalari 403 uretmiyor; eski modeller ve is ayrintisi yok",
-          not denied and "home-legacy-interval" not in body["/dash/"] and "/dash/models" not in body["/dash/simulation"]
-          and "marj denetimi" not in body["/dash/simulation"] and "Günlük güncelleme" in body["/dash/"],
-          str(denied[:3]))
+    simple = {k: v for k, v in body.items() if k != "/dash/guide"}         # Rehber deneyleri anlatir; kol adlari orada gecer
+    inner = [(k, w) for k, v in simple.items() for w in ("policy/", "ensemble/", "rule/", "M-none", "S-esm", "/s201", "/g201", "126")
+             if w in v]
+    links = [(k, p) for k, v in simple.items() for p in closed_pages if f'"{p}"' in v]
+    check("6. standart kullanicinin sayfalari 403 uretmiyor; ic kimlik, is ayrintisi ve kapali sayfaya baglanti yok",
+          not denied and not inner and not links and not any("HTTP " in v for v in body.values())
+          and "home-strip-wrap" not in body["/dash/"] and "dört adımda" in body["/dash/"]
+          and "Portföy bulunamadı" in body["/dash/portfolios/<pid>"] and "Günlük güncelleme" in body["/dash/strategies"],
+          str((denied[:3], inner[:5], links[:5])))
 
     print(f"\n{'=' * 60}\nSonuc: {passed} gecti, {failed} kaldi")
     return 1 if failed else 0

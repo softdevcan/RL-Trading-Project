@@ -164,7 +164,7 @@ def create_dash_app(prefix: str = "/dash/") -> Dash:
         """Route URL pathname to the correct page layout."""
         # Sayfa, yetki ve menu tek tablodan: dashboard/routes.py. URL'i elle yazan kullanici icin de kapali;
         # sayfanin okudugu API uclari ayrica rol ister.
-        page = routes.find(pathname)
+        page, args = routes.match(pathname)
         if page is not None:
             if not routes.allowed(page, is_admin()):
                 return html.Div(
@@ -174,7 +174,7 @@ def create_dash_app(prefix: str = "/dash/") -> Dash:
                     ],
                     style={"padding": "40px"},
                 )
-            return page_modules[page.module].layout()
+            return page_modules[page.module].layout(**args)
         return html.Div(
             [
                 html.H3("404 – Sayfa bulunamadı", style={"color": RED}),

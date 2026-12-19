@@ -43,7 +43,7 @@ def _search_options() -> list[dict]:
     researcher = is_admin()
     return [
         {"label": f"{p.group} · {p.label}", "value": p.href}
-        for p in routes.PAGES if routes.allowed(p, researcher)
+        for p in routes.PAGES if routes.allowed(p, researcher) and not p.has_param
     ] + _glossary_options()
 
 
