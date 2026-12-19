@@ -19,7 +19,8 @@ from dashboard.components import dropdown_tr
 dropdown_tr.install()
 
 from dashboard.theme import BG, CONTENT_STYLE, RED, TEXT_MUTED
-from dashboard.components.sidebar import ADMIN_ONLY_ROUTES, create_sidebar
+from dashboard import routes
+from dashboard.components.sidebar import create_sidebar
 from dashboard.components import topbar
 from dashboard.components.topbar import create_topbar
 
@@ -111,10 +112,9 @@ def create_dash_app(prefix: str = "/dash/") -> Dash:
              e.g. "/dash/"
     """
     # Lazy-import pages to avoid circular imports at module load time
-    from dashboard.pages import (
-        home, training, data as data_page, models,
-        daily_trading, prediction, academic, hyperopt, users, account, guide, simulation, simulation_m9,
-    )
+    from importlib import import_module
+
+    page_modules = {p.module: import_module(f"dashboard.pages.{p.module}") for p in routes.PAGES}
     from dashboard.auth_context import is_admin
 
     dash_app = Dash(
@@ -162,50 +162,19 @@ def create_dash_app(prefix: str = "/dash/") -> Dash:
     @dash_app.callback(Output("page-content", "children"), Input("url", "pathname"))
     def display_page(pathname: str):
         """Route URL pathname to the correct page layout."""
-        # Normalise: strip prefix, keep the rest as the local path
-        p = prefix.rstrip("/")
-        path = pathname[len(p):] if pathname and pathname.startswith(p) else pathname
-        path = path or "/"
-
-        # Yalniz admine acik sayfalar (Yonetim grubu + `admin_only` menu maddeleri; tek kaynak sidebar.ADMIN_ONLY_ROUTES).
-        # URL'i elle yazan kullanici icin de kapali — API tarafi ayrica RequireAdmin ile korunur. Faz 12 B2a: M9
-        # ikinci simulasyon sayfasi bu kumede (B3 karar 8).
-        if f"{p}{path}" in ADMIN_ONLY_ROUTES and not is_admin():
-            return html.Div(
-                [
-                    html.H3("Yetkisiz erişim", style={"color": RED}),
-                    html.P("Bu sayfa yalnızca yöneticiler içindir.", style={"color": TEXT_MUTED}),
-                ],
-                style={"padding": "40px"},
-            )
-
-        if path in ("/", ""):
-            return home.layout()
-        elif path == "/training":
-            return training.layout()
-        elif path == "/data":
-            return data_page.layout()
-        elif path == "/models":
-            return models.layout()
-        elif path == "/daily-trading":
-            return daily_trading.layout()
-        elif path == "/prediction":
-            return prediction.layout()
-        elif path == "/academic":
-            return academic.layout()
-        elif path == "/hyperopt":
-            return hyperopt.layout()
-        elif path == "/account":
-            return account.layout()
-        elif path == "/guide":
-            return guide.layout()
-        elif path == "/simulation":
-            return simulation.layout()
-        elif path == "/simulation-m9":
-            return simulation_m9.layout()
-        elif path == "/users":
-            # Kullanici yonetimi yalnizca admin: yukaridaki ADMIN_ONLY_ROUTES korumasi (Yonetim grubu).
-            return users.layout()
+        # Sayfa, yetki ve menu tek tablodan: dashboard/routes.py. URL'i elle yazan kullanici icin de kapali;
+        # sayfanin okudugu API uclari ayrica rol ister.
+        page = routes.find(pathname)
+        if page is not None:
+            if not routes.allowed(page, is_admin()):
+                return html.Div(
+                    [
+                        html.H3("Yetkisiz erişim", style={"color": RED}),
+                        html.P("Bu sayfa yalnızca araştırmacılar içindir.", style={"color": TEXT_MUTED}),
+                    ],
+                    style={"padding": "40px"},
+                )
+            return page_modules[page.module].layout()
         return html.Div(
             [
                 html.H3("404 – Sayfa bulunamadı", style={"color": RED}),
@@ -215,19 +184,8 @@ def create_dash_app(prefix: str = "/dash/") -> Dash:
         )
 
     # ── Register page-specific callbacks ─────────────────────────────────
-    home.register_callbacks(dash_app)
-    training.register_callbacks(dash_app)
-    data_page.register_callbacks(dash_app)
-    models.register_callbacks(dash_app)
-    daily_trading.register_callbacks(dash_app)
-    prediction.register_callbacks(dash_app)
-    academic.register_callbacks(dash_app)
-    hyperopt.register_callbacks(dash_app)
-    users.register_callbacks(dash_app)
-    account.register_callbacks(dash_app)
-    guide.register_callbacks(dash_app)
-    simulation.register_callbacks(dash_app)
-    simulation_m9.register_callbacks(dash_app)
+    for module in page_modules.values():
+        module.register_callbacks(dash_app)
     topbar.register_callbacks(dash_app)
 
     return dash_app

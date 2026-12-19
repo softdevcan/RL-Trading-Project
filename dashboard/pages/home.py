@@ -12,8 +12,10 @@ Sıra:
      ortalaması ± std. Kaynak `/api/marl/forward/view`. Ayrıntı `/dash/simulation`.
   4. Önceki fazların tek ajanlı modelleri (Faz 1–9) ve tahmin modelleri: katlanır bölüm; M8 ile aynı protokolde değil.
 
-API: GET /api/trading/health, /api/marl/forward/status, /api/marl/forward/view, /api/trading/models,
-     /api/prediction/models
+Standart kullanıcı (Faz 12 B2): 1. şeritte iş ve marj ayrıntısı yerine güncellik; sağlık rozeti ve 4. bölüm yok.
+
+API: GET /api/marl/forward/view; araştırmacıda ayrıca /api/trading/health, /api/marl/forward/status, /api/trading/models,
+     /api/prediction/models; standart kullanıcıda /api/marl/catalog
 """
 
 from __future__ import annotations
@@ -27,14 +29,15 @@ import plotly.graph_objects as go
 from dash import Input, Output, dcc, html
 
 import dashboard.api_client as api
+from dashboard.auth_context import is_admin
 from dashboard.components import plain
 from dashboard.components.metric_card import create_metric_card
 from dashboard.components.page_header import create_page_header
 from dashboard.components.state_block import create_state_block
 from dashboard.pages.simulation import ALL_KEYS as SIM_ALL_KEYS
 from dashboard.pages.simulation import LABELS as SIM_LABELS
-from dashboard.pages.simulation import (NOTE_FORWARD, NOTE_TEST, READ_SESSIONS, RUN_STATUS, _num, d_full, d_short,
-                                        job_alerts, select_view, spct)
+from dashboard.pages.simulation import (FRESH_TEXT, NOTE_FORWARD, NOTE_TEST, READ_SESSIONS, RUN_STATUS, _num, d_full,
+                                        d_short, forward_status, job_alerts, select_view, spct)
 from dashboard.theme import (CARD2, GOLD, GREEN, RED, TEXT, TEXT_MUTED, YELLOW, algo_badge_class, apply_theme_template,
                              empty_figure, plot_palette, plot_rgba)
 
@@ -180,13 +183,17 @@ def status_values(st: dict) -> dict:
         return {"forward": "—", "forward_sub": "Dondurulmuş M8 arşivi bu sunucuda yok",
                 "run": "—", "run_sub": "", "margin": "—", "margin_sub": ""}
     n, need = int(st.get("n_sessions") or 0), int(st.get("read_sessions") or READ_SESSIONS)
+    base = {"forward": f"{n} / {need}",
+            "forward_sub": f"Son defter günü {d_full(st['last_date']) if st.get('last_date') else '—'}"}
+    if st.get("freshness"):                  # standart kullanıcı: iş ve marj ayrıntısı yok
+        fr = st["freshness"]
+        return {**base, "run": FRESH_TEXT.get(fr.get("state"), "bilinmiyor"), "margin": None, "margin_sub": "",
+                "run_sub": f"Son güncelleme {d_full(fr['last_update'])}" if fr.get("last_update") else ""}
     last = st.get("last_run") or {}
     fin = (last.get("finished_trt") or "")[:16].replace("T", " ")
     run = "çalışıyor" if st.get("running") else RUN_STATUS.get(last.get("status"), last.get("status") or "—")
     mc = last.get("margin_coverage") or {}
-    return {"forward": f"{n} / {need}",
-            "forward_sub": f"Son defter günü {d_full(st['last_date']) if st.get('last_date') else '—'}",
-            "run": run, "run_sub": f"{fin} TRT" if fin else "",
+    return {**base, "run": run, "run_sub": f"{fin} TRT" if fin else "",
             "margin": d_full(mc["horizon_end"]) if mc.get("horizon_end") else "—",
             "margin_sub": f"Son denetim {d_full(mc['last_check'])}" if mc.get("last_check") else ""}
 
@@ -198,16 +205,18 @@ def _status_block(status: dict) -> list:
 
 def _strip(vals: dict) -> dbc.Row:
     def col(card):
-        return dbc.Col(card, lg=3, sm=6, xs=12, className="mb-3")
+        return dbc.Col(card, lg=3 if vals["margin"] is not None else 4, sm=6, xs=12, className="mb-3")
     def t(label, uid, **kw):
         return [label, " ", plain.info(f"home-i-{uid}", cls="home", **kw)]
     return dbc.Row([
         col(create_metric_card(t("İleri veri testi", "fwd", term="ileri-veri-testi"), vals["forward"],
                                vals["forward_sub"], icon="bi bi-hourglass-split")),
-        col(create_metric_card(t("Son günlük çalışma", "run", text=plain.NOTES["run"], title="Günlük çalışma"),
+        col(create_metric_card(t("Son günlük çalışma" if vals["margin"] is not None else "Günlük güncelleme", "run",
+                                 text=plain.NOTES["run"], title="Günlük çalışma"),
                                vals["run"], vals["run_sub"], icon="bi bi-arrow-repeat")),
-        col(create_metric_card(t("Fiyat marjı geçerli", "margin", text=plain.NOTES["margin"], title="Fiyat marjı"),
-                               vals["margin"], vals["margin_sub"], icon="bi bi-shield-check")),
+        *([col(create_metric_card(t("Fiyat marjı geçerli", "margin", text=plain.NOTES["margin"], title="Fiyat marjı"),
+                                  vals["margin"], vals["margin_sub"], icon="bi bi-shield-check"))]
+          if vals["margin"] is not None else []),
         col(create_metric_card("Sürüm", _version(), "Faz 11: entegrasyon + sanal para", icon="bi bi-tag")),
     ], className="mb-2", id="home-strip")
 
@@ -384,7 +393,7 @@ def _build_pred_models_list(models):
 # ── sayfa ────────────────────────────────────────────────────────────────────
 def layout():
     m8 = load_m8_summary()
-    status = api.get_marl_forward_status()
+    status = forward_status()
     return html.Div([
         dcc.Interval(id="home-interval", interval=300_000, n_intervals=0),     # defter günde bir değişir
         create_page_header(
@@ -417,21 +426,27 @@ def layout():
                 ]),
             ], className="h-100"), lg=5, className="mb-4"),
         ]),
-        html.Details([
-            html.Summary("Önceki fazların modelleri (tek ajan, Faz 1–9) ve tahmin modelleri", className="home-legacy-sum"),
-            html.P("Bu modeller M8 ile aynı protokolde (kat, tohum, maliyet, ön kayıt) değerlendirilmedi; yukarıdaki "
-                   "sonuçlarla karşılaştırılmaz. Günlük karar ve kâğıt portföy bunları kullanır.", className="home-muted mt-2"),
-            dbc.Row([
-                dbc.Col(dbc.Card([dbc.CardHeader(html.Span("Tek ajanlı RL modelleri", className="card-title-sm")),
-                                  dbc.CardBody(html.Div(id="home-models-list", children=create_state_block("loading")))]),
-                        md=6, className="mb-3"),
-                dbc.Col(dbc.Card([dbc.CardHeader(html.Span("Tahmin modelleri", className="card-title-sm")),
-                                  dbc.CardBody(html.Div(id="home-pred-models-list",
-                                                        children=create_state_block("loading")))]),
-                        md=6, className="mb-3"),
-            ]),
-        ], className="home-legacy"),
+        *([_legacy_section()] if is_admin() else []),
     ])
+
+
+def _legacy_section():
+    """Önceki fazların modelleri: yalnız araştırmacı (okuduğu uçlar da öyle). Yoklayıcısı bölümün içinde, bölüm yoksa
+    geri çağırma hiç tetiklenmez."""
+    return html.Details([
+        html.Summary("Önceki fazların modelleri (tek ajan, Faz 1–9) ve tahmin modelleri", className="home-legacy-sum"),
+        dcc.Interval(id="home-legacy-interval", interval=300_000, n_intervals=0),
+        html.P("Bu modeller M8 ile aynı protokolde (kat, tohum, maliyet, ön kayıt) değerlendirilmedi; yukarıdaki "
+               "sonuçlarla karşılaştırılmaz. Günlük karar ve kâğıt portföy bunları kullanır.", className="home-muted mt-2"),
+        dbc.Row([
+            dbc.Col(dbc.Card([dbc.CardHeader(html.Span("Tek ajanlı RL modelleri", className="card-title-sm")),
+                              dbc.CardBody(html.Div(id="home-models-list", children=create_state_block("loading")))]),
+                    md=6, className="mb-3"),
+            dbc.Col(dbc.Card([dbc.CardHeader(html.Span("Tahmin modelleri", className="card-title-sm")),
+                              dbc.CardBody(html.Div(id="home-pred-models-list", children=create_state_block("loading")))]),
+                    md=6, className="mb-3"),
+        ]),
+    ], className="home-legacy")
 
 
 def register_callbacks(app):
@@ -439,11 +454,13 @@ def register_callbacks(app):
     @app.callback(Output("home-status-badge", "children"), Output("home-strip-wrap", "children"),
                   Input("home-interval", "n_intervals"))
     def update_status(_n):
+        if not is_admin():
+            return None, _status_block(forward_status())
         status = api.get_health().get("status", "unknown")
         badge = dbc.Badge([html.I(className="bi bi-circle-fill me-1", style={"fontSize": "8px"}),
                            "SAĞLIKLI" if status == "healthy" else status.upper()],
                           color="success" if status == "healthy" else "danger", pill=True)
-        return badge, _status_block(api.get_marl_forward_status())
+        return badge, _status_block(forward_status())
 
     @app.callback(Output("home-m8-chart", "figure"), Input("home-interval", "n_intervals"))
     def update_m8(_n):
@@ -460,7 +477,7 @@ def register_callbacks(app):
         return sim_figure(select_view(view, SIM_KEYS)), sim_table(view), sim_note(view)
 
     @app.callback(Output("home-models-list", "children"), Output("home-pred-models-list", "children"),
-                  Input("home-interval", "n_intervals"))
+                  Input("home-legacy-interval", "n_intervals"))
     def update_legacy(_n):
         models = _build_models_list(api.get_models())
         try:

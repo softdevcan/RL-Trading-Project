@@ -21,6 +21,8 @@ degistirirsen o belgeyi AYNI commit'te guncelle; belge ile kod ayrisirsa kod hat
 - `frozen.py` (Faz 11 S0): dondurulmus M8 politika arsivi `data/marl/frozen/<ad>/` (git disi, ortak, salt okunur) ve
   `verify_archive` (dosya SHA + `params_sha` + on kayit listesi). ANA venv (torch tembel import; BenchMARL yok). `state_digest`
   TEK tanim burada; `m3_runner` ithal eder. Arsiv ustune yazilmaz; gunluk is (S4) her calismadan once dogrular.
+- `forward_catalog.py` (Faz 12 B2): standart kullanicinin strateji vitrini ve guncellik; `forward_views` ham serilerinden
+  turetir, yalniz okur. Disariya katalog kimligi cikar (`m9/ogrenen`), `sid` cikmaz (`test_roles` 4).
 - `forward_views.py` (Faz 11 S5): pano veri katmani (pencere 'forward' | 'test2026'; kol ort. +- std; urun portfoyu tam sayi
   lot; `diff_ew` = tohum basina deger - 1/N, esli, yalniz goruntu). Karsilastirma YALNIZ ayni pencere ve maliyet. 2026 onbellegi `data/marl/forward/m8/cache/` (arsiv SHA anahtarli).
   `daily_book` (plan §3.13): tam sayi satirlarindan (`fills`, `p_close`) gun gun lot, ort. maliyet (komisyon HARIC), gerceklesen

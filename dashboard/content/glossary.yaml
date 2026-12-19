@@ -1999,19 +1999,20 @@
   sade: >-
     Panonun ve betiklerin sunucuya istek gönderdiği programlama arayüzü.
   teknik: >-
-    FastAPI, /api/* altında (trading, prediction, hyperopt, account, admin, config). Yazma uçları RequireWriter ya da
-    RequireAdmin bağımlılığı taşır; /api/* yazma isteklerinde CSRF doğrulanır. Etkileşimli belge /docs (oturumlu).
-  kodda: [app/main.py, app/api/routes/trading.py, app/auth/deps.py::RequireWriter]
+    FastAPI, /api/* altında (trading, prediction, hyperopt, account, admin, config). Araştırma uçlarının hepsi
+    araştırmacı rolü ister (RESEARCHER_ONLY, RequireAdmin); /api/* yazma isteklerinde CSRF doğrulanır. Etkileşimli belge /docs (oturumlu).
+  kodda: [app/main.py, app/api/routes/trading.py, app/auth/deps.py::RequireAdmin]
   ilgili: [roller, oturum, pano]
 
 - id: roller
-  terim: Roller (yönetici / kullanıcı / izleyici)
+  terim: Roller (araştırmacı / kullanıcı)
   kategori: yazilim
   sade: >-
-    Kimin neyi yapabileceğini belirleyen üç yetki düzeyi. İzleyici yalnız bakar, kullanıcı kendi alanında çalışır, yönetici ayrıca hesapları yönetir.
+    Kimin neyi görüp yapabileceğini belirleyen iki yetki düzeyi. Kullanıcı hazır stratejilerin simülasyonunu izler; araştırmacı veriyi, eğitimi, ileri testleri ve hesapları yönetir.
   teknik: >-
-    Role.VIEWER / USER / ADMIN; require_role, admin'i her zaman geçirir. Yazma uçları RequireWriter (user + admin),
-    yönetim uçları RequireAdmin. Kayıt yoktur: hesapları yönetici açar. Yeni yazma ucunda bağımlılık atlanmaz.
+    Saklanan değerler admin (araştırmacı) ve user (kullanıcı). Araştırma yönlendiricileri kayıt anında RESEARCHER_ONLY
+    alır, yeni uç kapalı başlar; sayfaların rolü dashboard/routes.py tablosunda. Kayıt yoktur: hesapları araştırmacı
+    açar. Rol değişince hesabın oturumları kapatılır.
   kodda: [app/auth/models.py::Role, app/auth/deps.py::require_role, app/auth/deps.py::RequireAdmin]
   belgede: [app/CLAUDE.md]
   ilgili: [calisma-alani, oturum, api, denetim-kaydi]
@@ -2050,7 +2051,7 @@
     Hesap açma, model silme gibi yönetimsel işlemlerin kim tarafından ne zaman yapıldığını tutan kayıt.
   teknik: >-
     service.audit; ortak model silme model.delete_shared kaydı düşer. Kullanıcı kendi etkinliğini yalnız user_id ile görür
-    (yöneticinin işlemi yöneticinin kimliğini taşır, sızdırılmaz).
+    (araştırmacının işlemi araştırmacının kimliğini taşır, sızdırılmaz).
   kodda: [app/auth/service.py::audit, app/api/routes/admin.py]
   ilgili: [roller]
 

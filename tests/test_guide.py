@@ -15,7 +15,7 @@ Kontroller:
      0 doner (mutasyon: degisen terim baska bir cikti uretir).
   7. Pano sayfasi (R2): `guide.layout()` hatasiz kurulur, uc bolum + sozluk; arama 'sharpe' -> Sharpe karti, 'zzz' ->
      bos durum, Turkce harfe duyarsiz ('ogrenme' ~ 'öğrenme'), kategori suzgeci; rehber metnindeki terim baglantilari
-     sozlukte var ve yasakli ifade yok (mutasyon); menu 'Analiz' grubunda ve ROUTE_INDEX'te; kategori listesi uretici ile ayni.
+     sozlukte var ve yasakli ifade yok (mutasyon); menu 'Analiz' grubunda (iki rol); kategori listesi uretici ile ayni.
   8. Deney kartlari ve asama cizelgesi (R3): her kartta 1-2 sayi, her sayi kaynak JSON'daki alanin degeriyle ayni, etiket
      kaynaktan, 'Tez bulgusu degil' rozeti; check_guide gercek rehberde temiz (mutasyon: cozulmeyen alan, 3 sayili kart);
      kaynak JSON degisince ya da system-map satiri degisince snapshot degisir (bayatlik yakalanir).
@@ -118,8 +118,7 @@ check("docs/sozluk.md ve snapshot.json uretilmis hal ile bit-es, --check 0 doner
 
 # ---------------------------------------------------------------------------------------------
 print("\n[7] Pano sayfasi (R2)")
-from dashboard.components.sidebar import NAV_GROUPS  # noqa: E402
-from dashboard.components.topbar import ROUTE_INDEX  # noqa: E402
+from dashboard import routes as RT  # noqa: E402
 from dashboard.pages import guide as GP  # noqa: E402
 
 
@@ -174,11 +173,11 @@ bad_refs = [r for r in guide_refs(gtext) if r not in names]
 bad_txt = forbidden(guide_texts(gtext))
 mut = copy.deepcopy(gtext)
 mut['ne_degildir']['maddeler'][0]['metin'] += ' Bu testte sızıntı yok.'
-analiz = dict(NAV_GROUPS).get('Analiz', [])
+analiz = {who: dict(RT.menu(who)).get('Analiz', []) for who in (False, True)}      # iki rol
 check("rehber metni: terim baglantilari sozlukte, yasakli ifade yok (eklenince yakalanir); menu Analiz'de, "
-      "ROUTE_INDEX'te; kategori listesi uretici ile ayni",
+      "iki rolde de; kategori listesi uretici ile ayni",
       not bad_refs and not bad_txt and bool(forbidden(guide_texts(mut)))
-      and any(i['href'] == '/dash/guide' for i in analiz) and ROUTE_INDEX.get('/dash/guide') == ('Analiz', 'Rehber')
+      and all(any(p.href == '/dash/guide' and p.label == 'Rehber' for p in v) for v in analiz.values())
       and GP.CATEGORIES == BG.CATEGORIES, f"{bad_refs} {bad_txt}")
 
 # ---------------------------------------------------------------------------------------------

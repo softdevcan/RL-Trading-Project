@@ -175,7 +175,7 @@ DELETE /api/hyperopt/studies/{study_id}
 Kaydı Optuna deposundan **kalıcı olarak** siler (deneme geçmişi ve en iyi
 parametreler dahil). Çalışan bir koşum `409` ile reddedilir — önce iptal edin.
 
-`user` veya `admin` rolü gerekir (`viewer` silemez). Panoda: HiperParam
+Araştırmacı (`admin`) rolü gerekir. Panoda: HiperParam
 sayfasındaki çalışma kartında çöp kutusu düğmesi.
 
 > **İzolasyon notu:** Optuna deposu depo köküne sabit bağlıdır

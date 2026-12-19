@@ -140,7 +140,7 @@ def main() -> int:
         create_user(db, email="user@test.local", password="UserPass123",
                     role=Role.USER, created_by="test", must_change_password=False)
         create_user(db, email="viewer@test.local", password="ViewerPass123",
-                    role=Role.VIEWER, created_by="test", must_change_password=False)
+                    role=Role.USER, created_by="test", must_change_password=False)
     check("Kullanicilar olusturuldu", True)
 
     with session_scope() as db:

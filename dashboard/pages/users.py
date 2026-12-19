@@ -19,13 +19,10 @@ from dashboard.components.page_header import create_page_header
 from dashboard.components.table import TABLE_STYLES, numeric_columns
 import dashboard.api_client as api
 import dashboard.components.fmt as F
+from app.auth.models import Role
 from dashboard.theme import TEXT_MUTED, BORDER
 
-ROLE_OPTIONS = [
-    {"label": "Yönetici (admin)", "value": "admin"},
-    {"label": "Kullanıcı (user)", "value": "user"},
-    {"label": "İzleyici (viewer)", "value": "viewer"},
-]
+ROLE_OPTIONS = [{"label": Role.LABELS[r], "value": r} for r in Role.ALL]
 
 
 
@@ -46,7 +43,7 @@ def layout():
 
         create_page_header(
             "Kullanıcı Yönetimi",
-            "Hesapları yönetici açar; kullanıcı ilk girişte parolasını değiştirir. "
+            "Hesapları araştırmacı açar; kullanıcı ilk girişte parolasını değiştirir. "
             "Her kullanıcının modelleri, sonuçları ve günlük kararları kendi çalışma alanında tutulur.",
         ),
 
@@ -125,7 +122,7 @@ def _user_row(user: dict):
     uid = user["id"]
 
     badges = [
-        dbc.Badge(role, color={"admin": "success", "user": "primary"}.get(role, "secondary"),
+        dbc.Badge(Role.LABELS.get(role, role), color={"admin": "success", "user": "primary"}.get(role, "secondary"),
                   className="me-2"),
     ]
     if not active:

@@ -230,7 +230,7 @@ def get_audit_log(limit: int = 100) -> List[Dict]:
     return data.get("entries", [])
 
 
-# ── Kendi hesabi (her rol, viewer dahil) ───────────────────────────────────
+# ── Kendi hesabi (her rol) ───────────────────────────────────
 # Yetki kontrolu uc noktada: hedef her zaman oturumdaki kullanici, govdeden
 # kullanici kimligi gecilmez (bkz. app/api/routes/account.py).
 
@@ -566,7 +566,13 @@ def get_gold_history() -> Dict:
 
 # ── Faz 11: MARL ileri veri simulasyonu ──────────────────────────────────────
 
+def get_marl_catalog() -> Dict:
+    """Strateji vitrini (her oturum): nesiller, sabit sirali stratejiler, guncellik. Tohum/kol/uye anahtari yok."""
+    return _get("/marl/catalog") or {}
+
+
 def get_marl_forward_status() -> Dict:
+    """Gunluk isin ayrintili durumu; yalniz arastirmaci (standart rolde 403 -> bos)."""
     return _get("/marl/forward/status") or {}
 
 

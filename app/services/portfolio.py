@@ -90,7 +90,7 @@ def _normalize(portfolio: dict) -> dict:
 def load_portfolio(initial_capital: float = DEFAULT_INITIAL_CAPITAL) -> dict:
     """Portfoyu oku; yoksa baslangic sermayesiyle yeni bir tane uret.
 
-    Dosya yoksa DISKE YAZMAZ: salt-okuma bir istegin (viewer'in portfoy
+    Dosya yoksa DISKE YAZMAZ: salt-okuma bir istegin (portfoy
     gorunumu) kullaniciya sessizce dosya olusturmasi istenmez.
     """
     path = portfolio_path()

@@ -1,6 +1,6 @@
 """Hesabim sayfasi — profil, gorunum tercihi ve oturum guvenligi.
 
-Her rol erisir, viewer dahil: burada yonetilenler yetki degil kisisel hesap
+Her rol erisir: burada yonetilenler yetki degil kisisel hesap
 ayarlaridir. Kullanici yonetimi (/dash/users) admin sayfasidir ve ayri kalir.
 
 Iki farkli calisma bicimi bir arada — kasitli:
@@ -22,18 +22,16 @@ import dash_bootstrap_components as dbc
 
 import dashboard.api_client as api
 import dashboard.components.fmt as F
+from app.auth.models import Role
 from dashboard.auth_context import current_user, display_name
 from dashboard.components.page_header import create_page_header
 from dashboard.components.state_block import create_state_block
 from dashboard.components.table import TABLE_STYLES
 from dashboard.theme import BORDER, CARD2, TEXT, TEXT_MUTED
 
-ROLE_LABELS = {"admin": "Yönetici", "user": "Kullanıcı", "viewer": "İzleyici"}
-
 ROLE_HELP = {
-    "admin": "Tüm yetkiler ve kullanıcı yönetimi.",
-    "user": "Kendi çalışma alanında eğitim, tahmin ve karar.",
-    "viewer": "Yalnızca okuma.",
+    "admin": "Veri, eğitim, ileri testler ve kullanıcı yönetimi.",
+    "user": "Hazır stratejilerin simülasyonu ve kendi hesabınız.",
 }
 
 THEME_OPTIONS = [
@@ -118,7 +116,7 @@ def _role_badge(role: str):
     return html.Span(
         [
             html.Span(
-                ROLE_LABELS.get(role, role),
+                Role.LABELS.get(role, role),
                 style={"backgroundColor": CARD2, "color": TEXT, "fontSize": "11px",
                        "padding": "3px 9px", "borderRadius": "10px", "fontWeight": "600"},
             ),
@@ -288,7 +286,7 @@ def _profile_card():
                             html.I(className="bi bi-lock me-2"),
                             html.Span(id="account-email"),
                             html.Small(
-                                " · giriş adresiniz, yalnızca yönetici değiştirebilir",
+                                " · giriş adresiniz, yalnızca araştırmacı değiştirebilir",
                                 style={"color": TEXT_MUTED},
                             ),
                         ],
@@ -456,7 +454,7 @@ def _activity_detail(entry: dict) -> str:
 
     if action == "user.create":
         role = detail.get("role", "")
-        return f"{entry.get('target', '')} ({role})" if role else entry.get("target", "")
+        return f"{entry.get('target', '')} ({Role.LABELS.get(role, role)})" if role else entry.get("target", "")
 
     return entry.get("target", "")
 

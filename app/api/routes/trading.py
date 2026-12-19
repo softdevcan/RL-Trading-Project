@@ -27,8 +27,7 @@ from app.schemas.trading import (
 )
 from app.core.config import get_settings
 from app.auth import workspace as ws
-from app.auth.deps import CurrentUser, RequireAdmin, RequireWriter
-from app.auth.models import Role
+from app.auth.deps import CurrentUser, RequireAdmin
 from app.services import training_eta
 from app.services import background_jobs as jobs
 
@@ -238,7 +237,7 @@ def _check_training_data_freshness(phase: int, stale_threshold: int = 10) -> Non
 async def start_training(
     request: TrainingRequest,
     background_tasks: BackgroundTasks,
-    user: RequireWriter,
+    user: RequireAdmin,
 ):
     """
     Start model training in background
@@ -246,7 +245,7 @@ async def start_training(
     Args:
         request: Training configuration
         background_tasks: FastAPI background tasks
-        user: Aktif kullanici — egitim onun calisma alanina yazilir (viewer yapamaz)
+        user: Aktif kullanici (arastirmaci) — egitim onun calisma alanina yazilir
     """
     # Faz 9 / R1: bolme tanimi ve kat ADI arka plan gorevinden ONCE dogrulanir (HPO
     # ucuyla ayni). Eskiden bilinmeyen kat gorevi baslatip ancak orada KeyError veriyordu.
@@ -1071,21 +1070,16 @@ def get_earliest_date(source: str = "borsapy"):
 
 
 @router.delete("/models/{model_name}")
-def delete_model(model_name: str, user: RequireWriter):
+def delete_model(model_name: str, user: RequireAdmin):
     """Egitilmis modeli sil.
 
     Iki katman var:
 
-    - **Kendi calisma alanindaki model** — sahibi siler (RequireWriter).
-    - **Ortak (kullanici oncesi) model** — herkese gorunur oldugu icin bir
-      kullanici digerlerinin gordugunu silememeli; YALNIZCA YONETICI siler.
+    - **Kendi calisma alanindaki model**.
+    - **Ortak (kullanici oncesi) model** — herkese gorunur; silme ortak dizini
+      etkiledigi icin denetim kaydina yazilir.
 
-    Ikinci madde Faz 7'de "kimse silemez" idi. Pratikte bu, kullanici sistemi
-    oncesinde egitilmis deneme modellerini panodan temizlemenin HICBIR yolunu
-    birakmiyordu — tek cikis kapsayicinin baglandigi dizine elle girmekti.
-    Yonetici zaten operatordur (hesap silebilir, parola sifirlayabilir);
-    ortak yapitlarin temizligi de onun isi. Silme ortak dizini etkiledigi
-    icin denetim kaydina yazilir.
+    Uc yalniz arastirmaciya acik (RequireAdmin).
     """
     model_name = sanitize_model_name(model_name)
     own_path = os.path.join(ws.models_dir(), f"{model_name}.zip")
@@ -1098,12 +1092,6 @@ def delete_model(model_name: str, user: RequireWriter):
             raise HTTPException(
                 status_code=404,
                 detail=f"Model not found: {model_name}"
-            )
-        if user.role != Role.ADMIN:
-            raise HTTPException(
-                status_code=403,
-                detail=("Bu model ortak (kullanici oncesi) dizinde; herkese gorunur. "
-                        "Yalnizca yonetici silebilir."),
             )
         model_path, is_shared = found, True
 
@@ -2082,7 +2070,7 @@ def _load_sb3_model(model_path: str, model_name_lower: str):
 
 
 @router.post("/daily-decision", response_model=DailyDecisionResponse)
-async def get_daily_decision(request: DailyDecisionRequest, user: RequireWriter):
+async def get_daily_decision(request: DailyDecisionRequest, user: RequireAdmin):
     """
     Get daily trading decision from trained model
 
@@ -2376,7 +2364,7 @@ async def get_portfolio(user: CurrentUser, date: Optional[str] = None):
 
 @router.post("/portfolio/reset", response_model=PortfolioValuation)
 def reset_portfolio_endpoint(
-    user: RequireWriter,
+    user: RequireAdmin,
     initial_capital: float = 100_000.0,
 ):
     """Kagit portfoyu baslangic sermayesiyle sifirla.
@@ -2399,7 +2387,7 @@ EXECUTION_MODES = ("next_open", "decision_close")
 
 
 @router.post("/apply-decision")
-async def apply_decision(date: str, user: RequireWriter, execution: str = "next_open"):
+async def apply_decision(date: str, user: RequireAdmin, execution: str = "next_open"):
     """
     Apply a saved decision and update portfolio history
 
@@ -2751,7 +2739,7 @@ def get_best_models():
 
 
 @router.post("/analysis/generate-report")
-def generate_analysis_report(background_tasks: BackgroundTasks, user: RequireWriter):
+def generate_analysis_report(background_tasks: BackgroundTasks, user: RequireAdmin):
     """
     Generate comprehensive academic analysis report
 

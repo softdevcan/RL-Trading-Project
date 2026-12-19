@@ -48,13 +48,17 @@ class Theme:
 
 
 class Role:
-    """Rol sabitleri. Yetki matrisi icin bkz. deps.py."""
+    """Rol sabitleri. Yetki matrisi icin bkz. deps.py.
 
-    ADMIN = "admin"    # her sey + kullanici yonetimi
-    USER = "user"      # kendi calisma alaninda egitim/tahmin/karar
-    VIEWER = "viewer"  # yalnizca okuma
+    Iki rol var (Faz 12 K-F12-2, K-F12-6). Saklanan degerler eski: `admin` = arastirmaci, `user` = standart kullanici.
+    Eski `viewer` degeri acilista `user`'a tasinir (`service.retire_viewer_role`); yeni hesaba verilemez.
+    """
 
-    ALL = (ADMIN, USER, VIEWER)
+    ADMIN = "admin"    # arastirmaci: her sey
+    USER = "user"      # standart kullanici: hazir stratejiler, kendi hesabi
+
+    ALL = (ADMIN, USER)
+    LABELS = {ADMIN: "Araştırmacı", USER: "Kullanıcı"}      # arayuz metni; tek yer
 
 
 class User(Base):

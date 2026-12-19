@@ -8,7 +8,7 @@ Ne dogrular (ag yok; piyasa verisi sahte):
   2. next_session_opens: karar gununden SONRAKI ilk seans (kapsam esigi altindaki gun atlanir); yoksa None.
   3. observation_warnings: meta yok / price_stats yok / causal fiyat tanimi + wilder ADX uyarilari.
   4. /apply-decision: ertesi seans yokken 409 ve portfoy degismez; varken islem ACILIS fiyatiyla (nakit ve maliyet
-     acilisa gore), 'decision_close' eski davranis; gecersiz mod 422; viewer 403.
+     acilisa gore), 'decision_close' eski davranis; gecersiz mod 422; standart kullanici 403.
 """
 from __future__ import annotations
 
@@ -109,9 +109,9 @@ reset_engine()
 security.reset_secret_cache()
 init_db()
 with session_scope() as db:
-    create_user(db, email="w@test.local", password="WriterPass1", full_name="W", role=Role.USER, created_by="t",
+    create_user(db, email="w@test.local", password="WriterPass1", full_name="W", role=Role.ADMIN, created_by="t",
                 must_change_password=False)
-    create_user(db, email="v@test.local", password="ViewerPass1", full_name="V", role=Role.VIEWER, created_by="t",
+    create_user(db, email="v@test.local", password="ViewerPass1", full_name="V", role=Role.USER, created_by="t",
                 must_change_password=False)
 from app.main import app  # noqa: E402
 
@@ -169,7 +169,7 @@ with TestClient(app) as c:
     rv = c.post(f"/api/trading/apply-decision?date={D}", headers=csrf(c))
     ok4 &= rv.status_code == 403
 check(f"4. /apply-decision: ertesi seans yok 409 ({r409.status_code}) + portfoy degismedi; ertesi acilisla islem "
-      f"({r200.status_code}, nakit/maliyet acilisa gore); decision_close eski davranis; gecersiz mod 422; viewer 403",
+      f"({r200.status_code}, nakit/maliyet acilisa gore); decision_close eski davranis; gecersiz mod 422; standart kullanici 403",
       ok4)
 
 print(f"\n{'=' * 60}\nSonuc: {passed} gecti, {failed} kaldi")

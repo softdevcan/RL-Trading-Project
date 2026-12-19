@@ -7,7 +7,7 @@ Dogrulananlar:
   * Piyasa verisi dizinleri ORTAK kalir
   * Eski (kullanici oncesi) modeller salt-okunur olarak herkese gorunur
   * Egitim durumu kullanici basina tutulur
-  * viewer rolu yazma uclarina erisemez
+  * standart kullanici arastirma uclarina erisemez (Faz 12 B2)
   * Dash sayfasi oturum acmis kullanicinin kimligiyle render olur
 """
 
@@ -65,7 +65,7 @@ def main() -> int:
         bob = create_user(db, email="bob@test.com", password="BobPass1234",
                           role=Role.USER, must_change_password=False)
         viewer = create_user(db, email="view@test.com", password="ViewPass123",
-                             role=Role.VIEWER, must_change_password=False)
+                             role=Role.USER, must_change_password=False)
         alice_id, bob_id = alice.id, bob.id
 
     print("\n1) Dizin cozumleme kullanicilara gore ayrisiyor")
@@ -146,13 +146,13 @@ def main() -> int:
         csrf = c.cookies.get("rlt_csrf")
         r = c.post("/api/trading/train", json={"algorithm": "ppo", "total_timesteps": 100},
                    headers={"X-CSRF-Token": csrf})
-        check("viewer egitim baslatamiyor -> 403", r.status_code == 403, f"(got {r.status_code})")
+        check("standart kullanici egitim baslatamiyor -> 403", r.status_code == 403, f"(got {r.status_code})")
         r = c.post("/api/trading/analysis/generate-report", json={}, headers={"X-CSRF-Token": csrf})
-        check("viewer rapor alt sureci baslatamiyor -> 403 (§9.13)", r.status_code == 403,
+        check("standart kullanici rapor alt sureci baslatamiyor -> 403 (§9.13)", r.status_code == 403,
               f"(got {r.status_code})")
 
         r = c.get("/api/trading/models")
-        check("viewer model listesini okuyabiliyor", r.status_code == 200, f"(got {r.status_code})")
+        check("standart kullanici model listesini okuyamiyor -> 403", r.status_code == 403, f"(got {r.status_code})")
 
         c.cookies.clear()
         c.post("/auth/login", json={"email": "alice@test.com", "password": "AlicePass123"})

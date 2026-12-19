@@ -23,13 +23,14 @@ async def lifespan(app: FastAPI):
         # Auth semasi + ilk admin. JWT anahtari eksikse burada fail-fast olur.
         from app.auth.db import init_db, session_scope
         from app.auth.security import get_secret_key
-        from app.auth.service import purge_expired_sessions
+        from app.auth.service import purge_expired_sessions, retire_viewer_role
         from app.auth.bootstrap import bootstrap_admin
 
         get_secret_key()
         init_db()
         with session_scope() as db:
             purge_expired_sessions(db)
+            retire_viewer_role(db)               # Faz 12 B2: viewer -> user
         bootstrap_admin()
         print("Auth:       ACIK — giris: /login")
     else:
@@ -78,6 +79,7 @@ if _trace.enabled():
     app.add_middleware(_trace.RequestTraceMiddleware)
 
 # Include routers
+from app.auth.deps import RESEARCHER_ONLY
 from app.auth.routes import router as auth_router
 from app.api.routes import admin as admin_routes
 from app.api.routes import marl as marl_routes
@@ -87,12 +89,11 @@ app.include_router(auth_router)                      # /login, /auth/*
 app.include_router(admin_routes.router, prefix="/api")  # /api/admin/*
 app.include_router(account_routes.router, prefix="/api")  # /api/account/* (kendi hesabi)
 app.include_router(health.router)
-app.include_router(items.router)
-app.include_router(trading.router, prefix="/api")
-app.include_router(hyperopt.router, prefix="/api")
-app.include_router(prediction.router, prefix="/api")
-app.include_router(config.router, prefix="/api")
-app.include_router(marl_routes.router, prefix="/api")      # /api/marl/* (Faz 11)
+app.include_router(marl_routes.router, prefix="/api")      # /api/marl/* (Faz 11); rol uc basina
+# Arastirma uclari (Faz 12 B2): rol yonlendirici duzeyinde, yeni uc kapali baslar. Websocket dahil.
+app.include_router(items.router, dependencies=[RESEARCHER_ONLY])
+for _research in (trading, hyperopt, prediction, config):
+    app.include_router(_research.router, prefix="/api", dependencies=[RESEARCHER_ONLY])
 
 # Serve static files (legacy UI kept as reference)
 if not os.path.exists("static"):

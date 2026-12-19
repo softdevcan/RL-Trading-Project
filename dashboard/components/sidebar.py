@@ -1,7 +1,7 @@
 """Sol kenar cubugu (Faz 8, C.8).
 
-Menu uc gruba ayrildi; duz bir 8 maddelik liste yerine ne aradigini bilen
-kullanicinin dogrudan bulabilecegi bir yapi. Altta hesap satiri ve cikis.
+Maddeler ve kimin gordugu `dashboard/routes.py` tablosundan (Faz 12 B2). Altta
+hesap satiri ve cikis.
 
 Gorunum anahtari Faz 8/G'de ust cubuga tasindi (bkz. `topbar.py`).
 """
@@ -9,61 +9,12 @@ Gorunum anahtari Faz 8/G'de ust cubuga tasindi (bkz. `topbar.py`).
 from dash import html
 import dash_bootstrap_components as dbc
 
+from app.auth.models import Role
+from dashboard import routes
 from dashboard.auth_context import current_user, display_name, is_admin
 from dashboard.theme import BLUE, BORDER, TEXT, TEXT_MUTED, SIDEBAR_STYLE
 
-# Gruplar sirayla cizilir; admin grubu yalnizca admin icin eklenir. `admin_only` isaretli madde de yalniz admine
-# gorunur: kenar cubugu ve arama `visible_groups()`, sayfa korumasi (`app.py`) `ADMIN_ONLY_ROUTES` uzerinden ayni
-# isaretten okur (Faz 12 B2a; B3 tasariminin tek rota tablosuna ilk adim).
-NAV_GROUPS = [
-    # Faz 11 §3.14: Simulasyon (M8 ileri veri testi) ana sayfanin hemen altinda; etiketler Turkce karakterle.
-    ("Analiz", [
-        {"label": "Dashboard", "icon": "bi bi-speedometer2", "href": "/dash/"},
-        {"label": "Simülasyon", "icon": "bi bi-cash-coin", "href": "/dash/simulation"},
-        # Faz 12 D2: ikinci simülasyon (M9); menünün yeniden düzeni E paketinde (K-F12-4). B2a (B3 karar 8): yalnız
-        # araştırmacı; sayfa tek eğitim üyelerini gösterir, API uçları da RequireAdmin.
-        {"label": "İkinci simülasyon", "icon": "bi bi-cash-stack", "href": "/dash/simulation-m9",
-         "admin_only": True},
-        {"label": "Rehber", "icon": "bi bi-book", "href": "/dash/guide"},
-        {"label": "Modeller", "icon": "bi bi-diagram-3", "href": "/dash/models"},
-        {"label": "Akademik", "icon": "bi bi-journal-bookmark", "href": "/dash/academic"},
-    ]),
-    ("İşlem", [
-        {"label": "Günlük karar", "icon": "bi bi-graph-up-arrow", "href": "/dash/daily-trading"},
-        {"label": "Tahmin", "icon": "bi bi-lightning-charge", "href": "/dash/prediction"},
-    ]),
-    ("Sistem", [
-        {"label": "Eğitim", "icon": "bi bi-cpu", "href": "/dash/training"},
-        {"label": "Veri", "icon": "bi bi-database", "href": "/dash/data"},
-        {"label": "Hiperparametre", "icon": "bi bi-sliders", "href": "/dash/hyperopt"},
-    ]),
-]
-
-ADMIN_GROUP = ("Yönetim", [
-    {"label": "Kullanıcılar", "icon": "bi bi-people", "href": "/dash/users"},
-])
-
-ROLE_LABELS = {"admin": "Yönetici", "user": "Kullanıcı", "viewer": "İzleyici"}
-
-# Yalniz admine acik sayfalar: Yonetim grubunun hepsi ve `admin_only` isaretli maddeler. Router bu kumeye bakar.
-ADMIN_ONLY_ROUTES = frozenset(
-    [item["href"] for _group, items in NAV_GROUPS for item in items if item.get("admin_only")]
-    + [item["href"] for item in ADMIN_GROUP[1]]
-)
-
-
-def visible_groups(admin: bool | None = None) -> list:
-    """Kullanicinin gordugu menu gruplari: `admin_only` maddeler ve Yonetim grubu yalniz admine.
-
-    Kenar cubugu ve ust cubuk aramasi ayni listeyi kullanir ki yetkisi olmayan sayfa ikisinde de onerilmesin.
-    """
-    admin = is_admin() if admin is None else admin
-    groups = [(title, [item for item in items if admin or not item.get("admin_only")])
-              for title, items in NAV_GROUPS]
-    return [(title, items) for title, items in groups if items] + ([ADMIN_GROUP] if admin else [])
-
-
-def _nav_link(item: dict) -> html.Div:
+def _nav_link(page: routes.Page) -> html.Div:
     """Menu maddesi.
 
     Etiket ayri bir span'de (`nav-label`): dar ekranda kenar cubugu ikon
@@ -78,14 +29,14 @@ def _nav_link(item: dict) -> html.Div:
     return html.Div(
         dbc.NavLink(
             [
-                html.I(className=item["icon"]),
-                html.Span(item["label"], className="nav-label"),
+                html.I(className=page.icon),
+                html.Span(page.label, className="nav-label"),
             ],
-            href=item["href"],
+            href=page.href,
             active="exact",
             className="sidebar-link",
         ),
-        title=item["label"],
+        title=page.label,
     )
 
 
@@ -121,7 +72,7 @@ def _account_link(user: dict) -> html.Div:
     """
     name = display_name()
     role = user.get("role")
-    subtitle = ROLE_LABELS.get(role, role) if role else "Kimlik doğrulama kapalı"
+    subtitle = Role.LABELS.get(role, role) if role else "Kimlik doğrulama kapalı"
     email = user.get("email", "")
     return html.Div(
         dbc.NavLink(
@@ -179,15 +130,13 @@ def _user_footer():
 def create_sidebar():
     """Kenar cubugunu dondur.
 
-    Not: Kullanici rozeti ve admin grubu role gore degistiginden layout,
+    Not: Kullanici rozeti ve menu role gore degistiginden layout,
     `app.py` icinde her sayfa yuklemesinde yeniden uretilir (callable layout).
     """
-    groups = visible_groups()
-
     nav_children = []
-    for title, items in groups:
+    for title, pages in routes.menu(is_admin()):
         nav_children.append(html.Div(title, className="sidebar-group"))
-        nav_children.extend(_nav_link(item) for item in items)
+        nav_children.extend(_nav_link(p) for p in pages)
 
     return html.Div(
         [

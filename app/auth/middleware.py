@@ -154,7 +154,7 @@ class AuthGateMiddleware(BaseHTTPMiddleware):
             return JSONResponse({"detail": "Once parolanizi degistirin"}, status_code=403)
 
         if path.startswith(ADMIN_ONLY_PREFIXES) and user_ctx["role"] != Role.ADMIN:
-            return JSONResponse({"detail": "Bu sayfa yalnizca yoneticiler icin"}, status_code=403)
+            return JSONResponse({"detail": "Bu sayfa yalnızca araştırmacılar için"}, status_code=403)
 
         if (
             path.startswith("/api/")

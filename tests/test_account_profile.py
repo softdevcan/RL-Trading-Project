@@ -5,7 +5,7 @@
 Ne dogrular:
   1. GET  /api/account/me         — kendi alanlari + calisma alani ozeti
   2. PATCH /api/account/profile   — ad soyad guncelleme, dogrulama, CSRF
-  3. Yetki  — viewer kendi adini degistirebilir; kimse baskasinin hesabina
+  3. Yetki  — standart kullanici kendi adini degistirebilir; kimse baskasinin hesabina
               yazamaz (govdeden kullanici kimligi ALINMIYOR)
   4. Rol yukseltme yolu kapali    — govdeye role/is_active konsa da yok sayilir
   5. GET  /api/account/sessions   — gruplama ve "bu tarayici" isareti
@@ -104,7 +104,7 @@ def main() -> int:
                     full_name="Bob Eski", role=Role.USER, created_by="test",
                     must_change_password=False)
         create_user(db, email="view@test.local", password="ViewPass123",
-                    full_name="Viewer Eski", role=Role.VIEWER, created_by="test",
+                    full_name="Viewer Eski", role=Role.USER, created_by="test",
                     must_change_password=False)
         create_user(db, email="root@test.local", password="RootPass1234",
                     full_name="Root Admin", role=Role.ADMIN, created_by="test",

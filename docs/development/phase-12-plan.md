@@ -995,6 +995,36 @@ commit mesajında (101f5b3).
 - **2027-01-04 koşulu karşılandı:** C2'nin `data/` değişiklikleri ilk yürütme gününden önce birleşti ve dağıtıldı.
 - **Sıradaki:** B2 → C1 → D1 tasarımı → E → güvenlik paketi → G.
 
+#### 9.2.22 B2: iki rol, tek rota tablosu, strateji vitrini ucu (2026-12-19, 2.36.0)
+
+Tasarım: [B3 belgesi](phase-12-b3-journey.md) §2; kararlar K-F12-2, K-F12-6, B3 karar 6.
+
+- **Roller:** saklanan değerler aynı (`admin` = araştırmacı, `user` = standart kullanıcı), şema değişmedi. `viewer` kalktı:
+  sunucu açılışında `user` olur, oturumları kapanır, denetim kaydı yazılır. Rol değişimi de hesabın oturumlarını kapatır.
+- **API:** araştırma yönlendiricileri (`trading`, `hyperopt`, `prediction`, `config`, `items`) rolü kayıt anında alır; yeni uç
+  kapalı başlar, websocket dahil. `RequireWriter` kalktı. `forward/status` araştırmacıya geçti.
+  Standart kullanıcıya açık 9 uç var: hesabının 6 ucu, vitrin ve M8'in iki görünüm ucu.
+- **Rota tablosu** ([dashboard/routes.py](../../dashboard/routes.py)): yol, etiket, menü grubu, rol, sıradaki adım. Sayfa
+  koruması, menü, arama, kırıntı ve sıradaki adım tek yerden (U5). Menünün yeniden düzeni E'de.
+- **Standart kullanıcı bugün ne görür:** ana sayfa, M8 simülasyonu, Rehber, Hesabım. Ana sayfada iş ve marj ayrıntısı yerine
+  güncellik; eski modeller bölümü ve bildirim zili yok.
+- **Strateji vitrini ucu** `GET /api/marl/catalog` ([forward_catalog.py](../../marl/forward_catalog.py); B3 §3.1): nesil başına
+  bir öğrenen strateji ve dört kural, sabit sırada. Yükte defter kimliği, tohum, kol ya da üye anahtarı yok. 20 seanstan
+  önce Sharpe yok. Güncellik tek alan: uyarısız biten son çalışma; hafta içi bir gün gecikme "gecikti", fazlası "durdu".
+- **Kanıt:**
+  - `test_roles` 19/19: 80 uç tek tek istenir, açık olanlar listeyle birebir. Altı bozma denemesinin altısı testi kırdı.
+    "Yükte defter kimliği" bozması ilk turda kaçtı: dondurulmuş arşivi olmayan kopyada liste boştu. Kontrol artık yapay
+    seriyle de koşuyor.
+  - Gerçek sunucuda iki rolle altı sayfa açıldı: HTTP hatası ve tarayıcı konsol hatası yok.
+  - Defter kodu değişmedi. `test_marl_forward_panel` 7/7, 1. kontrol atlanmadan; `handover_parity` `bit_es`, en büyük fark 0
+    (`measurements/phase12-b2/handover_parity_local.json`).
+- **D1'e kalan (tasarımdaki gibi):** M8'in `forward/view` ve `forward/product` uçları vitrin sayfası gelene kadar açık;
+  portföy sahibi bağımlılığı portföy uçlarıyla gelir (bugün kullananı yok); `user` çalışma alanlarının göçü D1 betiğinde.
+- **Etki:** var olan `user` hesapları eğitim, tahmin, HPO, veri, model ve günlük karar sayfalarını artık açamaz. Dosyaları
+  diskte durur. Bu işleri yapması gereken hesaba araştırmacı rolü verilir.
+- **Kalan (kullanıcı onayıyla):** birleştirme, `v2.36.0` dağıtımı, §2 eşlik kapısı (2) sunucuda önce ve sonra.
+- **Sıradaki:** C1 → D1 tasarımı → E → güvenlik paketi → G.
+
 ## Versiyon geçmişi
 
 - v0.2 (2026-12-16): G-P bulguları işlendi (§8).

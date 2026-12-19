@@ -243,7 +243,7 @@ async def update_preferences(
 ) -> Response:
     """Kullanicinin kendi gorunum tercihini gunceller (Faz 8, B.1).
 
-    Her rol kendi tercihini degistirebilir — viewer dahil; tema okuma
+    Her rol kendi tercihini degistirebilir; tema okuma
     yetkisiyle ilgisi olmayan kisisel bir ayardir. Kimse baskasinin
     tercihine yazamaz: hedef her zaman oturumdaki kullanicidir.
 

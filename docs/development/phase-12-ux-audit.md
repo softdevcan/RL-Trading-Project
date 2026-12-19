@@ -95,7 +95,7 @@ Kanıt: dosya:satır, ölçüm JSON'u ya da yerel ekran görüntüsü (`.playwri
 | # | Şiddet | Bulgu | Kanıt |
 |---|---|---|---|
 | U3 | ORTA | Ana sayfa araştırma vitrini; yeni kullanıcıya "buradan başla" ya da sıradaki adım yok. Operasyonel uyarı ("Günlük iş 11 Ara'dan beri çalışmadı") ve marj kartı standart kullanıcıya da gösteriliyor | ana sayfa |
-| U5 | ORTA | Standart kullanıcı araştırmacı eylemlerini görüyor (yetki modeli B2'de yeniden kurulur; bkz. P8) | yapı çıkarımı |
+| U5 | ORTA | Standart kullanıcı araştırmacı eylemlerini görüyor. **Düzeltildi (B2, 2.36.0; plan §9.2.22)** | yapı çıkarımı |
 | U17 | ORTA | Eğitim sonuç kartı: 5 uzun uyarı (Türkçe karaktersiz, iç atıflı: "Faz 9 §9.9", "K26", "deneme kaydında açık: obs_health"); metrik etiketleri İngilizce ("Cumulative Return", "Sharpe Ratio"); değerler biçimsiz (0.0468; 104680.7390) | eğitim kartı |
 | U27 | ORTA | Tahmin model listesinde "MAPE" sütunu log-getiri hedefinde anlamsız (%175, %190, %334); "Yön" %47–51. Başarım ölçüsü gibi sunuluyor | tahmin sayfası |
 | — | bilgi | Simülasyon sayfası 5.167 px, 17 kart, 6 grafik; standart kullanıcıya "tohum (12 eğitimden hangisi)" soruluyor. Rehber 6.591 kelime tek sayfa. B3'te ele alınır | yapı çıkarımı |

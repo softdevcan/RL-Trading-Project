@@ -32,14 +32,12 @@ UI degisikliginden sonra `python tests/test_theme_contrast.py` ve `python tests/
   `theme-toggle.js` `getElementById` kullaniyor; iki kopya olursa birine
   tiklaninca digerinin etiketi guncellenmez. Test DOM'da tam bir tane
   oldugunu denetliyor.
-- **Kenar cubugu menusune madde eklerken `topbar.ROUTE_INDEX`'i unutma** —
-  aksi halde ust cubuktaki kirinti o sayfada sessizce bosalir
-  (`tests/test_topbar.py` yapisal bekci). `NEXT_STEP` haritasi da yalnizca
-  var olan rotalara isaret etmeli.
-- **Yalniz admine acik sayfa:** menu maddesine `"admin_only": True` (ya da Yonetim grubu). Kenar cubugu ve arama
-  `sidebar.visible_groups()`, router `sidebar.ADMIN_ONLY_ROUTES` uzerinden ayni isaretten okur; `app.py`'de sayfa
-  korumasini tek tek yazma. Uca ayrica `RequireAdmin` (Faz 12 B2a).
-- Arama role duyarli: `viewer`/`user` icin Yonetim grubu onerilmez.
+- **Sayfa eklemek = `dashboard/routes.py` tablosuna bir satir** (Faz 12 B2): yonlendirici, sayfa korumasi, menu, arama,
+  kirinti ve siradaki adim oradan okur. `open_to_all` yazilmayan sayfa yalniz arastirmaciya acik; okudugu uclar da rol
+  ister. `app.py`'ye tek tek koruma ya da `elif` yazma.
+- Standart kullaniciya acik sayfada (ana sayfa, simulasyon) arastirma ucu cagirma: `is_admin()` ile ayir. Durum ozeti
+  `simulation.forward_status()` (arastirmaci: `/forward/status`; standart: `/marl/catalog`). Bekci `test_roles` 6.
+- Bildirim zili yalniz arastirmacida (B3 karar 6).
 - **Bildirimler OLAY GUNLUGU DEGIL, DURUM OZETI**: `GET /api/account/notifications`
   bellekteki calisma durumlarindan uretir (`trading._training_states`,
   `prediction_service._training_state`) — kalici tablo, "okundu" isareti yok.
@@ -117,7 +115,7 @@ UI degisikliginden sonra `python tests/test_theme_contrast.py` ve `python tests/
 - Tek egitim satirlarinin (`policy/*`, `smooth/*`) Sharpe'i M8 ileri okumasina kadar YOK (K-F12-10; veri katmani
   `forward_views.M9_SHARPE_HIDDEN_KINDS`, `sharpe_hidden`). Sayfada degerden Sharpe yeniden hesaplama yazma.
 - Menudeki yeri gecici (Simulasyon'un alti); menu duzeni E paketinde. Faz 12 B2a'dan beri yalniz arastirmaciya
-  (admin): menu maddesi `admin_only`, uclar `RequireAdmin` (B3 karar 8).
+  (rota tablosunda `open_to_all` yok, uclar `RequireAdmin`; B3 karar 8).
 
 ### Performans (Faz 11 §3.19)
 - `dcc.Store` icerigi tarayicida durur ve onu Input/State alan HER callback'te sunucuya GERI YUKLENIR (gövde

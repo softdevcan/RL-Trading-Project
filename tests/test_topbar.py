@@ -93,8 +93,7 @@ def main() -> int:
     check("Kullanicilar olusturuldu", True)
 
     from app.main import app, _dash_app  # noqa: E402
-    from dashboard.components.sidebar import ADMIN_GROUP, NAV_GROUPS  # noqa: E402
-    from dashboard.components.topbar import NEXT_STEP, ROUTE_INDEX  # noqa: E402
+    from dashboard import routes as R  # noqa: E402
 
     def fire(client: TestClient, fragment: str, inputs: list, states: list | None = None):
         key = next(k for k in _dash_app.callback_map if fragment in k)
@@ -112,7 +111,7 @@ def main() -> int:
 
     print("\n2) Yerlesim ve tasinan gorunum anahtari")
     with TestClient(app) as c:
-        check("Giris basarili", login(c, "user@test.local", "UserPass1234"))
+        check("Giris basarili", login(c, "root@test.local", "RootPass1234"))
         layout = c.get("/dash/_dash-layout").text
         check("Ust cubuk DOM'da", '"topbar"' in layout)
         # Tasima, cogaltma degil: iki kopya kalirsa biri tiklaninca digerinin
@@ -197,20 +196,13 @@ def main() -> int:
         check("admin Yonetim grubunu goruyor", "Yönetim" in layout)
 
     print("\n7) Yapisal bekci")
-    # Menuye madde eklenip ROUTE_INDEX'e eklenmezse ust cubuk o sayfada
-    # sessizce bosalir — hicbir hata vermez, bu yuzden burada denetleniyor.
-    menu_routes = {item["href"]
-                   for _group, items in list(NAV_GROUPS) + [ADMIN_GROUP]
-                   for item in items}
-    missing = sorted(menu_routes - set(ROUTE_INDEX))
+    # Menu, kirinti ve siradaki adim tek tablodan (dashboard/routes.py); adresler tekil, hedefler gecerli olmali
+    hrefs = [p.href for p in R.PAGES]
+    check("Rota tablosunda adresler tekil", len(hrefs) == len(set(hrefs)), f"{hrefs}")
+    missing = [p.href for _g, pages in R.menu(True) for p in pages if R.find(p.href) is not p]
     check("Her menu maddesinin kirintisi var", not missing, f"eksik: {missing}")
-
-    # Sonraki-adim haritasi var olmayan bir rotaya isaret etmemeli
-    known = menu_routes | {"/dash/account"}
-    bad = sorted(route for route, (_t, _i, href) in NEXT_STEP.items()
-                 if route not in known or href not in known)
-    check("Sonraki adim haritasi gecerli rotalara isaret ediyor", not bad,
-          f"gecersiz: {bad}")
+    bad = [p.href for p in R.PAGES if p.next and p.next[2] not in R.BY_PATH]
+    check("Sonraki adim haritasi gecerli rotalara isaret ediyor", not bad, f"gecersiz: {bad}")
 
     print("\n8) Bildirimler (/api/account/notifications + zil)")
     # Bildirimler kalici bir tablodan degil, BELLEKTEKI calisma durumlarindan
@@ -223,15 +215,15 @@ def main() -> int:
     from app.auth.models import User
 
     with session_scope() as db:
-        uid = db.query(User).filter(User.email == "user@test.local").first().id
-        other = db.query(User).filter(User.email == "root@test.local").first().id
+        uid = db.query(User).filter(User.email == "root@test.local").first().id      # zil arastirmacida (Faz 12 B2)
+        other = db.query(User).filter(User.email == "user@test.local").first().id
 
     def notifications(client: TestClient) -> list:
         r = client.get("/api/account/notifications")
         return r.json().get("items", []) if r.status_code == 200 else [{"http": r.status_code}]
 
     with TestClient(app) as c:
-        check("Giris (bildirim)", login(c, "user@test.local", "UserPass1234"))
+        check("Giris (bildirim)", login(c, "root@test.local", "RootPass1234"))
 
         _training_states.clear()
         pred_state.clear()
