@@ -1,12 +1,10 @@
 """Faz 12 A2b: hata enjeksiyonlu denetim sunucusu (yalniz yerel denetim; uretim kodu degismez).
 
-`dashboard/api_client` yardimcilari (`_get`, `_post`, `_request`) her hatada `None`, `_post_raw`/`_request_raw` ise
-`{"ok": False, ...}` dondurur; yani sayfa
-acisindan 500, zaman asimi ve ag hatasi AYNI seydir. Bu betik yardimcilari sarar ve bir kontrol dosyasina gore
+Faz 12 C1'den beri butun ic cagrilar `dashboard/api_client._fetch`'ten gecer ve `Result` doner. Bu betik onu sarar ve bir kontrol dosyasina gore
 cevabi bozar; sayfanin bu durumda ne gosterdigi (hata mi, gecerli durum mu) gozlenir.
 
 Kontrol dosyasi (`RLT_FAULT_FILE`, her cagrida yeniden okunur; sunucu yeniden baslatilmaz):
-    {"rules": [{"match": "<yol regex>", "mode": "none" | "empty_dict" | "empty_list" | "slow:<sn>"}]}
+    {"rules": [{"match": "<yol regex>", "mode": "none" (500) | "http:<kod>" | "empty_dict" | "empty_list" | "slow:<sn>"}]}
 Ilk eslesen kural uygulanir; eslesme yoksa gercek cagri yapilir. Uygulanan her bozma `<RLT_TRACE_DIR>/fault.jsonl`a
 yazilir.
 
@@ -51,20 +49,19 @@ def install() -> None:
 
     def wrap(name, fn):
         def inner(*args, **kwargs):
-            # _request/_request_raw(method, path, ...) ; digerleri (path, ...)
-            path = args[1] if name in ("_request", "_request_raw") and len(args) > 1 else (args[0] if args else kwargs.get("path", ""))
+            path = args[1]                       # _fetch(method, path, ...)
             mode = _mode_for(path)
             if mode is None:
                 return fn(*args, **kwargs)
             trace.write("fault", {"helper": name, "path": path, "mode": mode})
             if mode == "none":
-                if name in ("_post_raw", "_request_raw"):
-                    return {"ok": False, "status": 500, "body": {"detail": "enjekte hata"}}
-                return None
+                return api.Result(500)
+            if mode.startswith("http:"):
+                return api.Result(int(mode.split(":", 1)[1]), {"detail": "enjekte hata"})
             if mode == "empty_dict":
-                return {}
+                return api.Result(200, {})
             if mode == "empty_list":
-                return []
+                return api.Result(200, [])
             if mode.startswith("slow:"):
                 time.sleep(float(mode.split(":", 1)[1]))
                 return fn(*args, **kwargs)
@@ -72,9 +69,7 @@ def install() -> None:
         inner.__name__ = name
         return inner
 
-    for name in ("_get", "_post", "_request", "_post_raw", "_request_raw"):
-        if hasattr(api, name):
-            setattr(api, name, wrap(name, getattr(api, name)))
+    api._fetch = wrap("_fetch", api._fetch)
 
 
 def main() -> None:

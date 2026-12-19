@@ -38,6 +38,11 @@ UI degisikliginden sonra `python tests/test_theme_contrast.py` ve `python tests/
 - Standart kullaniciya acik sayfada (ana sayfa, simulasyon) arastirma ucu cagirma: `is_admin()` ile ayir. Durum ozeti
   `simulation.forward_status()` (arastirmaci: `/forward/status`; standart: `/marl/catalog`). Bekci `test_roles` 6.
 - Bildirim zili yalniz arastirmacida (B3 karar 6).
+- **API cagrisi `Result` doner** (Faz 12 C1, `api_client._fetch`): once `if not r.ok: return error_block(r, "X alınamadı")`
+  (eylemde `error_alert`), sonra `r.data`. `r or {}` ve `if not r` TypeError verir: hata "kayit yok" gibi gorunmesin.
+  Yeni islevi `_get`/`_post`/`_raw` ile yazma (arsivlik sayfalarin yardimcilari; `test_transport` 6 mandali). Yeni geri
+  cagirmayi `test_transport.scenarios()`'a ekle. Uzun surebilen uca `timeout=` ver: sure dolunca cagri birakilir.
+- Geri cagirma 401 alirsa `assets/session-guard.js` sayfayi yeniler, sunucu girise yonlendirir; sayfada ayrica ele alma.
 - **Bildirimler OLAY GUNLUGU DEGIL, DURUM OZETI**: `GET /api/account/notifications`
   bellekteki calisma durumlarindan uretir (`trading._training_states`,
   `prediction_service._training_state`) — kalici tablo, "okundu" isareti yok.

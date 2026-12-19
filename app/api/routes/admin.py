@@ -44,7 +44,7 @@ class UserCreate(BaseModel):
     def _check_email(cls, value: str) -> str:
         value = value.strip().lower()
         if not _EMAIL_RE.match(value):
-            raise ValueError("Gecerli bir e-posta adresi girin")
+            raise ValueError("Geçerli bir e-posta adresi girin")
         return value
 
 
@@ -77,7 +77,7 @@ def _admin_count(db: Session) -> int:
 def _get_or_404(db: Session, user_id: str) -> User:
     user = service.get_user(db, user_id)
     if user is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Kullanici bulunamadi")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Kullanıcı bulunamadı")
     return user
 
 
@@ -136,7 +136,7 @@ def update_user(
     # Son aktif admin'in yetkisi alinamaz / pasiflestirilemez — kilitlenme onlenir.
     losing_admin = (payload.role is not None and payload.role != Role.ADMIN) or payload.is_active is False
     if user.role == Role.ADMIN and losing_admin and _admin_count(db) <= 1:
-        raise HTTPException(status.HTTP_409_CONFLICT, "Sistemdeki son admin devre disi birakilamaz")
+        raise HTTPException(status.HTTP_409_CONFLICT, "Sistemdeki son araştırmacı devre dışı bırakılamaz; rolü de değiştirilemez")
 
     old_role = user.role
     try:
@@ -202,9 +202,9 @@ def delete_user(
 ) -> dict:
     user = _get_or_404(db, user_id)
     if user.id == admin.id:
-        raise HTTPException(status.HTTP_409_CONFLICT, "Kendi hesabinizi silemezsiniz")
+        raise HTTPException(status.HTTP_409_CONFLICT, "Kendi hesabınızı silemezsiniz")
     if user.role == Role.ADMIN and _admin_count(db) <= 1:
-        raise HTTPException(status.HTTP_409_CONFLICT, "Sistemdeki son admin silinemez")
+        raise HTTPException(status.HTTP_409_CONFLICT, "Sistemdeki son araştırmacı silinemez")
 
     email = user.email
     workspace = workspace_usage(user.id)

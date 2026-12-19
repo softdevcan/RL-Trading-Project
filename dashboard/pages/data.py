@@ -30,7 +30,7 @@ import dash_bootstrap_components as dbc
 
 from dashboard.theme import CARD2, TEXT, TEXT_MUTED, BLUE, RED
 from dashboard.components.page_header import create_page_header
-from dashboard.components.state_block import create_state_block
+from dashboard.components.state_block import create_state_block, error_alert, error_block
 from dashboard.auth_context import is_admin
 import dashboard.api_client as api
 import dashboard.components.fmt as F
@@ -369,13 +369,15 @@ def register_callbacks(app):
             return None, "", ""
 
         source = gold_source or "borsapy"
-        result = api.get_earliest_date(source=source)
-
-        if not result or not result.get("earliest"):
+        r = api.get_earliest_date(source=source)
+        if not r.ok:
+            return None, error_alert(r, "En eski tarih alınamadı", dismissable=True, className="py-1 mb-0"), no_update
+        result = r.data
+        if not result.get("earliest"):
             return None, dbc.Alert(
-                "En eski tarih alınamadı. Sunucu yanıtı yok.",
+                "Kaynak hiçbir metrik için başlangıç tarihi bildirmedi.",
                 color="warning", dismissable=True, className="py-1 mb-0",
-            ), ""
+            ), no_update
 
         earliest   = result["earliest"]
         per_metric = result.get("per_metric", {})
@@ -517,9 +519,15 @@ def register_callbacks(app):
         prevent_initial_call=False,
     )
     def refresh_status(_n, _result):
-        catalog = api.get_data_catalog()
-        source_status = catalog.get("status", {}) if catalog else {}
-        datasets = api.get_data_list()
+        listed = api.get_data_list()
+        datasets = (_render_dataset_list(listed.data) if listed.ok
+                    else error_block(listed, "Dosya listesi alınamadı"))
+        r = api.get_data_catalog()
+        if not r.ok:      # kaynak secimi ve onceki durum korunur; hazirlik kutusu "hazir" ya da "bos" demez
+            return (no_update, error_block(r, "Durum alınamadı"), no_update, datasets,
+                    error_block(r, "Veri haritası alınamadı"), error_alert(r, "Hazırlık denetimi yapılamadı"))
+        catalog = r.data
+        source_status = catalog.get("status", {})
 
         default_checked = [
             s["value"]
@@ -532,7 +540,7 @@ def register_callbacks(app):
             source_status,
             _render_status_badges(source_status),
             no_update if ctx.triggered_id == "data-action-result" else (default_checked or SOURCE_VALUES),
-            _render_dataset_list(datasets),
+            datasets,
             render_catalog(catalog),
             render_readiness((source_status.get("bist_stocks") or {}).get("readiness")),
         )
@@ -608,7 +616,7 @@ def render_catalog(cat: dict) -> Any:
     """Veri haritası: grup başlığı + açıklama + satır tablosu (saf: katalog sözlüğü -> bileşen)."""
     rows = (cat or {}).get("rows") or []
     if not rows:
-        return create_state_block("error", "Veri haritası alınamadı.", "Sunucuya ulaşılamıyor olabilir.")
+        return create_state_block("empty", "Veri haritası boş.")
     out = []
     for g in cat.get("groups", []):
         grows = [r for r in rows if r["group"] == g["key"]]
@@ -648,7 +656,7 @@ def _render_status_badges(source_status: dict) -> Any:
     """Her kaynak için durum badge'i döndür (checklist satırlarıyla hizalı)."""
     if not source_status:
         return html.P(
-            "Durum alınamadı.",
+            "Kaynak durumu yok.",
             style={"color": TEXT_MUTED, "fontSize": "13px"},
         )
 
@@ -732,15 +740,10 @@ def _bist_issues(res: dict) -> list[str]:
     return out
 
 
-def _render_update_result(result: dict) -> Any:
-    if not result or result.get("status") != "success":
-        err = result.get("detail", str(result)) if result else "Sunucu yanıt vermedi"
-        return dbc.Alert(
-            [html.I(className="bi bi-exclamation-triangle me-2"),
-             f"Güncelleme başarısız: {err}"],
-            color="danger", dismissable=True,
-        )
-
+def _render_update_result(r: api.Result) -> Any:
+    if not r.ok:
+        return error_alert(r, "Güncelleme başarısız", dismissable=True, className="")
+    result = r.data
     results = result.get("results", {})
     lines = []
     issues = _bist_issues(results.get("bist_stocks") or {})

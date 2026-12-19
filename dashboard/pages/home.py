@@ -131,7 +131,7 @@ def plain_answers(m8: dict | None, st: dict | None) -> list:
                 "not": "Ön kayıtlı eşli test, 6 yıl × 12 tohum (M8 H1–H3). Ayrıntı Rehber'deki M8 kartlarında.",
             })
     st = st or {}
-    if st.get("available") is not False and st:
+    if st.get("available") is not False and st and not st.get("error"):
         n, need = int(st.get("n_sessions") or 0), int(st.get("read_sessions") or READ_SESSIONS)
         rem = max(0, need - n)
         out.append({
@@ -179,6 +179,9 @@ def plain_summary(m8: dict | None, st: dict | None):
 def status_values(st: dict) -> dict:
     """Saf: forward status sözlüğü -> şerit metinleri (test edilebilir)."""
     st = st or {}
+    if st.get("error"):                      # okunamadı: "arşiv yok" denmez (U39); nedeni üstteki uyarıda
+        return {"forward": "—", "forward_sub": "Durum alınamadı", "run": "—", "run_sub": "Durum alınamadı",
+                "margin": None, "margin_sub": ""}
     if st.get("available") is False or not st:
         return {"forward": "—", "forward_sub": "Dondurulmuş M8 arşivi bu sunucuda yok",
                 "run": "—", "run_sub": "", "margin": "—", "margin_sub": ""}
@@ -456,10 +459,11 @@ def register_callbacks(app):
     def update_status(_n):
         if not is_admin():
             return None, _status_block(forward_status())
-        status = api.get_health().get("status", "unknown")
+        r = api.get_health()
+        healthy = r.ok and r.data.get("status") == "healthy"
         badge = dbc.Badge([html.I(className="bi bi-circle-fill me-1", style={"fontSize": "8px"}),
-                           "SAĞLIKLI" if status == "healthy" else status.upper()],
-                          color="success" if status == "healthy" else "danger", pill=True)
+                           "SAĞLIKLI" if healthy else ("SORUNLU" if r.ok else "API DURUMU ALINAMADI")],
+                          color="success" if healthy else "danger", pill=True, title=None if r.ok else r.reason)
         return badge, _status_block(forward_status())
 
     @app.callback(Output("home-m8-chart", "figure"), Input("home-interval", "n_intervals"))
@@ -471,9 +475,10 @@ def register_callbacks(app):
                   Output("home-sim-note", "children"),
                   Input("home-sim-window", "value"), Input("home-interval", "n_intervals"))
     def update_sim(window, _n):
-        view = api.get_marl_forward_view(window or "forward", SIM_ALL_KEYS)   # tablo hepsi, grafik SIM_KEYS
-        if not view:
-            return empty_figure("Simülasyon verisi alınamadı (arşiv yok ya da sunucuya ulaşılamıyor)"), html.Div(), ""
+        r = api.get_marl_forward_view(window or "forward", SIM_ALL_KEYS)      # tablo hepsi, grafik SIM_KEYS
+        if not r.ok:
+            return empty_figure("Simülasyon verisi alınamadı"), html.Div(), r.reason
+        view = r.data
         return sim_figure(select_view(view, SIM_KEYS)), sim_table(view), sim_note(view)
 
     @app.callback(Output("home-models-list", "children"), Output("home-pred-models-list", "children"),

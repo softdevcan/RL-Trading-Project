@@ -19,6 +19,7 @@ Kontroller:
 Calistirma:
     python tests/test_api_contract.py            # statik + kayitli sema (hizli, veri gerektirmez)
     python tests/test_api_contract.py --record   # kayitli semayi yeniden uretir (yerel veri gerekir; sonra testi kos)
+    python tests/test_api_contract.py --record get_data_catalog   # yalniz adi verilen islev; eski yollarla birlesim
 """
 from __future__ import annotations
 
@@ -144,8 +145,8 @@ def is_open(schema: set) -> bool:
 
 # ── api_client islevi -> uc ve donusum ───────────────────────────────────────────────────────────────────────────────
 def client_shapes() -> dict:
-    """api_client islevi -> {'method','path','unwrap','raw'}: `data.get("K")` donusu -> unwrap K; _post_raw/_request_raw
-    -> {ok, status, body} sarmali."""
+    """api_client islevi -> {'method','path','unwrap','raw'}: `unwrap="K"` ya da `data.get("K")` donusu -> unwrap K;
+    _raw -> {ok, status, body} sarmali. `_fetch` sonucu (Result) sayfada `.data` ile okunur; cozumleyici onu saydam sayar."""
     src = (ROOT / "dashboard" / "api_client.py").read_text(encoding="utf-8")
     out = {}
     for n in ast.parse(src).body:
@@ -154,17 +155,18 @@ def client_shapes() -> dict:
         info = {"method": None, "path": None, "unwrap": None, "raw": False}
         for c in ast.walk(n):
             if isinstance(c, ast.Call) and isinstance(c.func, ast.Name) and c.func.id in (
-                    "_get", "_post", "_request", "_post_raw", "_request_raw"):
+                    "_get", "_post", "_fetch", "_raw"):
                 args = list(c.args)
-                m = {"_get": "GET", "_post": "POST", "_post_raw": "POST"}.get(c.func.id)
-                if c.func.id in ("_request", "_request_raw") and args:
+                m = {"_get": "GET", "_post": "POST"}.get(c.func.id)
+                info["unwrap"] = next((CK._const(k.value) for k in c.keywords if k.arg == "unwrap"), info["unwrap"])
+                if c.func.id in ("_fetch", "_raw") and args:
                     m = CK._const(args[0])
                     args = args[1:]
                 p = args[0] if args else None
                 ps = CK._const(p) if p is not None else None
                 if isinstance(p, ast.JoinedStr):
                     ps = "".join(v.value if isinstance(v, ast.Constant) else "{}" for v in p.values)
-                info.update(method=m, path=("/api" + ps) if ps else None, raw=c.func.id.endswith("_raw"))
+                info.update(method=m, path=("/api" + ps) if ps else None, raw=c.func.id == "_raw")
             if (isinstance(c, ast.Return) and isinstance(c.value, ast.Call) and isinstance(c.value.func, ast.Attribute)
                     and c.value.func.attr == "get" and c.value.args and CK._const(c.value.args[0])):
                 info["unwrap"] = CK._const(c.value.args[0])
@@ -233,7 +235,7 @@ def isolate_env() -> str:
     return tmp
 
 
-def record(tmp: str) -> None:
+def record(tmp: str, only: list[str]) -> None:
     import shutil
     from app.core.config import get_settings
     get_settings.cache_clear()
@@ -287,15 +289,23 @@ def record(tmp: str) -> None:
             for fn, args in calls.items():
                 try:
                     v = getattr(api, fn)(*args)
+                    v = v.data if isinstance(v, api.Result) else v
                 except Exception as exc:  # noqa: BLE001
                     rec[fn] = {"paths": [], "empty": True, "error": exc.__class__.__name__}
                     continue
                 paths = sorted(value_paths(v))
                 rec[fn] = {"paths": [list(p) for p in paths], "empty": not paths, "type": type(v).__name__}
+    if only:    # yalniz adi verilen islevler; eski yollarla BIRLESIM (yerel veri eksikse gecerli yol kaybolmasin)
+        old = json.loads(FIXTURE.read_text(encoding="utf-8"))["funcs"]
+        for k in only:
+            paths = sorted({tuple(p) for p in old.get(k, {}).get("paths", []) + rec[k]["paths"]})
+            rec[k] = {**rec[k], "paths": [list(p) for p in paths], "empty": not paths}
+        rec = {**old, **{k: rec[k] for k in only}}
     head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
     FIXTURE.parent.mkdir(parents=True, exist_ok=True)
     FIXTURE.write_text(json.dumps({"note": "Faz 12 A1: yalniz anahtar yollari (deger yok); --record ile uretilir.",
-                                   "git_head": head, "seeded_prediction_model": seeded, "funcs": rec},
+                                   "git_head": head, "seeded_prediction_model": seeded if not only else json.loads(
+                                       FIXTURE.read_text(encoding="utf-8"))["seeded_prediction_model"], "funcs": rec},
                                   indent=1, ensure_ascii=False), encoding="utf-8")
     print(f"kayit: {FIXTURE.relative_to(ROOT)} ({len(rec)} islev; bos: "
           f"{sorted(k for k, v in rec.items() if v['empty'])})")
@@ -327,7 +337,7 @@ def findings(reads, shapes, oa, rec):
 def main() -> None:
     tmp = isolate_env()
     if "--record" in sys.argv:
-        record(tmp)
+        record(tmp, [a for a in sys.argv[1:] if not a.startswith("--")])
         return
     rec = json.loads(FIXTURE.read_text(encoding="utf-8"))["funcs"] if FIXTURE.exists() else {}
     shapes = client_shapes()

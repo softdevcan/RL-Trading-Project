@@ -16,6 +16,7 @@ import dash_bootstrap_components as dbc
 from dash.dash_table import DataTable
 
 from dashboard.components.page_header import create_page_header
+from dashboard.components.state_block import create_state_block, error_alert, error_block
 from dashboard.components.table import TABLE_STYLES, numeric_columns
 import dashboard.api_client as api
 import dashboard.components.fmt as F
@@ -161,7 +162,8 @@ def _user_row(user: dict):
                            id={"type": "users-reset-btn", "id": uid},
                            size="sm", color="warning", outline=True, title="Parola sıfırla"),
                 dbc.Button(html.I(className="bi bi-slash-circle" if active else "bi bi-check-circle"),
-                           id={"type": "users-toggle-btn", "id": uid},
+                           # `active` kimlikte: dugme, kullanicinin GORDUGU durumu degistirir; ikinci okumaya bagli degil (U38)
+                           id={"type": "users-toggle-btn", "id": uid, "active": bool(active)},
                            size="sm", color="secondary", outline=True,
                            title="Pasifleştir" if active else "Aktifleştir"),
                 dbc.Button(html.I(className="bi bi-trash"),
@@ -187,13 +189,15 @@ def register_callbacks(app):
         Input("users-refresh-tick", "data"),
     )
     def _load(_clicks, _tick):
-        users = api.list_users()
-        if not users:
-            body = html.Div("Kullanıcı bulunamadı veya yetkiniz yok.",
-                            style={"color": TEXT_MUTED, "padding": "12px"})
+        r = api.list_users()
+        if not r.ok:
+            body = [error_block(r, "Kullanıcı listesi alınamadı")]
         else:
-            body = html.Div([_user_row(u) for u in users])
+            body = [_user_row(u) for u in r.data] or [create_state_block("empty", "Kullanıcı yok")]
 
+        audit = api.get_audit_log(100)
+        if not audit.ok:
+            return html.Div([error_alert(audit, "Denetim kaydı alınamadı", className="py-2 mb-2"), *body]), no_update
         audit_rows = [
             {
                 "ts": (row.get("ts") or "")[:19].replace("T", " "),
@@ -203,9 +207,9 @@ def register_callbacks(app):
                 "success": "OK" if row.get("success") else "HATA",
                 "ip": row.get("ip", ""),
             }
-            for row in api.get_audit_log(100)
+            for row in audit.data
         ]
-        return body, audit_rows
+        return html.Div(body), audit_rows
 
     @app.callback(
         Output("users-alert", "children"),
@@ -224,13 +228,10 @@ def register_callbacks(app):
             return _alert("E-posta zorunlu"), no_update, no_update, no_update
 
         result = api.create_user({"email": email, "full_name": full_name or "", "role": role})
-        if not result.get("ok"):
-            detail = result.get("body", {}).get("detail", "Bilinmeyen hata")
-            if isinstance(detail, list):  # pydantic dogrulama hatasi
-                detail = "; ".join(str(item.get("msg", item)) for item in detail)
-            return _alert(f"Oluşturulamadı: {detail}"), no_update, no_update, no_update
+        if not result.ok:
+            return _alert(f"Oluşturulamadı: {result.reason}"), no_update, no_update, no_update
 
-        body = result.get("body", {})
+        body = result.data
         temp = body.get("temporary_password", "")
         message = [
             html.Div(f"{body.get('user', {}).get('email')} oluşturuldu."),
@@ -248,7 +249,7 @@ def register_callbacks(app):
         Output("users-refresh-tick", "data", allow_duplicate=True),
         Input({"type": "users-save-btn", "id": ALL}, "n_clicks"),
         Input({"type": "users-reset-btn", "id": ALL}, "n_clicks"),
-        Input({"type": "users-toggle-btn", "id": ALL}, "n_clicks"),
+        Input({"type": "users-toggle-btn", "id": ALL, "active": ALL}, "n_clicks"),
         Input({"type": "users-delete-btn", "id": ALL}, "n_clicks"),
         State({"type": "users-role-select", "id": ALL}, "value"),
         State({"type": "users-role-select", "id": ALL}, "id"),
@@ -267,36 +268,34 @@ def register_callbacks(app):
 
         if action == "users-save-btn":
             result = api.update_user(user_id, {"role": roles.get(user_id)})
-            if not result:
-                return _alert("Rol guncellenemedi (son admin devre disi birakilamaz olabilir)"), next_tick
-            return _alert(f"Rol güncellendi: {result.get('user', {}).get('email')}", "success"), next_tick
+            if not result.ok:
+                return _alert(f"Rol güncellenemedi: {result.reason}"), next_tick
+            return _alert(f"Rol güncellendi: {result.data.get('user', {}).get('email')}", "success"), next_tick
 
         if action == "users-reset-btn":
             result = api.reset_user_password(user_id)
-            if not result.get("ok"):
-                return _alert(f"Sifirlanamadi: {result.get('body', {}).get('detail')}"), next_tick
-            temp = result.get("body", {}).get("temporary_password", "")
+            if not result.ok:
+                return _alert(f"Parola sıfırlanamadı: {result.reason}"), next_tick
+            temp = result.data.get("temporary_password", "")
             return _alert([
                 "Parola sıfırlandı. Geçici parola: ", html.Code(temp),
                 " — tüm aktif oturumları kapatıldı.",
             ], "success"), next_tick
 
         if action == "users-toggle-btn":
-            users = {u["id"]: u for u in api.list_users()}
-            current = users.get(user_id, {}).get("is_active", True)
-            result = api.update_user(user_id, {"is_active": not current})
-            if not result:
-                return _alert("Durum degistirilemedi (sistemdeki son admin olabilir)"), next_tick
-            state = "aktif" if not current else "pasif"
-            return _alert(f"Hesap {state} yapildi.", "success"), next_tick
+            target = not triggered["active"]
+            result = api.update_user(user_id, {"is_active": target})
+            if not result.ok:
+                return _alert(f"Durum değiştirilemedi: {result.reason}"), next_tick
+            return _alert(f"Hesap {'aktif' if target else 'pasif'} yapıldı.", "success"), next_tick
 
         if action == "users-delete-btn":
             result = api.delete_user(user_id)
-            if not result:
-                return _alert("Silinemedi (kendi hesabınız veya son admin olabilir)"), next_tick
+            if not result.ok:
+                return _alert(f"Silinemedi: {result.reason}"), next_tick
             return _alert(
-                f"{result.get('email')} silindi. Çalışma alanı dosyaları korundu: "
-                f"{result.get('workspace_kept')}", "success",
+                f"{result.data.get('email')} silindi. Çalışma alanı dosyaları korundu: "
+                f"{result.data.get('workspace_kept')}", "success",
             ), next_tick
 
         return no_update, no_update

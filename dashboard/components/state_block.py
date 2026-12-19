@@ -5,6 +5,7 @@ Faz 8 oncesi her sayfa kendi satirini yaziyordu:
 bosluk sayfadan sayfaya farkliydi; hata durumu cogu yerde hic yoktu.
 """
 
+import dash_bootstrap_components as dbc
 from dash import html
 
 _KINDS = {
@@ -34,3 +35,13 @@ def create_state_block(kind: str = "empty", message: str = "", hint: str = "") -
 
     css = "state-block" + (" state-error" if kind == "error" else "")
     return html.Div(children, className=css)
+
+
+def error_block(result, what: str) -> html.Div:
+    """Basarisiz okuma (`api_client.Result`): ne alinamadi + sunucunun nedeni. Bos durumla karismaz (Faz 12 C1)."""
+    return create_state_block("error", what, result.reason)
+
+
+def error_alert(result, what: str, **kw) -> dbc.Alert:
+    """Basarisiz eylem: 'Rol guncellenemedi: <neden>'."""
+    return dbc.Alert(f"{what}: {result.reason}", **{"color": "danger", "className": "py-2 mb-0", **kw})

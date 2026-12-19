@@ -25,7 +25,7 @@ import dashboard.components.fmt as F
 from app.auth.models import Role
 from dashboard.auth_context import current_user, display_name
 from dashboard.components.page_header import create_page_header
-from dashboard.components.state_block import create_state_block
+from dashboard.components.state_block import create_state_block, error_alert, error_block
 from dashboard.components.table import TABLE_STYLES
 from dashboard.theme import BORDER, CARD2, TEXT, TEXT_MUTED
 
@@ -478,7 +478,12 @@ def register_callbacks(app):
         Input("account-tick", "data"),
     )
     def load_account(_tick):
-        data = api.get_account() or {}
+        r = api.get_account()
+        if not r.ok:      # oturumdan bilinen ad kalir; "kimlik dogrulama kapali" gibi gecerli bir durum uydurulmaz
+            me, name = current_user() or {}, display_name()
+            return (_initials(name), name, _role_badge(me.get("role", "user")), no_update, True, True,
+                    me.get("email", "—"), error_block(r, "Hesap bilgisi alınamadı"), no_update, no_update)
+        data = r.data
         user = data.get("user") or current_user() or {}
         persistent = bool(data.get("persistent"))
         workspace = data.get("workspace") or {}
@@ -542,22 +547,24 @@ def register_callbacks(app):
                              className="py-2 mb-0"), no_update
 
         result = api.update_profile(name)
-        if result.get("ok"):
+        if result.ok:
             return (
                 dbc.Alert("Profil güncellendi.", color="success",
                           className="py-2 mb-0", duration=4000),
                 (tick or 0) + 1,
             )
 
-        detail = (result.get("body") or {}).get("detail") or "Güncelleme başarısız."
-        return dbc.Alert(str(detail), color="danger", className="py-2 mb-0"), no_update
+        return error_alert(result, "Profil güncellenemedi"), no_update
 
     @app.callback(
         Output("account-sessions-body", "children"),
         Input("account-tick", "data"),
     )
     def load_sessions(_tick):
-        data = api.get_own_sessions() or {}
+        r = api.get_own_sessions()
+        if not r.ok:
+            return error_block(r, "Oturum bilgisi alınamadı")
+        data = r.data
         sessions = data.get("sessions") or []
 
         if not sessions:
@@ -592,7 +599,10 @@ def register_callbacks(app):
         Input("account-tick", "data"),
     )
     def load_activity(_tick):
-        entries = api.get_own_activity(20)
+        r = api.get_own_activity(20)
+        if not r.ok:
+            return error_block(r, "Hesap etkinliği alınamadı")
+        entries = r.data
         if not entries:
             return create_state_block(
                 "empty", "Kayıtlı etkinlik yok",
@@ -644,8 +654,8 @@ def register_callbacks(app):
             return no_update, no_update
 
         result = api.revoke_other_sessions()
-        if result.get("ok"):
-            count = (result.get("body") or {}).get("revoked", 0)
+        if result.ok:
+            count = result.data.get("revoked", 0)
             message = (f"{count} oturum kapatıldı." if count
                        else "Kapatılacak başka oturum yoktu.")
             return (
@@ -654,5 +664,4 @@ def register_callbacks(app):
                 (tick or 0) + 1,
             )
 
-        detail = (result.get("body") or {}).get("detail") or "İşlem başarısız."
-        return dbc.Alert(str(detail), color="danger", className="py-2 mb-0"), no_update
+        return error_alert(result, "Diğer oturumlar kapatılamadı"), no_update
