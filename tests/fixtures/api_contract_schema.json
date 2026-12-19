@@ -1,6 +1,6 @@
 {
  "note": "Faz 12 A1: yalniz anahtar yollari (deger yok); --record ile uretilir.",
- "git_head": "4d0163f1a85fde3e911bd6c048d47b5a75f31927",
+ "git_head": "a705dfee1491ed46c1d8220cdb8c2869b91b9236",
  "seeded_prediction_model": "AKBNK_IS",
  "funcs": {
   "get_account": {
@@ -458,6 +458,54 @@
     [
      "status",
      "bist_stocks",
+     "readiness"
+    ],
+    [
+     "status",
+     "bist_stocks",
+     "readiness",
+     "expected_symbols"
+    ],
+    [
+     "status",
+     "bist_stocks",
+     "readiness",
+     "problems"
+    ],
+    [
+     "status",
+     "bist_stocks",
+     "readiness",
+     "ready"
+    ],
+    [
+     "status",
+     "bist_stocks",
+     "readiness",
+     "symbols"
+    ],
+    [
+     "status",
+     "bist_stocks",
+     "readiness",
+     "warnings"
+    ],
+    [
+     "status",
+     "bist_stocks",
+     "readiness",
+     "warnings",
+     "[]"
+    ],
+    [
+     "status",
+     "bist_stocks",
+     "readiness",
+     "window_start"
+    ],
+    [
+     "status",
+     "bist_stocks",
      "symbols"
     ],
     [
@@ -573,6 +621,21 @@
      "status",
      "gold",
      "label"
+    ],
+    [
+     "status",
+     "gold",
+     "last_date"
+    ],
+    [
+     "status",
+     "gold",
+     "missing_days"
+    ],
+    [
+     "status",
+     "gold",
+     "symbols"
     ],
     [
      "status",

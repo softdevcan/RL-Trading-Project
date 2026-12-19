@@ -306,14 +306,14 @@ def buttons(admin: bool) -> list:
 
 
 check("guncelleme dugmeleri yalniz arastirmaciya acik", buttons(True) == [False, False] and buttons(False) == [True, True])
-partial = page._render_update_result({"status": "success", "results": {"bist_stocks": {
+partial = page._render_update_result(page.api.Result(200, {"status": "success", "results": {"bist_stocks": {
     "mode": "incremental", "new_rows": 10, "total_rows": 100, "updated": ["AKBNK.IS"], "no_data": ["THYAO.IS"],
-    "lagging": {"THYAO.IS": "2026-01-02"}}}})
-clean = page._render_update_result({"status": "success", "results": {"bist_stocks": {
-    "mode": "incremental", "new_rows": 10, "total_rows": 100, "updated": ["AKBNK.IS"], "no_data": [], "lagging": {}}}})
+    "lagging": {"THYAO.IS": "2026-01-02"}}}}))
+clean = page._render_update_result(page.api.Result(200, {"status": "success", "results": {"bist_stocks": {
+    "mode": "incremental", "new_rows": 10, "total_rows": 100, "updated": ["AKBNK.IS"], "no_data": [], "lagging": {}}}}))
 check("eksik varken 'tamamlandi' denmez", partial.color == "warning" and "THYAO" in str(partial)
       and "Güncelleme tamamlandı" not in str(partial) and clean.color == "success", str(partial)[:300])
-refused_view = page._render_update_result({"status": "error", "detail": "Bu islem icin yetkiniz yok"})
+refused_view = page._render_update_result(page.api.Result(403, {"detail": "Bu islem icin yetkiniz yok"}))
 check("ret nedeni gosterilir", "yetkiniz yok" in str(refused_view) and refused_view.color == "danger")
 check("hazirlik kutusu", page.render_readiness(good).color == "success"
       and page.render_readiness(states["late"]).color == "warning" and "2016-12-19" in str(page.render_readiness(states["late"])))

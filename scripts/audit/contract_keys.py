@@ -43,6 +43,14 @@ def _api_name(node) -> str | None:
     return None
 
 
+class _Unwrap(ast.NodeTransformer):
+    """Tipli sonuc (api_client.Result, Faz 12 C1) saydamdir: `r.data` -> `r`."""
+
+    def visit_Attribute(self, node):
+        self.generic_visit(node)
+        return node.value if node.attr == "data" and isinstance(node.value, (ast.Name, ast.Call)) else node
+
+
 def _access_chain(node, names: dict):
     """node bir okuma zinciriyse (kok degisken, yol, tur, dinamik mi) dondurur. names: degisken -> onek yolu."""
     steps, kinds, dyn = [], [], False
@@ -155,6 +163,8 @@ def _func_reads(fn: ast.AST, var: str, prefix: tuple = (), funcs: dict | None = 
                 ch = _access_chain(n.value, names)
                 if ch and n.targets[0].id not in names:
                     names[n.targets[0].id] = ch[1]
+                elif isinstance(n.value, ast.Name) and n.value.id in names:        # data = r.data
+                    names.setdefault(n.targets[0].id, names[n.value.id])
     paths: dict = {}
     dyn = 0
     for n in ast.walk(fn):
@@ -189,7 +199,7 @@ def _func_reads(fn: ast.AST, var: str, prefix: tuple = (), funcs: dict | None = 
 
 def scan(path: Path) -> list[ApiRead]:
     src = path.read_text(encoding="utf-8")
-    tree = ast.parse(src)
+    tree = _Unwrap().visit(ast.parse(src))
     par = {c: n for n in ast.walk(tree) for c in ast.iter_child_nodes(n)}
     funcs = {n.name: n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
     # sarmalayici: `return api.f(...)` (ya da `or {}`) donduren modul islevi -> cagrisi api cagrisi gibi izlenir

@@ -36,7 +36,7 @@ def forward_status(user: RequireAdmin):
 @router.post("/forward/run")
 def forward_run(user: RequireAdmin):
     if not marl_forward.available():
-        raise HTTPException(status_code=409, detail="Dondurulmus M8 arsivi/kaynagi bu sunucuda yok (data/marl/frozen)")
+        raise HTTPException(status_code=409, detail="Dondurulmuş M8 arşivi ya da kaynağı bu sunucuda yok (data/marl/frozen)")
     started = marl_forward.run_now('manual')
     try:
         from app.auth import service
@@ -54,7 +54,7 @@ def forward_view(user: CurrentUser, window: str = Query("forward"), keys: str = 
     """Pano grafigi + ozet: kol (12 tohum ortalamasi +- std) ve kural portfoyleri; ayni pencere, ayni maliyet."""
     from marl import forward_views as V
     if not marl_forward.available():
-        raise HTTPException(status_code=409, detail="Dondurulmus M8 arsivi bu sunucuda yok")
+        raise HTTPException(status_code=409, detail="Dondurulmuş M8 arşivi bu sunucuda yok")
     if window not in V.WINDOWS:
         raise HTTPException(status_code=422, detail=f"pencere {V.WINDOWS}")
     sel = tuple(k for k in keys.split(',') if k) or V.DEFAULT_VIEW
@@ -72,7 +72,7 @@ def forward_product(user: CurrentUser, sid: str = Query(...), capital: float = Q
     """Urun portfoyu (K-F11-2): secilen strateji tam sayi lotla ve kesirli; fark. Ileri teste girmez, kayit tutmaz."""
     from marl import forward_views as V
     if not marl_forward.available():
-        raise HTTPException(status_code=409, detail="Dondurulmus M8 arsivi bu sunucuda yok")
+        raise HTTPException(status_code=409, detail="Dondurulmuş M8 arşivi bu sunucuda yok")
     if window not in V.WINDOWS:
         raise HTTPException(status_code=422, detail=f"pencere {V.WINDOWS}")
     try:
@@ -84,7 +84,7 @@ def forward_product(user: CurrentUser, sid: str = Query(...), capital: float = Q
 def _m9_ready():
     from marl import forward_m9 as FM9
     if not FM9.available():
-        raise HTTPException(status_code=409, detail="Dondurulmus M9 arsivi bu sunucuda yok (data/marl/frozen/m9)")
+        raise HTTPException(status_code=409, detail="Dondurulmuş M9 arşivi bu sunucuda yok (data/marl/frozen/m9)")
 
 
 @router.get("/forward/m9/view")

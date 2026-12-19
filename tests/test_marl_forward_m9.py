@@ -348,7 +348,7 @@ else:
     ok7 &= api_p['sid'] == FM9.PRODUCT_SID and api_p['value_integer'] == pr['value_integer']
     opts = P9.focus_options(P9.relabel(va))
     ok7 &= opts[0]['value'] == FM9.PRODUCT_SID and len(opts) == len({o['value'] for o in opts}) == len(V.m9_strategy_ids()) == 64
-    book, sub = P9._book_from(pr), P9.select_view(P9.relabel(va), P9.DEFAULT_KEYS)
+    book, sub = P9.book_from(pr), P9.select_view(P9.relabel(va), P9.DEFAULT_KEYS)
     panels = P9.render_panels(book, sub, None, FM9.PRODUCT_SID, P9.focus_label(FM9.PRODUCT_SID, opts))
     fig = P9.main_figure(book, sub, 4, 'all', 'urun')
     tab = P9.compare_table(P9.relabel(va), P9.DEFAULT_KEYS, unit_note=P9.UNIT_NOTE)

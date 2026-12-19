@@ -1025,6 +1025,48 @@ Tasarım: [B3 belgesi](phase-12-b3-journey.md) §2; kararlar K-F12-2, K-F12-6, B
 - **Kalan (kullanıcı onayıyla):** birleştirme, `v2.36.0` dağıtımı, §2 eşlik kapısı (2) sunucuda önce ve sonra.
 - **Sıradaki:** C1 → D1 tasarımı → E → güvenlik paketi → G.
 
+#### 9.2.23 B2 dağıtıldı (v2.36.0); §2 eşlik kapısı sunucuda (2026-12-19)
+
+- Kullanıcı onayıyla #85 birleşti (a705dfe; birleşmiş ağaç test edilen ağaçla aynı), `v2.36.0` etiketi dağıttı. Sağlık ucu
+  2.36.0; oturumsuz uçlar 401, `/dash/` girişe yönleniyor, sunucu kaydında hata yok.
+- **§2 eşlik kapısı (2):** sunucunun baştan kurduğu M8 defteri dağıtımdan önce ve sonra birebir aynı (1.520 satır, 20 seans,
+  son gün 2026-12-18). `handover_parity.py` iki ölçümde de en büyük fark 1,29e-3 TL: §9.2.18'deki bilinen devir farkı
+  (`measurements/phase12-b2/handover_parity_vds_*.json`, `vds_breakdown_*.json`).
+- `viewer` göçü sunucuda boş çalıştı: öyle bir hesap yoktu.
+
+#### 9.2.24 C1: iletim katmanı, hata ile boş sonuç artık ayrı (2026-12-19, 2.37.0)
+
+Tasarım: [B3 belgesi](phase-12-b3-journey.md) §5.3, §8 adım 3; denetim raporu §3 (U25).
+
+- **Tipli sonuç (U25):** kalan sayfaların 24 API işlevi `Result` döndürür: başarılıysa `data`, değilse ekranda gösterilecek
+  `reason` (sunucunun gerekçesi; yoksa hatanın türü). `Result`'ın doğruluk değeri yoktur: `r or {}` ve `if not r` hata verir,
+  başarısız sonucun verisi okunamaz. Denetim `__bool__ = ok` önermişti; o biçim eski kalıbı (`or {}`) sessizce çalıştırmaya
+  devam ederdi.
+- **Zaman aşımı gerçek (U33 = P7):** süre dolunca çağrı bırakılır ve sayfa bunu söyler. Denetimin önerdiği
+  `asyncio.wait_for` senkron bir ucu kesemediği için çağrı ayrı iş parçacığında koşar. İş sunucuda sürebilir, mesaj bunu yazar.
+- **Sayfalar:**
+  - Hesabım artık "kimlik doğrulama kapalı" demez; ana sayfa rozeti Türkçe (U7).
+  - Günlük işin durumu okunamayınca "M8 arşivi yok" yerine uyarı çıkar (U39), simülasyon penceresi değişmez (U8), tek
+    başarısız okuma yoklamayı kapatmaz.
+  - Aktif/pasif düğmesi ekranda görülen durumu değiştirir, ikinci okuma yok (U38).
+  - Kullanıcılar ve Veri sayfaları tahmin yerine sunucunun gerekçesini gösterir.
+- **Oturum bitince (U24):** açık kalan sekmede ilk istek sayfayı yeniler, sunucu girişe yönlendirir, girişten sonra aynı
+  sayfaya dönülür (`dashboard/assets/session-guard.js`). Oturum sessizce yenilenirken ilk isteğin düşebildiği durum sürüyor;
+  sayfa artık yanlış bilgi yerine "Sayfayı yenileyip tekrar deneyin" diyor. Kök nedeni güvenlik paketinde.
+- **404 envanteri (U32):** kalan uçlarda "boş" anlamında 404 yok; 404 yalnız bulunamayan kullanıcı hesabında dönüyor.
+- **Kanıt:**
+  - `test_transport` 11/11 (~7 sn): her geri çağırma dört hatayla (500, 403, 401, süre aşımı) iki rolde koşulur, 232 koşum.
+    Her seferinde neden ekranda, "kayıt yok" gibi geçerli bir durum yok. Sekiz bozma denemesinin sekizi yakalandı.
+  - Gerçek tarayıcı, araştırmacı hesabı, altı sayfa: normal hâlde HTTP ve konsol hatası yok; bütün API çağrıları bozukken
+    hiçbir sayfa geçerli bir durum göstermiyor. Oturum çerezleri silinince `/login?next=/dash/simulation` açıldı.
+  - Mandal: eski yardımcıları kullanan 47 işlevin listesi yalnız kısalabilir. Kalan sayfalarda tipli olmayan iki çağrı var
+    (ana sayfanın eski modeller bölümü); E'de arşive gider.
+  - Sözleşme testinin çözümleyicisi `Result`'ı izler ve veri sayfasında daha çok okuma görür; `get_data_catalog` kaydı
+    C2'nin hazırlık alanıyla tamamlandı.
+- **Kapsam dışı:** arşive gidecek altı sayfa (K-F12-5, B3 kararları 2 ve 3) eski yardımcılarla ve süre sınırı olmadan kalır.
+  "Süzgeçle elendi" boş durumunun kalan sayfalarda kullananı yok. P4 ve P5'in metni bu makinede yok; tek tek doğrulanmadı.
+- **Sıradaki:** D1 tasarımı → E → güvenlik paketi → G.
+
 ## Versiyon geçmişi
 
 - v0.2 (2026-12-16): G-P bulguları işlendi (§8).

@@ -31,6 +31,7 @@ from dashboard.auth_context import is_admin
 from dashboard.components import plain, srv_store
 from dashboard.components.metric_card import create_metric_card
 from dashboard.components.page_header import create_page_header
+from dashboard.components.state_block import error_alert
 from dashboard.components.table import TABLE_STYLES, numeric_columns
 from dashboard.theme import (BLUE, CYAN, GOLD, ORANGE, PURPLE, TEXT_MUTED, apply_theme_template, empty_figure,
                              plot_palette, plot_rgba)
@@ -710,14 +711,18 @@ def status_from_catalog(cat: dict) -> dict:
     """Saf: vitrin ucu -> M8 özeti, `forward/status` ile aynı alan adlarıyla. İş ayrıntısı yok, yalnız güncellik."""
     m8 = next((g for g in (cat or {}).get("generations") or [] if g.get("id") == "m8"), None)
     if m8 is None:
-        return {}
+        return {"available": False}
     return {**{k: m8.get(k) for k in ("available", "forward_start", "read_sessions", "n_sessions", "last_date")},
             "freshness": cat.get("freshness") or {"last_update": None, "state": "yok"}}
 
 
 def forward_status() -> dict:
-    """Sayfa üstünün durumu (ana sayfa da kullanır): araştırmacıda günlük işin tamamı, standart kullanıcıda M8 özeti."""
-    return api.get_marl_forward_status() if is_admin() else status_from_catalog(api.get_marl_catalog())
+    """Sayfa üstünün durumu (ana sayfa ve M9 da kullanır): araştırmacıda günlük işin tamamı, standart kullanıcıda M8
+    özeti. Okunamadıysa {"error": neden}: "arşiv yok" ya da "seans yok" gibi geçerli bir durumla karışmaz (U39)."""
+    r = api.get_marl_forward_status() if is_admin() else api.get_marl_catalog()
+    if not r.ok:
+        return {"error": r.reason}
+    return r.data if is_admin() else status_from_catalog(r.data)
 
 
 def freshness_text(fr: dict) -> str:
@@ -728,6 +733,9 @@ def freshness_text(fr: dict) -> str:
 def job_alerts(status: dict) -> list:
     """Günlük işin uyarıları (`forward_job.run_alerts`, §3.20); sorun yoksa boş liste. Ana sayfa da kullanır.
     Standart kullanıcıda iş ayrıntısı yerine tek cümle: rakamlar güncel değilse bunu bilir."""
+    if (status or {}).get("error"):
+        return [dbc.Alert(f"Günlük güncellemenin durumu alınamadı: {status['error']} Aşağıdaki rakamların güncel olup "
+                          "olmadığı bilinmiyor.", color="danger", className="mb-3")]
     fr = (status or {}).get("freshness")
     if fr and fr.get("state") != "guncel":
         return [dbc.Alert(f"Günlük güncelleme: {freshness_text(fr)}. Aşağıdaki rakamlar son deftere aittir.",
@@ -746,6 +754,7 @@ def banner(window: str, status: dict) -> list:
         return [dbc.Alert("Dondurulmuş M8 arşivi bu sunucuda yok (data/marl/frozen).", color="secondary",
                           className="mb-0")]
     n, need = int(s.get("n_sessions") or 0), int(s.get("read_sessions") or READ_SESSIONS)
+    count = "—" if s.get("error") else n
     last = s.get("last_run") or {}
     run_txt = "çalışıyor" if s.get("running") else RUN_STATUS.get(last.get("status"), last.get("status") or "—")
     margin = (last.get("margin_coverage") or {}).get("horizon_end") or "—"
@@ -755,11 +764,13 @@ def banner(window: str, status: dict) -> list:
     if s.get("freshness"):
         meta = (f"Son defter günü {d_full(s['last_date']) if s.get('last_date') else '—'} · günlük güncelleme "
                 f"{freshness_text(s['freshness'])}")
+    if s.get("error"):
+        meta = "durum alınamadı"
     if window == "forward":
         title, text = "Ara görünüm — tez sonucu değildir", NOTE_FORWARD
         bar = html.Div([
             html.Div([html.Span("İleri veri seansı", className="sim-muted"),
-                      html.Strong(f"{n} / {need}", className="sim-num")], className="sim-progress-head"),
+                      html.Strong(f"{count} / {need}", className="sim-num")], className="sim-progress-head"),
             dbc.Progress(value=min(100.0, n / need * 100), className="sim-progress"),
             html.Div(f"İlk gün {d_full(FORWARD_START)} · {meta}", className="sim-muted small"),
         ], className="sim-banner-side")
@@ -779,7 +790,7 @@ def layout():
     status = forward_status()
     running = bool(status.get("running"))
     n = int(status.get("n_sessions") or 0)
-    default_window = "forward" if n > 0 else "test2026"
+    default_window = "forward" if n > 0 or status.get("error") else "test2026"      # bilinmiyorsa "seans yok" sayma (U8)
     admin_btn = dbc.Button([html.I(className="bi bi-play-circle me-2"), "Şimdi çalıştır"],
                            id="sim-run-btn", color="primary", size="sm") if is_admin() else html.Span(id="sim-run-btn")
     return html.Div([
@@ -974,9 +985,19 @@ def render(book: dict, view: dict, sel, rng: str, focus: str, seed):
 
 
 # ── sunucu tarafı veri (Faz 11 §3.19): tarayıcıda yalnız referans; components/srv_store.py ─────────────────────
+def _read_view(window: str) -> tuple[dict | None, str]:
+    """(görünüm, "") ya da (None, neden). Okunamadı ile "henüz seans yok" ayrı cümledir."""
+    r = api.get_marl_forward_view(window, ALL_KEYS)
+    if not r.ok:
+        return None, f"Simülasyon verisi alınamadı. {r.reason}"
+    if r.data.get("dates"):
+        return r.data, ""
+    return None, ("Henüz ileri veri seansı yok (ilk gün 2026-11-23, 19:00 TRT sonrası işlenir)" if window == "forward"
+                  else "Bu pencerede veri yok")
+
+
 def _fetch_view_all(ref: dict):
-    v = api.get_marl_forward_view(ref["window"], ALL_KEYS)
-    return v if v and v.get("dates") else None
+    return _read_view(ref["window"])[0]
 
 
 def view_all_of(ref):
@@ -996,14 +1017,22 @@ def view_of(ref):
 
 def _fetch_book(ref: dict):
     r = api.get_marl_product(ref["sid"], float(ref["capital"]), ref["window"])
-    if not r or not r.get("dates") or not r.get("book"):
-        return None
-    return {**r["book"], "diff": {"final_diff_pct": r.get("final_diff_pct"),
-                                  "tracking_error_ann": r.get("tracking_error_ann"), "n_orders": r.get("n_orders")}}
+    return book_from(r.data) if r.ok and r.data.get("dates") and r.data.get("book") else None
+
+
+def book_from(p: dict) -> dict:
+    """Ürün ucunun yanıtı -> sayfa defteri (M9 sayfası da kullanır)."""
+    return {**p["book"], "diff": {"final_diff_pct": p.get("final_diff_pct"),
+                                  "tracking_error_ann": p.get("tracking_error_ann"), "n_orders": p.get("n_orders")}}
 
 
 def book_of(ref):
     return srv_store.get(ref, _fetch_book)
+
+
+def no_book_text(ref) -> str:
+    """Defter yokken grafik metni: referans varsa yeniden kurulamamıştır (hata), yoksa henüz yüklenmemiştir."""
+    return "Portföy verisi alınamadı. Sayfayı yenileyin." if ref else "Portföy yüklenmedi"
 
 
 def register_callbacks(app):
@@ -1014,11 +1043,9 @@ def register_callbacks(app):
     def load_view(window):
         """Pencere başına TEK istek: 10 stratejinin hepsi (ham seriler sunucuda bir kez okunur)."""
         note = NOTE_FORWARD if window == "forward" else NOTE_TEST
-        v = _fetch_view_all({"window": window})
+        v, why = _read_view(window)
         if not v:
-            msg = ("Henüz ileri veri seansı yok (ilk gün 2026-11-23, 19:00 TRT sonrası işlenir)"
-                   if window == "forward" else "Veri alınamadı")
-            return {"empty": msg}, note
+            return {"empty": why}, note
         return srv_store.put(v, window=window), note
 
     @app.callback(
@@ -1093,12 +1120,12 @@ def register_callbacks(app):
             return None, None, dbc.Alert("Strateji ve pozitif sermaye girin.", color="warning", className="py-2")
         params = {"sid": product_sid(focus, seed), "capital": float(capital), "window": window}
         r = api.get_marl_product(params["sid"], params["capital"], window)
-        if not r:
-            return None, None, dbc.Alert("Portföy hesaplanamadı.", color="danger", className="py-2")
-        if not r.get("dates") or not r.get("book"):
-            return None, None, html.P(r.get("note") or "Bu pencerede veri yok.", className="sim-muted")
-        book = {**r["book"], "diff": {"final_diff_pct": r.get("final_diff_pct"),
-                                      "tracking_error_ann": r.get("tracking_error_ann"), "n_orders": r.get("n_orders")}}
+        if not r.ok:
+            return None, None, error_alert(r, "Portföy hesaplanamadı", className="py-2")
+        p = r.data
+        if not p.get("dates") or not p.get("book"):
+            return None, None, html.P(p.get("note") or "Bu pencerede veri yok.", className="sim-muted")
+        book = book_from(p)
         # tarayıcıya yalnız referans + gün listesi (gün seçimi için); defter sunucuda
         return srv_store.put(book, dates=book["dates"], **params), None, None
 
@@ -1131,7 +1158,7 @@ def register_callbacks(app):
     def update_chart(bref, vref, sel, rng, focus, seed):
         book, view = book_of(bref), view_of(vref)
         if not book or not book.get("dates"):
-            return empty_figure("Veri yok")
+            return empty_figure(no_book_text(bref))
         return render_chart(book, view, sel, rng or "all", focus or "M-none", seed)
 
     @app.callback(
@@ -1145,7 +1172,7 @@ def register_callbacks(app):
     def update_panels(bref, vref, sel, focus, seed):
         book, view = book_of(bref), view_of(vref)
         if not book or not book.get("dates"):
-            e = empty_figure("Veri yok")
+            e = empty_figure(no_book_text(bref))
             return ([], html.P("Gün seçmek için önce portföy yüklenmeli.", className="sim-muted"), e, [], None, e,
                     "", True, True)
         return render_panels(book, view, sel, focus or "M-none", seed)
@@ -1164,9 +1191,9 @@ def register_callbacks(app):
         if not n:
             return no_update, no_update
         r = api.run_marl_forward()
-        if not r:
-            return dbc.Alert("İş başlatılamadı.", color="danger", className="py-2 mb-0"), no_update
-        msg = "İş başlatıldı." if r.get("started") else "İş zaten çalışıyor."
+        if not r.ok:
+            return error_alert(r, "İş başlatılamadı"), no_update
+        msg = "İş başlatıldı." if r.data.get("started") else "İş zaten çalışıyor."
         return dbc.Alert(msg, color="info", className="py-2 mb-0"), False
 
     @app.callback(
@@ -1175,4 +1202,5 @@ def register_callbacks(app):
     )
     def poll(window, _):
         s = forward_status()
-        return banner(window, s), not bool(s.get("running"))
+        # tek okuma başarısızsa yoklama sürer: çalışan iş "bitti" sanılmasın
+        return banner(window, s), no_update if s.get("error") else not bool(s.get("running"))
