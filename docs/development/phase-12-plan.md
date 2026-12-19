@@ -1100,6 +1100,30 @@ Karar K-F12-15. U24'ün kök nedeni.
   bunları tarayıcı başına tek satırda toplar. Davranış değişmedi.
 - **Sıradaki:** D1 tasarımı → E → güvenlik paketi (G1–G4, GY1) → G.
 
+#### 9.2.27 GY2 dağıtıldı (v2.38.0); §2 eşlik kapısı sunucuda (2026-12-19)
+
+- Kullanıcı onayıyla #87 birleşti (4f7539a; birleşmiş ağaç test edilen ağaçla aynı), `v2.38.0` etiketi dağıttı. Sağlık ucu
+  2.38.0; oturumsuz uçlar 401, `/dash/` girişe yönleniyor, sunucu kaydında hata yok.
+- **§2 eşlik kapısı (2):** M8 defteri dağıtımdan önce ve sonra birebir aynı (1.520 satır, 20 seans, son gün 2026-12-18);
+  `handover_parity.py` en büyük fark iki ölçümde de 1,29e-3 TL, bilinen devir farkı (`measurements/phase12-gy2/`).
+
+#### 9.2.28 D1 tasarımı: sanal portföy (2026-12-19; tam metin [phase-12-d1-design.md](phase-12-d1-design.md))
+
+- **Ne:** standart kullanıcı vitrinden bir strateji ve sermaye seçer, portföyü ertesi işlem günü başlar. Saklanan tek şey
+  kayıttır; değerler ortak ileri panelden, var olan defter işlevleriyle hesaplanır. M8 ve M9 defterlerine dokunulmaz.
+- **Kuralların özü:** geriye dönük başlatma yok; kapatma o günün kapanışıyla (kötü gün atlanamaz); silme yok, yalnız
+  başlamamış portföyden vazgeçilebilir; 1/N ve al-tut kıyası hep görünür.
+- **Ölçüm** (`scripts/marl/d1_probe.py`, `measurements/phase12-d1/`; M8'in 2026 test penceresi, getiri raporlanmaz):
+  - Geç başlayan portföy, öğrenen stratejilerde birkaç seansta, aylık kurallarda ilk ay dönümünde ortak defterin
+    ağırlıklarına gelir. Al-tut ayrı kalır.
+  - 25.000 TL'nin altında tam lot stratejiyi bozuyor: 10.000 TL'de paranın %11–19'u nakitte kalıyor.
+  - Sonuçlar ev makinesinde ve sunucuda aynı. Öğrenen M9'un sunucudaki süresi oynak (seans başına 1,7–18 ms); nedeni
+    bulunmadı, canlıda süre kaydedilecek.
+- **Fable okuması:** v0.1 koşullu geçti (3 BÜYÜK, 5 KÜÇÜK), v0.2 koşullu geçti (1 BÜYÜK, 3 KÜÇÜK; yalnız değişen yerler).
+  Hepsi v0.3'te işlendi (belge §10). Ön kayıt ya da K-F12-10 ihlali görülmedi.
+- **Kullanıcı kararı bekleyen:** K-D1-1…4 (belge §9).
+- **Sıradaki:** kararlar → D1 PR 1 (kayıt, hesap, API) → D1 PR 2 (sayfalar) → E. Hedef: 2027-01-04'ten önce canlı.
+
 ## Versiyon geçmişi
 
 - v0.2 (2026-12-16): G-P bulguları işlendi (§8).
