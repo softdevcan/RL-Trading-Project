@@ -41,6 +41,7 @@ Faz 12'nin dört hedefi var:
 | K-F12-12 (2026-12-18, §9.2.16; B3 karar 1a) | **K-F12-5'in kısmi geri açılışı:** Veri sayfası Araştırma bölümünde kalır; U14, U15 ve U19 (= D4) C'de düzeltilir. Neden: MARL eğitim paneli aynı dosyadan kurulur (`prepare_panel_m2.py:61`). D5 ve D6 iş bilgisayarındaki eşlemeden sonra; yalnız MARL veri yolunu etkileyenler C'ye girer (karar 1b). |
 | K-F12-13 (2026-12-18, §9.2.16; B3 karar 4) | **M8 vitrin stratejisi:** `M-none` kolu, tohum 201 (kolun ilk tohumu); yanında işlem görmeyen "12 eğitimin ortalaması" çizgisi. Kol ileri testten önce (2026-11-22) belirlendi; tohum kuralı ileri test başladıktan sonra yazıldı (kodda 2026-11-25, 41ee9b9). §4 D1'in "kural önceden yazılır" koşulundan bu sapma sayfada ve okumada beyan edilir. |
 | K-F12-14 (2026-12-19, §9.2.19) | **C2 öne alındı:** C0 → (C2 + P8) → B2 → C1 → D1. Neden: C2'nin `data/` değişiklikleri 2027-01-04'ten önce birleşmeli (B3 belgesi §5.2) ve P8 ile aynı işlevlere dokunuyor; iki ayrı değişiklik yerine tek pakette yapılır. |
+| K-F12-15 (2026-12-19, §9.2.26) | **GY2 öne alındı:** C1 → GY2 → D1 tasarımı → E → güvenlik paketi (G1–G4, GY1) → G. Neden: C1'den sonra oturum sessizce yenilenirken ilk tıklama hata mesajı gösteriyordu; standart kullanıcı bunu erişim süresi her dolduğunda görebilirdi. |
 
 ## 2. Değişmezler
 
@@ -1066,6 +1067,38 @@ Tasarım: [B3 belgesi](phase-12-b3-journey.md) §5.3, §8 adım 3; denetim rapor
 - **Kapsam dışı:** arşive gidecek altı sayfa (K-F12-5, B3 kararları 2 ve 3) eski yardımcılarla ve süre sınırı olmadan kalır.
   "Süzgeçle elendi" boş durumunun kalan sayfalarda kullananı yok. P4 ve P5'in metni bu makinede yok; tek tek doğrulanmadı.
 - **Sıradaki:** D1 tasarımı → E → güvenlik paketi → G.
+
+#### 9.2.25 C1 dağıtıldı (v2.37.0); §2 eşlik kapısı sunucuda (2026-12-19)
+
+- Kullanıcı onayıyla #86 birleşti (3fe1aa0; birleşmiş ağaç test edilen ağaçla aynı), `v2.37.0` etiketi dağıttı. Sağlık ucu
+  2.37.0; oturumsuz uçlar 401, `/dash/` girişe yönleniyor, sunucu kaydında hata yok.
+- **§2 eşlik kapısı (2):** sunucunun baştan kurduğu M8 defteri dağıtımdan önce ve sonra birebir aynı (1.520 satır, 20 seans,
+  son gün 2026-12-18). `handover_parity.py` iki ölçümde de en büyük fark 1,29e-3 TL: §9.2.18'deki bilinen devir farkı
+  (`measurements/phase12-c1/handover_parity_vds_*.json`, `vds_breakdown_*.json`).
+
+#### 9.2.26 GY2: oturum yenilenirken ilk istek artık geçiyor (2026-12-19, 2.38.0)
+
+Karar K-F12-15. U24'ün kök nedeni.
+
+- **Neden:** erişim süresi (30 dk) dolunca oturum kapısı jetonları yeniliyor ama yenisini yalnız yanıta yazıyordu. Aynı isteği
+  işleyen uç ve pano hâlâ eski çerezi okuyor, 401 alıyordu. Panonun iç çağrısı oturumu bir kez daha yeniliyor, o çerez
+  tarayıcıya ulaşmadığı için listede sahipsiz bir oturum kalıyordu.
+- **Düzeltme** (`app/auth/middleware.py`, `dashboard/api_client.py`):
+  - Yenilenen jetonlar isteğin kendi çerez başlığına da yazılır; uç ve pano geçerli oturumu görür.
+  - Panonun iç çağrısı, dış kapının doğruladığı kullanıcı için taze erişim jetonu taşır ve oturumu hiç yenilemez. Geri
+    çağırma sürerken süre dolsa da sonuç aynıdır.
+  - Yenilenen çerez her yanıtta tarayıcıya gider (istek 403 alsa da); uç kendi oturum çerezini yazdıysa (çıkış, parola
+    değişimi) üstüne yazılmaz. Önceden, süresi dolmuş erişimle `POST /auth/logout` yeni oturumu tarayıcıda bırakıyordu.
+    Arayüzün çıkış bağlantısı (`/logout`) bu yoldan geçmez.
+- **Kanıt:**
+  - `test_auth` 42/42 (altı yeni kontrol). Beşi önce düzeltmesiz kodda koşuldu ve kırıldı. Sonra düzeltmenin dört parçası tek
+    tek geri alındı: dördü de yakalandı (altıncı kontrol bunlardan birini yakalayan).
+  - Gerçek tarayıcı, standart hesap: erişim çerezi üç kez düşürüldü, üçünde de ilk tıklama kaydetti, hata metni çıkmadı, açık
+    oturum sayısı artmadı. Çerez düşükken simülasyon sayfası hatasız açıldı, çıkış oturumu kapattı.
+  - Defter koduna dokunulmadı: yerelde `handover_parity` `bit_es`, en büyük fark 0; `test_marl_forward_panel` 7/7.
+- **Bilinen sınır:** aynı anda gelen birden çok istek yenilemeye girerse her biri ayrı oturum kaydı açabilir; Hesabım sayfası
+  bunları tarayıcı başına tek satırda toplar. Davranış değişmedi.
+- **Sıradaki:** D1 tasarımı → E → güvenlik paketi (G1–G4, GY1) → G.
 
 ## Versiyon geçmişi
 

@@ -76,6 +76,90 @@ def account_state(email: str) -> dict:
                 "audit": [(a.action, json.loads(a.detail) if a.detail else {}) for a in rows]}
 
 
+def renewal_checks(c: TestClient) -> None:
+    """Erisim jetonunun suresi dolduktan sonraki ILK istek (Faz 12 GY2, denetim U24).
+
+    Iki bicim: "dustu" (tarayici suresi gecen cerezi gondermez) ve "bayat" (cerez duruyor, jetonun suresi gecmis).
+    """
+    from unittest import mock
+    from flask import Flask
+    import dashboard.api_client as api
+    from app.auth import routes
+    from app.auth.service import get_user_by_email
+    from app.auth.workspace import use_workspace
+
+    who, password = "yenile@test.local", "RenewPass123"
+    with session_scope() as db:
+        create_user(db, email=who, password=password, role=Role.USER, created_by="test", must_change_password=False)
+        uid = get_user_by_email(db, who).id
+    with mock.patch.object(get_settings(), "ACCESS_TOKEN_EXPIRE_MINUTES", -1):
+        stale = security.create_access_token(uid, who, Role.USER)
+
+    def expired(form: str) -> dict:
+        """Yeni giris yapar; erisimi dolmus bir tarayicinin ilk istegindeki basliklari dondurur."""
+        c.cookies.clear()
+        routes._login_hits.clear()                    # IP basina giris siniri bu bolumun konusu degil
+        c.post("/auth/login", json={"email": who, "password": password})
+        refresh, csrf = c.cookies.get("rlt_refresh"), c.cookies.get("rlt_csrf")
+        c.cookies.clear()
+        cookie = f"rlt_refresh={refresh}; rlt_csrf={csrf}" + (f"; rlt_session={stale}" if form == "bayat" else "")
+        return {"Cookie": cookie, "X-CSRF-Token": csrf}
+
+    def active() -> int:
+        return account_state(who)["sessions"]
+
+    bad = []
+    for form in ("dustu", "bayat"):
+        for method, path, body in (("GET", "/api/account/me", None), ("GET", "/auth/me", None),
+                                   ("PATCH", "/api/account/profile", {"full_name": "Yeni Ad"})):
+            hdr, n = expired(form), active()
+            first = c.request(method, path, json=body, headers=hdr)
+            again = c.get("/api/account/me")          # yanittaki cerezlerle
+            if (first.status_code, again.status_code, active()) != (200, 200, n):
+                bad.append((form, path, first.status_code, again.status_code, active() - n))
+    check("Yenilenen oturumda ilk API istegi gecer, oturum sayisi artmaz", not bad, f"({bad})")
+
+    bad = []
+    for form in ("dustu", "bayat"):
+        hdr, n = expired(form), active()
+        r = c.post("/dash/_dash-update-component", headers=hdr, json={
+            "output": "account-sessions-body.children", "outputs": {"id": "account-sessions-body", "property": "children"},
+            "inputs": [{"id": "account-tick", "property": "data", "value": 0}], "changedPropIds": ["account-tick.data"]})
+        if r.status_code != 200 or "bu tarayıcı" not in str(r.json()) or active() != n:
+            bad.append((form, r.status_code, active() - n, r.text[:200]))
+    check("Yenilenen oturumda ilk geri cagirma veriyi gosterir, yetim oturum birakmaz", not bad, f"({bad})")
+
+    # Erisim, geri cagirma surerken dolarsa: ic cagri yenileme YAPMAZ (yeni cerez tarayiciya ulasamazdi).
+    hdr, n = expired("bayat"), active()
+    with Flask("t").test_request_context(headers={"Cookie": hdr["Cookie"]}), use_workspace(uid, who, Role.USER):
+        inner = api.get_own_sessions()
+    still = c.get("/auth/me", headers=hdr).status_code
+    check("Geri cagirma surerken dolan erisimde ic cagri gecer, tarayicinin yenileme jetonu harcanmaz",
+          inner.ok and [s for s in inner.data["sessions"] if s["current"]] and active() == n and still == 200,
+          f"({inner.status}, {active() - n}, {still})")
+
+    # Kapi istegi reddetse de yenilenen cerez tarayiciya gider.
+    hdr = expired("dustu")
+    r = c.patch("/api/account/profile", json={"full_name": "X"}, headers={"Cookie": hdr["Cookie"]})   # CSRF basligi yok
+    again = c.get("/auth/me", headers={"Cookie": f"rlt_session={c.cookies.get('rlt_session')}"})
+    check("Reddedilen ilk istek de yenilenen oturumu tarayiciya verir", (r.status_code, again.status_code) == (403, 200),
+          f"({r.status_code}, {again.status_code})")
+
+    # Uc kendi oturum cerezini yazdiysa kapi yenilenen cerezi ustune yazmaz.
+    hdr, n = expired("dustu"), active()
+    r = c.post("/auth/logout", headers=hdr)
+    check("Erisim dolmusken cikis oturumu gercekten kapatir",
+          r.status_code == 200 and not c.cookies.get("rlt_session") and not c.cookies.get("rlt_refresh")
+          and active() == n - 1, f"({r.status_code}, {sorted(c.cookies.keys())}, {active() - n})")
+    hdr = expired("dustu")
+    r = c.post("/auth/change-password", headers=hdr, json={"current_password": password, "new_password": "RenewPass456"})
+    refresh = c.cookies.get("rlt_refresh")
+    c.cookies.clear()
+    again = c.get("/auth/me", headers={"Cookie": f"rlt_refresh={refresh}"})
+    check("Erisim dolmusken parola degisir; kalan tek oturum tarayicidaki",
+          (r.status_code, again.status_code, active()) == (200, 200, 1), f"({r.status_code}, {again.status_code}, {active()})")
+
+
 def main() -> int:
     reset_engine()
     security.reset_secret_cache()
@@ -225,6 +309,9 @@ def main() -> int:
               rc == 1 and account_state("yazimhatasi@test.local")["role"] is None, f"(rc {rc})")
         rc = run_create_admin("--email", "ilk@test.local", password="FirstPass123")
         check("Yeni hesapta varsayilan rol admin", rc == 0 and account_state("ilk@test.local")["role"] == Role.ADMIN)
+
+        print("\n10) Oturum sessizce yenilenirken ilk istek")
+        renewal_checks(c)
 
     print("\n" + "=" * 60)
     print(f"  Gecen: {len(PASSED)}   Kalan: {len(FAILED)}")

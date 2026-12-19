@@ -14,6 +14,9 @@
 - Giris: `/login` (cerez tabanli oturum — Dash WSGI header tasiyamaz)
 - Kapi: `app/auth/middleware.py` — `/dash/*`, `/api/*`, `/docs` korumali;
   acik yollar: `/login`, `/auth/login`, `/auth/refresh`, `/health`, `/static/*`
+- Sessiz yenileme (Faz 12 GY2): kapi yeni jetonlari hem yanita hem istegin Cookie basligina yazar; uc istekteki cerezi okuyabilir.
+  Panonun ic cagrisi (`api_client._forward_auth`) taze erisim jetonu tasir ve oturumu YENILEMEZ (yeni cerez tarayiciya
+  ulasamaz). Kapida yenilemeden sonra donen her yanit `finish()`'ten gecer. Bekci `test_auth` 10
 - Iki rol (Faz 12 B2, K-F12-6): `admin` = arastirmaci (her sey), `user` = standart kullanici (kendi hesabi, strateji
   vitrini, D1'e kadar M8 gorunumu). `viewer` kalkti; acilista `user`'a tasinir (`service.retire_viewer_role`). Etiketler
   `Role.LABELS`. Arastirma yonlendiricileri `app/main.py`'de `RESEARCHER_ONLY` alir (websocket dahil):

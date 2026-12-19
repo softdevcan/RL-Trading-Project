@@ -63,7 +63,8 @@ uygulanamaz; kapı ASGI seviyesinde, middleware'de duruyor.
    - `rlt_refresh`: refresh JWT, HttpOnly; `jti`'si DB'de tutulur → iptal edilebilir
    - `rlt_csrf`: HttpOnly **değil**; istemci `X-CSRF-Token` başlığına kopyalar
 2. Access token dolduğunda middleware refresh çerezi ile **sessizce** yeniler;
-   kullanıcı form doldururken oturumdan düşmez.
+   kullanıcı form doldururken oturumdan düşmez. Yeni jetonlar yanıta ve aynı isteğin çerez başlığına
+   yazılır; ilk istek de geçer (Faz 12 GY2).
 3. Refresh rotasyonludur: her kullanımda eskisi iptal edilir. İptal edilmiş bir
    token yeniden kullanılırsa (30 sn'lik yarış penceresi dışında) token çalınmış
    sayılır ve kullanıcının **tüm** oturumları kapatılır.

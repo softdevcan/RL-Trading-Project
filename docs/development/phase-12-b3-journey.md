@@ -514,7 +514,7 @@ araştırmacı bağımlılığı alır (§2 madde 3, 4).
    - menü, Başla, Stratejiler, Nesiller, Deneyler, İşler;
    - Rehber bölünmesi, Türkçe, performans (U10, U11);
    - iki rolün Playwright testi.
-7. **Kalan güvenlik paketi:** G1–G4, GY1, GY2; önce GY2.
+7. **Kalan güvenlik paketi:** G1–G4, GY1. GY2 öne alındı ve bitti (K-F12-15, plan §9.2.26).
 8. **G:** kapanış kapısı G-K.
 
 **Kabul ölçütleri** (E sonunda; Playwright ve birim testleriyle):
