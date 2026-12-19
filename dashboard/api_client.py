@@ -48,6 +48,10 @@ def _forward_auth() -> tuple[Dict[str, str], Dict[str, str]]:
     Dash callback'i Flask istek baglaminda calisir; oradaki cerezleri
     (oturum + CSRF) FastAPI'ye ilettigimizde AuthGateMiddleware istegi ayni
     kullanici adina dogrular ve calisma alani (workspace) baglamini kurar.
+    Erisim jetonu ic cagri icin yeniden uretilir: kullaniciyi dis kapi zaten
+    dogruladi. Geri cagirma surerken erisim dolsa da ic cagri oturumu
+    yenilemez; yenileseydi yeni cerez tarayiciya ulasamaz, tarayicinin
+    yenileme jetonu bosa harcanirdi (U24).
     Baglam yoksa (test, arka plan is parcacigi) bos doner — auth kapaliysa
     zaten gerekmez.
     """
@@ -58,8 +62,13 @@ def _forward_auth() -> tuple[Dict[str, str], Dict[str, str]]:
             return {}, {}
         cookies = dict(flask_request.cookies)
         headers: Dict[str, str] = {}
+        from app.auth.security import create_access_token
+        from app.auth.workspace import get_current_user
         from app.core.config import get_settings
 
+        user = get_current_user()
+        if user:
+            cookies[get_settings().SESSION_COOKIE_NAME] = create_access_token(user["id"], user["email"], user["role"])
         csrf = cookies.get(get_settings().CSRF_COOKIE_NAME)
         if csrf:
             # /api/* yazma istekleri double-submit CSRF dogrulamasindan gecer.

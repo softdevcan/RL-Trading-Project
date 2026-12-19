@@ -11,7 +11,9 @@ Yaptiklari
 ----------
 1. Acik (public) yollar disinda gecerli access token arar.
 2. Access token suresi dolmus ama refresh cerezi gecerliyse SESSIZ yeniler
-   (kullanici formu doldururken oturumdan dusmesin).
+   (kullanici formu doldururken oturumdan dusmesin). Yeni jetonlar hem
+   yanita hem istegin kendi cerez basligina yazilir: asagidaki uc ve Dash
+   bu istekte de gecerli oturumu gorur.
 3. Kimlik yoksa: tarayici gezinmesi -> /login'e yonlendirir; API -> 401 JSON.
 4. must_change_password ise /change-password disina cikisi engeller.
 5. /api/* uzerindeki yazma isteklerinde CSRF (double-submit) dogrular.
@@ -85,6 +87,23 @@ def _deny(request: Request, message: str, status_code: int = 401) -> Response:
     return JSONResponse({"detail": message}, status_code=status_code)
 
 
+def _use_renewed_cookies(request: Request, access: str, refresh: str) -> None:
+    """Yenilenen jetonlari istegin Cookie basligina koyar; tarayici onlari ancak sonraki istekte gonderir."""
+    s = get_settings()
+    renewed = {s.SESSION_COOKIE_NAME: access, s.REFRESH_COOKIE_NAME: refresh}
+    headers = request.scope["headers"]
+    sent = b";".join(value for name, value in headers if name == b"cookie").split(b";")
+    kept = [c.strip() for c in sent if c.strip() and c.split(b"=", 1)[0].strip().decode("latin-1") not in renewed]
+    fresh = [f"{name}={token}".encode("latin-1") for name, token in renewed.items()]
+    request.scope["headers"] = [h for h in headers if h[0] != b"cookie"] + [(b"cookie", b"; ".join(kept + fresh))]
+
+
+def _sets_session(response: Response) -> bool:
+    """Uc kendi oturum cerezini yazdi mi (cikis, parola degisimi)?"""
+    prefix = get_settings().SESSION_COOKIE_NAME + "="
+    return any(value.startswith(prefix) for value in response.headers.getlist("set-cookie"))
+
+
 class AuthGateMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
         settings = get_settings()
@@ -130,6 +149,7 @@ class AuthGateMiddleware(BaseHTTPMiddleware):
                     refreshed = (access, new_refresh)
             except (service.AuthError, security.TokenError):
                 return _deny(request, "Oturum suresi doldu")
+            _use_renewed_cookies(request, *refreshed)
 
         if payload is None:
             return _deny(request, "Kimlik dogrulama gerekli")
@@ -147,14 +167,20 @@ class AuthGateMiddleware(BaseHTTPMiddleware):
                 "must_change_password": user.must_change_password,
             }
 
+        def finish(response: Response) -> Response:
+            """Yenilenen cerezler her yanitta gider, ret dahil; ucun kendi yazdigi oturumun ustune yazilmaz."""
+            if refreshed is not None and not _sets_session(response):
+                set_auth_cookies(response, *refreshed)
+            return response
+
         # ── Yetki ve durum kontrolleri ────────────────────────────────────
         if user_ctx["must_change_password"] and path not in PASSWORD_CHANGE_ALLOWED:
             if _wants_html(request):
-                return RedirectResponse("/change-password", status_code=302)
-            return JSONResponse({"detail": "Once parolanizi degistirin"}, status_code=403)
+                return finish(RedirectResponse("/change-password", status_code=302))
+            return finish(JSONResponse({"detail": "Once parolanizi degistirin"}, status_code=403))
 
         if path.startswith(ADMIN_ONLY_PREFIXES) and user_ctx["role"] != Role.ADMIN:
-            return JSONResponse({"detail": "Bu sayfa yalnızca araştırmacılar için"}, status_code=403)
+            return finish(JSONResponse({"detail": "Bu sayfa yalnızca araştırmacılar için"}, status_code=403))
 
         if (
             path.startswith("/api/")
@@ -164,7 +190,7 @@ class AuthGateMiddleware(BaseHTTPMiddleware):
             csrf_cookie = request.cookies.get(settings.CSRF_COOKIE_NAME)
             csrf_header = request.headers.get("X-CSRF-Token")
             if not security.csrf_matches(csrf_cookie, csrf_header):
-                return JSONResponse({"detail": "CSRF dogrulamasi basarisiz"}, status_code=403)
+                return finish(JSONResponse({"detail": "CSRF dogrulamasi basarisiz"}, status_code=403))
 
         # ── Istegi calistir ───────────────────────────────────────────────
         request.state.user = user_ctx
@@ -174,6 +200,4 @@ class AuthGateMiddleware(BaseHTTPMiddleware):
         finally:
             reset_current_user(ctx_token)
 
-        if refreshed is not None:
-            set_auth_cookies(response, refreshed[0], refreshed[1])
-        return response
+        return finish(response)
