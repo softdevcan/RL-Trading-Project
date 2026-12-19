@@ -1184,6 +1184,8 @@ Karar K-F12-15. U24'ün kök nedeni.
   - Gerçek tarayıcı (Chrome), standart kullanıcı ve araştırmacı, açık ve koyu tema: başlat → Portföylerim → portföy → gün seç →
     kapat → yeniden başlat; 820 pikselde yatay taşma yok; konsol ve HTTP hatası yok. Uzun geçmiş görünümü yapay veriyle bakıldı.
   - §2 kapısı (yerel): `handover_parity` `bit_es`. Altı çekirdek dosyaya ve ileri defterlere dokunulmadı.
+- **2.40.0 dağıtıldı (2026-12-19):** §2 kapısı sunucuda önce ve sonra aynı (`measurements/phase12-d1/*_v2400_*.json`); sayfalar sunucudaki
+  katalogla kuruluyor, kayıtta hata yok.
 - **Sıradaki:** E.
 
 ## Versiyon geçmişi
