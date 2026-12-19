@@ -47,6 +47,35 @@ def check(name: str, condition: bool, detail: str = "") -> None:
         print(f"  [FAIL] {name} {detail}")
 
 
+def run_create_admin(*argv: str, password: str, answer: str = "e") -> int:
+    """`scripts/create_admin.py`'yi ayni surecte, istemleri sahte yanitlarla kosturur."""
+    import importlib.util
+    from unittest import mock
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts", "create_admin.py")
+    spec = importlib.util.spec_from_file_location("create_admin_under_test", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    with mock.patch.object(sys, "argv", ["create_admin.py", *argv]), \
+            mock.patch.object(module, "prompt_password", lambda: password), \
+            mock.patch("builtins.input", lambda _="": answer):
+        return module.main()
+
+
+def account_state(email: str) -> dict:
+    """Hesabin rolu, acik oturum sayisi ve denetim kayitlari (eylem, ayrinti)."""
+    import json
+    from sqlalchemy import select
+    from app.auth.models import AuditLog
+    from app.auth.service import get_user_by_email, list_sessions
+    with session_scope() as db:
+        user = get_user_by_email(db, email)
+        if user is None:
+            return {"role": None, "sessions": 0, "audit": []}
+        rows = db.execute(select(AuditLog).where(AuditLog.target == email).order_by(AuditLog.id)).scalars()
+        return {"role": user.role, "sessions": len(list_sessions(db, user.id)),
+                "audit": [(a.action, json.loads(a.detail) if a.detail else {}) for a in rows]}
+
+
 def main() -> int:
     reset_engine()
     security.reset_secret_cache()
@@ -167,6 +196,36 @@ def main() -> int:
         c.cookies.clear()
         r = c.get("/api/trading/models")
         check("Cikis sonrasi API kapali", r.status_code == 401, f"(got {r.status_code})")
+
+        print("\n9) create_admin.py: rol yalniz acikca istenince degisir")
+        who = "new@test.local"   # role=user; 6. bolumde acilan oturumu duruyor
+        before = account_state(who)
+        rc = run_create_admin("--email", who, "--reset-password", password="ResetPass123")
+        after = account_state(who)
+        check("Rolsuz sifirlama rolu korur", rc == 0 and before["role"] == after["role"] == Role.USER,
+              f"(rc {rc}; {before['role']} -> {after['role']})")
+        check("Sifirlama acik oturumlari kapatir", before["sessions"] > 0 and after["sessions"] == 0,
+              f"({before['sessions']} -> {after['sessions']})")
+        c.cookies.clear()
+        r = c.post("/auth/login", json={"email": who, "password": "ResetPass123"})
+        check("Yeni parola gecerli", r.status_code == 200, f"(got {r.status_code})")
+
+        rc = run_create_admin("--email", who, password="ResetPass456")   # istemdeki 'e' yolu
+        check("Istemle sifirlama da rolu korur", rc == 0 and account_state(who)["role"] == Role.USER)
+
+        rc = run_create_admin("--email", who, "--reset-password", "--role", "viewer", password="ResetPass789")
+        state = account_state(who)
+        changes = [d for action, d in state["audit"] if action == "user.update" and d.get("via") == "cli"]
+        check("Acik --role degisir ve eski/yeni rol kaydedilir",
+              rc == 0 and state["role"] == Role.VIEWER
+              and [(d.get("old_role"), d.get("role")) for d in changes] == [(Role.USER, Role.VIEWER)],
+              f"({state['role']}; {changes})")
+
+        rc = run_create_admin("--email", "yazimhatasi@test.local", "--reset-password", password="ResetPass123")
+        check("Kayitsiz e-postada sifirlama hesap acmaz",
+              rc == 1 and account_state("yazimhatasi@test.local")["role"] is None, f"(rc {rc})")
+        rc = run_create_admin("--email", "ilk@test.local", password="FirstPass123")
+        check("Yeni hesapta varsayilan rol admin", rc == 0 and account_state("ilk@test.local")["role"] == Role.ADMIN)
 
     print("\n" + "=" * 60)
     print(f"  Gecen: {len(PASSED)}   Kalan: {len(FAILED)}")

@@ -32,7 +32,8 @@ python tests/test_dash_props.py             # dbc/dcc/html kwarg uyumu (4 kontro
 python tests/test_api_async_guard.py        # Faz 11 §3.19: rota isleyicisi async def ise await icermeli (olay dongusu kilidi); mutasyonlu (1)
 python tests/test_data_catalog.py           # Faz 11 §3.17 veri katalogu: 4 grup, ham durumu /data/status'tan, "Bu sayfa: Guncelle"
                                            #        yalniz ham grupta, ileri veri n/126, group_of yol eslemesi (2, veri gerektirmez)
-python tests/test_auth.py                  # Faz 7: oturum akisi (29 kontrol)
+python tests/test_auth.py                  # Faz 7: oturum akisi + create_admin.py (rol yalniz acikca istenince degisir; 36 kontrol)
+python tests/test_check_install.py         # Faz 12 C0: scripts/check_install.py (requirements <-> kurulu; 7 kontrol, ag yok)
 python tests/test_workspace_isolation.py   # Faz 7: izolasyon + RBAC + CV deney dizini (20 kontrol)
 python tests/test_prediction_regression.py # Faz 6: golden davranis dondurma; CPU'ya sabit (~1 dk), YESIL (K1 2026-11-15
                                            #    CPU'da yenilendi, §9.36). Bilincli degisiklikte --update (CPU); --gpu yalniz kiyas
