@@ -979,6 +979,22 @@ commit mesajında (101f5b3).
   tüketicisi arşivlenecek tahmin hattı.
 - **Sıradaki:** B2 → C1 → D1 tasarımı → E → güvenlik paketi → G.
 
+#### 9.2.21 C0 ve C2 dağıtıldı (v2.35.0); §2 eşlik kapısı sunucuda (2026-12-19)
+
+- **Birleştirme ve dağıtım** (kullanıcı onayıyla): #82 ve #83 sırayla main'e birleşti (merge commit 5363522, f532c4e).
+  Birleşmiş ağaç, CI'ın ve yerel testlerin koştuğu ağaçla aynı. `v2.35.0` etiketi dağıttı (2.34.0 ara sürümdür, etiketi
+  yok). Sağlık ucu 2.35.0; oturumsuz `POST /api/trading/data/update` 401.
+- **§2 eşlik kapısı (2), sunucuda dağıtımdan önce ve sonra:** sunucunun baştan kurduğu M8 defteri iki sürümde
+  (b3420a8 → f532c4e) birebir aynı: satır ve durum SHA-256 özetleri ile kol bazında fark tablosu eşit (1.520 satır, 20
+  seans, son gün 2026-12-18; `measurements/phase12-c2/vds_breakdown_before.json`, `vds_breakdown_after.json`).
+  `handover_parity.py` iki ölçümde de `fark_var`, en büyük fark 1,29e-3 TL: §9.2.18'de dökümü verilen devir farkı,
+  büyümedi (`handover_parity_vds_before.json`, `handover_parity_vds_after.json`).
+- **§9.2.20'ye düzeltme:** sunucudaki `data/bist` boş; ortak panel orada hiç indirilmemiş. Temizlenecek karışık fiyat tabanı
+  yok, "Yeniden İndir (tam)" sunucuda ilk indirmedir ve 2027-01-04'e bağlı değildir. M8 ve M9 bu dosyayı okumaz. Hazırlık
+  denetimi bu durumu "hazır değil: dosya yok" diye bildiriyor.
+- **2027-01-04 koşulu karşılandı:** C2'nin `data/` değişiklikleri ilk yürütme gününden önce birleşti ve dağıtıldı.
+- **Sıradaki:** B2 → C1 → D1 tasarımı → E → güvenlik paketi → G.
+
 ## Versiyon geçmişi
 
 - v0.2 (2026-12-16): G-P bulguları işlendi (§8).
