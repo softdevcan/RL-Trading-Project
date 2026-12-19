@@ -1,6 +1,6 @@
 # Faz 12 D1 — Sanal portföy: tasarım
 
-**Durum:** v0.3 (2026-12-19) · Fable iki okumada koşullu geçti, koşullar işlendi (§10) · kullanıcı kararları §9 bekliyor
+**Durum:** v0.3 (2026-12-19) · Fable iki okumada koşullu geçti, koşullar işlendi (§10) · **kullanıcı kararları K-D1-1…4 alındı (2026-12-19, önerildiği gibi; §9)**
 **Üst belgeler:** [plan](phase-12-plan.md) §4 D1 · [B3 yolculuğu](phase-12-b3-journey.md) §3 (onaylı) ·
 [M9 ön kaydı](phase-12-m9-prereg.md) · [M8 ileri veri eki](phase-11-m8-forward-annex.md)
 

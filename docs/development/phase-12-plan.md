@@ -42,6 +42,8 @@ Faz 12'nin dört hedefi var:
 | K-F12-13 (2026-12-18, §9.2.16; B3 karar 4) | **M8 vitrin stratejisi:** `M-none` kolu, tohum 201 (kolun ilk tohumu); yanında işlem görmeyen "12 eğitimin ortalaması" çizgisi. Kol ileri testten önce (2026-11-22) belirlendi; tohum kuralı ileri test başladıktan sonra yazıldı (kodda 2026-11-25, 41ee9b9). §4 D1'in "kural önceden yazılır" koşulundan bu sapma sayfada ve okumada beyan edilir. |
 | K-F12-14 (2026-12-19, §9.2.19) | **C2 öne alındı:** C0 → (C2 + P8) → B2 → C1 → D1. Neden: C2'nin `data/` değişiklikleri 2027-01-04'ten önce birleşmeli (B3 belgesi §5.2) ve P8 ile aynı işlevlere dokunuyor; iki ayrı değişiklik yerine tek pakette yapılır. |
 | K-F12-15 (2026-12-19, §9.2.26) | **GY2 öne alındı:** C1 → GY2 → D1 tasarımı → E → güvenlik paketi (G1–G4, GY1) → G. Neden: C1'den sonra oturum sessizce yenilenirken ilk tıklama hata mesajı gösteriyordu; standart kullanıcı bunu erişim süresi her dolduğunda görebilirdi. |
+| K-F12-16 (2026-12-19, §9.2.29) | **Yeni RL nesli için ön koşul:** eğitimden önce 5 ve 20 günlük ufukta denetimli sinyal kapısı (F7). Geçmezse bu veriyle yeni nesil eğitilmez. Öneri Fable'ın RL incelemesinden; kullanıcı onayladı. |
+| K-D1-1…4 (2026-12-19, [D1 tasarımı](phase-12-d1-design.md) §9) | Dördü de önerildiği gibi: başlangıç günü sorulmaz; sermaye 25.000–10.000.000 TL; 5 açık portföy ve silme yok; taşıma betiği şimdi yazılmaz. |
 
 ## 2. Değişmezler
 
@@ -1123,6 +1125,28 @@ Karar K-F12-15. U24'ün kök nedeni.
   Hepsi v0.3'te işlendi (belge §10). Ön kayıt ya da K-F12-10 ihlali görülmedi.
 - **Kullanıcı kararı bekleyen:** K-D1-1…4 (belge §9).
 - **Sıradaki:** kararlar → D1 PR 1 (kayıt, hesap, API) → D1 PR 2 (sayfalar) → E. Hedef: 2027-01-04'ten önce canlı.
+
+#### 9.2.29 RL'nin Fable incelemesi ve F7 sinyal kapısı (2026-12-19; tam metin [F7 belgesi](phase-12-f7-signal-gate.md))
+
+- **D1:** kullanıcı K-D1-1…4'ü önerildiği gibi onayladı; #88 birleşti (1accceb). Sırada D1 PR 1.
+- **Doğruluk incelemesi (Fable):** 2027-01-04'ten önce düzeltilmesi gereken hata bulunmadı. Muhasebe, projeksiyon, risksiz faiz,
+  gözlem zamanlaması ve normalizasyon elle kurulan örneklerle sınandı. `forward_job`, `forward_m9` ve okuyucular bu turda
+  incelenmedi. Sonraki nesle ait bulgular:
+  - Eleştirmen 30 ajana tek değer veriyor (BenchMARL kodunda doğrulandı: `share_param_critic`, çıkış 1). M8 tasarımının §2'deki
+    "MAPPO'da ajan başına değer" beyanı bu yüzden yanlıştır; belge donuk olduğu için düzeltme burada. Sonuçlar değişmez.
+  - Eğitimdeki keşif gürültüsü devri ~%60 artırıyor (M9 tohum 201 ve 207: günde 0,32 → 0,51 ve 0,24 → 0,39; eğitim penceresinden 250
+    seans, 2025-05-29..2026-06-01; iki kez koşuldu, betiği depoda değil).
+  - Küçükler: gamma, GAE lambda, entropi ve kırpma katsayıları `train.json`'a yazılmıyor; tek hissenin fiyatı gelmezse pano
+    uyarı vermiyor.
+- **Tasarım incelemesi (Fable):** öğrenen politika 1/N + geçmişte kazanmış hisselere sabit eğilim + başlangıçtan gelen günlük
+  devir gibi davranıyor. Önerisi: yeni nesilden önce çok ufuklu sinyal kapısı (K-F12-16).
+- **F7 sonucu: SİNYAL SAPTANMADI.** 2016–2020 yürüyen pencere, ridge, 15 özellik; kural okumadan önce donduruldu (5b564dd).
+  - h = 5: IC 0,020 (t 1,42; eşik 2,37), 20 bps sonrası Sharpe farkı +0,12 (eşik 0,20). h = 20: 0,015 (t 0,45), +0,11.
+  - Güç: ekonomik eşik büyüklüğündeki sinyal h = 5'te %70–75, h = 20'de ~%35 olasılıkla yakalanırdı. "Sinyal yok" denmez.
+  - **Sonuç:** günlük fiyat verisiyle yeni RL nesli eğitilmez. M9 ileri testi planlandığı gibi başlar.
+- **F1b okumasına düzeltme (betimsel):** ertesi gün ufkunda beş yılda IC 0,03 (t 4,5; 5/5 yıl) var. Maliyetsiz Sharpe farkı +0,48,
+  20 bps sonrası −0,36. §9.2.4'teki "sinyal saptanamadı" tek yıllık pencerenin gücüyle sınırlıydı.
+- **Sıradaki:** D1 PR 1 (kayıt, hesap, API).
 
 ## Versiyon geçmişi
 

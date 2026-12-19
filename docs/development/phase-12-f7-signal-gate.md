@@ -1,6 +1,6 @@
 # Faz 12 F7 — Çok ufuklu sinyal kapısı: tasarım ve önceden yazılan okuma
 
-**Durum:** v1.0 (2026-12-19), okumadan önce yazıldı ve commit edildi · kullanıcı onayı: 2026-12-19 (K-F12-16) · Fable
+**Durum:** v1.1 (2026-12-19) · **okundu: SİNYAL SAPTANMADI (§7)** · kural okumadan önce donduruldu (v1.0, 5b564dd) · kullanıcı onayı: 2026-12-19 (K-F12-16) · Fable
 denetimi: "şu değişiklikle okunabilir", işlendi (§8) · üst belge:
 [phase-12-plan.md](phase-12-plan.md) §4 F · M9'a dokunmaz (ön kayıt v1.0 donuk)
 
@@ -111,7 +111,46 @@ değerler; aynı dönemde 1/N, al-tut, min-varyans ve HRP'nin Sharpe'ı; ridge k
 
 ## 7. Sonuç
 
-(okumadan sonra)
+[reading.json](measurements/phase12-f7/reading.json); okuma 2026-12-19, v1.0 commit'inden (5b564dd) sonra, bir kez.
+
+### 7.1 Karar: SİNYAL SAPTANMADI
+
+| | h = 5 | h = 20 | Eşik |
+|---|---|---|---|
+| Ortalama IC (HAC standart hata) | 0,020 (0,014) | 0,015 (0,033) | |
+| i: t değeri | 1,42 | 0,45 | 2,371 / 2,326 |
+| ii: pozitif yıl | 4 / 5 | 3 / 5 | 4 |
+| iii: 20 bps sonrası Sharpe farkı | +0,12 | +0,11 | +0,20 |
+
+- h = 5'te yalnız ii sağlandı, h = 20'de hiçbiri. Önceden yazılan sonuç geçerlidir: **bu veri ve bu özelliklerle yeni RL nesli
+  eğitilmez.** M9 ileri testi ve üründeki yeri değişmez.
+- "Sinyal yok" denmez. h = 5'te IC'nin %95 aralığı kabaca −0,01 ile 0,05 arasıdır; ekonomik eşiğin karşılığı olan büyüklük bu
+  aralığın içindedir. h = 20'de testin gücü zaten düşüktü (§4).
+- Sharpe farkları pozitif ama sinyalsiz seçimlerin yayılımı içinde (§4: sd 0,20–0,22); iki ufukta da fark 2020'de eksiye
+  dönüyor.
+
+### 7.2 Betimsel: ertesi gün için sinyal var, maliyet onu yiyor
+
+| | IC | t | pozitif yıl | Sharpe farkı, maliyetsiz | 20 bps sonrası |
+|---|---|---|---|---|---|
+| h = 1, 15 özellik | 0,029 | 4,46 | 5 / 5 | +0,48 | −0,36 |
+| h = 1, yalnız 11 özellik | 0,032 | 5,10 | 5 / 5 | | |
+
+- F1b sondası tek yılda (2019) t = 1,65 bulmuş ve "bu gözlemle anlamlı kesitsel sinyal saptanamadı" demişti. Beş yıllık
+  yürüyen pencerede aynı 11 özellik ertesi gün için sıfırdan ayrışıyor. **O okuma bu bulguyla düzeltilir:** ertesi gün için
+  küçük bir sinyal var; ama onu her gün yeniden dengeleyerek kullanmak 20 bps maliyette 1/N'den kötü.
+- Bu satır önceden betimsel ilan edildi; kapıyı geçirmez ve h = 1 için eşik ayarlanmadı. Evren hayatta kalan evrendir ve
+  pencere görülmüştür (§1).
+- Yavaş özellikler (momentum, oynaklık, beta) hiçbir ufukta ilişkiyi artırmadı (11 özellikle h = 5: 0,017, t 1,70; h = 20:
+  0,018, t 1,08). Doğrusal olmayan model daha zayıf (h = 5: 0,008; h = 20: 0,010).
+- Aynı dönemde 20 bps sonrası Sharpe: 1/N 0,59, HRP 0,67, min-varyans 0,73, al-tut 0,77; h = 5 üst beşte bir 0,70.
+
+### 7.3 Bundan sonrası
+
+- Yeni RL nesli için ön koşul sağlanmadı; GPU harcanmaz.
+- Açık kalan tek gerçek soru, ertesi gün sinyalinin **çok daha az işlemle** (ör. kademeli uyum) maliyeti karşılayıp
+  karşılayamayacağıdır. Bu, RL gerektirmeyen ayrı bir denemedir; yapılırsa yeni bir belge, önceden yazılmış kural ve bu
+  pencerenin yeniden kullanıldığının beyanı gerekir (§6). Planda yoktur.
 
 ## 8. Fable denetimi (okumadan önce, 2026-12-19)
 
@@ -122,5 +161,6 @@ hisseleri kullanır; koşul iii başlangıç günlerinin ortalama serisiyle öl�
 
 ## Versiyon geçmişi
 
+- v1.1 (2026-12-19): okuma (§7); kural değişmedi.
 - v1.0 (2026-12-19): Fable denetimi işlendi, kalibrasyon yenilendi; okumadan önce donduruldu.
 - v0.1 (2026-12-19): taslak.
