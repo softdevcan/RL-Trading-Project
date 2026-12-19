@@ -15,6 +15,7 @@ KULLANICI BAZLI (workspaces/<user_id>/ altinda):
     data/predictions/  uretilen tahminler
     data/live_trading/ gunluk kararlar + portfoy gecmisi
     logs/              TensorBoard
+    portfolios/        sanal portfoy kayitlari (Faz 12 D1; ortak karsiligi yok)
 
 Kullanim
 --------
@@ -56,7 +57,15 @@ _KINDS = {
     "logs": "logs",
     "hyperopt": os.path.join("results", "hyperparameter_studies"),
     "training_runs": os.path.join("results", "training_runs"),
+    "portfolios": "portfolios",            # Faz 12 D1: sanal portfoy kayitlari
 }
+
+# Ortak (kullanici oncesi) karsiligi OLMAYAN turler: kullanici alani cozulemezse hata, ortak dizine yazilmaz.
+_USER_ONLY = {"portfolios"}
+
+
+class NoWorkspace(RuntimeError):
+    """Yalniz kullanici alaninda yasayan bir tur, kullanici alani olmadan istendi."""
 
 
 # ── Baglam yonetimi ───────────────────────────────────────────────────────
@@ -129,6 +138,8 @@ def resolve(kind: str, user_id: str | None = None, *, create: bool = True) -> st
     if kind not in _KINDS:
         raise KeyError(f"Bilinmeyen calisma alani turu: {kind}")
     root = workspace_root(user_id)
+    if root is None and kind in _USER_ONLY:
+        raise NoWorkspace(kind)
     path = _legacy_dir(kind) if root is None else os.path.join(root, _KINDS[kind])
     if create:
         os.makedirs(path, exist_ok=True)
@@ -141,7 +152,7 @@ def read_dirs(kind: str, user_id: str | None = None) -> list[str]:
     modeller salt-okunur olarak herkese gorunur kalir."""
     primary = resolve(kind, user_id, create=False)
     dirs = [primary]
-    if get_settings().WORKSPACE_SHOW_LEGACY:
+    if get_settings().WORKSPACE_SHOW_LEGACY and kind not in _USER_ONLY:
         legacy = _legacy_dir(kind)
         if os.path.abspath(legacy) != os.path.abspath(primary):
             dirs.append(legacy)

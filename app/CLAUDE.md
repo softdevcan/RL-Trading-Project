@@ -42,6 +42,14 @@
 - Standart kullanicinin ucu `GET /api/marl/catalog` (`marl/forward_catalog.py`, Faz 12 B2): nesil basina 1 ogrenen + 4 kural,
   sabit sira; yukte `sid`, tohum, kol ya da uye anahtari YOK. Istemciden `sid` alma: `resolve(katalog_kimligi)`.
 
+## Sanal portfoy (Faz 12 D1; tasarim `docs/development/phase-12-d1-design.md`)
+- `app/services/virtual_portfolios.py` yalniz KAYIT tutar (`workspaces/<kullanici>/portfolios/<id>.json`); deger saklanmaz,
+  `marl/portfolio_book.py` ortak ileri panelden hesaplar. Uclar `/api/portfolios/*`: her rol, yalniz kendi portfoyu; baskasininki 404.
+- Kurallar: ilk gun = olusturma gununden sonraki gun (Istanbul), M9 >= 2027-01-04; kapatma o gunun kapanisiyla; silme yok,
+  yalniz ilk gunu gelmemis portfoyden vazgecilir (`DELETE`); en cok 5 acik. Bunlari gevsetme: hepsi geriye bakarak secimi kapatir.
+- Yanitta `sid` ve `owner` YOK (`_head`); istemciden `sid` alinmaz. `portfolios` turunun ortak karsiligi yok: kullanici alani
+  yoksa `ws.NoWorkspace` -> 409. Liste en cok 5 acik + 20 kapali hesaplar. Bekci `test_portfolios`.
+
 ## Yapit silme (Faz 8/I)
 - Model: `DELETE /api/trading/models/{name}` (RequireAdmin). Panoda: Modeller
   sayfasinda cok secimli liste + "Secilenleri sil".

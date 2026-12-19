@@ -1148,6 +1148,21 @@ Karar K-F12-15. U24'ün kök nedeni.
   20 bps sonrası −0,36. §9.2.4'teki "sinyal saptanamadı" tek yıllık pencerenin gücüyle sınırlıydı.
 - **Sıradaki:** D1 PR 1 (kayıt, hesap, API).
 
+#### 9.2.30 D1 PR 1: sanal portföyün kaydı, hesabı ve API'si (2026-12-19, 2.39.0)
+
+- **Kod:** `marl/portfolio_book.py` (hesap, salt okuma), `app/services/virtual_portfolios.py` (kayıt ve kurallar),
+  `app/api/routes/portfolios.py` (beş uç), çalışma alanı türü `portfolios` (ortak karşılığı yok). Arayüzde görünmez.
+- **Kanıt** (tasarım §7, kabul 1–5):
+  - `test_portfolios` 7/7. On stratejinin değeri ve gün dökümü bugünkü ürün görünümünün çekirdeğiyle bit-eş; yereldeki gerçek
+    ileri panelde M8'in beş stratejisi `forward_views.product` ile de bit-eş.
+  - Kodda bilerek yapılan 13 bozma (aynı gün başlatma, erken kesinleşme, sahiplik denetimi, kilit, `sid` sızıntısı, sayfalama vb.)
+    tek tek denendi; hepsi yakalandı.
+  - `test_roles` 19 (standart kullanıcıya açık uç sayısı 14); izolasyon, oturum, iletim, M8 ve M9 ileri test testleri yeşil.
+  - §2 kapısı (yerel): `handover_parity` `bit_es`, en büyük fark 0. Altı çekirdek dosyaya dokunulmadı.
+- **Yedek:** kurulum belgesindeki yedek komutuna `workspaces` eklendi; portföy kayıtları oradadır.
+- **Bilinen sınır:** hesap süresi sunucu kaydına yazılır; sunucudaki gerçek süre dağıtımdan sonra okunacak (tasarım §3.3).
+- **Sıradaki:** D1 PR 2 (sayfalar, M8 görünüm uçlarının standart kullanıcıya kapanması) → E.
+
 ## Versiyon geçmişi
 
 - v0.2 (2026-12-16): G-P bulguları işlendi (§8).

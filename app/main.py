@@ -84,12 +84,14 @@ from app.auth.routes import router as auth_router
 from app.api.routes import admin as admin_routes
 from app.api.routes import marl as marl_routes
 from app.api.routes import account as account_routes
+from app.api.routes import portfolios as portfolio_routes
 
 app.include_router(auth_router)                      # /login, /auth/*
 app.include_router(admin_routes.router, prefix="/api")  # /api/admin/*
 app.include_router(account_routes.router, prefix="/api")  # /api/account/* (kendi hesabi)
 app.include_router(health.router)
 app.include_router(marl_routes.router, prefix="/api")      # /api/marl/* (Faz 11); rol uc basina
+app.include_router(portfolio_routes.router, prefix="/api")  # /api/portfolios/* (Faz 12 D1); kendi portfoyleri
 # Arastirma uclari (Faz 12 B2): rol yonlendirici duzeyinde, yeni uc kapali baslar. Websocket dahil.
 app.include_router(items.router, dependencies=[RESEARCHER_ONLY])
 for _research in (trading, hyperopt, prediction, config):

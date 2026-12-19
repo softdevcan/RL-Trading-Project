@@ -49,6 +49,12 @@ def resolve(catalog_id: str) -> tuple[str, str]:
     return gen, sid
 
 
+def label(catalog_id: str) -> str:
+    """Katalogdaki ad (ör. portfoy basliginda); `sid` icermez."""
+    gen, _, key = str(catalog_id).partition('/')
+    return LEARNED[gen][0] if key == 'ogrenen' else V.ARM_LABELS[f'rule/{key}']
+
+
 # --- guncellik ---------------------------------------------------------------------------------------------------------
 def _last_weekday(now: datetime, hour: int) -> date:
     """`hour`:00 TRT'si gecmis en son hafta ici gun."""
@@ -105,7 +111,7 @@ def freshness(now: datetime | None = None, logs: dict | None = None) -> dict:
 
 # --- katalog -------------------------------------------------------------------------------------------------------------
 def _strategy(gen: str, key: str, series: dict | None, n: int) -> dict:
-    name, text = LEARNED[gen] if key == 'ogrenen' else (V.ARM_LABELS[f'rule/{key}'], '')
+    name, text = label(f'{gen}/{key}'), LEARNED[gen][1] if key == 'ogrenen' else ''
     out = {'id': f'{gen}/{key}', 'label': name, 'description': text, 'kind': 'ogrenen' if key == 'ogrenen' else 'kural',
            'cum_return': None, 'excess_sharpe': None, 'max_drawdown': None, 'turnover': None, 'value': []}
     if series:

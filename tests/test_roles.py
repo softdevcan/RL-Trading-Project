@@ -63,6 +63,8 @@ OPEN = {
     ("GET", "/api/account/activity"), ("GET", "/api/account/notifications"),
     ("POST", "/api/account/sessions/revoke-others"),
     ("GET", "/api/marl/catalog"), ("GET", "/api/marl/forward/view"), ("GET", "/api/marl/forward/product"),
+    ("GET", "/api/portfolios"), ("POST", "/api/portfolios"), ("GET", "/api/portfolios/{pid}"),
+    ("POST", "/api/portfolios/{pid}/close"), ("DELETE", "/api/portfolios/{pid}"),
 }
 
 

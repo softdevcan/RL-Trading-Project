@@ -135,7 +135,7 @@ tazeler, **yeniden başlatma gerekmez**. (Bkz. `prediction_service.py` ve
 Kalıcı durum tamamen host'taki bu klasörlerde:
 
 ```bash
-tar czf rltrading-backup-$(date +%F).tar.gz models data results
+tar czf rltrading-backup-$(date +%F).tar.gz models data results workspaces
 ```
 
 ---
