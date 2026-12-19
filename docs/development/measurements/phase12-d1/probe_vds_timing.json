@@ -1,0 +1,215 @@
+{
+ "window": [
+  "2025-12-31",
+  "2026-10-30"
+ ],
+ "n_sessions": 207,
+ "runs": [
+  {
+   "market_build_s": 0.196,
+   "timing": {
+    "m8/ogrenen": {
+     "load_s": 1.615,
+     "integer_ms_per_session": 0.85,
+     "daily_book_ms_per_session": 0.1
+    },
+    "m8/ew": {
+     "load_s": 0.0,
+     "integer_ms_per_session": 0.41,
+     "daily_book_ms_per_session": 0.06
+    },
+    "m8/bh": {
+     "load_s": 0.0,
+     "integer_ms_per_session": 0.28,
+     "daily_book_ms_per_session": 0.03
+    },
+    "m8/minvar": {
+     "load_s": 0.0,
+     "integer_ms_per_session": 3.21,
+     "daily_book_ms_per_session": 0.03
+    },
+    "m8/hrp": {
+     "load_s": 0.0,
+     "integer_ms_per_session": 0.55,
+     "daily_book_ms_per_session": 0.04
+    },
+    "m9/ogrenen": {
+     "load_s": 0.011,
+     "integer_ms_per_session": 5.55,
+     "daily_book_ms_per_session": 1.6
+    }
+   },
+   "resume_bit_equal": {
+    "m8/ogrenen": true,
+    "m8/ew": true,
+    "m8/bh": true,
+    "m8/minvar": true,
+    "m8/hrp": true,
+    "m9/ogrenen": true
+   }
+  },
+  {
+   "market_build_s": 0.194,
+   "timing": {
+    "m8/ogrenen": {
+     "load_s": 1.556,
+     "integer_ms_per_session": 1.05,
+     "daily_book_ms_per_session": 0.12,
+     "one_session_portfolio_ms": {
+      "median": 2.05,
+      "max": 2.73
+     }
+    },
+    "m8/ew": {
+     "load_s": 0.0,
+     "integer_ms_per_session": 2.3,
+     "daily_book_ms_per_session": 0.07,
+     "one_session_portfolio_ms": {
+      "median": 1.64,
+      "max": 1.89
+     }
+    },
+    "m8/bh": {
+     "load_s": 0.0,
+     "integer_ms_per_session": 0.29,
+     "daily_book_ms_per_session": 0.03,
+     "one_session_portfolio_ms": {
+      "median": 1.63,
+      "max": 2.52
+     }
+    },
+    "m8/minvar": {
+     "load_s": 0.0,
+     "integer_ms_per_session": 3.16,
+     "daily_book_ms_per_session": 0.04,
+     "one_session_portfolio_ms": {
+      "median": 58.76,
+      "max": 72.47
+     }
+    },
+    "m8/hrp": {
+     "load_s": 0.0,
+     "integer_ms_per_session": 0.55,
+     "daily_book_ms_per_session": 0.04,
+     "one_session_portfolio_ms": {
+      "median": 6.47,
+      "max": 7.34
+     }
+    },
+    "m9/ogrenen": {
+     "load_s": 0.01,
+     "integer_ms_per_session": 10.45,
+     "daily_book_ms_per_session": 2.01,
+     "one_session_portfolio_ms": {
+      "median": 2.9,
+      "max": 101.8
+     }
+    }
+   },
+   "resume_bit_equal": {
+    "m8/ogrenen": true,
+    "m8/ew": true,
+    "m8/bh": true,
+    "m8/minvar": true,
+    "m8/hrp": true,
+    "m9/ogrenen": true
+   }
+  },
+  {
+   "market_build_s": 0.191,
+   "timing": {
+    "m8/ogrenen": {
+     "load_s": 1.521,
+     "integer_ms_per_session": 0.79,
+     "daily_book_ms_per_session": 1.92,
+     "one_session_portfolio_ms": {
+      "median": 1.96,
+      "max": 2.71
+     }
+    },
+    "m8/ew": {
+     "load_s": 0.0,
+     "integer_ms_per_session": 1.21,
+     "daily_book_ms_per_session": 0.06,
+     "one_session_portfolio_ms": {
+      "median": 1.64,
+      "max": 1.8
+     }
+    },
+    "m8/bh": {
+     "load_s": 0.0,
+     "integer_ms_per_session": 0.29,
+     "daily_book_ms_per_session": 0.03,
+     "one_session_portfolio_ms": {
+      "median": 1.64,
+      "max": 1.75
+     }
+    },
+    "m8/minvar": {
+     "load_s": 0.0,
+     "integer_ms_per_session": 3.18,
+     "daily_book_ms_per_session": 0.04,
+     "one_session_portfolio_ms": {
+      "median": 58.42,
+      "max": 72.44
+     }
+    },
+    "m8/hrp": {
+     "load_s": 0.0,
+     "integer_ms_per_session": 0.56,
+     "daily_book_ms_per_session": 0.04,
+     "one_session_portfolio_ms": {
+      "median": 6.39,
+      "max": 7.17
+     }
+    },
+    "m9/ogrenen": {
+     "load_s": 0.019,
+     "integer_ms_per_session": 18.03,
+     "daily_book_ms_per_session": 0.09,
+     "one_session_portfolio_ms": {
+      "median": 2.94,
+      "max": 419.24
+     }
+    }
+   },
+   "resume_bit_equal": {
+    "m8/ogrenen": true,
+    "m8/ew": true,
+    "m8/bh": true,
+    "m8/minvar": true,
+    "m8/hrp": true,
+    "m9/ogrenen": true
+   }
+  }
+ ],
+ "path_and_capital_equal_home": true,
+ "m9_separate_process": {
+  "not": "Ayni pencere, tam lot, 207 seans; probe disinda kisa surecler. ms/seans.",
+  "m9_tek_basina": {
+   "varsayilan_is_parcacigi": [
+    1.88,
+    1.68
+   ],
+   "tek_is_parcacigi": [
+    1.89,
+    1.91
+   ]
+  },
+  "minvar_ve_hrp_sonrasi": {
+   "varsayilan_is_parcacigi": [
+    2.14,
+    1.68,
+    1.76,
+    2.08
+   ],
+   "tek_is_parcacigi": [
+    1.92,
+    1.88,
+    1.93,
+    1.92
+   ]
+  },
+  "degerler_ayni": true
+ }
+}
