@@ -553,7 +553,7 @@
    "ad": "Faz 12 denetim, sadeleştirme, M9 yeniden eğitim",
    "durum": "sürüyor (plan v0.2; 2026-12-19)",
    "sinif": "suruyor",
-   "siradaki": "M9 ilk yürütme günü 2027-01-04 (günlük iş kendiliğinden); C0 bitti (2.34.0; test_auth 36, test_check_install 7); sırada C2 + P8 → B2 → C1 → D1"
+   "siradaki": "M9 ilk yürütme günü 2027-01-04 (günlük iş kendiliğinden); C0 bitti (2.34.0; test_auth 36, test_check_install 7); C2 + P8 bitti (2.35.0; test_panel_update 31); sırada B2 → C1 → D1"
   },
   {
    "ad": "Sunucu dağıtımı (VDS, CI/CD)",
@@ -698,7 +698,7 @@
    "uretim_commit": "0e9d374"
   },
   "docs/development/system-map.md": {
-   "tablo_sha256": "d364f5cf95af4b63830381bfbe0b02ffd02e75998e93231887ce81c42beb18b4",
+   "tablo_sha256": "e5d2f968f3bf052f1445531a26ef212d07c778749c6aac52b5064f153875ba10",
    "uretim_commit": null
   }
  }

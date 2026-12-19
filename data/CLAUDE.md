@@ -46,8 +46,16 @@ borsapy/yf     → gold_fetcher.py       ─┘
 
 ## data_fetcher.py özellikleri
 - `fetch_stock_data()`: Retry (exponential backoff) + class-level cache + coverage check (%80)
-- `fetch_incremental()`: Sadece eksik günleri çeker, mevcut CSV'ye append eder
-- `get_source_status()`: Son tarih ve eksik gün sayısını raporlar
+- **Ortak panel kuralları `data/panel_update.py` (Faz 12 C2 + P8):** `raw_stock_data.csv` ve `stock_data_with_indicators.csv`
+  tek ortak kopyadır. `save_data` bu iki dosyayı daraltan yazmayı (hisse düşer, geçmiş kısalır, son gün geri gider)
+  `PanelShrinkError` ile reddeder; yazma geçici dosya + `os.replace`. Bilerek daraltmak için dosyayı elle taşı, korumayı gevşetme.
+- `fetch_incremental()`: her hisse KENDİ son gününden devam eder; dosyada olmayan hisse panelin başından çekilir. Çekim 20 gün
+  örtüşür; örtüşen kapanış farklıysa (yfinance temettü/bölünmede geçmişi yeniden ölçekler) hissenin serisi baştan iner (D5)
+- `fetch_full()`: istenen hisseleri baştan indirir; istenmeyen, çekilemeyen ya da kısa gelen hissenin eski satırları kalır ve
+  raporlanır. Başlangıç `BIST_FETCH_START`'tan (2012-01-01 = RL penceresi + 252 seans bağlam + ısınma) geç olamaz
+- `fetch_stock_data()` eksik sonucu önbelleğe koymaz; `PANEL_LOCK` yalnız oku-birleştir-yaz adımında tutulur, ağda değil
+- `panel_update.readiness()`: "RL/MARL eğitimine hazır mı?"; Veri sayfası ve `/data/status` (`bist_stocks.readiness`) gösterir
+- `get_source_status()`: son tarih, eksik gün, hisse bazında son gün (`symbol_last_dates`)
 - `clean_data(leading='bfill')`: ffill → bas NaN satirlar ('bfill' varsayilan: gelecek degerle
   doldur | 'drop': at; B7) → negatif fiyat temizleme, sembol bazli. Ham panelde bas NaN yok
 

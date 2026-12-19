@@ -195,9 +195,16 @@ class FundamentalDataFetcher:
         return {str(k): float(v) if not pd.isna(v) else 0.0 for k, v in result.items()}
 
     def save_data(self, df: pd.DataFrame, filename: str):
-        """DataFrame'i CSV olarak kaydet"""
+        """DataFrame'i CSV olarak kaydet. Dosyada olup `df`'te olmayan hisselerin satirlari korunur (ortak dosya)."""
         filepath = os.path.join(self.data_dir, filename)
-        df.to_csv(filepath, index=True)
+        if os.path.exists(filepath):
+            old = self.load_data(filename)
+            old = old[~old.index.isin(df.index)]
+            if len(old):
+                df = pd.concat([old, df]).sort_index()
+        tmp = f"{filepath}.{os.getpid()}.tmp"
+        df.to_csv(tmp, index=True)
+        os.replace(tmp, filepath)
         logger.info(f"Fundamental data saved to {filepath}")
 
     def load_data(self, filename: str = 'fundamental_data.csv') -> pd.DataFrame:

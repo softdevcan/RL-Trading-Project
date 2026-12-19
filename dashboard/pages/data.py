@@ -5,7 +5,8 @@ Soru: hangi veri neyi besler, nasıl güncellenir? Sıra:
   1. Kapsam notu: Güncelle yalnız ham piyasa verisini yazar; M8'in dondurulmuş kaynağı ve ileri veri paneli ayrıdır.
   2. Veri haritası (`/trading/data/catalog`): dört grup — ham piyasa (bu sayfa), değerlendirme referans serileri (betik),
      M8 ve ileri veri (dondurulmuş / sunucunun günlük işi), evren — her satırda son tarih, durum, kullanan, güncelleme yolu.
-  3. Ham piyasa verisini güncelle: kaynak, hisse, altın seçenekleri, tarih aralığı, Güncelle / Yeniden indir.
+  3. Ham piyasa verisini güncelle: kaynak, hisse, altın seçenekleri, "eğitime hazır mı?" kutusu, tarih aralığı, Güncelle /
+     Yeniden indir (yalnız araştırmacı; kurallar data/panel_update.py).
   4. Tüm CSV dosyaları (katlanır; grup sütunlu).
 Önceki "Veri Kaynağı Özeti" (haritayla aynı bilgi) ve alttaki "BIST-30 Hisse Listesi" (hisse çipleriyle aynı) kaldırıldı.
 
@@ -23,13 +24,14 @@ import os
 from typing import Any
 from datetime import date, timedelta
 
-from dash import html, dcc, ctx
+from dash import html, dcc, ctx, no_update
 from dash import Input, Output, State
 import dash_bootstrap_components as dbc
 
 from dashboard.theme import CARD2, TEXT, TEXT_MUTED, BLUE, RED
 from dashboard.components.page_header import create_page_header
 from dashboard.components.state_block import create_state_block
+from dashboard.auth_context import is_admin
 import dashboard.api_client as api
 import dashboard.components.fmt as F
 from dash.dash_table import DataTable
@@ -38,6 +40,7 @@ from app.services.data_catalog import group_of
 
 # BIST-30 sembolleri ve kısa adlar — tek kaynak data/universe/bist30_panel.json (Faz 9 E0, Y11)
 from data.bist30_symbols import BIST30_SYMBOLS as _UNIVERSE, STOCK_INFO as _INFO
+from data.panel_update import BIST_FETCH_START
 BIST30_SYMBOLS = [(s, _INFO.get(s, {}).get('name', s)) for s in _UNIVERSE]
 
 PHASE1_SYMBOLS = ["AKBNK.IS", "THYAO.IS", "TUPRS.IS", "BIMAS.IS", "ASELS.IS"]
@@ -76,7 +79,7 @@ SOURCE_VALUES = [s["value"] for s in ALL_SOURCES]
 
 def layout():
     today = date.today()
-    five_years_ago = today - timedelta(days=5 * 365)
+    admin = is_admin()      # yazma yalnız araştırmacıya; asıl denetim API'de (RequireAdmin)
 
     return html.Div([
         create_page_header(
@@ -247,6 +250,8 @@ def layout():
                     is_open=False,
                 ),
 
+                html.Div(id="data-readiness", className="mt-3"),
+
                 html.Hr(),
 
                 # Aksiyon butonları + tarih aralığı
@@ -261,7 +266,7 @@ def layout():
                         dcc.DatePickerRange(
                             id="data-date-range",
                             first_day_of_week=1,          # Türkiye: hafta pazartesi başlar (§3.16)
-                            start_date=str(five_years_ago),
+                            start_date=BIST_FETCH_START,
                             end_date=str(today),
                             display_format="YYYY-MM-DD",
                             style={"width": "100%"},
@@ -272,11 +277,16 @@ def layout():
                             dbc.Button("3Y",  id="data-btn-3y",  size="sm", outline=True, color="primary"),
                             dbc.Button("5Y",  id="data-btn-5y",  size="sm", outline=True, color="primary"),
                             dbc.Button(
-                                [html.I(className="bi bi-calendar-range me-1"), "En Eski"],
+                                [html.I(className="bi bi-calendar-range me-1"), "En eski (altın, döviz)"],
                                 id="data-btn-earliest",
                                 size="sm", outline=True, color="info",
                             ),
                         ], className="mt-2"),
+                        html.Small(
+                            f"Altın ve makro seçilen tarihten iner. BIST hisseleri en geç {BIST_FETCH_START} tarihinden "
+                            "iner ve dosyadaki geçmiş kısalmaz: eğitim 2013-06'dan başlayan, öncesinde bir yıllık "
+                            "geçmişi olan veri ister.",
+                            className="data-muted d-block mt-2"),
                         dcc.Loading(
                             html.Div(id="data-earliest-result", className="mt-2"),
                             type="dot",
@@ -290,17 +300,19 @@ def layout():
                             [html.I(className="bi bi-cloud-download me-2"),
                              "Güncelle (sadece eksik)"],
                             id="data-incremental-btn",
-                            color="success",
+                            color="success", disabled=not admin,
                             className="w-100 mb-2",
                         ),
                         dbc.Button(
                             [html.I(className="bi bi-arrow-repeat me-2"),
                              "Yeniden İndir (tam)"],
                             id="data-full-btn",
-                            color="warning",
+                            color="warning", disabled=not admin,
                             outline=True,
                             className="w-100",
                         ),
+                        None if admin else html.Small("Piyasa verisi herkes için ortaktır; yalnız araştırmacı günceller.",
+                                                      className="data-muted mt-2"),
                     ], md=4, className="d-flex flex-column justify-content-end"),
                 ], className="align-items-end g-3"),
 
@@ -405,7 +417,7 @@ def register_callbacks(app):
         info = html.Div([
             html.Div([
                 html.Small(
-                    f"En eski tarih ({source}): ",
+                    f"Altın ve döviz için en eski tarih ({source}): ",
                     style={"color": TEXT_MUTED},
                 ),
                 dbc.Badge(earliest, color="info", pill=True,
@@ -498,11 +510,13 @@ def register_callbacks(app):
             Output("data-source-checklist", "value"),
             Output("data-list-panel", "children"),
             Output("data-info-panel", "children"),
+            Output("data-readiness", "children"),
         ],
         Input("data-status-refresh-btn", "n_clicks"),
+        Input("data-action-result", "children"),      # güncelleme bitince durum da yenilenir
         prevent_initial_call=False,
     )
-    def refresh_status(_n):
+    def refresh_status(_n, _result):
         catalog = api.get_data_catalog()
         source_status = catalog.get("status", {}) if catalog else {}
         datasets = api.get_data_list()
@@ -517,9 +531,10 @@ def register_callbacks(app):
         return (
             source_status,
             _render_status_badges(source_status),
-            default_checked if default_checked else SOURCE_VALUES,
+            no_update if ctx.triggered_id == "data-action-result" else (default_checked or SOURCE_VALUES),
             _render_dataset_list(datasets),
             render_catalog(catalog),
+            render_readiness((source_status.get("bist_stocks") or {}).get("readiness")),
         )
 
     # Incremental güncelleme
@@ -682,6 +697,41 @@ def _render_status_badges(source_status: dict) -> Any:
 
 
 
+def render_readiness(r: dict | None) -> Any:
+    """"Hisse verisi RL/MARL eğitimine hazır mı?" kutusu (saf: sunucunun denetim sözlüğü -> bileşen)."""
+    if not r:
+        return None
+    warnings = r.get("warnings") or []
+    if r.get("ready"):
+        return dbc.Alert([
+            html.I(className="bi bi-check-circle me-2"), html.Strong("Hisse verisi RL/MARL eğitimine hazır. "),
+            f"{r.get('symbols')} hisse {r.get('window_start')} tarihinden beri aynı son güne kadar dolu.",
+            *[html.Div(w, className="data-muted") for w in warnings],
+        ], color="success", className="mb-0 py-2")
+    return dbc.Alert([
+        html.I(className="bi bi-exclamation-triangle me-2"), html.Strong("Hisse verisi RL/MARL eğitimine hazır değil."),
+        html.Ul([html.Li(x) for x in (r.get("problems") or []) + warnings], className="mb-1 mt-1"),
+        html.Small("Eksik gün ve eksik hisse için \"Güncelle\", geç başlayan ya da boşluklu hisse için "
+                   "\"Yeniden İndir\" kullanın."),
+    ], color="warning", className="mb-0 py-2")
+
+
+def _bist_issues(res: dict) -> list[str]:
+    """Hisse güncellemesinde "tamamlandı" demeden önce söylenmesi gerekenler."""
+    short = lambda xs: ", ".join(str(x).replace(".IS", "") for x in xs)   # noqa: E731
+    out = []
+    if res.get("no_data"):
+        out.append(f"Yeni satır gelmeyen {len(res['no_data'])} hisse (tatil ya da kaynak hatası): {short(res['no_data'])}")
+    kept = {s: why for s, why in (res.get("kept") or {}).items() if why != "istenmedi"}
+    if kept:
+        out.append("Eski verisi korunan hisseler: " + "; ".join(f"{short([s])} ({why})" for s, why in kept.items()))
+    if res.get("lagging"):
+        out.append(f"Panelin son gününden geride kalan {len(res['lagging'])} hisse: {short(res['lagging'])}")
+    if res.get("indicator_error"):
+        out.append(f"Göstergeli panel yazılamadı, eski hâli duruyor: {res['indicator_error']}")
+    return out
+
+
 def _render_update_result(result: dict) -> Any:
     if not result or result.get("status") != "success":
         err = result.get("detail", str(result)) if result else "Sunucu yanıt vermedi"
@@ -693,6 +743,8 @@ def _render_update_result(result: dict) -> Any:
 
     results = result.get("results", {})
     lines = []
+    issues = _bist_issues(results.get("bist_stocks") or {})
+    failed = bool(issues) or any("error" in r or r.get("data_quality") for r in results.values())
     for src_key, res in results.items():
         src_label = next(
             (s["label"] for s in ALL_SOURCES if s["value"] == src_key),
@@ -704,7 +756,8 @@ def _render_update_result(result: dict) -> Any:
                 style={"color": RED},
             ))
         elif res.get("mode") == "skip":
-            lines.append(html.Li([html.Strong(src_label), ": Zaten güncel."]))
+            lines.append(html.Li([html.Strong(src_label), ": Zaten güncel.",
+                                  *([html.Ul([html.Li(x) for x in issues])] if src_key == "bist_stocks" and issues else [])]))
         else:
             new_rows = res.get("new_rows", res.get("rows", "?"))
             total = res.get("total_rows", "?")
@@ -723,15 +776,23 @@ def _render_update_result(result: dict) -> Any:
                     style={"color": RED},
                 ))
                 continue
-            lines.append(html.Li([html.Strong(src_label), msg]))
+            if src_key == "bist_stocks" and "updated" in res:
+                msg += f"  ·  {len(res['updated'])} hisse güncellendi"
+                if res.get("rebased"):
+                    msg += (f", {len(res['rebased'])} hissenin geçmişi temettü ya da bölünme nedeniyle baştan indirildi ("
+                            + ", ".join(s.replace(".IS", "") for s in res["rebased"]) + ")")
+                if res.get("start_used"):
+                    msg += f", başlangıç {res['start_used']}"
+            lines.append(html.Li([html.Strong(src_label), msg,
+                                  *([html.Ul([html.Li(x) for x in issues])] if src_key == "bist_stocks" and issues else [])]))
 
     return dbc.Alert(
         [
-            html.I(className="bi bi-check-circle me-2"),
-            html.Strong("Güncelleme tamamlandı"),
+            html.I(className=f"bi {'bi-exclamation-triangle' if failed else 'bi-check-circle'} me-2"),
+            html.Strong("Güncelleme bitti, ama eksikler var" if failed else "Güncelleme tamamlandı"),
             html.Ul(lines, className="mb-0 mt-1"),
         ],
-        color="success", dismissable=True,
+        color="warning" if failed else "success", dismissable=True,
     )
 
 

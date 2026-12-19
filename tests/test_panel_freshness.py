@@ -173,7 +173,8 @@ def _incremental_checks():
                 pass
 
             def fetch_stock_data(self, symbols, save=False):
-                return stub
+                # gercek kaynak gibi: istenen araliktaki (dosyayla ortusen) gunler + taslak gun
+                return pd.concat([existing, stub]).sort_index()
 
         # fetch_incremental icinde `os.path.exists(filepath)` True olmali
         open(os.path.join(tmp, "raw_stock_data.csv"), "w").close()
