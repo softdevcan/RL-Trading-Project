@@ -8,7 +8,10 @@ behavior as a real request, no socket involved.
 """
 
 import asyncio
+import contextvars
 import os
+import threading
+from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
 
 import httpx
@@ -86,9 +89,6 @@ def _trace_headers() -> Dict[str, str]:
 
 
 def _client(cookies: Dict[str, str], headers: Dict[str, str]) -> httpx.AsyncClient:
-    tr = _trace_headers()
-    if tr:
-        headers = {**headers, **tr}
     return httpx.AsyncClient(
         transport=_asgi_transport(),
         base_url="http://dash-internal/api",
@@ -97,175 +97,176 @@ def _client(cookies: Dict[str, str], headers: Dict[str, str]) -> httpx.AsyncClie
     )
 
 
-def _get(path: str, params: Optional[Dict] = None, timeout: int = TIMEOUT) -> Any:
-    """GET request, returns parsed JSON or None on error."""
+# ── Tipli sonuc (Faz 12 C1) ────────────────────────────────────────────────
+
+@dataclass(frozen=True)
+class Result:
+    """Bir ic API cagrisinin sonucu: `ok` ise `data`, degilse kullaniciya gosterilecek `reason`.
+
+    Hata ile bos sonuc karismasin diye dogruluk degeri YOK (`r or {}`, `if not r` TypeError verir) ve basarisiz
+    sonucta `data` okunamaz: cagiran once `ok`'a bakmak zorunda (U25).
+    """
+
+    status: int                         # HTTP kodu; 0 = sure doldu, yanit gelmedi
+    body: Any = None
+    timeout: Optional[float] = None     # yalniz status 0'da: beklenen sure (sn)
+
+    @property
+    def ok(self) -> bool:
+        return 200 <= self.status < 300
+
+    def __bool__(self) -> bool:
+        raise TypeError("Result'in dogruluk degeri yok: `.ok` sorun (hata ile bos sonuc karisir)")
+
+    @property
+    def data(self) -> Any:
+        if not self.ok:
+            raise RuntimeError(f"basarisiz sonucun verisi okunamaz (HTTP {self.status}); once `.ok` sorun")
+        return self.body
+
+    @property
+    def reason(self) -> str:
+        """Kullaniciya gosterilecek neden: sunucunun gerekcesi, yoksa turun cumlesi."""
+        if self.status == 0:
+            return f"Sunucu {self.timeout:g} saniye içinde yanıt vermedi; işlem arka planda sürüyor olabilir."
+        if self.status == 401:
+            return "Oturum doğrulanamadı. Sayfayı yenileyip tekrar deneyin."
+        detail = self.body.get("detail") if isinstance(self.body, dict) else None
+        if isinstance(detail, list):    # istek dogrulama hatasi (422)
+            detail = "; ".join(str(d.get("msg", d)).removeprefix("Value error, ") if isinstance(d, dict) else str(d)
+                               for d in detail)
+        if detail:
+            return str(detail)
+        return {403: "Bu işlem için yetkiniz yok.", 404: "Kayıt bulunamadı."}.get(
+            self.status, f"Sunucu hatası ({self.status}). Ayrıntı sunucu kaydında.")
+
+
+def _fetch(method: str, path: str, *, json: Optional[Dict] = None, params: Optional[Dict] = None,
+           timeout: Optional[float] = TIMEOUT, unwrap: Optional[str] = None) -> Result:
+    """Tek cagri yolu. Hicbir hata yutulmaz, hicbiri disari firlatilmaz: hepsi `Result`.
+
+    Zaman asimi (U33): ASGI tasiyicisi httpx'in sure sinirini uygulamaz ve senkron bir uc iptal edilemez; bu yuzden
+    cagri ayri is parcaciginda kosar, sure dolunca birakilir (is sunucuda surebilir). `timeout=None`: sinirsiz, yerinde.
+    `unwrap`: basarili govdedeki tek alan (`{"users": [...]}` -> liste).
+    """
     headers, cookies = _forward_auth()
-    try:
-        async def _do():
-            async with _client(cookies, headers) as client:
-                resp = await client.get(path, params=params, timeout=timeout)
-                resp.raise_for_status()
-                return resp.json()
-        return _run(_do())
-    except Exception as exc:
-        _api_log.warning("GET %s%s failed: %s", API_BASE, path, exc)
-        return None
+    headers = {**headers, **_trace_headers()}
+
+    async def _do() -> Result:
+        async with _client(cookies, headers) as client:
+            r = await client.request(method, path, json=json, params=params)
+            try:
+                body = r.json()
+            except ValueError:
+                body = None if r.is_success else {"detail": r.text[:300]}
+            return Result(r.status_code, body)
+
+    box: Dict[str, Result] = {}
+    ctx = contextvars.copy_context()    # calisma alani baglami is parcacigina tasinir
+
+    def work() -> None:
+        try:
+            box["r"] = ctx.run(_run, _do())
+        except Exception:               # ucta yakalanmamis istisna: gercek sunucuda 500 olurdu
+            _api_log.exception("%s %s%s failed", method, API_BASE, path)
+            box["r"] = Result(500)
+
+    if timeout is None:
+        work()
+    else:
+        t = threading.Thread(target=work, daemon=True, name=f"api {method} {path}")
+        t.start()
+        t.join(timeout)
+    res = box["r"] if "r" in box else Result(0, timeout=timeout)
+    if not res.ok:
+        # 422 govdesi gercek nedeni tasir; kayda yazilmazsa hata ayiklama tahmine kalir
+        _api_log.warning("%s %s%s failed: %s | response=%s", method, API_BASE, path,
+                         res.status or f"sure doldu ({timeout} sn)", str(res.body)[:500])
+    elif unwrap is not None:
+        res = Result(res.status, (res.body or {}).get(unwrap) or [])
+    return res
+
+
+# ── Arsive gidecek sayfalarin eski yardimcilari (K-F12-5) ──────────────────
+# Hatada None donerler; yeni cagri yazilmaz (tests/test_transport.py mandali). Sure siniri yok: o sayfalardaki uzun
+# isler (gunluk karar, rapor) bugunku gibi bekler. Sayfalarla birlikte kalkar (E paketi).
+
+def _get(path: str, params: Optional[Dict] = None) -> Any:
+    r = _fetch("GET", path, params=params, timeout=None)
+    return r.data if r.ok else None
 
 
 def _post(path: str, json: Optional[Dict] = None, params: Optional[Dict] = None) -> Any:
-    """POST request, returns parsed JSON or None on error."""
-    headers, cookies = _forward_auth()
-    try:
-        async def _do():
-            async with _client(cookies, headers) as client:
-                r = await client.post(path, json=json, params=params, timeout=TIMEOUT)
-                r.raise_for_status()
-                return r.json()
-        return _run(_do())
-    except Exception as exc:
-        # FastAPI 422 (validation) bodies carry the actual fault — log them
-        # otherwise debugging is a guessing game.
-        body = None
-        resp = getattr(exc, "response", None)
-        if resp is not None:
-            try:
-                body = resp.json()
-            except Exception:
-                body = resp.text[:500] if resp.text else None
-        _api_log.warning(
-            "POST %s%s failed: %s | request=%s | response=%s",
-            API_BASE, path, exc, json, body,
-        )
-        return None
+    r = _fetch("POST", path, json=json, params=params, timeout=None)
+    return r.data if r.ok else None
 
 
-def _request(method: str, path: str, json: Optional[Dict] = None) -> Any:
-    """PATCH/DELETE gibi diger metotlar icin ortak yol."""
-    headers, cookies = _forward_auth()
-    try:
-        async def _do():
-            async with _client(cookies, headers) as client:
-                r = await client.request(method, path, json=json, timeout=TIMEOUT)
-                r.raise_for_status()
-                return r.json()
-        return _run(_do())
-    except Exception as exc:
-        _api_log.warning("%s %s%s failed: %s", method, API_BASE, path, exc)
-        return None
-
-
-def _post_raw(path: str, json: Optional[Dict] = None, timeout: float = TIMEOUT) -> Dict:
-    """POST — hata govdesini de dondurur (yonetim ekranlarinda mesaj gerekli)."""
-    headers, cookies = _forward_auth()
-
-    async def _do():
-        async with _client(cookies, headers) as client:
-            r = await client.post(path, json=json, timeout=timeout)
-            try:
-                body = r.json()
-            except Exception:
-                body = {"detail": r.text[:300]}
-            return {"ok": r.is_success, "status": r.status_code, "body": body}
-
-    try:
-        return _run(_do())
-    except Exception as exc:
-        _api_log.warning("POST %s%s failed: %s", API_BASE, path, exc)
-        return {"ok": False, "status": 0, "body": {"detail": str(exc)}}
-
-
-def _request_raw(method: str, path: str, json: Optional[Dict] = None) -> Dict:
-    """PATCH/DELETE — hata govdesini de dondurur.
-
-    `_request` hatayi yutup None donuyor; hesap ekranlarinda kullaniciya
-    "neden olmadi" demek gerektigi icin durum kodu ve govde saklanir.
-    """
-    headers, cookies = _forward_auth()
-
-    async def _do():
-        async with _client(cookies, headers) as client:
-            r = await client.request(method, path, json=json, timeout=TIMEOUT)
-            try:
-                body = r.json()
-            except Exception:
-                body = {"detail": r.text[:300]}
-            return {"ok": r.is_success, "status": r.status_code, "body": body}
-
-    try:
-        return _run(_do())
-    except Exception as exc:
-        _api_log.warning("%s %s%s failed: %s", method, API_BASE, path, exc)
-        return {"ok": False, "status": 0, "body": {"detail": str(exc)}}
+def _raw(method: str, path: str, json: Optional[Dict] = None) -> Dict:
+    """Hata govdesini de dondurur: {"ok", "status", "body"}."""
+    r = _fetch(method, path, json=json, timeout=None)
+    return {"ok": r.ok, "status": r.status, "body": r.body if isinstance(r.body, dict) else {"detail": r.reason}}
 
 
 # ── Kullanici yonetimi (admin) ─────────────────────────────────────────────
 
-def list_users() -> List[Dict]:
-    data = _get("/admin/users") or {}
-    return data.get("users", [])
+def list_users() -> Result:
+    return _fetch("GET", "/admin/users", unwrap="users")
 
 
-def create_user(payload: Dict) -> Dict:
-    return _post_raw("/admin/users", json=payload)
+def create_user(payload: Dict) -> Result:
+    return _fetch("POST", "/admin/users", json=payload)
 
 
-def update_user(user_id: str, payload: Dict) -> Dict:
-    return _request("PATCH", f"/admin/users/{user_id}", json=payload) or {}
+def update_user(user_id: str, payload: Dict) -> Result:
+    return _fetch("PATCH", f"/admin/users/{user_id}", json=payload)
 
 
-def reset_user_password(user_id: str, password: Optional[str] = None) -> Dict:
-    return _post_raw(f"/admin/users/{user_id}/password", json={"password": password})
+def reset_user_password(user_id: str, password: Optional[str] = None) -> Result:
+    return _fetch("POST", f"/admin/users/{user_id}/password", json={"password": password})
 
 
-def revoke_user_sessions(user_id: str) -> Dict:
-    return _post_raw(f"/admin/users/{user_id}/revoke-sessions", json=None)
+def delete_user(user_id: str) -> Result:
+    return _fetch("DELETE", f"/admin/users/{user_id}")
 
 
-def delete_user(user_id: str) -> Dict:
-    return _request("DELETE", f"/admin/users/{user_id}") or {}
-
-
-def get_audit_log(limit: int = 100) -> List[Dict]:
-    data = _get("/admin/audit", params={"limit": limit}) or {}
-    return data.get("entries", [])
+def get_audit_log(limit: int = 100) -> Result:
+    return _fetch("GET", "/admin/audit", params={"limit": limit}, unwrap="entries")
 
 
 # ── Kendi hesabi (her rol) ───────────────────────────────────
 # Yetki kontrolu uc noktada: hedef her zaman oturumdaki kullanici, govdeden
 # kullanici kimligi gecilmez (bkz. app/api/routes/account.py).
 
-def get_account() -> Dict:
+def get_account() -> Result:
     """Profil alanlari + calisma alani kullanimi (tek cagri)."""
-    return _get("/account/me") or {}
+    return _fetch("GET", "/account/me")
 
 
-def update_profile(full_name: str) -> Dict:
-    return _request_raw("PATCH", "/account/profile", json={"full_name": full_name})
+def update_profile(full_name: str) -> Result:
+    return _fetch("PATCH", "/account/profile", json={"full_name": full_name})
 
 
-def get_own_sessions() -> Dict:
-    return _get("/account/sessions") or {}
+def get_own_sessions() -> Result:
+    return _fetch("GET", "/account/sessions")
 
 
-def get_own_activity(limit: int = 20) -> List[Dict]:
-    data = _get("/account/activity", params={"limit": limit}) or {}
-    return data.get("entries", [])
+def get_own_activity(limit: int = 20) -> Result:
+    return _fetch("GET", "/account/activity", params={"limit": limit}, unwrap="entries")
 
 
-def get_notifications() -> List[Dict]:
+def get_notifications() -> Result:
     """Ust cubuk zili. Ucuz uc: yalnizca bellekteki calisma durumlarini okur."""
-    data = _get("/account/notifications") or {}
-    return data.get("items", [])
+    return _fetch("GET", "/account/notifications", unwrap="items")
 
 
-def revoke_other_sessions() -> Dict:
-    return _post_raw("/account/sessions/revoke-others", json=None)
+def revoke_other_sessions() -> Result:
+    return _fetch("POST", "/account/sessions/revoke-others")
 
 
 # ── Trading ────────────────────────────────────────────────────────────────
 
-def get_health() -> Dict:
-    return _get("/trading/health") or {}
+def get_health() -> Result:
+    return _fetch("GET", "/trading/health")
 
 
 def delete_model(model_name: str) -> Dict:
@@ -274,7 +275,7 @@ def delete_model(model_name: str) -> Dict:
     Ortak (kullanici oncesi) dizindeki modeller salt-okunur: uc 403 doner ve
     govdedeki mesaj kullaniciya gosterilir, o yuzden ham yanit dondurulur.
     """
-    return _request_raw("DELETE", f"/trading/models/{model_name}")
+    return _raw("DELETE", f"/trading/models/{model_name}")
 
 
 def get_models() -> List[Dict]:
@@ -331,37 +332,27 @@ def get_data_info() -> Dict:
     return _get("/trading/data/info") or {}
 
 
-def get_data_catalog() -> Dict:
+def get_data_catalog() -> Result:
     """Faz 11 §3.17: gruplu veri haritasi + ham kaynak durumu ('status')."""
-    return _get("/trading/data/catalog", timeout=60) or {}
+    return _fetch("GET", "/trading/data/catalog", timeout=60)
 
 
-def get_data_list() -> List[Dict]:
-    data = _get("/trading/data/list")
-    if isinstance(data, list):
-        return data
-    if isinstance(data, dict):
-        return data.get("datasets", [])
-    return []
+def get_data_list() -> Result:
+    return _fetch("GET", "/trading/data/list", timeout=60, unwrap="datasets")
 
 
 def get_data_status() -> Dict:
     return _get("/trading/data/status") or {}
 
 
-def update_data(payload: Dict) -> Dict:
-    """Başarıda sunucunun yanıtı; hatada {"status": "error", "detail": gerçek neden} (yetki, çakışma, ret)."""
-    res = _post_raw("/trading/data/update", json=payload, timeout=900)   # 30 hisse + göstergeler + makro
-    if res["ok"]:
-        return res["body"]
-    body = res["body"] if isinstance(res["body"], dict) else {}
-    return {"status": "error", "detail": str(body.get("detail") or f"sunucu hatası ({res['status']})")}
+def update_data(payload: Dict) -> Result:
+    return _fetch("POST", "/trading/data/update", json=payload, timeout=900)   # 30 hisse + göstergeler + makro
 
 
-def get_earliest_date(source: str = "borsapy") -> Dict:
+def get_earliest_date(source: str = "borsapy") -> Result:
     """Belirtilen kaynak için en eski mevcut veri tarihini döndür.
     Uzun sürebilir (period='max' sorgusu), timeout=90s."""
-    return _get("/trading/data/earliest", params={"source": source}, timeout=90) or {}
+    return _fetch("GET", "/trading/data/earliest", params={"source": source}, timeout=90)
 
 
 def get_daily_decision(payload: Dict) -> Dict:
@@ -375,7 +366,7 @@ def apply_decision(date: str) -> Dict:
 
 def apply_decision_raw(date: str, execution: str = "next_open") -> Dict:
     """Faz 11 S7: hata govdesiyle (409 = ertesi acilis henuz yok). {'ok', 'status', 'body'}."""
-    return _post_raw(f"/trading/apply-decision?date={date}&execution={execution}")
+    return _raw("POST", f"/trading/apply-decision?date={date}&execution={execution}")
 
 
 def get_latest_portfolio() -> Dict:
@@ -442,11 +433,11 @@ def start_hyperopt(payload: Dict) -> Dict:
 
 def delete_hyperopt_study(study_id: str) -> Dict:
     """Optimizasyon kaydini kalici olarak sil (calisan study 409 verir)."""
-    return _request_raw("DELETE", f"/hyperopt/studies/{study_id}")
+    return _raw("DELETE", f"/hyperopt/studies/{study_id}")
 
 
 def cancel_hyperopt_study(study_id: str) -> Dict:
-    return _post_raw(f"/hyperopt/studies/{study_id}/cancel", json=None)
+    return _raw("POST", f"/hyperopt/studies/{study_id}/cancel", json=None)
 
 
 def get_hyperopt_studies() -> List[Dict]:
@@ -566,34 +557,34 @@ def get_gold_history() -> Dict:
 
 # ── Faz 11: MARL ileri veri simulasyonu ──────────────────────────────────────
 
-def get_marl_catalog() -> Dict:
+def get_marl_catalog() -> Result:
     """Strateji vitrini (her oturum): nesiller, sabit sirali stratejiler, guncellik. Tohum/kol/uye anahtari yok."""
-    return _get("/marl/catalog") or {}
+    return _fetch("GET", "/marl/catalog")
 
 
-def get_marl_forward_status() -> Dict:
-    """Gunluk isin ayrintili durumu; yalniz arastirmaci (standart rolde 403 -> bos)."""
-    return _get("/marl/forward/status") or {}
+def get_marl_forward_status() -> Result:
+    """Gunluk isin ayrintili durumu; yalniz arastirmaci (standart rolde 403)."""
+    return _fetch("GET", "/marl/forward/status")
 
 
-def run_marl_forward() -> Dict:
-    return _post("/marl/forward/run") or {}
+def run_marl_forward() -> Result:
+    return _fetch("POST", "/marl/forward/run")
 
 
-def get_marl_forward_view(window: str, keys: List[str]) -> Dict:
+def get_marl_forward_view(window: str, keys: List[str]) -> Result:
     # 2026 penceresinin ilk hesabi ~10 sn (sonra onbellek)
-    return _get("/marl/forward/view", params={"window": window, "keys": ",".join(keys)}, timeout=120) or {}
+    return _fetch("GET", "/marl/forward/view", params={"window": window, "keys": ",".join(keys)}, timeout=120)
 
 
-def get_marl_product(sid: str, capital: float, window: str) -> Dict:
-    return _get("/marl/forward/product", params={"sid": sid, "capital": capital, "window": window}, timeout=120) or {}
+def get_marl_product(sid: str, capital: float, window: str) -> Result:
+    return _fetch("GET", "/marl/forward/product", params={"sid": sid, "capital": capital, "window": window}, timeout=120)
 
 
-def get_marl_m9_view(keys: List[str]) -> Dict:
+def get_marl_m9_view(keys: List[str]) -> Result:
     """Ikinci simulasyon (M9) gorunumu (Faz 12 D2)."""
-    return _get("/marl/forward/m9/view", params={"keys": ",".join(keys)}, timeout=120) or {}
+    return _fetch("GET", "/marl/forward/m9/view", params={"keys": ",".join(keys)}, timeout=120)
 
 
-def get_marl_m9_product(sid: str, capital: float) -> Dict:
-    return _get("/marl/forward/m9/product", params={"sid": sid, "capital": capital}, timeout=120) or {}
+def get_marl_m9_product(sid: str, capital: float) -> Result:
+    return _fetch("GET", "/marl/forward/m9/product", params={"sid": sid, "capital": capital}, timeout=120)
 

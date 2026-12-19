@@ -181,8 +181,11 @@ def register_callbacks(app):
         Input("topbar-notify-tick", "n_intervals"),
     )
     def refresh_notifications(_ticks):
-        items = api.get_notifications()
-
+        r = api.get_notifications()
+        if not r.ok:
+            return ([dbc.DropdownMenuItem(f"Bildirimler alınamadı: {r.reason}", disabled=True,
+                                          class_name="topbar-notify-empty")], "!", "topbar-badge is-error")
+        items = r.data
         if not items:
             empty = dbc.DropdownMenuItem(
                 "Yeni bildirim yok", disabled=True, class_name="topbar-notify-empty",

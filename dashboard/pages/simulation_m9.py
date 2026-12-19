@@ -23,9 +23,10 @@ from dash import Input, Output, State, ctx, dcc, html, no_update
 import dashboard.api_client as api
 from dashboard.components import plain, srv_store
 from dashboard.components.page_header import create_page_header
-from dashboard.pages.simulation import (RANGES, RUN_STATUS, compare_table, d_full, day_panel, holdings_block,
-                                        job_alerts, kpi_cards, main_figure, pct, sel_index, select_view, spct,
-                                        weights_figure)
+from dashboard.components.state_block import error_alert
+from dashboard.pages.simulation import (RANGES, RUN_STATUS, book_from, compare_table, d_full, day_panel, forward_status,
+                                        holdings_block, job_alerts, kpi_cards, main_figure, no_book_text, pct, sel_index,
+                                        select_view, spct, weights_figure)
 from dashboard.theme import empty_figure
 
 PRODUCT_SID = "ensemble/m9/g201"                 # ön kayıt K-F4-2 (API durumu da verir)
@@ -43,6 +44,8 @@ def _m9_status(status: dict) -> dict:
 def banner(status: dict) -> list:
     """Ortak uyarılar (panel ve marj M8 ile ortak; M9 uyarıları servis tarafından eklenir) + M9 ilerleme şeridi."""
     m9 = _m9_status(status)
+    if (status or {}).get("error"):          # ortak durum okunamadı: seans sayısı uydurulmaz
+        return job_alerts(status)
     if m9.get("error"):
         return job_alerts(status) + [dbc.Alert(f"İkinci simülasyonun durumu okunamadı: {m9['error']}",
                                                color="warning", className="mb-0")]
@@ -107,7 +110,7 @@ def render_panels(book: dict, view: dict, sel, sid: str, label: str):
 
 
 def layout():
-    status = api.get_marl_forward_status()
+    status = forward_status()
     m9 = _m9_status(status)
     return html.Div([
         dcc.Store(id="sim9-init", data=1), dcc.Store(id="sim9-view-all"), dcc.Store(id="sim9-view"),
@@ -205,9 +208,20 @@ def layout():
 
 
 # ── sunucu tarafı veri (srv_store; M8 sayfasıyla aynı düzen) ──────────────────
+NO_SESSION = "Henüz ileri veri seansı yok (ilk yürütme günü 4 Ocak 2027, 19:00 TRT sonrası işlenir)"
+
+
+def _read_view() -> tuple[dict | None, str]:
+    """(görünüm, "") ya da (None, neden); okunamadı ile "henüz seans yok" ayrı."""
+    r = api.get_marl_m9_view(ALL_KEYS)
+    if not r.ok:
+        return None, f"Simülasyon verisi alınamadı. {r.reason}"
+    v = r.data
+    return (relabel(v), "") if v.get("dates") else (None, NO_SESSION)
+
+
 def _fetch_view_all(ref: dict):
-    v = api.get_marl_m9_view(ALL_KEYS)
-    return relabel(v) if v and v.get("dates") else None
+    return _read_view()[0]
 
 
 def view_all_of(ref):
@@ -223,14 +237,9 @@ def view_of(ref):
     return srv_store.get(ref, rebuild)
 
 
-def _book_from(r: dict) -> dict:
-    return {**r["book"], "diff": {"final_diff_pct": r.get("final_diff_pct"),
-                                  "tracking_error_ann": r.get("tracking_error_ann"), "n_orders": r.get("n_orders")}}
-
-
 def _fetch_book(ref: dict):
     r = api.get_marl_m9_product(ref["sid"], float(ref["capital"]))
-    return _book_from(r) if r and r.get("dates") and r.get("book") else None
+    return book_from(r.data) if r.ok and r.data.get("dates") and r.data.get("book") else None
 
 
 def book_of(ref):
@@ -240,10 +249,9 @@ def book_of(ref):
 def register_callbacks(app):
     @app.callback(Output("sim9-view-all", "data"), Output("sim9-focus", "options"), Input("sim9-init", "data"))
     def load_view(_):
-        v = _fetch_view_all({})
+        v, why = _read_view()
         if not v:
-            return {"empty": "Henüz ileri veri seansı yok (ilk yürütme günü 4 Ocak 2027, 19:00 TRT sonrası işlenir)"}, \
-                focus_options(None)
+            return {"empty": why}, focus_options(None)
         return srv_store.put(v), focus_options(v)
 
     @app.callback(
@@ -275,14 +283,15 @@ def register_callbacks(app):
         if not sid or not capital or float(capital) <= 0:
             return None, None, dbc.Alert("Strateji ve pozitif sermaye girin.", color="warning", className="py-2")
         r = api.get_marl_m9_product(sid, float(capital))
-        if not r:
-            return None, None, dbc.Alert("Portföy hesaplanamadı.", color="danger", className="py-2")
-        if not r.get("dates") or not r.get("book"):
-            note = r.get("note") or "Bu pencerede veri yok."
+        if not r.ok:
+            return None, None, error_alert(r, "Portföy hesaplanamadı", className="py-2")
+        p = r.data
+        if not p.get("dates") or not p.get("book"):
+            note = p.get("note") or "Bu pencerede veri yok."
             if note.startswith("ileri veri"):
                 note = "Henüz ileri veri seansı yok: ilk yürütme günü 4 Ocak 2027."
             return None, None, html.P(note, className="sim-muted")
-        book = _book_from(r)
+        book = book_from(p)
         return srv_store.put(book, dates=book["dates"], sid=sid, capital=float(capital)), None, None
 
     @app.callback(
@@ -314,7 +323,7 @@ def register_callbacks(app):
     def update_chart(bref, vref, sel, rng, sid, options):
         book, view = book_of(bref), view_of(vref)
         if not book or not book.get("dates"):
-            return empty_figure("Veri yok")
+            return empty_figure(no_book_text(bref))
         return main_figure(book, view, sel_index(book, sel), rng or "all", focus_label(sid, options))
 
     @app.callback(
@@ -328,7 +337,7 @@ def register_callbacks(app):
     def update_panels(bref, vref, sel, sid, options):
         book, view = book_of(bref), view_of(vref)
         if not book or not book.get("dates"):
-            e = empty_figure("Veri yok")
+            e = empty_figure(no_book_text(bref))
             return ([], html.P("Gün seçmek için önce portföy yüklenmeli.", className="sim-muted"), e, [], None, e,
                     "", True, True)
         return render_panels(book, view, sel, sid or PRODUCT_SID, focus_label(sid, options))

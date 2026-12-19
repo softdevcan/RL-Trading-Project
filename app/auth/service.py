@@ -89,15 +89,15 @@ def create_user(
 ) -> User:
     email = normalize_email(email)
     if not email or "@" not in email:
-        raise AuthError("invalid_email", "Gecerli bir e-posta adresi girin", 400)
+        raise AuthError("invalid_email", "Geçerli bir e-posta adresi girin", 400)
     if role not in Role.ALL:
-        raise AuthError("invalid_role", f"Gecersiz rol: {role}", 400)
+        raise AuthError("invalid_role", f"Geçersiz rol: {role}", 400)
     if get_user_by_email(db, email):
-        raise AuthError("email_exists", "Bu e-posta zaten kayitli", 409)
+        raise AuthError("email_exists", "Bu e-posta zaten kayıtlı", 409)
 
     problems = security.validate_password_strength(password)
     if problems:
-        raise AuthError("weak_password", "Parola politikasi: " + "; ".join(problems), 400)
+        raise AuthError("weak_password", "Parola kuralı: " + "; ".join(problems), 400)
 
     user = User(
         email=email,
@@ -129,7 +129,7 @@ def update_user(
         user.full_name = full_name.strip()[:120]
     if role is not None:
         if role not in Role.ALL:
-            raise AuthError("invalid_role", f"Gecersiz rol: {role}", 400)
+            raise AuthError("invalid_role", f"Geçersiz rol: {role}", 400)
         if role != user.role:            # rol erisim belirtecinde tasiniyor: eski rolle acik oturum kalmasin
             user.role = role
             revoke_all_sessions(db, user.id)
@@ -159,7 +159,7 @@ def retire_viewer_role(db: Session) -> int:
 def set_password(db: Session, user: User, new_password: str, *, must_change: bool = False) -> None:
     problems = security.validate_password_strength(new_password)
     if problems:
-        raise AuthError("weak_password", "Parola politikasi: " + "; ".join(problems), 400)
+        raise AuthError("weak_password", "Parola kuralı: " + "; ".join(problems), 400)
     user.password_hash = security.hash_password(new_password)
     user.must_change_password = must_change
     user.failed_attempts = 0
