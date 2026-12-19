@@ -130,13 +130,30 @@ def update_user(
     if role is not None:
         if role not in Role.ALL:
             raise AuthError("invalid_role", f"Gecersiz rol: {role}", 400)
-        user.role = role
+        if role != user.role:            # rol erisim belirtecinde tasiniyor: eski rolle acik oturum kalmasin
+            user.role = role
+            revoke_all_sessions(db, user.id)
     if is_active is not None:
         user.is_active = is_active
         if not is_active:
             revoke_all_sessions(db, user.id)
     user.updated_at = utcnow()
     return user
+
+
+RETIRED_VIEWER = "viewer"        # Faz 12 B2'de kalkan rol; yalniz goc icin
+
+
+def retire_viewer_role(db: Session) -> int:
+    """`viewer` hesaplarini standart kullaniciya tasir, oturumlarini kapatir, denetim kaydi yazar. Idempotent; acilista."""
+    users = list(db.execute(select(User).where(User.role == RETIRED_VIEWER)).scalars())
+    for user in users:
+        update_user(db, user, role=Role.USER)
+        audit(db, "user.update", email="sistem", target=user.email,
+              detail={"via": "migration", "old_role": RETIRED_VIEWER, "role": Role.USER})
+    if users:
+        log.info("Rol gocu: %d viewer hesabi user oldu", len(users))
+    return len(users)
 
 
 def set_password(db: Session, user: User, new_password: str, *, must_change: bool = False) -> None:
@@ -178,7 +195,7 @@ def authenticate(db: Session, email: str, password: str, *, ip: str = "") -> Use
 
     if not user.is_active:
         audit(db, "login", user=user, success=False, ip=ip, detail={"reason": "inactive"})
-        raise AuthError("account_disabled", "Hesap devre disi. Yonetici ile gorusun", 403)
+        raise AuthError("account_disabled", "Hesap devre disi. Hesabinizi acan arastirmaciyla gorusun", 403)
 
     if not security.verify_password(password, user.password_hash):
         user.failed_attempts += 1

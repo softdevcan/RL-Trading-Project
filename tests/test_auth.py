@@ -84,8 +84,8 @@ def main() -> int:
     with session_scope() as db:
         create_user(db, email="admin@test.local", password="AdminPass123",
                     role=Role.ADMIN, created_by="test", must_change_password=False)
-        create_user(db, email="viewer@test.local", password="ViewerPass123",
-                    role=Role.VIEWER, created_by="test", must_change_password=False)
+        create_user(db, email="standart@test.local", password="ViewerPass123",
+                    role=Role.USER, created_by="test", must_change_password=False)
 
     from app.main import app  # auth middleware yuklu FastAPI uygulamasi
 
@@ -157,13 +157,12 @@ def main() -> int:
         c.post("/auth/logout", headers={"X-CSRF-Token": csrf})
         c.cookies.clear()
 
-        r = c.post("/auth/login", json={"email": "viewer@test.local", "password": "ViewerPass123"})
-        check("Viewer giris yapabiliyor", r.status_code == 200)
-        viewer_csrf = c.cookies.get("rlt_csrf")
+        r = c.post("/auth/login", json={"email": "standart@test.local", "password": "ViewerPass123"})
+        check("Standart kullanici giris yapabiliyor", r.status_code == 200)
         r = c.get("/api/admin/users")
-        check("Viewer admin ucuna erisemiyor -> 403", r.status_code == 403, f"(got {r.status_code})")
+        check("Standart kullanici yonetim ucuna erisemiyor -> 403", r.status_code == 403, f"(got {r.status_code})")
         r = c.get("/openapi.json")
-        check("Viewer /openapi.json goremiyor -> 403", r.status_code == 403, f"(got {r.status_code})")
+        check("Standart kullanici /openapi.json goremiyor -> 403", r.status_code == 403, f"(got {r.status_code})")
 
         print("\n6) Ilk giriste parola degistirme zorunlulugu")
         c.cookies.clear()
@@ -172,14 +171,14 @@ def main() -> int:
         body = r.json() if r.status_code == 200 else {}
         check("Yeni kullanici giris yapti", r.status_code == 200, f"(got {r.status_code})")
         check("change-password'e yonlendiriliyor", body.get("next") == "/change-password", f"(got {body.get('next')})")
-        r = c.get("/api/trading/models")
+        r = c.get("/api/account/me")          # standart role acik uc: ret yalniz parola kosulundan
         check("Parola degistirmeden API kapali -> 403", r.status_code == 403, f"(got {r.status_code})")
 
         r = c.post("/auth/change-password",
                    json={"current_password": temp_password, "new_password": "BrandNew123"},
                    headers={"X-CSRF-Token": c.cookies.get("rlt_csrf")})
         check("Parola degistirildi", r.status_code == 200, f"(got {r.status_code}: {r.text[:160]})")
-        r = c.get("/api/trading/models")
+        r = c.get("/api/account/me")
         check("Degisiklik sonrasi API acildi", r.status_code == 200, f"(got {r.status_code})")
 
         print("\n7) Zayif parola reddi")
@@ -213,12 +212,12 @@ def main() -> int:
         rc = run_create_admin("--email", who, password="ResetPass456")   # istemdeki 'e' yolu
         check("Istemle sifirlama da rolu korur", rc == 0 and account_state(who)["role"] == Role.USER)
 
-        rc = run_create_admin("--email", who, "--reset-password", "--role", "viewer", password="ResetPass789")
+        rc = run_create_admin("--email", who, "--reset-password", "--role", "admin", password="ResetPass789")
         state = account_state(who)
         changes = [d for action, d in state["audit"] if action == "user.update" and d.get("via") == "cli"]
         check("Acik --role degisir ve eski/yeni rol kaydedilir",
-              rc == 0 and state["role"] == Role.VIEWER
-              and [(d.get("old_role"), d.get("role")) for d in changes] == [(Role.USER, Role.VIEWER)],
+              rc == 0 and state["role"] == Role.ADMIN
+              and [(d.get("old_role"), d.get("role")) for d in changes] == [(Role.USER, Role.ADMIN)],
               f"({state['role']}; {changes})")
 
         rc = run_create_admin("--email", "yazimhatasi@test.local", "--reset-password", password="ResetPass123")

@@ -52,16 +52,12 @@ def current_role() -> str:
     if user:
         return user.get("role", Role.USER)
     # Auth kapaliyken eski davranis: her sey serbest.
-    return Role.ADMIN if not get_settings().AUTH_ENABLED else Role.VIEWER
+    return Role.ADMIN if not get_settings().AUTH_ENABLED else Role.USER
 
 
 def is_admin() -> bool:
+    """Arastirmaci mi (saklanan rol `admin`)."""
     return current_role() == Role.ADMIN
-
-
-def can_write() -> bool:
-    """viewer disindaki roller yazma islemi yapabilir (egitim, tahmin, karar)."""
-    return current_role() in (Role.ADMIN, Role.USER)
 
 
 def display_name() -> str:

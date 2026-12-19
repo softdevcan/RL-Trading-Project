@@ -30,50 +30,21 @@ import dash_bootstrap_components as dbc
 
 import dashboard.api_client as api
 
+from dashboard import routes
+from dashboard.auth_context import is_admin
 from dashboard.theme import TOPBAR_STYLE
-from dashboard.components.sidebar import ADMIN_GROUP, NAV_GROUPS, visible_groups
-
-# Yol -> (grup, sayfa adi). Kenar cubugunun menu modelinden uretilir ki
-# iki yerde ayri liste tutulmasin.
-def _route_index() -> dict[str, tuple[str, str]]:
-    index: dict[str, tuple[str, str]] = {}
-    for group, items in list(NAV_GROUPS) + [ADMIN_GROUP]:
-        for item in items:
-            index[item["href"]] = (group, item["label"])
-    # Menude yer almayan ama gezilebilen sayfa
-    index["/dash/account"] = ("Hesap", "Hesabım")
-    return index
-
-
-ROUTE_INDEX = _route_index()
-
-# Belgelenen akis: veri indir -> egit -> analiz. Slot bos kalabilir.
-NEXT_STEP = {
-    "/dash/": ("Simülasyon", "bi bi-cash-coin", "/dash/simulation"),           # Faz 11 §3.14
-    "/dash/simulation": ("M8 sonuçları (Rehber)", "bi bi-book", "/dash/guide"),
-    "/dash/data": ("Eğitime geç", "bi bi-cpu", "/dash/training"),
-    "/dash/training": ("Modelleri karşılaştır", "bi bi-diagram-3", "/dash/models"),
-    "/dash/models": ("Günlük karar", "bi bi-graph-up-arrow", "/dash/daily-trading"),
-    "/dash/hyperopt": ("Eğitime geç", "bi bi-cpu", "/dash/training"),
-    "/dash/prediction": ("Hiperparametre", "bi bi-sliders", "/dash/hyperopt"),
-    "/dash/daily-trading": ("Akademik analiz", "bi bi-journal-bookmark", "/dash/academic"),
-}
 
 
 def _search_options() -> list[dict]:
     """Komut paleti secenekleri: gidilebilen her sayfa.
 
-    Admin grubu ve `admin_only` maddeler yalnizca admin icin eklenir — arama kutusu yetkisi olmayan
-    bir sayfayi onermemeli (rota zaten korumali, ama oneri de yaniltmamali). Liste kenar cubuguyla ortak.
+    Yetkisi olmayan sayfa onerilmez (rota zaten korumali, ama oneri de yaniltmamali). Kaynak `routes.PAGES`.
     """
-    groups = visible_groups()
-    options = [
-        {"label": f"{group} · {item['label']}", "value": item["href"]}
-        for group, items in groups
-        for item in items
-    ]
-    options.append({"label": "Hesap · Hesabım", "value": "/dash/account"})
-    return options + _glossary_options()
+    researcher = is_admin()
+    return [
+        {"label": f"{p.group} · {p.label}", "value": p.href}
+        for p in routes.PAGES if routes.allowed(p, researcher)
+    ] + _glossary_options()
 
 
 def _glossary_options() -> list[dict]:
@@ -91,19 +62,25 @@ def _glossary_options() -> list[dict]:
 
 
 def create_topbar() -> html.Div:
-    """Ust cubugu dondur. `app.py::serve_layout` her sayfa yuklemesinde cagirir."""
+    """Ust cubugu dondur. `app.py::serve_layout` her sayfa yuklemesinde cagirir.
+
+    Zil yalniz arastirmacida: gosterdigi isler (egitim) standart kullanicida yok (B3 karar 6).
+    """
+    bell = [
+        # Bildirim yoklamasi her sayfada calisir. Cadans, panonun zaten
+        # var olan surekli yoklayicilariyla ayni (prediction.py 60 sn);
+        # yeni bir yuk sinifi acmiyor. Yan etki: acik sekme oturumu
+        # canli tutar (sessiz yenileme) — bu davranis home.py'nin 30 sn'lik
+        # yoklayicisiyla zaten vardi, burada tum sayfalara yayiliyor.
+        dcc.Interval(id="topbar-notify-tick", interval=60_000, n_intervals=0),
+        _notify_menu(),
+    ] if is_admin() else []
     return html.Div(
         [
             html.Div(id="topbar-crumb", className="topbar-crumb"),
             html.Div(className="topbar-spacer"),
             html.Div(id="topbar-actions", className="topbar-actions"),
-            # Bildirim yoklamasi her sayfada calisir. Cadans, panonun zaten
-            # var olan surekli yoklayicilariyla ayni (prediction.py 60 sn);
-            # yeni bir yuk sinifi acmiyor. Yan etki: acik sekme oturumu
-            # canli tutar (sessiz yenileme) — bu davranis home.py'nin 30 sn'lik
-            # yoklayicisiyla zaten vardi, burada tum sayfalara yayiliyor.
-            dcc.Interval(id="topbar-notify-tick", interval=60_000, n_intervals=0),
-            _notify_menu(),
+            *bell,
             dcc.Dropdown(
                 id="topbar-search",
                 options=_search_options(),
@@ -173,18 +150,18 @@ def register_callbacks(app):
         Input("url", "pathname"),
     )
     def update_context(pathname: str):
-        path = pathname or "/dash/"
-        group, label = ROUTE_INDEX.get(path, ("", ""))
+        page = routes.find(pathname)
+        researcher = is_admin()
 
         crumb = []
-        if group:
+        if page and routes.allowed(page, researcher):
             crumb = [
-                html.Span(group, className="topbar-group"),
+                html.Span(page.group, className="topbar-group"),
                 html.I(className="bi bi-chevron-right topbar-sep"),
-                html.Span(label, className="topbar-page"),
+                html.Span(page.label, className="topbar-page"),
             ]
 
-        action = NEXT_STEP.get(path)
+        action = routes.next_step(page, researcher)
         actions = []
         if action:
             text, icon, href = action

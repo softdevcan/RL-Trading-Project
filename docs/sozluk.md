@@ -15,7 +15,7 @@ Projede geçen aşama adları, deney kodları, etiketler ve yöntem terimleri. H
 - **[Tek ajan ve genel pekiştirmeli öğrenme](#kat-rl)** — [Politika](#politika), [Gözlem](#gozlem), [Ödül](#odul), [EMA Sharpe düzeyi](#ema-sharpe), [PPO](#ppo), [Eylem](#eylem), [Tek ajan ortamı (TradingEnv)](#tek-ajan-ortami), [Gymnasium](#gymnasium), [Stable-Baselines3](#sb3), [A2C](#a2c), [TD3](#td3), [SAC](#sac), [Hiperparametre optimizasyonu](#hpo), [Kayan pencereli bölme (wf-v1)](#walk-forward), [Kontrol noktası seçimi](#kontrol-noktasi-secimi), [Moody–Saffell Dₜ terimi](#moody-saffell), [PSR ödülü](#psr-odulu), [ATR ve Kelly pozisyon boyutlandırma](#atr-kelly), [Türbülans endeksi](#turbulans), [Gözlem sağlığı (obs_health)](#gozlem-sagligi), [Fiyat ölçeği (price_norm)](#fiyat-olcegi), [Eksik veri modu](#eksik-veri-modu)
 - **[Tahmin hattı](#kat-tahmin)** — [AUC](#auc), [P tablosu (pit_v1 / pit_v2)](#pit-tablosu), [Bilgi kapısı (İ3)](#bilgi-kapisi), [Kalibrasyon (sıcaklık)](#kalibrasyon), [Tahmin topluluğu (stacking ensemble)](#tahmin-ensemble), [Gradyan artırma modelleri (XGBoost, LightGBM, CatBoost)](#gbm-modelleri), [BiLSTM](#bilstm), [TFT](#tft), [Yön başı](#yon-basi), [Meta-öğrenici](#meta-ogrenici), [Örneklem dışı tahmin (OOF)](#oof), [Çapa (yeniden eğitim noktası)](#capa), [Arındırma ve ambargo (purge / embargo)](#arindirma), [Tahmin ufku](#tahmin-ufku), [p_up_cal (kalibre edilmiş yükseliş olasılığı)](#p-up-cal), [ECE](#ece), [Brier skoru ve BSS](#brier), [TATS](#tats), [Yön isabeti (TDA ve direction_accuracy)](#tda), [ICEEMDAN gürültü ayrıştırma](#iceemdan), [SHAP açıklaması](#shap), [Tahmin izleyici (tracker)](#tahmin-izleyici), [Maske nedeni (mask_reason)](#mask-reason)
 - **[Veri](#kat-veri)** — [HMM rejimi (ikinci tanım)](#hmm-rejim), [BIST-30](#bist30), [Panel](#panel), [Listeleme kilidi](#listeleme-kilidi), [Satış engeli (taban açılış)](#satis-engeli), [Nokta-zamanlılık (B0)](#nokta-zamanlilik), [OHLCV](#ohlcv), [yfinance](#yfinance), [Düzeltilmiş fiyat](#duzeltilmis-fiyat), [Teknik göstergeler (MACD, RSI, CCI, ADX)](#teknik-gostergeler), [ADX (Wilder)](#adx), [RL veri kapısı](#veri-kapisi), [Hayalet gün ve bayat hücre](#hayalet-gun), [Eksik hücre](#eksik-hucre), [EVDS (TCMB)](#evds), [Makro veri (yurt içi)](#makro-veri), [Küresel makro (VIX, US10Y, DXY)](#kuresel-makro), [Endeks serileri (XU100, XU030)](#endeks-serileri), [Piyasa rejimi](#rejim), [Sembol evreni (E0)](#evren), [Tarihsel üyelik (E1)](#tarihsel-uyelik), [Sektör grupları (E2)](#sektor-gruplari), [KAP](#kap), [Temel veri (fundamentals)](#temel-veri)
-- **[Yazılım ve ürün](#kat-yazilim)** — [Pano (dashboard)](#pano), [Rehber sayfası](#rehber-sayfasi), [API](#api), [Roller (yönetici / kullanıcı / izleyici)](#roller), [Oturum ve çerezler](#oturum), [Çalışma alanı](#calisma-alani), [Denetim kaydı](#denetim-kaydi), [Uzun iş (arka plan görevi)](#uzun-is), [Eğitim süresi tahmini (ETA)](#eta), [Model meta dosyası](#model-meta), [Günlük karar](#gunluk-karar), [Kağıt portföy](#kagit-portfoy), [Tahmin golden testi](#golden-test), [Sürüm (SemVer)](#surum), [Sistem haritası](#sistem-haritasi), [venv-marl (ayrı ortam)](#venv-marl), [Konteyner (Docker)](#konteyner)
+- **[Yazılım ve ürün](#kat-yazilim)** — [Pano (dashboard)](#pano), [Rehber sayfası](#rehber-sayfasi), [API](#api), [Roller (araştırmacı / kullanıcı)](#roller), [Oturum ve çerezler](#oturum), [Çalışma alanı](#calisma-alani), [Denetim kaydı](#denetim-kaydi), [Uzun iş (arka plan görevi)](#uzun-is), [Eğitim süresi tahmini (ETA)](#eta), [Model meta dosyası](#model-meta), [Günlük karar](#gunluk-karar), [Kağıt portföy](#kagit-portfoy), [Tahmin golden testi](#golden-test), [Sürüm (SemVer)](#surum), [Sistem haritası](#sistem-haritasi), [venv-marl (ayrı ortam)](#venv-marl), [Konteyner (Docker)](#konteyner)
 
 <a id="kat-sistem"></a>
 
@@ -1981,18 +1981,18 @@ Projede geçen aşama adları, deney kodları, etiketler ve yöntem terimleri. H
 
 **Sade:** Panonun ve betiklerin sunucuya istek gönderdiği programlama arayüzü.
 
-**Teknik:** FastAPI, /api/* altında (trading, prediction, hyperopt, account, admin, config). Yazma uçları RequireWriter ya da RequireAdmin bağımlılığı taşır; /api/* yazma isteklerinde CSRF doğrulanır. Etkileşimli belge /docs (oturumlu).
+**Teknik:** FastAPI, /api/* altında (trading, prediction, hyperopt, account, admin, config). Araştırma uçlarının hepsi araştırmacı rolü ister (RESEARCHER_ONLY, RequireAdmin); /api/* yazma isteklerinde CSRF doğrulanır. Etkileşimli belge /docs (oturumlu).
 
-- Kodda: [`app/main.py`](../app/main.py), [`app/api/routes/trading.py`](../app/api/routes/trading.py), [`app/auth/deps.py::RequireWriter`](../app/auth/deps.py)
-- İlgili: [Roller (yönetici / kullanıcı / izleyici)](#roller), [Oturum ve çerezler](#oturum), [Pano (dashboard)](#pano)
+- Kodda: [`app/main.py`](../app/main.py), [`app/api/routes/trading.py`](../app/api/routes/trading.py), [`app/auth/deps.py::RequireAdmin`](../app/auth/deps.py)
+- İlgili: [Roller (araştırmacı / kullanıcı)](#roller), [Oturum ve çerezler](#oturum), [Pano (dashboard)](#pano)
 
 <a id="roller"></a>
 
-### Roller (yönetici / kullanıcı / izleyici)
+### Roller (araştırmacı / kullanıcı)
 
-**Sade:** Kimin neyi yapabileceğini belirleyen üç yetki düzeyi. İzleyici yalnız bakar, kullanıcı kendi alanında çalışır, yönetici ayrıca hesapları yönetir.
+**Sade:** Kimin neyi görüp yapabileceğini belirleyen iki yetki düzeyi. Kullanıcı hazır stratejilerin simülasyonunu izler; araştırmacı veriyi, eğitimi, ileri testleri ve hesapları yönetir.
 
-**Teknik:** Role.VIEWER / USER / ADMIN; require_role, admin'i her zaman geçirir. Yazma uçları RequireWriter (user + admin), yönetim uçları RequireAdmin. Kayıt yoktur: hesapları yönetici açar. Yeni yazma ucunda bağımlılık atlanmaz.
+**Teknik:** Saklanan değerler admin (araştırmacı) ve user (kullanıcı). Araştırma yönlendiricileri kayıt anında RESEARCHER_ONLY alır, yeni uç kapalı başlar; sayfaların rolü dashboard/routes.py tablosunda. Kayıt yoktur: hesapları araştırmacı açar. Rol değişince hesabın oturumları kapatılır.
 
 - Kodda: [`app/auth/models.py::Role`](../app/auth/models.py), [`app/auth/deps.py::require_role`](../app/auth/deps.py), [`app/auth/deps.py::RequireAdmin`](../app/auth/deps.py)
 - Belgede: [CLAUDE.md](../app/CLAUDE.md)
@@ -2008,7 +2008,7 @@ Projede geçen aşama adları, deney kodları, etiketler ve yöntem terimleri. H
 
 - Kodda: [`app/auth/security.py::create_access_token`](../app/auth/security.py), [`app/auth/security.py::csrf_matches`](../app/auth/security.py), [`app/auth/middleware.py`](../app/auth/middleware.py), [`app/auth/cookies.py::set_auth_cookies`](../app/auth/cookies.py)
 - Belgede: [phase-7-auth.md](development/phase-7-auth.md)
-- İlgili: [Roller (yönetici / kullanıcı / izleyici)](#roller), [API](#api)
+- İlgili: [Roller (araştırmacı / kullanıcı)](#roller), [API](#api)
 
 <a id="calisma-alani"></a>
 
@@ -2020,7 +2020,7 @@ Projede geçen aşama adları, deney kodları, etiketler ve yöntem terimleri. H
 
 - Kodda: [`app/auth/workspace.py::use_workspace`](../app/auth/workspace.py), [`app/auth/workspace.py::models_dir`](../app/auth/workspace.py)
 - Belgede: [CLAUDE.md](../app/CLAUDE.md)
-- İlgili: [Roller (yönetici / kullanıcı / izleyici)](#roller), [Uzun iş (arka plan görevi)](#uzun-is), [Model meta dosyası](#model-meta)
+- İlgili: [Roller (araştırmacı / kullanıcı)](#roller), [Uzun iş (arka plan görevi)](#uzun-is), [Model meta dosyası](#model-meta)
 
 **Uyarı:** OPTUNA_STORAGE çalışma alanına göre çözülmüyor: optimizasyon çalışmaları kullanıcılar arasında ortak (bilinen gedik).
 
@@ -2030,10 +2030,10 @@ Projede geçen aşama adları, deney kodları, etiketler ve yöntem terimleri. H
 
 **Sade:** Hesap açma, model silme gibi yönetimsel işlemlerin kim tarafından ne zaman yapıldığını tutan kayıt.
 
-**Teknik:** service.audit; ortak model silme model.delete_shared kaydı düşer. Kullanıcı kendi etkinliğini yalnız user_id ile görür (yöneticinin işlemi yöneticinin kimliğini taşır, sızdırılmaz).
+**Teknik:** service.audit; ortak model silme model.delete_shared kaydı düşer. Kullanıcı kendi etkinliğini yalnız user_id ile görür (araştırmacının işlemi araştırmacının kimliğini taşır, sızdırılmaz).
 
 - Kodda: [`app/auth/service.py::audit`](../app/auth/service.py), [`app/api/routes/admin.py`](../app/api/routes/admin.py)
-- İlgili: [Roller (yönetici / kullanıcı / izleyici)](#roller)
+- İlgili: [Roller (araştırmacı / kullanıcı)](#roller)
 
 <a id="uzun-is"></a>
 

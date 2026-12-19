@@ -14,8 +14,11 @@
 - Giris: `/login` (cerez tabanli oturum — Dash WSGI header tasiyamaz)
 - Kapi: `app/auth/middleware.py` — `/dash/*`, `/api/*`, `/docs` korumali;
   acik yollar: `/login`, `/auth/login`, `/auth/refresh`, `/health`, `/static/*`
-- Roller: `viewer` (okuma) / `user` (kendi alaninda yazma) / `admin` (+ kullanici yonetimi, ortak piyasa verisini
-  guncelleme: `POST /api/trading/data/update` `RequireAdmin`, Faz 12 P8)
+- Iki rol (Faz 12 B2, K-F12-6): `admin` = arastirmaci (her sey), `user` = standart kullanici (kendi hesabi, strateji
+  vitrini, D1'e kadar M8 gorunumu). `viewer` kalkti; acilista `user`'a tasinir (`service.retire_viewer_role`). Etiketler
+  `Role.LABELS`. Arastirma yonlendiricileri `app/main.py`'de `RESEARCHER_ONLY` alir (websocket dahil):
+  yeni uc kapali baslar. Standart kullaniciya acik uclarin tam listesi `tests/test_roles.py` `OPEN`; bilincli
+  guncellenmeden uc acilamaz. Rol degisince oturumlar kapanir (`service.update_user`)
 - Kayit yok: hesaplari admin acar (`/dash/users` veya `python scripts/create_admin.py`). Betikte parola sifirlama rolu
   yalniz `--role` yazilirsa degistirir, hesabin acik oturumlarini kapatir, kayitsiz e-postada hesap acmaz
 - Dizin cozumleme: `app/auth/workspace.py` → `models_dir()`, `results_dir()`,
@@ -29,18 +32,17 @@
   (`data/marl/forward/m8/ledger`), kullanici calisma alanina yazilmaz -> is kullanici kimligi TASIMAZ (bilincli).
 - `MARL_FORWARD_AUTORUN` varsayilan False (testler TestClient ile lifespan acar); `run_server.py` True yapar. Faz 11 §3.12:
   defterin TEK YAZARI VDS (`.env`: AUTORUN True + `MARL_FORWARD_WRITER_ID`, `data/marl` bind mount); yerel kopyada `WRITER`
-  dosyasi farkli kimlik tasidigi icin yerel is 'yazar_degil' der ve dosyaya dokunmaz. Uclar `/api/marl/forward/status` (CurrentUser), `/run` (RequireAdmin + denetim).
+  dosyasi farkli kimlik tasidigi icin yerel is 'yazar_degil' der ve dosyaya dokunmaz. Uclar `/api/marl/forward/status` (RequireAdmin: hata metni ve uyarilar), `/run` (RequireAdmin + denetim).
   Faz 12 B2a: M9 (ikinci simulasyon) uclari `/forward/m9/view` ve `/forward/m9/product` RequireAdmin; tek egitim
-  serileri K-F12-10'un gizledigi Sharpe'i hesaplatir. `/forward/status` herkese acik kalir; M9 durum alanlari
-  `test_marl_forward_api` 2. kontrolde birebir sabit (getiri/Sharpe alani eklenirse kirilir).
+  serileri K-F12-10'un gizledigi Sharpe'i hesaplatir. M9 durum alanlari `test_marl_forward_api` 2. kontrolde birebir
+  sabit (getiri/Sharpe alani eklenirse kirilir).
+- Standart kullanicinin ucu `GET /api/marl/catalog` (`marl/forward_catalog.py`, Faz 12 B2): nesil basina 1 ogrenen + 4 kural,
+  sabit sira; yukte `sid`, tohum, kol ya da uye anahtari YOK. Istemciden `sid` alma: `resolve(katalog_kimligi)`.
 
 ## Yapit silme (Faz 8/I)
-- Model: `DELETE /api/trading/models/{name}` (RequireWriter). Panoda: Modeller
+- Model: `DELETE /api/trading/models/{name}` (RequireAdmin). Panoda: Modeller
   sayfasinda cok secimli liste + "Secilenleri sil".
-- **Ortak (kullanici oncesi) model iki katmanli**: `user` silemez (403, mesaj
-  yoneticiyi isaret eder), `admin` siler + `model.delete_shared` denetim kaydi.
-  Faz 7'de "kimse silemez" idi; o kural deneme modellerini panodan
-  temizlemenin hicbir yolunu birakmiyordu.
+- Ortak (kullanici oncesi) modelin silinmesi `model.delete_shared` denetim kaydi yazar.
 - Optimizasyon: `DELETE /api/hyperopt/studies/{id}` **kaydi kalici siler**;
   iptal ayri uctadir (`POST /studies/{id}/cancel`). Calisan kosum silmede 409.
 - **`OPTUNA_STORAGE` calisma alanina gore COZULMUYOR** — depo kokune sabit

@@ -252,7 +252,8 @@ def post(who: str, payload: dict):
         assert c.post("/auth/login", json={"email": f"{who}@test.local", "password": "TestPass1234"}).status_code == 200
         hdr = {"X-CSRF-Token": c.cookies.get("rlt_csrf")}
         r = c.post("/api/trading/data/update", json=payload, headers=hdr)
-        return r, c.get("/api/trading/data/status").json()["status"]["bist_stocks"]
+        st = c.get("/api/trading/data/status").json()          # standart rolde 403 (Faz 12 B2)
+        return r, (st.get("status") or {}).get("bist_stocks")
 
 
 with mock.patch.object(tr._settings, "BIST_DIR", apidir):

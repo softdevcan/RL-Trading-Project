@@ -1,4 +1,4 @@
-"""Kullanicinin KENDI hesabina dair uc noktalar (her rol, viewer dahil).
+"""Kullanicinin KENDI hesabina dair uc noktalar (her rol).
 
 Neden /api/account/*, neden /auth/* degil?
 ------------------------------------------

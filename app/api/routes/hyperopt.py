@@ -33,7 +33,7 @@ from app.schemas.hyperopt import (
     WSOptimizationComplete,
     AlgorithmType,
 )
-from app.auth.deps import RequireWriter
+from app.auth.deps import RequireAdmin
 from app.services import background_jobs as jobs
 from hyperparameter_optimization.optimizers import (
     PPOOptimizer,
@@ -314,7 +314,7 @@ def get_cached_data_range():
 def start_optimization(
     request: OptimizationRequest,
     background_tasks: BackgroundTasks,
-    user: RequireWriter,
+    user: RequireAdmin,
 ):
     """
     Hiper parametre optimizasyonu başlatır
@@ -655,7 +655,7 @@ def get_optimization_progress(study_id: str):
 
 
 @router.post("/studies/{study_id}/cancel", response_model=CancelOptimizationResponse)
-async def cancel_optimization(study_id: str, user: RequireWriter):
+async def cancel_optimization(study_id: str, user: RequireAdmin):
     """Calisan optimizasyonu iptal eder.
 
     Onceden bu is `DELETE /studies/{id}` idi; DELETE artik KAYDI SILIYOR
@@ -698,7 +698,7 @@ async def cancel_optimization(study_id: str, user: RequireWriter):
 
 
 @router.delete("/studies/{study_id}")
-def delete_study(study_id: str, user: RequireWriter) -> dict:
+def delete_study(study_id: str, user: RequireAdmin) -> dict:
     """Optimizasyon kaydini KALICI olarak siler.
 
     Neden gerekli: tamamlanmis calismalar Optuna'nin SQLite deposunda kaliyor

@@ -10,7 +10,8 @@ Sayfa üç soruyu cevaplar: portföyde hangi hisseler var, gün gün ne kazandı
 - İleri veri görünümü ARA GÖRÜNÜMDÜR: tez sonucu değil; ileri test 126. seansta ön kayıtlı kurala göre bir kez okunur
   (phase-11-m8-forward-annex.md). Ürün portföyü (tam lot) ileri teste girmez, kayıt tutmaz.
 
-API: GET /api/marl/forward/status | /view | /product ; POST /api/marl/forward/run (yönetici).
+API: GET /api/marl/forward/status | /view | /product ; POST /api/marl/forward/run. `status` ve `run` yalnız
+araştırmacı; standart kullanıcının üst özeti `/api/marl/catalog`'dan (Faz 12 B2, `forward_status`).
 Sayfa açılışta durumu sorar ve iş çalışıyorsa yoklamayı açar (dashboard/CLAUDE.md uzun işler kuralı).
 Render fonksiyonları saf (store sözlüğü -> bileşen); `tests/test_marl_sim_book.py` sentetik defterle çağırır.
 """
@@ -702,8 +703,35 @@ def diff_figure(view: dict, theme: str | None = None):
     return fig
 
 
+FRESH_TEXT = {"guncel": "güncel", "gecikti": "gecikti", "durdu": "durdu", "yok": "bilinmiyor"}
+
+
+def status_from_catalog(cat: dict) -> dict:
+    """Saf: vitrin ucu -> M8 özeti, `forward/status` ile aynı alan adlarıyla. İş ayrıntısı yok, yalnız güncellik."""
+    m8 = next((g for g in (cat or {}).get("generations") or [] if g.get("id") == "m8"), None)
+    if m8 is None:
+        return {}
+    return {**{k: m8.get(k) for k in ("available", "forward_start", "read_sessions", "n_sessions", "last_date")},
+            "freshness": cat.get("freshness") or {"last_update": None, "state": "yok"}}
+
+
+def forward_status() -> dict:
+    """Sayfa üstünün durumu (ana sayfa da kullanır): araştırmacıda günlük işin tamamı, standart kullanıcıda M8 özeti."""
+    return api.get_marl_forward_status() if is_admin() else status_from_catalog(api.get_marl_catalog())
+
+
+def freshness_text(fr: dict) -> str:
+    day = f", son güncelleme {d_full(fr['last_update'])}" if fr.get("last_update") else ""
+    return FRESH_TEXT.get(fr.get("state"), "bilinmiyor") + day
+
+
 def job_alerts(status: dict) -> list:
-    """Günlük işin uyarıları (`forward_job.run_alerts`, §3.20); sorun yoksa boş liste. Ana sayfa da kullanır."""
+    """Günlük işin uyarıları (`forward_job.run_alerts`, §3.20); sorun yoksa boş liste. Ana sayfa da kullanır.
+    Standart kullanıcıda iş ayrıntısı yerine tek cümle: rakamlar güncel değilse bunu bilir."""
+    fr = (status or {}).get("freshness")
+    if fr and fr.get("state") != "guncel":
+        return [dbc.Alert(f"Günlük güncelleme: {freshness_text(fr)}. Aşağıdaki rakamlar son deftere aittir.",
+                          color="warning", className="mb-3")]
     items = (status or {}).get("alerts") or []
     if not items:
         return []
@@ -724,6 +752,9 @@ def banner(window: str, status: dict) -> list:
     fin = (last.get("finished_trt") or "")[:16].replace("T", " ")     # TRT (§3.14); ham `finished` yazanin yerel saati
     meta = (f"Son defter günü {s.get('last_date') or '—'} · son çalışma {run_txt} {fin + ' TRT' if fin else ''} · "
             f"marj denetimi geçerli {margin}")
+    if s.get("freshness"):
+        meta = (f"Son defter günü {d_full(s['last_date']) if s.get('last_date') else '—'} · günlük güncelleme "
+                f"{freshness_text(s['freshness'])}")
     if window == "forward":
         title, text = "Ara görünüm — tez sonucu değildir", NOTE_FORWARD
         bar = html.Div([
@@ -745,7 +776,7 @@ def banner(window: str, status: dict) -> list:
 
 # ── sayfa ────────────────────────────────────────────────────────────────────
 def layout():
-    status = api.get_marl_forward_status()
+    status = forward_status()
     running = bool(status.get("running"))
     n = int(status.get("n_sessions") or 0)
     default_window = "forward" if n > 0 else "test2026"
@@ -894,7 +925,7 @@ def layout():
             ], className="sim-card-head")),
             dbc.CardBody(dcc.Graph(id="sim-diff", figure=empty_figure(), config={"displayModeBar": False})),
         ], className="mb-3"),
-        dbc.Card([
+        *([] if not is_admin() else [dbc.Card([
             dbc.CardHeader(html.Span("Eski tek ajan modelleri", className="card-title-sm")),
             dbc.CardBody([
                 html.P("Faz 1-9'un tek ajanlı modelleri farklı bir ortam, gözlem ve muhasebeyle eğitildi; bu "
@@ -904,7 +935,7 @@ def layout():
                 dbc.Button("Günlük karar ve kağıt portföy", href="/dash/daily-trading", color="secondary",
                            outline=True, size="sm"),
             ]),
-        ]),
+        ])]),
     ])
 
 
@@ -1143,5 +1174,5 @@ def register_callbacks(app):
         Input("sim-window", "value"), Input("sim-poll", "n_intervals"), prevent_initial_call=True,
     )
     def poll(window, _):
-        s = api.get_marl_forward_status()
+        s = forward_status()
         return banner(window, s), not bool(s.get("running"))

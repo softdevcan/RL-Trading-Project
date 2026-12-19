@@ -1,13 +1,12 @@
 """Faz 11: M8 ileri veri simulasyonu uclari (plan phase-11-integration-plan.md §3 S4, S5).
 Faz 12 D2: ikinci simulasyon (M9) gorunum uclari `/forward/m9/*` (on kayit phase-12-m9-prereg.md; ara gorunum).
 
-Okuma herkese (CurrentUser; viewer dahil), yazma (isi tetikleme) yalniz yonetici: defter ortak arastirma alanidir
-(K-F11-3). Pano bu uclari `api_client` uzerinden cagirir.
-
-Istisna, Faz 12 B2a (B3 karar 8): M9 gorunum uclari `/forward/m9/view` ve `/forward/m9/product` yalniz arastirmaciya
-(RequireAdmin). Bu uclar tek egitim uyelerinin gunluk serisini verir; seriden K-F12-10'un tabloda gizledigi tek egitim
-Sharpe'i hesaplanabilir. `/forward/status` herkese acik kalir: M9 durumunda getiri ya da Sharpe alani yok
-(`test_marl_forward_api` 2. kontrol alan kumesini sabitler).
+Roller (Faz 12 B2, B3 belgesi §2 madde 4). Pano bu uclari `api_client` uzerinden cagirir.
+  - Her oturum: `/catalog` (strateji vitrini; tohum, kol ya da uye anahtari yok, guncellik tek alan) ve vitrin sayfasi
+    gelene kadar (D1) M8'in `/forward/view` ile `/forward/product` uclari: bugunku M8 sayfasi bunlarla calisiyor.
+  - Arastirmaci (RequireAdmin): is durumu (`/forward/status`: hata metni, uyarilar), isi tetikleme (`/forward/run`) ve
+    M9 gorunum uclari. M9 uclari tek egitim uyelerinin gunluk serisini verir; seriden K-F12-10'un tabloda gizledigi tek
+    egitim Sharpe'i hesaplanabilir.
 """
 from __future__ import annotations
 
@@ -22,8 +21,15 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/marl", tags=["marl"])
 
 
+@router.get("/catalog")
+def strategy_catalog(user: CurrentUser):
+    """Strateji vitrini: nesil basina bir ogrenen strateji ve dort kural portfoyu, sabit sirada (siralama degil)."""
+    from marl import forward_catalog as C
+    return C.catalog()
+
+
 @router.get("/forward/status")
-def forward_status(user: CurrentUser):
+def forward_status(user: RequireAdmin):
     return marl_forward.info()
 
 

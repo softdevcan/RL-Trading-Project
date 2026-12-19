@@ -25,7 +25,7 @@ from app.auth.workspace import ensure_workspace, workspace_usage
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
-RoleName = Literal["admin", "user", "viewer"]
+RoleName = Literal["admin", "user"]      # arastirmaci, standart kullanici (Role.LABELS)
 
 # Kurum ici alan adlari (ornegin sirket.local) da kabul edilsin diye
 # EmailStr yerine sade bicim kontrolu — CLI ile ayni kural.
@@ -138,6 +138,7 @@ def update_user(
     if user.role == Role.ADMIN and losing_admin and _admin_count(db) <= 1:
         raise HTTPException(status.HTTP_409_CONFLICT, "Sistemdeki son admin devre disi birakilamaz")
 
+    old_role = user.role
     try:
         service.update_user(db, user, full_name=payload.full_name,
                             role=payload.role, is_active=payload.is_active)
@@ -145,7 +146,8 @@ def update_user(
         raise HTTPException(exc.status_code, exc.message) from exc
 
     service.audit(db, "user.update", user=admin, target=user.email, ip=_client_ip(request),
-                  detail=payload.model_dump(exclude_none=True))
+                  detail={**payload.model_dump(exclude_none=True),
+                          **({"old_role": old_role} if user.role != old_role else {})})
     db.commit()
     return {"user": user.to_dict()}
 

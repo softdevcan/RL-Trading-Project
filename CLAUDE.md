@@ -49,7 +49,8 @@ altina, `app/auth/workspace.py` cozumleyicisiyle yazilir (`models_dir()`, `resul
 - Read or modify files inside `venv/`
 - Add `models/`, `results/`, `logs/`, `workspaces/`, `data/auth/` to git
 - `AUTH_ENABLED=False` ile sunucuya cikma — pano ve tum API herkese acik kalir
-- Yeni yazma ucu eklerken `RequireWriter`/`RequireAdmin` bagimliligini atlama
+- Yeni uc eklerken rol denetimini atlama: arastirma uclari `RESEARCHER_ONLY` / `RequireAdmin`; standart kullaniciya acilan
+  her uc `tests/test_roles.py` `OPEN` listesine bilincli eklenir, yeni sayfa `dashboard/routes.py` tablosuna (Faz 12 B2)
   (Faz 8/I'de `/api/hyperopt/start`, Faz 9 §9.13'te `/analysis/generate-report` RBAC'siz yakalandi)
 - Arka plan gorevine kullanici kimligini tasimayi unutma (`ws.use_workspace(user_id)`) —
   aksi halde dosyalar yanlis calisma alanina yazilir

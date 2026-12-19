@@ -8,14 +8,14 @@ silme ucu vardi ama arayuzu yoktu; optimizasyon icin silme yetenegi HIC yoktu
 
 Ne dogrular:
   1. Model silme — sahibi silebiliyor, dosya ve metrik JSON'u gidiyor.
-  2. Viewer silemiyor (RequireWriter).
+  2. Standart kullanici silemiyor (RequireAdmin; Faz 12 B2).
   3. Ortak (kullanici oncesi) dizindeki model: kullaniciya 403 (dosya duruyor),
      YONETICIYE acik (dosya + metrik gidiyor, denetim kaydi yaziliyor).
   4. Olmayan model 404; yol gecisi (../) reddediliyor.
   5. Optimizasyon kaydi silme — Optuna deposundan ve bellekten dusuyor.
   6. Calisan kosum 409 ile reddediliyor (once iptal edilmeli).
   7. Iptal artik POST /studies/{id}/cancel; DELETE ile ayrik.
-  8. /hyperopt/start artik RequireWriter — viewer optimizasyon baslatamiyor.
+  8. /hyperopt/start yalniz arastirmaciya — standart kullanici optimizasyon baslatamiyor.
 
 Optuna deposu testte GECICI bir dosyaya yonlendirilir; depodaki gercek
 `results/hyperparameter_studies/optuna_studies.db` dosyasina dokunulmaz.
@@ -80,9 +80,9 @@ def main() -> int:
     init_db()
     with session_scope() as db:
         create_user(db, email="writer@test.local", password="WriterPass1", full_name="W",
-                    role=Role.USER, created_by="test", must_change_password=False)
+                    role=Role.ADMIN, created_by="test", must_change_password=False)
         create_user(db, email="viewer@test.local", password="ViewerPass1", full_name="V",
-                    role=Role.VIEWER, created_by="test", must_change_password=False)
+                    role=Role.USER, created_by="test", must_change_password=False)
     check("Kullanicilar olusturuldu", True)
 
     # Optuna deposunu gecici dosyaya yonlendir — gercek depo dosyasina
@@ -150,12 +150,12 @@ def main() -> int:
         open(legacy_metrics, "w").write("{}")
 
         with TestClient(app) as c:
-            login(c, "writer@test.local", "WriterPass1")
+            login(c, "viewer@test.local", "ViewerPass1")
             r = c.delete("/api/trading/models/ortak_test_model", headers=csrf(c))
             check("Kullanici ortak modeli silemiyor (403)", r.status_code == 403,
                   f"(got {r.status_code})")
             check("Ortak model yerinde duruyor", os.path.exists(legacy))
-            check("403 mesaji yoneticiyi isaret ediyor", "yonetici" in r.text.lower(),
+            check("403 mesaji arastirmaciyi isaret ediyor", "Araştırmacı" in r.json().get("detail", ""),
                   f"(got {r.text[:140]})")
 
         # Faz 8/I: Faz 7'de "kimse silemez" idi; bu, kullanici sistemi oncesi

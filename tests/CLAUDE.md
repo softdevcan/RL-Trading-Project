@@ -33,6 +33,9 @@ python tests/test_api_async_guard.py        # Faz 11 §3.19: rota isleyicisi asy
 python tests/test_data_catalog.py           # Faz 11 §3.17 veri katalogu: 4 grup, ham durumu /data/status'tan, "Bu sayfa: Guncelle"
                                            #        yalniz ham grupta, ileri veri n/126, group_of yol eslemesi (2, veri gerektirmez)
 python tests/test_auth.py                  # Faz 7: oturum akisi + create_admin.py (rol yalniz acikca istenince degisir; 36 kontrol)
+python tests/test_roles.py                 # Faz 12 B2: iki rol. Her /api ucu tek tek: standart kullaniciya acik liste birebir, kalan 403,
+                                           #        oturumsuz 401, websocket; rota tablosu (sayfa, menu, arama, kirinti); strateji vitrini
+                                           #        (tohum/kol/uye yok), guncellik; viewer gocu; rol degisince oturum kapanir (19, ~15 sn, ag yok)
 python tests/test_panel_update.py          # Faz 12 C2 + P8: ortak BIST paneli guncelleme yolu (sahte kaynak; dosya = gercek seri): artimli hisse bazinda,
                                            #        temettu/bolunmede tek taban (D5), tam indirme daraltmaz, save_data reddi, hazirlik denetimi, yetki 403, sayfa (31 kontrol, ~1 dk, ag yok)
 python tests/test_check_install.py         # Faz 12 C0: scripts/check_install.py (requirements <-> kurulu; 7 kontrol, ag yok)
@@ -64,7 +67,7 @@ python tests/test_theme_contrast.py        # Faz 8: token kontrasti, kacak hex,
                                            #        varyantlar; §3.16 acilir liste + takvim bekcisi (97 kontrol)
 python tests/test_theme_preference.py      # Faz 8: 3 durumlu tema, sema gocu, CSRF (31 kontrol)
 python tests/test_topbar.py                # Faz 8/G: ust cubuk, kirinti, arama (+ K28 R4 sozluk),
-                                           #          bildirimler (43 kontrol)
+                                           #          bildirimler (44 kontrol)
 python tests/test_delete_artifacts.py      # Faz 8/I: model + optimizasyon kaydi
                                            #          silme, RBAC (32 kontrol)
 python tests/test_account_profile.py       # Faz 8/F: profil ucu, oturum yonetimi,
@@ -134,9 +137,9 @@ python tests/test_marl_forward_m9.py        # Faz 12/D2 nesil genellemesi + M9 i
                                            #          /api/marl/forward/m9/*, pages/simulation_m9.py) sentetik depoda: sabit sira, m8final yok (veri, etiket, API 422), urun
                                            #          portfoyunun kesirli esi arastirma defteriyle bit-es, sayfa kurulur; m8final kilidi yalniz tam pencereli M8 okumasiyla
                                            #          acilir; tek egitim Sharpe'i M8 okumasina kadar gizli (K-F12-10) (7, ~25 sn; ana venv; arsivler yoksa 2-5 ve 7 atlanir)
-python tests/test_marl_forward_api.py       # Faz 11/S4 /api/marl/forward/*: MARL_FORWARD_AUTORUN varsayilan kapali, status 401/200, run viewer 403 /
+python tests/test_marl_forward_api.py       # Faz 11/S4 /api/marl/forward/*: MARL_FORWARD_AUTORUN varsayilan kapali, status 401/403/200, run standart 403 /
                                            #          admin 200 + denetim kaydi (tetik sahte), zamanlayici kurali; S5 view/product 401/200/422 + lot tablosu muhasebesi (lot x kapanis + nakit = deger) + /dash/simulation
-                                           #          sayfa ve callback'leri; Faz 12 D2 M9 uclari 401; B2a viewer/user 403 (tek egitim uyesi dahil) + sayfa
+                                           #          sayfa ve callback'leri; Faz 12 D2 M9 uclari 401; B2a standart kullanici 403 (tek egitim uyesi dahil) + sayfa
                                            #          "Yetkisiz erisim" + menude/aramada yok, admin 200 (arsiv yoksa 409) / M8-son-nokta 422 + /dash/simulation-m9
                                            #          sayfa ve callback zinciri (gercek M9 deposu); status'ta M9 alan kumesi sabit (getiri/Sharpe yok); §3.14 ana sayfa: one cikan M-none (bos kol haric) + kurallar ustte, M8 grafigi = snapshot
                                            #          m8_ozet, 2026 test kutusu, son calisma TRT damgasi (6, ~25 sn; arsiv yoksa 5-6 atlanir)

@@ -42,7 +42,8 @@ def main() -> int:
     parser.add_argument("--email", help="Hesap e-postasi")
     parser.add_argument("--full-name", default="", help="Ad soyad")
     parser.add_argument("--role", default=None, choices=list(Role.ALL),
-                        help="Yeni hesapta varsayilan admin; var olan hesapta yazilmazsa rol degismez")
+                        help="admin = arastirmaci, user = standart kullanici. Yeni hesapta varsayilan admin; "
+                             "var olan hesapta yazilmazsa rol degismez")
     parser.add_argument("--reset-password", action="store_true",
                         help="Var olan hesabin parolasini sifirla")
     args = parser.parse_args()
@@ -73,11 +74,11 @@ def main() -> int:
             if args.reset_password and existing:
                 set_password(db, existing, password, must_change=False)
                 old_role = existing.role
+                closed = revoke_all_sessions(db, existing.id)
                 if args.role is not None and args.role != old_role:
                     update_user(db, existing, role=args.role)
                     audit(db, "user.update", user=existing, target=email,
                           detail={"via": "cli", "old_role": old_role, "role": args.role})
-                closed = revoke_all_sessions(db, existing.id)
                 audit(db, "user.password_reset", user=existing, target=email,
                       detail={"via": "cli", "sessions_revoked": closed})
                 print(f"OK — '{email}' parolasi guncellendi (rol: {existing.role}; kapatilan oturum: {closed}).")

@@ -14,7 +14,7 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, Response, 
 from pydantic import BaseModel
 
 from app.auth import workspace as ws
-from app.auth.deps import RequireWriter
+from app.auth.deps import RequireAdmin
 
 
 def _strip_nonfinite(obj: Any) -> Any:
@@ -83,7 +83,7 @@ def train_model(
     request: PredictionTrainRequest,
     background_tasks: BackgroundTasks,
     response: Response,
-    user: RequireWriter,
+    user: RequireAdmin,
     sync: bool = Query(default=False, description="true ise senkron egitim (timeout riski)"),
 ):
     """Ensemble modeli egit (XGBoost + LightGBM + CatBoost + BiLSTM + TFT).
@@ -238,7 +238,7 @@ def list_active_trainings() -> dict:
 
 
 @router.post("/train-ensemble", response_model=EnsembleTrainResponse)
-def train_ensemble(request: EnsembleTrainRequest, user: RequireWriter):
+def train_ensemble(request: EnsembleTrainRequest, user: RequireAdmin):
     """Sembol icin ensemble modeli egit (detayli sonuc)."""
     symbol = _validate_symbol(request.symbol)
     horizon = _validate_horizon(request.horizon)
@@ -275,7 +275,7 @@ def train_ensemble(request: EnsembleTrainRequest, user: RequireWriter):
 
 
 @router.post("/cross-validate")
-def cross_validate(request: CrossValidateRequest, user: RequireWriter):
+def cross_validate(request: CrossValidateRequest, user: RequireAdmin):
     """Walk-forward cross-validation ile model karsilastirma."""
     symbol = _validate_symbol(request.symbol)
     horizon = _validate_horizon(request.horizon)
@@ -298,7 +298,7 @@ def cross_validate(request: CrossValidateRequest, user: RequireWriter):
 
 
 @router.post("/optimize")
-def optimize_hyperparameters(request: HyperOptRequest, user: RequireWriter):
+def optimize_hyperparameters(request: HyperOptRequest, user: RequireAdmin):
     """Tum modeller icin Optuna hiperparametre optimizasyonu."""
     symbol = _validate_symbol(request.symbol)
     horizon = _validate_horizon(request.horizon)
@@ -359,7 +359,7 @@ def list_models():
 # ------------------------------------------------------------------
 
 @router.post("/predict", response_model=PredictionResponse)
-def predict(request: PredictionRequest, user: RequireWriter):
+def predict(request: PredictionRequest, user: RequireAdmin):
     """Sembol+source listesi icin gunluk/haftalik fiyat tahmini uret."""
     horizon = _validate_horizon(request.horizon)
 
@@ -455,7 +455,7 @@ class EvaluateRequest(BaseModel):
 
 
 @router.post("/evaluate", response_model=EvaluatePendingResponse)
-def evaluate_pending(user: RequireWriter, request: EvaluateRequest = EvaluateRequest()):
+def evaluate_pending(user: RequireAdmin, request: EvaluateRequest = EvaluateRequest()):
     """Bekleyen tahminleri gerçek fiyatlarla değerlendir."""
     from app.services.prediction_service import PredictionService
     svc = PredictionService()

@@ -275,7 +275,7 @@ def record(tmp: str) -> None:
         r = c.post("/api/admin/users", json={"email": "u2@test.local", "full_name": "U", "role": "user",
                                               "password": "UserPass12"}, headers=hdr)
         if r.status_code == 200 and isinstance(r.json(), dict) and (r.json().get("user") or {}).get("id"):
-            c.patch(f"/api/admin/users/{r.json()['user']['id']}", json={"role": "viewer"}, headers=hdr)
+            c.patch(f"/api/admin/users/{r.json()['user']['id']}", json={"role": "admin"}, headers=hdr)
         c.post("/api/account/sessions/revoke-others", headers=hdr)
         cookie = "; ".join(f"{k}={v}" for k, v in c.cookies.items())
         calls = dict(READ_CALLS)
