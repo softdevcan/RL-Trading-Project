@@ -1,7 +1,7 @@
 """Sol kenar cubugu (Faz 8, C.8).
 
 Maddeler ve kimin gordugu `dashboard/routes.py` tablosundan (Faz 12 B2). Altta
-hesap satiri ve cikis.
+hesap satiri, cikis ve calisan surum.
 
 Gorunum anahtari Faz 8/G'de ust cubuga tasindi (bkz. `topbar.py`).
 """
@@ -9,6 +9,7 @@ Gorunum anahtari Faz 8/G'de ust cubuga tasindi (bkz. `topbar.py`).
 from dash import Input, Output, dcc, html
 import dash_bootstrap_components as dbc
 
+from app import __version__
 from app.auth.models import Role
 from dashboard import routes
 from dashboard.auth_context import current_user, display_name, is_admin
@@ -122,7 +123,7 @@ def _account_link(user: dict) -> html.Div:
 
 
 def _user_footer():
-    """Hesap satiri + cikis.
+    """Hesap satiri + cikis + calisan surum (her rolde).
 
     Gorunum anahtari Faz 8/G'de ust cubuga tasindi: menunun dibi, sik
     kullanilan bir kontrol icin yanlis yerdi. Tek kopya var, cogaltilmadi.
@@ -132,22 +133,15 @@ def _user_footer():
     """
     user = current_user()
 
-    rows = [_account_link(user or {})]
-
+    controls = [html.Span(f"v{__version__}", className="sidebar-version", title="Çalışan sürüm")]
     if user:
-        rows.append(
-            html.Div(
-                html.A(
-                    [html.I(className="bi bi-box-arrow-right"),
-                     html.Span("Çıkış", className="nav-label ms-1")],
-                    href="/logout",
-                    className="sidebar-logout",
-                ),
-                className="sidebar-controls",
-            )
-        )
+        controls.insert(0, html.A(
+            [html.I(className="bi bi-box-arrow-right"), html.Span("Çıkış", className="nav-label ms-1")],
+            href="/logout", className="sidebar-logout",
+        ))
 
-    return html.Div(rows, className="sidebar-footer")
+    return html.Div([_account_link(user or {}), html.Div(controls, className="sidebar-controls")],
+                    className="sidebar-footer")
 
 
 def create_sidebar():

@@ -1274,6 +1274,7 @@ Karar K-F12-15. U24'ün kök nedeni.
   2.43.0 veritabanı yeni sürümle açılır ve geri dönüşte eski sürümle de çalışır (yerel deneme). `marl/` altında dosya değişmedi.
 - **Plandan ayrılan yer:** §4 C "her düzeltme kendi küçük PR'ı" diyordu. Dört madde aynı dosyalara dokunduğu ve tek dağıtımla yayına çıkması
   gerektiği için tek PR oldu.
+- **Sürüm arayüzde** (kullanıcı isteği, 2026-12-21): kenar çubuğunun dibinde, her rolde (`test_topbar` 31).
 - **Tarayıcı testi:** oturum düşme adımı yük altında bir kez kaldı; nedeni Dash'in 401 yanıtını iki kez okuması. Test artık yalnız o istisnayı tanır.
 - **Sıradaki:** G (kapanış).
 

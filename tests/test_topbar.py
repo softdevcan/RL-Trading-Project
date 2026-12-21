@@ -118,6 +118,7 @@ def main() -> int:
               f"(got {layout.count(chr(34) + 'theme-toggle' + chr(34))})")
         check("Arama kutusu DOM'da", '"topbar-search"' in layout)
         check("Kenar cubugu hesap satiri duruyor", "sidebar-account" in layout)
+        check("Kenar cubugunda calisan surum yazar", f'"v{c.get("/health").json()["version"]}"' in layout)
 
         print("\n3) Kirinti")
         r = fire(c, "topbar-crumb", ["/dash/data"])
