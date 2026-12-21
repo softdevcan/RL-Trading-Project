@@ -380,6 +380,12 @@ sss:
         Portföyünüzün getirisinden, aynı gün aynı sermayeyle başlayan eşit ağırlıklı portföyün getirisi çıkarılır. Artı değer,
         parayı hisselere eşit bölmekten daha iyi gittiğini gösterir. Birkaç haftalık fark büyük ölçüde şanstır.
       terimler: [baseline-1n, sanal-portfoy]
+    - soru: M8 ve M9 portföylerimi birbiriyle karşılaştırabilir miyim?
+      cevap: >-
+        Aralarındaki fark bir sonuç olarak okunmaz. İki nesil farklı eğitimlerden gelir, ileri testleri farklı günlerde
+        başlar ve farkları önceden planlanmış bir karşılaştırma değildir. Her portföyü kendi satırındaki "1/N'e göre"
+        sayısıyla değerlendirin.
+      terimler: [sanal-portfoy, baseline-1n, ileri-veri-testi]
     - soru: '"Günlük güncelleme gecikti" ya da "durdu" ne demek?'
       cevap: >-
         Fiyatlar her işlem günü akşam güncellenir. Bir akşam gelmezse "gecikti", daha uzun sürerse "durdu" yazar ve değerler

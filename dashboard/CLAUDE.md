@@ -62,6 +62,9 @@ UI degisikliginden sonra `python tests/test_theme_contrast.py` ve `python tests/
   gider).
 
 ### Dar ekran (Faz 8/H)
+- Telefon (390 px; Faz 12 E): `<=560px`'te tema dugmesi ikona iner, arama kalan yeri alir, zil listesi icerik genisligine yayilir. Yeni izgarada
+  `minmax(min(100%, 300px), 1fr)` yaz; duz `minmax(300px, ...)` tasar. `tests/test_e2e_journeys.py` 7 her sayfayi olcer; genis tablo
+  `.pf-scroll` icinde kayar.
 - <=820px'de kenar cubugu 64px **ikon rayina** iner; masaustu degismez.
   Olculdu: 1280/1024/820/640'ta tasma veya yatay kaydirma YOK — sorun bozulma
   degil darlikti (640px'de menu ekranin %34'u).

@@ -35,8 +35,9 @@ def create_page_header(title: str, subtitle: str = "", actions=None, note=None) 
         children.append(
             html.Div(
                 actions,
-                style={"display": "flex", "alignItems": "center",
-                       "gap": "8px", "flexShrink": 0},
+                # Dar ekranda eylemler kendi satirina iner ve sigmazsa sarar (Faz 12 E: telefonda ekran disina tasiyordu)
+                style={"display": "flex", "alignItems": "center", "flexWrap": "wrap",
+                       "gap": "8px", "flexShrink": 0, "maxWidth": "100%"},
             )
         )
 

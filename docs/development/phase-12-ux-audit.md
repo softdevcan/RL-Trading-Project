@@ -1,6 +1,6 @@
 # Faz 12 A — Canlı arayüz ve API denetimi (rapor)
 
-**Durum:** v0.5 (2026-12-21; v0.4 2026-12-17; v0.2 2026-12-16) · Fable kapısı G-A: **Küçük revizyon** → v0.2'de işlendi (§5) · A'nın kalan işleri §4'te ·
+**Durum:** v0.6 (2026-12-21; v0.5 2026-12-21; v0.4 2026-12-17; v0.2 2026-12-16) · Fable kapısı G-A: **Küçük revizyon** → v0.2'de işlendi (§5) · A'nın kalan işleri §4'te ·
 plan [phase-12-plan.md](phase-12-plan.md) §4 A
 **Ortam:** iş bilgisayarı (GPU yok), yerel sunucu, ayrı kimlik veritabanı ve çalışma alanı, ileri iş kapalı, izleme açık
 (`RLT_TRACE_DIR`, [app/core/trace.py](../../app/core/trace.py)). Gerçek hesaplara ve ileri deftere dokunulmadı.
@@ -71,7 +71,7 @@ Kanıt: dosya:satır, ölçüm JSON'u ya da yerel ekran görüntüsü (`.playwri
 | U37 | ORTA (A1 ikinci yarı) | **Kapandı (E, 2.42.0: sayfa arşivde).** Tahmin "Değerlendir": API hatasında **yeşil "Değerlendirme tamamlandı"** gösteriliyor (yardımcı `or {}`, mesaj varsayılanı başarı) | `dashboard/pages/prediction.py:724-727`, `api_client.evaluate_prediction` |
 | U38 | ORTA (A1 ikinci yarı) | **Düzeltildi (C1).** Kullanıcılar sayfasında aktif/pasif düğmesi mevcut durumu ayrı bir okumadan alıyor; okuma başarısızsa durum "aktif" varsayılıyor ve istek her zaman "pasif yap" olarak gidiyor, mesaj "Hesap pasif yapıldı" | `dashboard/pages/users.py:288-294` |
 | U39 | ORTA (A1 ikinci yarı) | **Düzeltildi (C1).** İleri iş durum çağrısı başarısız olunca ana sayfa **"Dondurulmuş M8 arşivi bu sunucuda yok"** diyor ve günlük iş uyarıları (Faz 11 §3.20, "hata gizlenmez") kayboluyor; simülasyon sayfası n = 0 sanıp "2026 test" penceresine düşüyor | `api_client.get_marl_forward_status` (`or {}`), `home.py:178-181`, `simulation.py:747-750` |
-| U40 | KÜÇÜK (E, 2026-12-21) | Telefon genişliğinde (390 px) üst çubuktaki tema düğmesi ekranın dışında kalıyor; tema Hesabım sayfasından değişiyor | `dashboard/components/topbar.py` |
+| U40 | KÜÇÜK (E, 2026-12-21) | **Düzeltildi (2.43.0).** Telefon genişliğinde (390 px) üst çubuktaki tema düğmesi ekranın dışında kalıyor; tema Hesabım sayfasından değişiyor | `dashboard/components/topbar.py` |
 | U33 | ORTA (= P7) | **Düzeltildi, kalan sayfalar (C1).** Zaman aşımı uygulanmıyor: `ASGITransport` zaman aşımı kullanmıyor, `api_client`'taki `timeout=30/60/90/120` ölü. Sonuç: "zaman aşımı" diye bir hata sınıfı yok, yavaş bir uç geri çağırmayı süresiz bekletir. VDS'te vekilin istek sınırı uzun eşzamanlı çağrıları (veri güncelleme 30–36 sn) kesebilir; vekil sınırı doğrulanmadı | `api_client.py:84, 99`; httpx `_transports/asgi.py` |
 | U23 | ORTA | İzleyici bütün menüyü görüyor; yazma düğmeleri etkin (yetki modeli B2'de yeniden kurulur; bkz. P8). (a) "Eğitimi Başlat": API 403, arayüz susuyor. (b) Veri "Güncelle": API 403, arayüz **yanlış gerekçe** gösteriyor ("Güncelleme başarısız: Sunucu yanıt vermedi") | izleme `POST /api/trading/train 403`; veri sayfası uyarısı |
 | U24 | BÜYÜK (standart kullanıcı) | **Düzeltildi (C1: biten oturum girişe yönlenir; GY2, plan §9.2.26: oturum yenilenirken ilk istek geçer).** Oturum tamamen dolunca (iki çerez yok) geri çağırmalar 401; sayfa olduğu gibi kalıyor, girişe yönlendirme ya da uyarı yok. Açık bırakılan sekme sessizce bayatlar. Erişim çerezi tek başına silinince sessiz yenileme çalıştı ve izleme kaydında iç 401 görülmedi (tek deneme). **2026-12-17 tekrarı:** erişim çerezinin süresi DOLUNCA (silinmeden) ilk geri çağırmanın iç çağrısı 401 alıyor, sayfa geçerli durum gösteriyor; belirleyici (§4) | oturum denemesi; izleme; süreç içi deney |
@@ -204,8 +204,16 @@ gerekçe); U2 BÜYÜK'e çıkarıldı; U15/U19 B0'a bağlandı; U24 standart kul
 eşzamanlılıktaki ilk 2,5 sn'lik ölçüm notlandı; U5/U23 "bkz. P8"e kısaltıldı; tipli sonuç tasarımı ve bekçi testi önerisi
 §3'e işlendi; `/analysis/generate-report` taşınmayacak. A'nın kalan işleri §4'te.
 
+## 6. E sonrası durum (2026-12-21, 2.43.0)
+
+- **Arşivle kapandı** (Eğitim ve Tahmin sayfaları): U6, U13, U16, U17, U26–U29, U34, U35, U37.
+- **E'de kapandı:** U1, U3, U11, U20, U30, U36, U40; U10 genel yükleme göstergesiyle (plan §9.2.32).
+- **Daha önce kapandı:** U2 (C0), U14, U15 ve U19 (C2), U23 (B2), U32 (C1).
+- Tarayıcı isteyen akışlar (zorunlu parola, iki sekme, geri / ileri / yenileme, düşen oturum) artık `tests/test_e2e_journeys.py`'de.
+
 ## Versiyon geçmişi
 
+- v0.6 (2026-12-21): E sonrası durum (§6); U40 kapandı.
 - v0.5 (2026-12-21): E PR 2 ile U1, U30, U36, U37 kapandı; yeni U40 (§2.1).
 - v0.3 (2026-12-17): A1 sözleşme testi (§4); yeni U34, U35 (§2.1).
 - v0.4 (2026-12-17): A1 ikinci yarısı statik (üç durumlu sınıflama, 404 envanteri; §4); yeni U36–U39 (§2.1).
