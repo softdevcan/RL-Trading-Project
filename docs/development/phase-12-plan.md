@@ -1212,6 +1212,8 @@ Karar K-F12-15. U24'ün kök nedeni.
     `test_guide` 9, `test_topbar` 45, `test_marl_forward_api` 6, `test_portfolios` 8.
   - Gerçek tarayıcı (Chrome): araştırmacı iki temada, 1440 ve 780 pikselde; standart kullanıcı açık temada, 1440 pikselde. Konsol hatası ve yatay taşma yok.
   - §2 kapısı (yerel): `handover_parity` `bit_es`. `marl/` altında dosya değişmedi.
+- **2.41.0 dağıtıldı (2026-12-21):** §2 kapısı sunucuda önce ve sonra aynı (`measurements/phase12-e/*_v2410_*.json`). İşler, Nesiller,
+  Deneyler ve Başla'nın durum satırları sunucudaki verilerle kuruluyor; oturumsuz istekler 401 ya da giriş sayfası alıyor.
 - **Sıradaki:** E PR 2 (arşiv: sayfalar, uçlar, testler, çalışma alanı göç betiği; Türkçe düzeltmeleri U1, U30).
 
 ## Versiyon geçmişi

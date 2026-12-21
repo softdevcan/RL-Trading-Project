@@ -172,7 +172,7 @@ flowchart TB
     Z12F0["F0 eğitimsiz politika referansı<br/>432 politika; betimsel, sınırlılık"]:::done
     Z12F1["F1 eğitim dinamiği (2021 katı)<br/>M-none B, S-esm C; sonda anlamlı sinyal saptanmadı"]:::done
     Z12F2["F2 aday havuzu + F3 eleme<br/>O3: M9 önerisi AD4 (4 tohumluk topluluk)"]:::done
-    Z12B["B/C/D tasarım, düzeltme, yolculuk<br/>B2a (2.33.0), C0 ve C2 + P8 (2.35.0), B2 (2.36.0), C1 (2.37.0), GY2 (2.38.0), D1 (2.39.0, 2.40.0) dağıtıldı; E sürüyor (PR 1: 2.41.0)"]:::active
+    Z12B["B/C/D tasarım, düzeltme, yolculuk<br/>B2a (2.33.0), C0 ve C2 + P8 (2.35.0), B2 (2.36.0), C1 (2.37.0), GY2 (2.38.0), D1 (2.39.0, 2.40.0), E PR 1 (2.41.0) dağıtıldı; E sürüyor"]:::active
     Z12M9["M9 ön kaydı (v1.0) + eğitim (F5) + D2<br/>sunucuda kurulu (2.32.0, F6 eşliği geçti); ilk gün 2027-01-04"]:::active
   end
 
