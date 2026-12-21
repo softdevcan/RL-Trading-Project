@@ -88,11 +88,11 @@
   orada CSRF ucun kendi isi.
 - **Hedef her zaman oturumdaki kullanici**; govdeden kullanici kimligi ALINMAZ.
   `role`/`is_active`/`email` semada yok → kendi rolunu yukseltme yolu kapali.
-- **Kasitli oturum iptali kaydi SILER**, `revoked_at` ile isaretlemez: iptal
-  edilmis jti 30 sn'lik grace penceresinde (`REFRESH_REUSE_GRACE_SEC`) yeniden
-  kullanilirsa `rotate_session` yeni oturum veriyor; isaretleme birakmak
-  "diger oturumlari kapat"i atlatilabilir kilardi (bkz.
-  `service.revoke_other_sessions` docstring'i).
+- **Kasitli oturum kapatma kaydi SILER** (`service._close`; cikis, parola, rol, pasiflestirme, yonetici). `revoked_at`
+  yalniz yenilemede dolar ve 30 sn kabul gorur (`REFRESH_REUSE_GRACE_SEC`); kapatma onu kullanmaz. Cikis, ayni giristen
+  dogan zinciri (`auth_sessions.family`) kapatir. Oturum yazan `AuthError` DB blogu ICINDE yakalanir, yoksa geri alinir.
+- **Istemci IP'si yalniz `app/auth/client_ip.py`'den** okunur; baslik elle cozulmez. **bcrypt olay dongusunde kosmaz:**
+  `async` ucta `routes._with_password` (tek is parcacigi), senkron ucta zaten havuzda. Bekci `test_auth` 11-12.
 - **Kendi etkinligi yalnizca `user_id` ile filtrelenir**, `target` ile DEGIL:
   yoneticinin bu hesap uzerindeki islemi o satirda YONETICIYI tasir; gostermek
   admin kimligini ve IP'sini yonetici olmayan bir yuzeye sizdirirdi

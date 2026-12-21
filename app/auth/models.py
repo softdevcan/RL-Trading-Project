@@ -110,7 +110,8 @@ class User(Base):
 
 class SessionToken(Base):
     """Refresh token kaydi. Access token stateless (JWT); iptal edilebilirlik
-    bu tabloda tutulur — logout ve 'tum oturumlari kapat' bunu siler."""
+    bu tabloda tutulur — logout ve 'tum oturumlari kapat' bunu siler.
+    `revoked_at` yalniz yenilemede dolar (jeton yenisiyle degisti)."""
 
     __tablename__ = "auth_sessions"
 
@@ -118,6 +119,9 @@ class SessionToken(Base):
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     # JWT 'jti' claim'i — token'in kendisi DB'de saklanmaz.
     jti: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    # Ayni giristen dogan kayitlarin ortak kimligi (yenileme zinciri); cikis zincirin tamamini kapatir.
+    # 2.44.0 oncesi satirlarda NULL, ilk yenilemede dolar.
+    family: Mapped[str | None] = mapped_column(String(32), nullable=True)
 
     issued_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     expires_at: Mapped[datetime] = mapped_column(DateTime)

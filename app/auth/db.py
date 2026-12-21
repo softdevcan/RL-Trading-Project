@@ -100,6 +100,7 @@ def get_db() -> Iterator[Session]:
 _ADDITIVE_COLUMNS: tuple[tuple[str, str, str], ...] = (
     # (tablo, sutun, ALTER govdesi)
     ("users", "theme", "ALTER TABLE users ADD COLUMN theme VARCHAR(8) NOT NULL DEFAULT 'system'"),
+    ("auth_sessions", "family", "ALTER TABLE auth_sessions ADD COLUMN family VARCHAR(32)"),
 )
 
 

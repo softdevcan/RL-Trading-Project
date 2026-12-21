@@ -30,6 +30,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, RedirectResponse, Response
 
 from app.auth import security, service
+from app.auth.client_ip import client_ip
 from app.auth.cookies import clear_auth_cookies, set_auth_cookies
 from app.auth.db import session_scope
 from app.auth.models import Role
@@ -136,18 +137,16 @@ class AuthGateMiddleware(BaseHTTPMiddleware):
             refresh_cookie = request.cookies.get(settings.REFRESH_COOKIE_NAME)
             if not refresh_cookie:
                 return _deny(request, "Kimlik doğrulama gerekli")
-            try:
-                with session_scope() as db:
+            with session_scope() as db:
+                try:
                     access, new_refresh, user = service.rotate_session(
-                        db,
-                        refresh_cookie,
-                        ip=request.headers.get("X-Forwarded-For", "").split(",")[0].strip()
-                        or (request.client.host if request.client else ""),
-                        user_agent=request.headers.get("user-agent", ""),
+                        db, refresh_cookie, ip=client_ip(request), user_agent=request.headers.get("user-agent", ""),
                     )
                     payload = {"sub": user.id, "email": user.email, "role": user.role}
                     refreshed = (access, new_refresh)
-            except (service.AuthError, security.TokenError):
+                except (service.AuthError, security.TokenError):
+                    pass    # blok icinde yakalanir: reddin yazdiklari (oturum kapatma, denetim kaydi) kalici olsun
+            if refreshed is None:
                 return _deny(request, "Oturum süresi doldu")
             _use_renewed_cookies(request, *refreshed)
 

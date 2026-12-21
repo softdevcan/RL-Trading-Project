@@ -160,6 +160,253 @@ def renewal_checks(c: TestClient) -> None:
           (r.status_code, again.status_code, active()) == (200, 200, 1), f"({r.status_code}, {again.status_code}, {active()})")
 
 
+def _new_user(email: str, password: str) -> str:
+    from app.auth.service import get_user_by_email
+    with session_scope() as db:
+        create_user(db, email=email, password=password, role=Role.USER, created_by="test", must_change_password=False)
+        return get_user_by_email(db, email).id
+
+
+def _open_device(c: TestClient, email: str, password: str) -> dict:
+    """Yeni bir tarayici gibi giris yapar; yenileme jetonunu ve cerez basliklarini dondurur."""
+    from app.auth import routes
+    c.cookies.clear()
+    routes._login_hits.clear()
+    r = c.post("/auth/login", json={"email": email, "password": password})
+    assert r.status_code == 200, r.text
+    csrf = c.cookies.get("rlt_csrf")
+    out = {"refresh": c.cookies.get("rlt_refresh"), "X-CSRF-Token": csrf,
+           "Cookie": f"rlt_session={c.cookies.get('rlt_session')}; rlt_refresh={c.cookies.get('rlt_refresh')}; rlt_csrf={csrf}"}
+    c.cookies.clear()
+    return out
+
+
+def _renew(c: TestClient, token: str, way: str) -> tuple[int, str | None]:
+    """Yenileme jetonunu iki yoldan birinde kullanir: acik uc ya da sayfa isteginde sessiz yenileme."""
+    c.cookies.clear()
+    hdr = {"Cookie": f"rlt_refresh={token}"}
+    r = c.post("/auth/refresh", headers=hdr) if way == "uc" else c.get("/auth/me", headers=hdr)
+    fresh = c.cookies.get("rlt_refresh")
+    c.cookies.clear()
+    return r.status_code, fresh
+
+
+WAYS = ("uc", "sessiz")
+
+
+def closing_checks(c: TestClient) -> None:
+    """Kapatilan oturum yenilenemez (Faz 12 guvenlik paketi).
+
+    Her cihazda uc jeton var: simdiki, az once yenilenmis onceki ve ayni anda yenilenmis kardesi. Kasitli kapatmadan
+    sonra hicbiri iki yolun hicbirinde yeni oturum acmaz.
+    """
+    import threading
+    import time
+    from datetime import timedelta
+    from app.auth import service
+    from app.auth.models import AuditLog, SessionToken, utcnow
+
+    who, password = "kapat@test.local", "ClosePass123"
+    uid = _new_user(who, password)
+    adm = _open_device(c, "admin@test.local", "AdminPass123")
+    as_admin = {"Cookie": adm["Cookie"], "X-CSRF-Token": adm["X-CSRF-Token"]}
+
+    def device() -> tuple[list[str], dict]:
+        dev = _open_device(c, who, password)
+        code, current = _renew(c, dev["refresh"], "uc")
+        code2, sibling = _renew(c, dev["refresh"], "sessiz")          # paralel istek: kisa pencere icinde olagan
+        assert (code, code2) == (200, 200), (code, code2)
+        return [dev["refresh"], current, sibling], dev
+
+    def logout(dev: dict, tokens: list[str]) -> int:
+        return c.post("/auth/logout", headers={"Cookie": f"rlt_refresh={tokens[1]}"}).status_code
+
+    def change(dev: dict, tokens: list[str]) -> int:
+        nonlocal password
+        old, password = password, password + "x"
+        return c.post("/auth/change-password", headers={"Cookie": dev["Cookie"]},
+                      json={"current_password": old, "new_password": password}).status_code
+
+    def reset(dev: dict, tokens: list[str]) -> int:
+        nonlocal password
+        password += "y"
+        return c.post(f"/api/admin/users/{uid}/password", headers=as_admin, json={"password": password}).status_code
+
+    def patch(**body) -> int:
+        return c.patch(f"/api/admin/users/{uid}", headers=as_admin, json=body).status_code
+
+    ways_to_close = {
+        "cikis": logout,
+        "parola degisimi": change,
+        "rol degisimi": lambda d, t: max(patch(role=Role.ADMIN), patch(role=Role.USER)),
+        "pasiflestirip acma": lambda d, t: max(patch(is_active=False), patch(is_active=True)),
+        "yonetici kapatmasi": lambda d, t: c.post(f"/api/admin/users/{uid}/revoke-sessions", headers=as_admin).status_code,
+        "parola sifirlama": reset,
+    }
+    bad = []
+    for name, close in ways_to_close.items():
+        tokens, dev = device()
+        other, _ = device()
+        code = close(dev, tokens)
+        c.cookies.clear()
+        with session_scope() as db:                                   # sifirlama ilk giriste degisim ister; konu bu degil
+            service.get_user(db, uid).must_change_password = False
+        if code != 200:
+            bad.append((name, "kapatma", code))
+        bad += [(name, way, i) for i, tok in enumerate(tokens) for way in WAYS if _renew(c, tok, way)[0] != 401]
+        kept = _renew(c, other[1], "uc")[0]
+        if kept != (200 if name == "cikis" else 401):
+            bad.append((name, "oteki cihaz", kept))
+    check("Kapatilan oturumun hicbir jetonu yenilenmez; cikis oteki cihazi kapatmaz", not bad, f"({bad})")
+
+    # Kisa pencere gectikten sonra eski jeton gelirse: butun oturumlar kapanir ve kaydi kalir, iki yolda da.
+    bad = []
+    for way in WAYS:
+        tokens, _ = device()
+        other, _ = device()
+        with session_scope() as db:
+            for row in db.query(SessionToken).filter(SessionToken.user_id == uid, SessionToken.revoked_at.isnot(None)):
+                row.revoked_at = utcnow() - timedelta(seconds=service.REFRESH_REUSE_GRACE_SEC + 1)
+            n = db.query(AuditLog).filter(AuditLog.action == "session.reuse_detected").count()
+        code = _renew(c, tokens[0], way)[0]
+        with session_scope() as db:
+            logged = db.query(AuditLog).filter(AuditLog.action == "session.reuse_detected").count() - n
+        after = [_renew(c, t, w)[0] for t in (tokens[1], tokens[2], other[1]) for w in WAYS]
+        if (code, logged, account_state(who)["sessions"], set(after)) != (401, 1, 0, {401}):
+            bad.append((way, code, logged, account_state(who)["sessions"], after))
+    check("Eski jeton gec gelirse butun oturumlar kapanir ve denetim kaydi kalir (iki yolda)", not bad, f"({bad})")
+
+    # Yenileme ile kapatma cakisirsa: hangisi once yazarsa yazsin oturum kapali kalir.
+    left = []
+    for first in ("yenileme", "kapatma"):
+        tokens, _ = device()
+        wrote = threading.Event()
+
+        def renew() -> None:
+            with session_scope() as db:
+                try:
+                    service.rotate_session(db, tokens[0])
+                except service.AuthError:
+                    pass
+                wrote.set()
+                time.sleep(0.4 if first == "yenileme" else 0)
+
+        def close() -> None:
+            with session_scope() as db:
+                service.revoke_all_sessions(db, uid)
+                wrote.set()
+                time.sleep(0.4 if first == "kapatma" else 0)
+        order = (renew, close) if first == "yenileme" else (close, renew)
+        one = threading.Thread(target=order[0])
+        one.start()
+        wrote.wait(5)
+        order[1]()
+        one.join()
+        left.append(account_state(who)["sessions"])
+    check("Yenileme ile kapatma cakisinca da oturum kapali kalir", left == [0, 0], f"(acik kalan: {left})")
+
+
+def login_guard_checks(c: TestClient, app) -> None:
+    """Giris siniri gercek istemci adresine gore calisir; parola denetimi sunucuyu bekletmez, sirayla kosar."""
+    import threading
+    from unittest import mock
+    from app.auth import routes
+    from app.auth.models import AuditLog
+
+    edge, npm = "172.71.1.1", ("172.20.0.5", 4000)          # Cloudflare kenari, sunucudaki ters vekil
+    # (dogrudan baglanan, X-Forwarded-For, beklenen istemci)
+    cases = [
+        (npm, f"198.51.100.7, {edge}", "198.51.100.7"),                       # olagan yol
+        (npm, f"203.0.113.9, 198.51.100.7, {edge}", "198.51.100.7"),          # istemcinin kendi yazdigi oge sayilmaz
+        (npm, f"203.0.113.9, {edge}, {edge}", edge),                          # tek CDN adimi atlanir
+        (npm, "203.0.113.9, 198.51.100.7", "198.51.100.7"),                   # CDN'siz vekil
+        (npm, "203.0.113.9, 172.20.0.1", "172.20.0.1"),                       # tek ozel adim atlanir
+        (npm, "2001:db8::7, 2606:4700::1", "2001:db8::7"),
+        (npm, None, npm[0]),
+        (("198.51.100.7", 1), "203.0.113.9", "198.51.100.7"),                 # vekilsiz: baslik okunmaz
+        (("testclient", 1), "203.0.113.9", "testclient"),
+    ]
+    from starlette.requests import Request
+    from app.auth.client_ip import client_ip
+    bad = []
+    for peer, fwd, want in cases:
+        headers = [(b"x-forwarded-for", fwd.encode())] if fwd else []
+        got = client_ip(Request({"type": "http", "client": peer, "headers": headers}))
+        if got != want:
+            bad.append((peer[0], fwd, got, want))
+    check("Istemci adresi vekil zincirinin sonundan okunur", not bad, f"({bad})")
+
+    routes._login_hits.clear()
+    proxied = TestClient(app, base_url="http://test", follow_redirects=False, client=npm)
+    with mock.patch.object(security.bcrypt, "checkpw", lambda *_: False):
+        codes = [proxied.post("/auth/login", json={"email": f"yok{i}@test.local", "password": "x"},
+                              headers={"X-Forwarded-For": f"203.0.113.{i}, 198.51.100.7, {edge}"}).status_code
+                 for i in range(routes._LOGIN_MAX_PER_IP + 1)]
+        v6 = [proxied.post("/auth/login", json={"email": f"yok{i}@test.local", "password": "x"},
+                           headers={"X-Forwarded-For": f"2001:db8:1:2::{i + 1:x}, {edge}"}).status_code
+              for i in range(routes._LOGIN_MAX_PER_IP + 1)]
+    with session_scope() as db:
+        ips = {a.ip for a in db.query(AuditLog).filter(AuditLog.email.like("yok%@test.local"))}
+    want = [401] * routes._LOGIN_MAX_PER_IP + [429]
+    check("Giris siniri baslik degistirilerek asilmaz; denetim kaydinda gercek adres var",
+          codes == want and v6 == want and {i for i in ips if ":" not in i} == {"198.51.100.7"}, f"({codes}; {v6}; {ips})")
+
+    # Parola denetimi surerken sunucu baska istege yanit verir.
+    who, password = "bekle@test.local", "WaitPass123"
+    _new_user(who, password)
+    dev = _open_device(c, who, password)
+    real, entered, release, threads = security.bcrypt.checkpw, threading.Event(), threading.Event(), []
+    slow = {
+        "giris": lambda: c.post("/auth/login", json={"email": who, "password": "yanlis"}),
+        "parola degisimi": lambda: c.post("/auth/change-password", headers={"Cookie": dev["Cookie"]},
+                                          json={"current_password": "yanlis", "new_password": "Baska12345"}),
+    }
+    bad = []
+    for name, call in slow.items():
+        entered.clear(), release.clear()
+
+        def held(*a):
+            entered.set()
+            return release.wait(5) and real(*a)
+        with mock.patch.object(security.bcrypt, "checkpw", held):
+            t = threading.Thread(target=call)
+            t.start()
+            entered.wait(10)
+            done = threading.Event()
+            h = threading.Thread(target=lambda: (c.get("/health"), done.set()))
+            h.start()
+            if not done.wait(2):
+                bad.append(name)
+            release.set()
+            t.join(), h.join()
+    check("Parola denetimi surerken sunucu baska istege yanit verir", not bad, f"(bekleten: {bad})")
+
+    # Es zamanli denemeler hesap kilidini asamaz; kayitli ve kayitsiz adres ayni isi yapar.
+    c.cookies.clear()
+    routes._login_hits.clear()
+    calls: list[str] = []
+
+    def counted(fn, label):
+        return lambda *a, **k: (calls.append(label), fn(*a, **k))[1]
+    with mock.patch.object(security.bcrypt, "checkpw", counted(real, "denetle")), \
+            mock.patch.object(security.bcrypt, "hashpw", counted(security.bcrypt.hashpw, "uret")):
+        work = {}
+        for email in (who, "hicyok@test.local"):
+            calls.clear()
+            c.post("/auth/login", json={"email": email, "password": "yanlis"})
+            work[email] = list(calls)
+        calls.clear()
+        _new_user("kilit@test.local", password)
+        calls.clear()
+        routes._login_hits.clear()
+        threads = [threading.Thread(target=lambda: c.post("/auth/login", json={"email": "kilit@test.local", "password": "yanlis"}))
+                   for _ in range(12)]
+        [t.start() for t in threads], [t.join() for t in threads]
+    tried = calls.count("denetle")
+    check("Kayitli ve kayitsiz adreste ayni parola isi yapilir", work[who] == work["hicyok@test.local"] == ["denetle"], f"({work})")
+    check("Es zamanli denemeler hesap kilidini asamaz", tried == get_settings().LOGIN_MAX_ATTEMPTS, f"(denenen parola: {tried})")
+
+
 def main() -> int:
     reset_engine()
     security.reset_secret_cache()
@@ -312,6 +559,12 @@ def main() -> int:
 
         print("\n10) Oturum sessizce yenilenirken ilk istek")
         renewal_checks(c)
+
+        print("\n11) Kapatilan oturum")
+        closing_checks(c)
+
+        print("\n12) Giris siniri ve parola denetimi")
+        login_guard_checks(c, app)
 
     print("\n" + "=" * 60)
     print(f"  Gecen: {len(PASSED)}   Kalan: {len(FAILED)}")

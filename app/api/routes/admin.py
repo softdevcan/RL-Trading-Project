@@ -17,6 +17,7 @@ from sqlalchemy import desc, select
 from sqlalchemy.orm import Session
 
 from app.auth import service
+from app.auth.client_ip import client_ip
 from app.auth.db import get_db
 from app.auth.deps import RequireAdmin
 from app.auth.models import AuditLog, Role, User
@@ -61,11 +62,6 @@ class PasswordReset(BaseModel):
 def _generate_password() -> str:
     """Politikayi (buyuk/kucuk/rakam/uzunluk) garanti eden gecici parola."""
     return f"Rlt{secrets.token_urlsafe(12)}9x"
-
-
-def _client_ip(request: Request) -> str:
-    fwd = request.headers.get("X-Forwarded-For", "")
-    return fwd.split(",")[0].strip() if fwd else (request.client.host if request.client else "")
 
 
 def _admin_count(db: Session) -> int:
@@ -113,7 +109,7 @@ def create_user(
         raise HTTPException(exc.status_code, exc.message) from exc
 
     service.audit(db, "user.create", user=admin, target=user.email,
-                  ip=_client_ip(request), detail={"role": user.role})
+                  ip=client_ip(request), detail={"role": user.role})
     db.commit()
 
     result = {"user": user.to_dict(), "workspace": ensure_workspace(user.id)}
@@ -145,7 +141,7 @@ def update_user(
     except AuthError as exc:
         raise HTTPException(exc.status_code, exc.message) from exc
 
-    service.audit(db, "user.update", user=admin, target=user.email, ip=_client_ip(request),
+    service.audit(db, "user.update", user=admin, target=user.email, ip=client_ip(request),
                   detail={**payload.model_dump(exclude_none=True),
                           **({"old_role": old_role} if user.role != old_role else {})})
     db.commit()
@@ -169,7 +165,7 @@ def reset_password(
         raise HTTPException(exc.status_code, exc.message) from exc
 
     service.revoke_all_sessions(db, user.id)
-    service.audit(db, "user.password_reset", user=admin, target=user.email, ip=_client_ip(request))
+    service.audit(db, "user.password_reset", user=admin, target=user.email, ip=client_ip(request))
     db.commit()
 
     result: dict = {"status": "ok", "user": user.to_dict()}
@@ -188,7 +184,7 @@ def revoke_sessions(
     user = _get_or_404(db, user_id)
     count = service.revoke_all_sessions(db, user.id)
     service.audit(db, "user.revoke_sessions", user=admin, target=user.email,
-                  ip=_client_ip(request), detail={"revoked": count})
+                  ip=client_ip(request), detail={"revoked": count})
     db.commit()
     return {"status": "ok", "revoked": count}
 
@@ -209,7 +205,7 @@ def delete_user(
     email = user.email
     workspace = workspace_usage(user.id)
     service.delete_user(db, user)
-    service.audit(db, "user.delete", user=admin, target=email, ip=_client_ip(request),
+    service.audit(db, "user.delete", user=admin, target=email, ip=client_ip(request),
                   detail={"workspace_kept": workspace.get("root")})
     db.commit()
     # Calisma alani dosyalari korunur; silme karari operatore birakilir.

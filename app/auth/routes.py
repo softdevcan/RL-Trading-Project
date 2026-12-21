@@ -9,10 +9,12 @@ Login formu ayni POST /auth/login ucunu kullanir; icerik tipine gore
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import os
 import time
 from collections import defaultdict, deque
+from concurrent.futures import ThreadPoolExecutor
 from typing import Annotated
 from urllib.parse import urlparse
 
@@ -23,9 +25,10 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.auth import security, service
+from app.auth.client_ip import client_ip, subscriber
 from app.auth.cookies import clear_auth_cookies, set_auth_cookies, set_theme_cookies
-from app.auth.db import get_db
-from app.auth.models import Theme
+from app.auth.db import get_db, session_scope
+from app.auth.models import Theme, User
 from app.auth.deps import CurrentUser, get_optional_user
 from app.auth.service import AuthError
 from app.core.config import get_settings
@@ -41,18 +44,19 @@ _LOGIN_MAX_PER_IP = 15
 _login_hits: dict[str, deque[float]] = defaultdict(deque)
 
 
-def client_ip(request: Request) -> str:
-    """Ters vekil arkasinda gercek IP. X-Forwarded-For yalnizca guvenilen
-    proxy tarafindan set edilmeli (nginx/Caddy yapilandirmasi)."""
-    forwarded = request.headers.get("X-Forwarded-For", "")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
-    return request.client.host if request.client else ""
+# bcrypt ~0,2 sn surer; olay dongusunde kosarsa o sure sunucu kimseye yanit veremez. TEK is parcacigi: denemeler
+# sirayla denetlenir, es zamanli istekler hesap kilidinin sayacini atlayamaz.
+_password_worker = ThreadPoolExecutor(max_workers=1, thread_name_prefix="parola")
+
+
+async def _with_password(fn, *args):
+    """`fn` kendi DB oturumunu acar: istek iptal olsa da is parcacigi baskasinin kapattigi oturumla kalmaz."""
+    return await asyncio.get_running_loop().run_in_executor(_password_worker, fn, *args)
 
 
 def _rate_limited(ip: str) -> bool:
     now = time.time()
-    hits = _login_hits[ip]
+    hits = _login_hits[subscriber(ip)]
     while hits and now - hits[0] > _LOGIN_WINDOW_SEC:
         hits.popleft()
     if len(hits) >= _LOGIN_MAX_PER_IP:
@@ -134,6 +138,16 @@ async def logout_page(request: Request, db: Annotated[Session, Depends(get_db)])
 
 # ── JSON / form uc noktalari ──────────────────────────────────────────────
 
+def _login(email: str, password: str, ip: str, user_agent: str) -> tuple[User, str, str]:
+    with session_scope() as db:
+        try:
+            user = service.authenticate(db, email, password, ip=ip)
+        except AuthError:
+            db.commit()  # audit kaydi ve deneme sayaci korunsun
+            raise
+        return user, *service.create_session(db, user, ip=ip, user_agent=user_agent)
+
+
 @router.post("/auth/login")
 async def login(request: Request, db: Annotated[Session, Depends(get_db)]):
     ip = client_ip(request)
@@ -165,15 +179,9 @@ async def login(request: Request, db: Annotated[Session, Depends(get_db)]):
         return fail("Çok fazla deneme. Birkaç dakika sonra tekrar deneyin.", 429)
 
     try:
-        user = service.authenticate(db, email, password, ip=ip)
+        user, access, refresh = await _with_password(_login, email, password, ip, request.headers.get("user-agent", ""))
     except AuthError as exc:
-        db.commit()  # audit kaydi korunsun
         return fail(exc.message, exc.status_code)
-
-    access, refresh = service.create_session(
-        db, user, ip=ip, user_agent=request.headers.get("user-agent", "")
-    )
-    db.commit()
 
     destination = "/change-password" if user.must_change_password else next_url
     if is_form:
@@ -272,8 +280,24 @@ async def update_preferences(
     return response
 
 
+def _change_password(user_id: str, current: str, new: str, ip: str, user_agent: str) -> tuple[str, str]:
+    with session_scope() as db:
+        user = service.get_user(db, user_id)
+        if user is None or not security.verify_password(current, user.password_hash):
+            service.audit(db, "password.change", user=user, success=False, ip=ip)
+            db.commit()
+            raise AuthError("bad_password", "Mevcut parola hatalı", 403)
+        if new == current:
+            raise AuthError("same_password", "Yeni parola eskisiyle aynı olamaz", 400)
+        service.set_password(db, user, new)
+        # Parola degisti: tum oturumlar kapanir, bu tarayiciya yenisi acilir.
+        service.revoke_all_sessions(db, user.id)
+        service.audit(db, "password.change", user=user, success=True, ip=ip)
+        return service.create_session(db, user, ip=ip, user_agent=user_agent)
+
+
 @router.post("/auth/change-password")
-async def change_password(request: Request, user: CurrentUser, db: Annotated[Session, Depends(get_db)]):
+async def change_password(request: Request, user: CurrentUser):
     content_type = request.headers.get("content-type", "")
     is_form = "application/x-www-form-urlencoded" in content_type or "multipart/form-data" in content_type
 
@@ -296,25 +320,11 @@ async def change_password(request: Request, user: CurrentUser, db: Annotated[Ses
 
     if new_password != confirm:
         return fail("Yeni parolalar eşleşmiyor")
-    if not security.verify_password(current_password, user.password_hash):
-        service.audit(db, "password.change", user=user, success=False, ip=client_ip(request))
-        db.commit()
-        return fail("Mevcut parola hatalı", 403)
-    if new_password == current_password:
-        return fail("Yeni parola eskisiyle aynı olamaz")
-
-    db_user = service.get_user(db, user.id)
     try:
-        service.set_password(db, db_user, new_password)
+        access, refresh = await _with_password(_change_password, user.id, current_password, new_password,
+                                               client_ip(request), request.headers.get("user-agent", ""))
     except AuthError as exc:
         return fail(exc.message, exc.status_code)
-
-    # Parola degisti: diger tum oturumlar dusurulur, bu oturum yenilenir.
-    service.revoke_all_sessions(db, db_user.id)
-    service.audit(db, "password.change", user=db_user, success=True, ip=client_ip(request))
-    access, refresh = service.create_session(db, db_user, ip=client_ip(request),
-                                             user_agent=request.headers.get("user-agent", ""))
-    db.commit()
 
     if is_form:
         response: Response = RedirectResponse("/dash/", status_code=status.HTTP_303_SEE_OTHER)

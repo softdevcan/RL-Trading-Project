@@ -348,7 +348,8 @@ def navigation(u) -> None:
     u.wait("location.pathname.startsWith('/dash/')")
     u.settle()
     back = (u.path(), title(u))
-    odd = [e for e in u.take_errors() if not e.startswith(("http 401", "konsol"))]
+    # Dash 4.1 sayfa kodu 401 govdesini iki kez okur; yonlenmeden once yetisirse istisna duser (yuk altinda goruldu).
+    odd = [e for e in u.take_errors() if not e.startswith(("http 401", "konsol")) and "body stream already read" not in e]
     check("6. geri / ileri / yenileme dogru sayfada; tema dugmesi uc durumu dolasir ve kalici; oturum dusunce giris, sonra ayni sayfa",
           missing(gezinme=seen == want, tema=sorted(themes) == ["dark", "light", "system"] and same,
                   donus=back == ("/dash/portfolios", "Portföylerim"), istek=not odd) + ([f"{seen}"] if seen != want else [])

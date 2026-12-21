@@ -68,6 +68,8 @@ uygulanamaz; kapı ASGI seviyesinde, middleware'de duruyor.
 3. Refresh rotasyonludur: her kullanımda eskisi iptal edilir. İptal edilmiş bir
    token yeniden kullanılırsa (30 sn'lik yarış penceresi dışında) token çalınmış
    sayılır ve kullanıcının **tüm** oturumları kapatılır.
+4. Çıkış, parola/rol değişimi, pasifleştirme ve yönetici kapatması oturum kaydını **siler**; yarış penceresi kapatılan
+   oturuma uygulanmaz. Çıkış yalnız o girişin yenileme zincirini kapatır (Faz 12, plan §9.2.35).
 
 > Dash bir sayfada onlarca callback'i paralel atar. 30 saniyelik grace penceresi
 > tam da bunun için var: aynı anda yenilemeye giren istekler "çalınmış token"
@@ -195,8 +197,9 @@ parolayla açılır — parola **bir kez** log'a düşer.
 ### Ters vekil (nginx/Caddy)
 
 - HTTPS zorunlu (`COOKIE_SECURE=True` bunu varsayar).
-- `X-Forwarded-For` yalnızca vekil tarafından set edilmeli; audit kaydındaki IP
-  ve giriş hız sınırı bu başlığı okur.
+- Vekil, bağlananın adresini `X-Forwarded-For`'un **sonuna** eklemeli (nginx: `$proxy_add_x_forwarded_for`). Audit
+  kaydındaki IP ve giriş hız sınırı başlığı sondan okur; en çok bir özel ağ vekili ve bir Cloudflare adımı atlanır
+  (`app/auth/client_ip.py`). Başka bir CDN kullanılırsa onun aralıkları da oraya eklenir.
 
 ---
 
