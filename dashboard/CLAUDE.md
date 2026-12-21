@@ -36,25 +36,25 @@ UI degisikliginden sonra `python tests/test_theme_contrast.py` ve `python tests/
   kirinti ve siradaki adim oradan okur. `open_to_all` yazilmayan sayfa yalniz arastirmaciya acik; okudugu uclar da rol
   ister. `app.py`'ye tek tek koruma ya da `elif` yazma.
   Menu gruplari (Faz 12 E): `MAIN` basliksiz, `COLLAPSED` olanlar `<details>` ile kapali gelir, acik sayfanin grubunu istemci acar
-  (`sidebar.OPEN_GROUP_JS`). "Eski hat" arsive gidecek sayfalar; yeni sayfa oraya eklenmez.
+  (`sidebar.OPEN_GROUP_JS`).
+- **Arsivlenen alti sayfa** (Faz 12 E): kod `pages/archive/`, API yardimcilari `pages/archive/api.py`; pano yuklemez. Eski adres
+  `routes.ARCHIVED` tablosundan "Bu sayfa arşivlendi" notu gosterir. Canli sayfa arsivden ice aktarmaz (`test_transport` 6b).
   Parametreli yol `<ad>` ile yazilir (`/portfolios/<pid>` -> `layout(pid=...)`); menude ve aramada cikmaz.
 - Standart kullaniciya acik sayfada arastirma ucu cagirma ve arastirmaci sayfasina baglanti verme. Iki gorunumu olan tek sayfa
   ana sayfa: `home.layout` role gore `start_layout` / `research_layout`. Bekci `test_roles` 6.
 - Bildirim zili yalniz arastirmacida (B3 karar 6).
 - **API cagrisi `Result` doner** (Faz 12 C1, `api_client._fetch`): once `if not r.ok: return error_block(r, "X alınamadı")`
   (eylemde `error_alert`), sonra `r.data`. `r or {}` ve `if not r` TypeError verir: hata "kayit yok" gibi gorunmesin.
-  Yeni islevi `_get`/`_post`/`_raw` ile yazma (arsivlik sayfalarin yardimcilari; `test_transport` 6 mandali). Yeni geri
+  `api_client`'taki her genel islev `Result` doner (`test_transport` 6a). Yeni geri
   cagirmayi `test_transport.scenarios()`'a ekle. Uzun surebilen uca `timeout=` ver: sure dolunca cagri birakilir.
 - Geri cagirma 401 alirsa `assets/session-guard.js` sayfayi yeniler, sunucu girise yonlendirir; sayfada ayrica ele alma.
 - **Bildirimler OLAY GUNLUGU DEGIL, DURUM OZETI**: `GET /api/account/notifications`
-  is merkezinden (`app/services/jobs.py`: gunluk isin uyarilari, veri guncellemesi) ve bellekteki eski egitim durumlarindan
-  (`trading._training_states`, `prediction_service._training_state`) uretir — kalici tablo, "okundu" isareti yok.
+  yalniz is merkezinden (`app/services/jobs.py`: gunluk isin uyarilari, veri guncellemesi) uretir — kalici tablo, "okundu" isareti yok.
   Is bitince satir kendiliginden kaybolur.
 - Veri tazeligi bilincli olarak KAPSAM DISI: `/trading/data/status` paneli
   CSV'den okuyor, 60 sn'de bir yoklanamaz.
 - "Bitti" satirlari 12 saatlik pencereyle sinirli (`NOTIFY_RECENT_SECONDS`);
-  zaman damgasi olmayan `completed` HIC gosterilmez. Bunun icin
-  `trading.py` kosum bitisini `finished_ts`'e yazar.
+  zaman damgasi olmayan bitis HIC gosterilmez.
 - **Bilinen ve KABUL EDILMIS davranis:** zil 60 sn'de bir yokladigi icin acik
   bir sekme sessiz yenilemeyi tetikler ve oturumu canli tutar. Ust sinir
   refresh token'in azami omru (`REFRESH_TOKEN_EXPIRE_DAYS`). Degistirmek
@@ -158,7 +158,6 @@ UI degisikliginden sonra `python tests/test_theme_contrast.py` ve `python tests/
 - Para / yuzde / saat / is durumu `dashboard/components/fmt.py`'den (`money`, `signed_pct`, `dt_trt`, `status`).
   Sayfada `f"₺{x:,.2f}"` yazma. Kimlik kayitlari naive UTC: `dt_trt` TRT'ye cevirip "TRT" etiketiyle yazar.
 - `<html lang="tr">` (app.py): CSS `text-transform: uppercase` i -> İ icin sart.
-- Tek ajanli (Faz 1-9) sayfalar `create_page_header(note=LEGACY_NOTE)` tasir.
 - `dcc.Dropdown` ic metinleri `components/dropdown_tr.py` varsayilanindan (sayi yer tutucusu `{num_selected}`);
   takvim ay/gun adlari `assets/datepicker-tr.js` (ceviri hedefi kaynak anahtarla CAKISMAMALI: "Sa" dersi).
 - Dash 4 acilir liste/takvim DOM'u: `.dash-dropdown-*`, `.dash-options-list-*`, `td.dash-datepicker-calendar-date-*`.
@@ -175,11 +174,8 @@ UI degisikliginden sonra `python tests/test_theme_contrast.py` ve `python tests/
   dugmesi acar" kalibi bu yuzden bozuk: baska sayfaya gidip donen kullanici
   surmekte olan isin ilerlemesini bir daha goremez.
 - Kural: uzun suren bir isin sayfasi **acilista durumu sormali** ve yoklamayi
-  ona gore acmali (`training.py::layout` -> `_status_block`,
-  `hyperopt.py::layout` -> calisan study'yi listeden bulur).
+  ona gore acmali. Canli ornek `pages/jobs.py`: ilk geri cagirma `/api/jobs`'u okur, is surerken siklasir.
 - Ayrica calisan isin kimligini yalnizca `dcc.Store`'da tutma — store da
-  sifirlanir; kimlik backend'den geri bulunabilmeli. Tahmin egitiminde
-  `/prediction/train/status` SEMBOL istiyor, sayfa donuste neyi soracagini
-  bilmiyordu; `GET /api/prediction/train/active` listeyi backend'den verir.
+  sifirlanir; kimlik backend'den geri bulunabilmeli.
 - Yoklamayi is bitince KAPAT (`disabled=True`), yoksa sayfa acik kaldigi
   surece bos yere sorgu atar.

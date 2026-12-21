@@ -3,11 +3,10 @@
 Yetki matrisi
 -------------
 user   : standart kullanici. Kendi hesabi (`/api/account/*`), strateji vitrini (`/api/marl/catalog`), kendi sanal
-         portfoyleri (`/api/portfolios/*`) ve vitrin sayfasi gelene kadar M8 ileri test gorunumu. Baska hicbir `/api` ucu acik degil.
-admin  : arastirmaci. Veri, egitim, HPO, tahmin, ileri testler, kullanici yonetimi, denetim kaydi.
+         portfoyleri (`/api/portfolios/*`). Baska hicbir `/api` ucu acik degil.
+admin  : arastirmaci. Veri, ileri testler, isler, kullanici yonetimi, denetim kaydi.
 
-Arastirma yonlendiricileri (trading, hyperopt, prediction, config, items) `app/main.py`'de kayit aninda `RESEARCHER_ONLY`
-alir: yeni uc eklenince kapali baslar. Kullaniciya acik uclarin listesi `tests/test_roles.py`'de birebir sabit.
+Piyasa verisi yonlendiricisi (`routes/data.py`) `RESEARCHER_ONLY` alir: yeni uc eklenince kapali baslar. Kullaniciya acik uclarin listesi `tests/test_roles.py`'de birebir sabit.
 
 Token iki yerden okunur:
   1. Oturum cerezi (tarayici / Dash)  2. Authorization: Bearer (script, CI)
@@ -36,7 +35,7 @@ def extract_token(request: HTTPConnection) -> str | None:
     return request.cookies.get(get_settings().SESSION_COOKIE_NAME)
 
 
-def _unauthorized(detail: str = "Kimlik dogrulama gerekli") -> HTTPException:
+def _unauthorized(detail: str = "Kimlik doğrulama gerekli") -> HTTPException:
     return HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail=detail,
@@ -82,12 +81,12 @@ def get_current_user(
     try:
         payload = security.decode_token(token, expected_type=security.ACCESS_TOKEN_TYPE)
     except security.TokenError as exc:
-        raise _unauthorized("Oturum suresi doldu" if str(exc) == "token_expired"
-                            else "Gecersiz oturum") from exc
+        raise _unauthorized("Oturum süresi doldu" if str(exc) == "token_expired"
+                            else "Geçersiz oturum") from exc
 
     user = get_user(db, payload.get("sub", ""))
     if user is None:
-        raise _unauthorized("Kullanici bulunamadi")
+        raise _unauthorized("Kullanıcı bulunamadı")
     if not user.is_active:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Hesap devre disi")
     return user
@@ -122,5 +121,5 @@ RESEARCHER_ONLY = Depends(_researcher)
 def require_password_ok(user: CurrentUser) -> User:
     """Ilk giriste parola degistirmeden veri ucu kullanilmasin."""
     if user.must_change_password:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "Once parolanizi degistirin")
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Önce parolanızı değiştirin")
     return user

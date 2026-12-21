@@ -1,13 +1,12 @@
 """
 Faz 12 A1 — pano <-> API sozlesme testi (denetim raporu phase-12-ux-audit.md §4 madde 1; U26 sinifi).
 
-Soru: sayfanin API yanitindan okudugu anahtar, API'nin gercekten dondurdugu bicimde var mi? (U26: tahmin sayfasindaki altin
+Soru: sayfanin API yanitindan okudugu anahtar, API'nin gercekten dondurdugu bicimde var mi? (U26: arsivlenen tahmin sayfasindaki altin
 kartlari `price_try`, `usd_per_oz` ... ariyor; yanit `{prices: [...], fetched_at}` -> kartlar hep "—".)
 
 Kontroller:
-  1. Kapsam: kalan sayfalarin (K-F12-5 sonrasi: academic, account, data, generations, guide, home, jobs, prediction, simulation,
-     simulation_m9 (Faz 12 D2), strategies / portfolios / portfolio_new / portfolio (Faz 12 D1), users + ust cubuk) her `api.*` cagri noktasi siniflanir: okunan yol var / statik izlenemiyor (Store'a, secenek listesine gidiyor).
-     Arsive gidecek dort sayfa (training, hyperopt, models, daily_trading) KAPSAM DISI.
+  1. Kapsam: canli sayfalarin (`dashboard/pages/*.py`) ve ust cubugun her `api.*` cagri noktasi siniflanir: okunan yol var /
+     statik izlenemiyor (Store'a, secenek listesine gidiyor). Arsivlenen sayfalar (`pages/archive/`, K-F12-5) KAPSAM DISI.
   2. Sema kaynagi: response_model'li uclarda OpenAPI semasi (statik, ag yok); digerlerinde kayitli sema
      `tests/fixtures/api_contract_schema.json` (`--record`: tohumlanmis surec ici uygulama, gecici kimlik + calisma alani,
      gercek oturum cerezleriyle `api_client` islevleri; YALNIZ okuma, ag ve yazma yok). Yanit DEGERI kaydedilmez, yalniz
@@ -41,29 +40,9 @@ import contract_keys as CK  # noqa: E402
 
 FIXTURE = ROOT / "tests" / "fixtures" / "api_contract_schema.json"
 PAGES = CK.DEFAULT_FILES
-OUT_OF_SCOPE = ("training.py", "hyperopt.py", "models.py", "daily_trading.py")   # K-F12-5: arsive gidiyor
 
 # Triyaj edilmis bulgular: (dosya, api islevi, yol) -> gerekce. Bulgu duzelince buradan silinir (yoksa 3b kirilir).
-_U26 = "U26: kartlar ust duzeyde fiyat arar; yanit {prices: [GoldPriceItem], fetched_at} (app/schemas/prediction.py)"
-_U34 = ("U34: altin grafigi history/data altinda kayit listesi arar; yanit GoldHistoryResponse {symbol, dates, open, "
-        "high, low, close, volume} -> grafik API basariliyken de 'Altin gecmisi yok'")
-_U35 = ("U35: tahmin grafikleri ust duzeyde actual/predicted/accuracy arar; servis {'chart': ..., 'trend': ...} doner "
-        "(app/services/prediction_service.py get_chart_data) -> iki grafik hep bos")
 KNOWN: dict[tuple[str, str, str], str] = {
-    ("prediction.py", "get_gold_prices", "change_pct|daily_change"): _U26,
-    ("prediction.py", "get_gold_prices", "price_try|try_per_gram"): _U26,
-    ("prediction.py", "get_gold_prices", "price_usd|usd_per_oz"): _U26,
-    ("prediction.py", "get_gold_history", "data|history"): _U34,
-    ("prediction.py", "get_gold_history", "history.[]"): _U34,
-    ("prediction.py", "get_gold_history", "history.[].date"): _U34,
-    ("prediction.py", "get_gold_history", "history.[].price|history.[].try_per_gram|history.[].value"): _U34,
-    ("prediction.py", "get_prediction_chart_data", "actual"): _U35,
-    ("prediction.py", "get_prediction_chart_data", "predicted"): _U35,
-    ("prediction.py", "get_prediction_chart_data", "dates"): _U35,
-    ("prediction.py", "get_prediction_chart_data", "accuracy|accuracy_history"): _U35,
-    ("prediction.py", "get_prediction_chart_data", "mae|mae_history"): _U35,
-    ("prediction.py", "make_prediction", "detail"): ("U25 sinifi: sayfa hata govdesindeki 'detail'i okur ama _post hatayi "
-                                                     "None'a cevirir; 'detail' hic gelmez (C: tipli sonuc)"),
     ("simulation.py", "get_marl_product", "note"): ("isteğe bagli, bulgu degil: yalniz bos pencerede gelir "
                                                     "(marl/forward_views.py 'note'); kayit dolu pencereden"),
     ("simulation_m9.py", "get_marl_m9_product", "note"): ("isteğe bagli, bulgu degil: yalniz ilk yurutme gununden "
@@ -145,31 +124,22 @@ def is_open(schema: set) -> bool:
 
 # ── api_client islevi -> uc ve donusum ───────────────────────────────────────────────────────────────────────────────
 def client_shapes() -> dict:
-    """api_client islevi -> {'method','path','unwrap','raw'}: `unwrap="K"` ya da `data.get("K")` donusu -> unwrap K;
-    _raw -> {ok, status, body} sarmali. `_fetch` sonucu (Result) sayfada `.data` ile okunur; cozumleyici onu saydam sayar."""
+    """api_client islevi -> {'method', 'path', 'unwrap'}. Hepsi `_fetch` cagirir (test_transport 6a); sonuc (Result) sayfada
+    `.data` ile okunur, cozumleyici onu saydam sayar."""
     src = (ROOT / "dashboard" / "api_client.py").read_text(encoding="utf-8")
     out = {}
     for n in ast.parse(src).body:
         if not isinstance(n, ast.FunctionDef) or n.name.startswith("_"):
             continue
-        info = {"method": None, "path": None, "unwrap": None, "raw": False}
+        info = {"method": None, "path": None, "unwrap": None}
         for c in ast.walk(n):
-            if isinstance(c, ast.Call) and isinstance(c.func, ast.Name) and c.func.id in (
-                    "_get", "_post", "_fetch", "_raw"):
-                args = list(c.args)
-                m = {"_get": "GET", "_post": "POST"}.get(c.func.id)
-                info["unwrap"] = next((CK._const(k.value) for k in c.keywords if k.arg == "unwrap"), info["unwrap"])
-                if c.func.id in ("_fetch", "_raw") and args:
-                    m = CK._const(args[0])
-                    args = args[1:]
-                p = args[0] if args else None
-                ps = CK._const(p) if p is not None else None
+            if isinstance(c, ast.Call) and isinstance(c.func, ast.Name) and c.func.id == "_fetch":
+                p = c.args[1]
+                ps = CK._const(p)
                 if isinstance(p, ast.JoinedStr):
                     ps = "".join(v.value if isinstance(v, ast.Constant) else "{}" for v in p.values)
-                info.update(method=m, path=("/api" + ps) if ps else None, raw=c.func.id == "_raw")
-            if (isinstance(c, ast.Return) and isinstance(c.value, ast.Call) and isinstance(c.value.func, ast.Attribute)
-                    and c.value.func.attr == "get" and c.value.args and CK._const(c.value.args[0])):
-                info["unwrap"] = CK._const(c.value.args[0])
+                info.update(method=CK._const(c.args[0]), path=("/api" + ps) if ps else None,
+                            unwrap=next((CK._const(k.value) for k in c.keywords if k.arg == "unwrap"), None))
         out[n.name] = info
     return out
 
@@ -206,20 +176,15 @@ def schema_for(func: str, shapes: dict, oa: dict, rec: dict) -> tuple[set | None
     s = oa.get((sh["method"], re.sub(r"\{[^}]*\}", "{}", sh["path"])))
     if s is None or is_open(s):
         return None, "yok"
-    if sh["unwrap"] and any(p[:1] == (sh["unwrap"],) for p in s):   # liste donen ucta (get_models) acma yok
+    if sh["unwrap"] and any(p[:1] == (sh["unwrap"],) for p in s):
         s = {p[1:] for p in s if p[:1] == (sh["unwrap"],) and len(p) > 1}
-    if sh["raw"]:
-        s = {("ok",), ("status",), ("body",)} | {("body",) + p for p in s}
     return s, "openapi"
 
 
 # ── kayit (--record) ─────────────────────────────────────────────────────────────────────────────────────────────────
-READ_CALLS = {   # yalniz okuma; ag gerektirenler (get_earliest_date, altin) kaydedilmez: OpenAPI semasi var ya da beyan
+READ_CALLS = {   # yalniz okuma; ag gerektiren (get_earliest_date) kaydedilmez: OpenAPI semasi var ya da beyan
     "get_account": (), "get_own_sessions": (), "get_own_activity": (), "get_notifications": (), "list_users": (),
-    "get_audit_log": (), "get_jobs": (), "get_models": (), "get_data_catalog": (), "get_data_list": (),
-    "get_best_models": (), "get_model_comparison": (), "get_prediction_models": (), "get_prediction_symbols": (),
-    "get_prediction_active_trainings": (), "get_prediction_performance": ("AKBNK.IS",),
-    "get_prediction_history": ("AKBNK.IS",), "get_prediction_chart_data": ("AKBNK.IS",),
+    "get_audit_log": (), "get_jobs": (), "get_data_catalog": (), "get_data_list": (),
     "get_marl_forward_status": (), "get_marl_catalog": (),
     "get_virtual_portfolios": (),          # bos liste: satir ve portfoy alanlari test_portfolios 8. kontrolde gercek yanitla
 }
@@ -237,7 +202,6 @@ def isolate_env() -> str:
 
 
 def record(tmp: str, only: list[str]) -> None:
-    import shutil
     from app.core.config import get_settings
     get_settings.cache_clear()
     from fastapi.testclient import TestClient
@@ -252,15 +216,6 @@ def record(tmp: str, only: list[str]) -> None:
     with session_scope() as db:
         u = create_user(db, email="admin@test.local", password="AdminPass1", full_name="A", role=Role.ADMIN,
                         created_by="test", must_change_password=False)
-        uid = u.id
-    # tohum: yerel bir calisma alanindaki tahmin modeli (varsa) gecici calisma alanina KOPYALANIR (kaynak salt okunur)
-    seeded = None
-    for ws in sorted((ROOT / "workspaces").glob("*/models/prediction")) if (ROOT / "workspaces").is_dir() else []:
-        if any(ws.glob("AKBNK_IS_daily_*_meta.json")):
-            dst = Path(tmp) / "workspaces" / uid / "models" / "prediction"
-            shutil.copytree(ws, dst, dirs_exist_ok=True)
-            seeded = "AKBNK_IS"
-            break
     from flask import Flask
 
     from app.main import app
@@ -310,8 +265,7 @@ def record(tmp: str, only: list[str]) -> None:
     head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
     FIXTURE.parent.mkdir(parents=True, exist_ok=True)
     FIXTURE.write_text(json.dumps({"note": "Faz 12 A1: yalniz anahtar yollari (deger yok); --record ile uretilir.",
-                                   "git_head": head, "seeded_prediction_model": seeded if not only else json.loads(
-                                       FIXTURE.read_text(encoding="utf-8"))["seeded_prediction_model"], "funcs": rec},
+                                   "git_head": head, "funcs": rec},
                                   indent=1, ensure_ascii=False), encoding="utf-8")
     print(f"kayit: {FIXTURE.relative_to(ROOT)} ({len(rec)} islev; bos: "
           f"{sorted(k for k, v in rec.items() if v['empty'])})")
@@ -349,7 +303,8 @@ def main() -> None:
     shapes = client_shapes()
     oa = openapi_schemas()
     reads = [r for f in PAGES for r in CK.scan(f)]
-    check("1a kapsam: arsive gidecek sayfalar taranmiyor", not any(r.file in OUT_OF_SCOPE for r in reads))
+    called = {f.name for f in PAGES if re.search(r"\bapi\.(get|list)_\w+\(", f.read_text(encoding="utf-8"))}
+    check("1a kapsam: API okuyan her canli sayfa tarandi", called <= {r.file for r in reads}, str(called - {r.file for r in reads}))
     miss, unverified, untracked = findings(reads, shapes, oa, rec)
     keys = {(f, a, p) for f, a, p, *_ in miss}
     new = sorted(k for k in keys if k not in KNOWN)
@@ -360,7 +315,7 @@ def main() -> None:
     # 4. mutasyon: sentetik sayfa
     tmpd = Path(tempfile.mkdtemp(prefix="rlt_contract_mut_"))
     fake = tmpd / "fake_page.py"
-    fake.write_text("def cb():\n    g = api.get_gold_prices()\n    return g.get('price_try'), g.get('fetched_at')\n",
+    fake.write_text("def cb():\n    g = api.get_own_sessions()\n    return g.get('price_try'), g.get('sessions')\n",
                     encoding="utf-8")
     fm, _, _ = findings(CK.scan(fake), shapes, oa, rec)
     check("4a mutasyon: semada olmayan anahtar yakalanir, olan yakalanmaz",

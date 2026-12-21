@@ -1,6 +1,6 @@
 # Faz 12 A — Canlı arayüz ve API denetimi (rapor)
 
-**Durum:** v0.4 (2026-12-17; v0.2 2026-12-16) · Fable kapısı G-A: **Küçük revizyon** → v0.2'de işlendi (§5) · A'nın kalan işleri §4'te ·
+**Durum:** v0.5 (2026-12-21; v0.4 2026-12-17; v0.2 2026-12-16) · Fable kapısı G-A: **Küçük revizyon** → v0.2'de işlendi (§5) · A'nın kalan işleri §4'te ·
 plan [phase-12-plan.md](phase-12-plan.md) §4 A
 **Ortam:** iş bilgisayarı (GPU yok), yerel sunucu, ayrı kimlik veritabanı ve çalışma alanı, ileri iş kapalı, izleme açık
 (`RLT_TRACE_DIR`, [app/core/trace.py](../../app/core/trace.py)). Gerçek hesaplara ve ileri deftere dokunulmadı.
@@ -67,10 +67,11 @@ Kanıt: dosya:satır, ölçüm JSON'u ya da yerel ekran görüntüsü (`.playwri
 | U26 | BÜYÜK (sözleşme) | Tahmin sayfasında altın kartları hep "—": API `{"prices": [{symbol, close, change_pct, …}], "fetched_at"}` döndürüyor, sayfa düz `try_per_gram`/`usd_per_oz`/`change_pct` anahtarları arıyor | [prediction.py:822-842](../../dashboard/pages/prediction.py#L822-L842); `GET /api/prediction/gold/prices` yanıtı |
 | U34 | ORTA (sözleşme; A1) | Tahmin sayfasında altın geçmişi grafiği, API başarılıyken de "Altın geçmişi yok" gösterir: yanıt `GoldHistoryResponse` `{symbol, dates, open, high, low, close, volume}` (sütun dizileri), sayfa `history`/`data` altında `date`/`price` kayıt listesi arıyor | [prediction.py:945-963](../../dashboard/pages/prediction.py#L945-L963); `app/schemas/prediction.py` `GoldHistoryResponse`; `tests/test_api_contract.py` |
 | U35 | ORTA (sözleşme; A1) | Tahmin sayfasında "tahmin vs gerçek" ve doğruluk grafikleri her zaman boş: servis `{'chart': {actual, dates, predicted, …}, 'trend': {dates, direction_accuracy, mape}}` döndürüyor, sayfa `actual`/`predicted`/`accuracy` anahtarlarını üst düzeyde arıyor | [prediction.py:1099-1125](../../dashboard/pages/prediction.py#L1099-L1125); `app/services/prediction_service.py` `get_chart_data`; `tests/test_api_contract.py` |
-| U36 | DÜŞÜK (sadeleştirme) | Kullanılmayan FastAPI şablon ucu `/items` (bellek içi örnek CRUD) uygulamaya bağlı; hiçbir sayfa çağırmıyor | `app/main.py:90`, `app/api/routes/items.py` |
-| U37 | ORTA (A1 ikinci yarı) | Tahmin "Değerlendir": API hatasında **yeşil "Değerlendirme tamamlandı"** gösteriliyor (yardımcı `or {}`, mesaj varsayılanı başarı) | `dashboard/pages/prediction.py:724-727`, `api_client.evaluate_prediction` |
+| U36 | DÜŞÜK (sadeleştirme) | **Kapandı (E, 2.42.0: uç kaydedilmiyor).** Kullanılmayan FastAPI şablon ucu `/items` (bellek içi örnek CRUD) uygulamaya bağlı; hiçbir sayfa çağırmıyor | `app/main.py:90`, `app/api/routes/items.py` |
+| U37 | ORTA (A1 ikinci yarı) | **Kapandı (E, 2.42.0: sayfa arşivde).** Tahmin "Değerlendir": API hatasında **yeşil "Değerlendirme tamamlandı"** gösteriliyor (yardımcı `or {}`, mesaj varsayılanı başarı) | `dashboard/pages/prediction.py:724-727`, `api_client.evaluate_prediction` |
 | U38 | ORTA (A1 ikinci yarı) | **Düzeltildi (C1).** Kullanıcılar sayfasında aktif/pasif düğmesi mevcut durumu ayrı bir okumadan alıyor; okuma başarısızsa durum "aktif" varsayılıyor ve istek her zaman "pasif yap" olarak gidiyor, mesaj "Hesap pasif yapıldı" | `dashboard/pages/users.py:288-294` |
 | U39 | ORTA (A1 ikinci yarı) | **Düzeltildi (C1).** İleri iş durum çağrısı başarısız olunca ana sayfa **"Dondurulmuş M8 arşivi bu sunucuda yok"** diyor ve günlük iş uyarıları (Faz 11 §3.20, "hata gizlenmez") kayboluyor; simülasyon sayfası n = 0 sanıp "2026 test" penceresine düşüyor | `api_client.get_marl_forward_status` (`or {}`), `home.py:178-181`, `simulation.py:747-750` |
+| U40 | KÜÇÜK (E, 2026-12-21) | Telefon genişliğinde (390 px) üst çubuktaki tema düğmesi ekranın dışında kalıyor; tema Hesabım sayfasından değişiyor | `dashboard/components/topbar.py` |
 | U33 | ORTA (= P7) | **Düzeltildi, kalan sayfalar (C1).** Zaman aşımı uygulanmıyor: `ASGITransport` zaman aşımı kullanmıyor, `api_client`'taki `timeout=30/60/90/120` ölü. Sonuç: "zaman aşımı" diye bir hata sınıfı yok, yavaş bir uç geri çağırmayı süresiz bekletir. VDS'te vekilin istek sınırı uzun eşzamanlı çağrıları (veri güncelleme 30–36 sn) kesebilir; vekil sınırı doğrulanmadı | `api_client.py:84, 99`; httpx `_transports/asgi.py` |
 | U23 | ORTA | İzleyici bütün menüyü görüyor; yazma düğmeleri etkin (yetki modeli B2'de yeniden kurulur; bkz. P8). (a) "Eğitimi Başlat": API 403, arayüz susuyor. (b) Veri "Güncelle": API 403, arayüz **yanlış gerekçe** gösteriyor ("Güncelleme başarısız: Sunucu yanıt vermedi") | izleme `POST /api/trading/train 403`; veri sayfası uyarısı |
 | U24 | BÜYÜK (standart kullanıcı) | **Düzeltildi (C1: biten oturum girişe yönlenir; GY2, plan §9.2.26: oturum yenilenirken ilk istek geçer).** Oturum tamamen dolunca (iki çerez yok) geri çağırmalar 401; sayfa olduğu gibi kalıyor, girişe yönlendirme ya da uyarı yok. Açık bırakılan sekme sessizce bayatlar. Erişim çerezi tek başına silinince sessiz yenileme çalıştı ve izleme kaydında iç 401 görülmedi (tek deneme). **2026-12-17 tekrarı:** erişim çerezinin süresi DOLUNCA (silinmeden) ilk geri çağırmanın iç çağrısı 401 alıyor, sayfa geçerli durum gösteriyor; belirleyici (§4) | oturum denemesi; izleme; süreç içi deney |
@@ -104,9 +105,9 @@ Kanıt: dosya:satır, ölçüm JSON'u ya da yerel ekran görüntüsü (`.playwri
 
 | # | Şiddet | Bulgu |
 |---|---|---|
-| U1 | KÜÇÜK | Giriş ve parola değiştirme sayfaları Türkçe karaktersiz ("Giris", "icin", "basvurun", "Parola degistir", "once") |
+| U1 | KÜÇÜK | **Düzeltildi (E, 2.42.0).** Giriş ve parola değiştirme sayfaları Türkçe karaktersiz ("Giris", "icin", "basvurun", "Parola degistir", "once") |
 | U6 | KÜÇÜK | Tahmin ve eğitim formları: "Getiri ozellikleri", "Turk makro", "Capraz varlik", "ICEEMDAN gurultu filtresi", "Log getiri (onerilen)…saglar", "Faz 1 (56 ozellik, temel RL)", "Altin Ons"; eğitim tahmini "varsayilan katsayi (bu makinede henuz kosum yok)" |
-| U30 | KÜÇÜK | Bildirimler Türkçe karaktersiz; günlük karar gerekçeleri İngilizce ("Weak signal … below threshold"); uyarılarda iç kodlar ("K13 açık iş"); denetim kaydı saatleri UTC, "Son giriş" TRT (P9) |
+| U30 | KÜÇÜK | **Düzeltildi (E, 2.42.0; günlük karar sayfası arşivde).** Bildirimler Türkçe karaktersiz; günlük karar gerekçeleri İngilizce ("Weak signal … below threshold"); uyarılarda iç kodlar ("K13 açık iş"); denetim kaydı saatleri UTC, "Son giriş" TRT (P9) |
 
 ### 2.5 Performans (yerel, tek geçiş, sıcak önbellek; VDS'e genellenmez)
 
@@ -205,6 +206,7 @@ eşzamanlılıktaki ilk 2,5 sn'lik ölçüm notlandı; U5/U23 "bkz. P8"e kısalt
 
 ## Versiyon geçmişi
 
+- v0.5 (2026-12-21): E PR 2 ile U1, U30, U36, U37 kapandı; yeni U40 (§2.1).
 - v0.3 (2026-12-17): A1 sözleşme testi (§4); yeni U34, U35 (§2.1).
 - v0.4 (2026-12-17): A1 ikinci yarısı statik (üç durumlu sınıflama, 404 envanteri; §4); yeni U36–U39 (§2.1).
 - v0.2 (2026-12-16): G-A bulguları işlendi (§5); U32, U33 eklendi; U26 kök neden; §4 kalan işler.

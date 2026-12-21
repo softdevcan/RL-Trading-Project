@@ -177,7 +177,7 @@ def main() -> int:
     with TestClient(app, base_url="http://test", follow_redirects=False) as c:
 
         print("\n1) Korumasiz erisim engelleniyor mu")
-        r = c.get("/api/trading/models")
+        r = c.get("/api/account/me")
         check("API kimliksiz -> 401", r.status_code == 401, f"(got {r.status_code})")
 
         r = c.get("/dash/", headers={"accept": "text/html"})
@@ -209,7 +209,7 @@ def main() -> int:
               f"(got {me})")
         check("Parola hash'i disari sizmiyor", "password_hash" not in me)
 
-        r = c.get("/api/trading/models")
+        r = c.get("/api/account/me")
         check("Giris sonrasi API erisimi", r.status_code == 200, f"(got {r.status_code})")
 
         print("\n4) CSRF korumasi")
@@ -277,7 +277,7 @@ def main() -> int:
         r = c.post("/auth/logout", headers={"X-CSRF-Token": c.cookies.get("rlt_csrf")})
         check("Cikis 200", r.status_code == 200)
         c.cookies.clear()
-        r = c.get("/api/trading/models")
+        r = c.get("/api/account/me")
         check("Cikis sonrasi API kapali", r.status_code == 401, f"(got {r.status_code})")
 
         print("\n9) create_admin.py: rol yalniz acikca istenince degisir")

@@ -128,14 +128,14 @@ class AuthGateMiddleware(BaseHTTPMiddleware):
                 payload = security.decode_token(token, expected_type=security.ACCESS_TOKEN_TYPE)
             except security.TokenError as exc:
                 if str(exc) != "token_expired" or used_bearer:
-                    return _deny(request, "Gecersiz oturum")
+                    return _deny(request, "Geçersiz oturum")
                 payload = None  # asagida sessiz yenileme denenir
 
         # ── Sessiz yenileme ────────────────────────────────────────────────
         if payload is None and not used_bearer:
             refresh_cookie = request.cookies.get(settings.REFRESH_COOKIE_NAME)
             if not refresh_cookie:
-                return _deny(request, "Kimlik dogrulama gerekli")
+                return _deny(request, "Kimlik doğrulama gerekli")
             try:
                 with session_scope() as db:
                     access, new_refresh, user = service.rotate_session(
@@ -148,11 +148,11 @@ class AuthGateMiddleware(BaseHTTPMiddleware):
                     payload = {"sub": user.id, "email": user.email, "role": user.role}
                     refreshed = (access, new_refresh)
             except (service.AuthError, security.TokenError):
-                return _deny(request, "Oturum suresi doldu")
+                return _deny(request, "Oturum süresi doldu")
             _use_renewed_cookies(request, *refreshed)
 
         if payload is None:
-            return _deny(request, "Kimlik dogrulama gerekli")
+            return _deny(request, "Kimlik doğrulama gerekli")
 
         # ── Kullaniciyi yukle (rol/aktiflik DB'den dogrulanir) ─────────────
         with session_scope() as db:
@@ -177,7 +177,7 @@ class AuthGateMiddleware(BaseHTTPMiddleware):
         if user_ctx["must_change_password"] and path not in PASSWORD_CHANGE_ALLOWED:
             if _wants_html(request):
                 return finish(RedirectResponse("/change-password", status_code=302))
-            return finish(JSONResponse({"detail": "Once parolanizi degistirin"}, status_code=403))
+            return finish(JSONResponse({"detail": "Önce parolanızı değiştirin"}, status_code=403))
 
         if path.startswith(ADMIN_ONLY_PREFIXES) and user_ctx["role"] != Role.ADMIN:
             return finish(JSONResponse({"detail": "Bu sayfa yalnızca araştırmacılar için"}, status_code=403))
@@ -190,7 +190,7 @@ class AuthGateMiddleware(BaseHTTPMiddleware):
             csrf_cookie = request.cookies.get(settings.CSRF_COOKIE_NAME)
             csrf_header = request.headers.get("X-CSRF-Token")
             if not security.csrf_matches(csrf_cookie, csrf_header):
-                return finish(JSONResponse({"detail": "CSRF dogrulamasi basarisiz"}, status_code=403))
+                return finish(JSONResponse({"detail": "CSRF doğrulaması başarısız"}, status_code=403))
 
         # ── Istegi calistir ───────────────────────────────────────────────
         request.state.user = user_ctx

@@ -1,6 +1,6 @@
 """Egitim durumu ucu regresyon testi (pytest degil, `python` ile).
 
-    python tests/test_training_status.py
+    python tests/archive/test_training_status.py
 
 Neden var: SB3 `total_timesteps`'i tam tutturmuyor — ogrenme `n_steps`
 bloklariyla ilerledigi icin son blok hedefi asabiliyor. Canlida gorulen deger
@@ -22,7 +22,7 @@ import shutil
 import sys
 import tempfile
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 _TMP = tempfile.mkdtemp(prefix="rlt_status_test_")
 
@@ -53,7 +53,8 @@ def check(name: str, condition: bool, detail: str = "") -> None:
 
 
 def main() -> int:
-    from app.main import app
+    from _legacy import legacy_app  # noqa: E402
+    app = legacy_app()
     from app.api.routes.trading import _empty_training_state, _training_states
 
     def set_state(**kwargs) -> None:
@@ -121,7 +122,7 @@ def main() -> int:
         # yalnizca "Baslat" dugmesiyle aciliyordu, dolayisiyla baska bir
         # sayfaya gidip donen kullanici surmekte olan egitimi bir daha
         # goremiyordu. layout() artik acilista durumu soruyor.
-        import dashboard.pages.training as training_page
+        import dashboard.pages.archive.training as training_page
 
         def find_by_id(node, target):
             if getattr(node, "id", None) == target:
@@ -192,7 +193,7 @@ def main() -> int:
         check("Egitim ciktisi listede tasinmiyor",
               all("result" not in r0 for r0 in body["runs"]), f"(got {body['runs']})")
 
-        import dashboard.pages.prediction as prediction_page
+        import dashboard.pages.archive.prediction as prediction_page
 
         tree = prediction_page.layout()
         poll = find_by_id(tree, "pred-train-poll")

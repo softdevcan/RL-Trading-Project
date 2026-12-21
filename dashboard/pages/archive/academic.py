@@ -16,9 +16,10 @@ from dashboard.theme import (
     TEXT, TEXT_MUTED, GREEN, RED, BLUE, PURPLE, algo_badge_class, empty_figure,
     apply_theme_template, plot_palette, algo_plot_colors,
 )
-from dashboard.components.page_header import LEGACY_NOTE, create_page_header
+from dashboard.components.page_header import create_page_header
+from dashboard.pages.archive import LEGACY_NOTE
 from dashboard.components.state_block import create_state_block
-import dashboard.api_client as api
+from dashboard.pages.archive import api
 
 
 # ── Layout ────────────────────────────────────────────────────────────────────

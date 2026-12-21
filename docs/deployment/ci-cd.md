@@ -125,6 +125,10 @@ Settings → Environments → `production` (isteğe bağlı: "Required reviewers
      `hata` görülürse ilk yürütme gününden önce düzeltilir (plan §9.2.13 N2).
   - Arşiv yoksa iş ilk günden önce "başlamadı" ve uyarı, sonra "hata" döner; M8 etkilenmez.
   - **Durum (2026-12-17):** 1–4 yapıldı; F6 sunucu eşliği geçti (48/48 bit-eş). Ayrıntı: Faz 12 planı §9.2.14.
+- **Eski hattın dosyaları (Faz 12 E, 2.42.0'dan sonra bir kez):** `workspaces/<id>/` altındaki eski model, sonuç ve karar dosyaları
+  arşive taşınır; silinmez, sanal portföylere dokunulmaz.
+  1. `docker exec rltrading python scripts/archive_workspaces.py --dry-run` → ne taşınacak.
+  2. Aynı komut `--apply` ile. Geri almak: `--undo`.
 - **Python testleri CI'da yok.** Çoğu git dışı veriye bağlı (panel, arşiv); veri gerektirmeyen alt küme temiz
   bir klonda ölçülüp ayrı iş olarak eklenecek.
 - SSH yalnız Cloudflare Access arkasındaysa §2.3 notu.

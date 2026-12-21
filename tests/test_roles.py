@@ -4,11 +4,11 @@
 
 Ne dogrular:
   1. Goc: eski `viewer` hesabi acilista `user` olur, oturumlari kapanir, denetim kaydi yazilir; ikinci acilis bir sey yapmaz.
-  2. API: uygulamadaki HER /api ve /items ucu tek tek istenir. Standart kullaniciya acik olanlar asagidaki listeyle birebir
+  2. API: uygulamadaki HER /api ucu tek tek istenir. Standart kullaniciya acik olanlar asagidaki listeyle birebir
      ayni; kalan hepsi 403, oturumsuz hepsi 401. Yeni uc eklenince liste bilincli guncellenmeden acik kalamaz.
-     Arastirmaci ayni uclarda 403 almaz (okuma uclari). Canli ilerleme baglantisi (websocket) da rol ister.
+     Arastirmaci ayni uclarda 403 almaz (okuma uclari). Arsivlenen hattin uclari kayitli degil (Faz 12 E).
   3. Sayfalar: rota tablosundaki her sayfa iki rolle acilir; standart kullaniciya kapali olanlar "Yetkisiz erisim".
-     Menu, arama, kirinti ve siradaki adim kapali sayfayi gostermez; zil yalniz arastirmacida.
+     Menu, arama, kirinti ve siradaki adim kapali sayfayi gostermez; zil yalniz arastirmacida. Arsivlenen adres not gosterir.
   4. Strateji vitrini: nesil basina 1 ogrenen + 4 kural, sabit sira; yukte tohum, kol ya da uye anahtari yok; kisa
      pencerede Sharpe yok; katalog disi kimlik reddedilir. Guncellik: gunluk kayitlarindan, hafta sonu ve uyari kurallari.
   5. Rol degisimi hesabin oturumlarini kapatir; kalkan rol API'den ve betikten verilemez.
@@ -41,7 +41,6 @@ get_settings.cache_clear()
 
 from fastapi.routing import APIRoute, APIWebSocketRoute  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
-from starlette.websockets import WebSocketDisconnect  # noqa: E402
 
 from app.auth import security  # noqa: E402
 from app.auth.db import init_db, reset_engine, session_scope  # noqa: E402
@@ -115,7 +114,7 @@ def main():
           and first[0].get("old_role") == "viewer" and migrations() == first, f"{role} {first}")
 
     # 2 API ----------------------------------------------------------------------------------------------------------
-    api = sorted({(m, r.path) for r in app.routes if isinstance(r, APIRoute) and r.path.startswith(("/api", "/items"))
+    api = sorted({(m, r.path) for r in app.routes if isinstance(r, APIRoute) and r.path.startswith("/api")
                   for m in r.methods if m != "HEAD"} - {("GET", "/api")})      # /api: kok bilgi ucu, asagida ayri
 
     def call(c, method, path):
@@ -129,29 +128,16 @@ def main():
         got |= {x for x in api if x[1].endswith("revoke-others") and call(c, *x) != 403}
         check(f"2a. {len(api)} uc: standart kullaniciya acik olanlar listeyle birebir ({len(OPEN)})", got == OPEN,
               f"fazla {sorted(got - OPEN)} eksik {sorted(OPEN - got)}")
-        msg = c.get("/api/trading/models").json().get("detail", "")
+        msg = c.get("/api/trading/data/status").json().get("detail", "")
         check("2b. ret nedeni rolu Turkce soyler", "Araştırmacı" in msg, msg)
-        # websocket
-        ws_paths = [r.path for r in app.routes if isinstance(r, APIWebSocketRoute)]
-
-        def ws_open(client, path):
-            try:
-                with client.websocket_connect(re.sub(r"\{[^}]+\}", "x", path)) as s:
-                    s.send_text("ping")
-                    return s.receive_json().get("message_type") == "pong"
-            except WebSocketDisconnect:
-                return False
-        ws_user = [ws_open(c, p) for p in ws_paths]
     with TestClient(app) as c:
-        ws_anon = [ws_open(c, p) for p in ws_paths]
         login(c, "arastirmaci")
-        ws_adm = [ws_open(c, p) for p in ws_paths]
-        closed = [x for x in api if x[0] == "GET" and x not in OPEN and "gold" not in x[1] and "earliest" not in x[1]
-                  and "price-history" not in x[1] and call(c, *x) in (401, 403)]
+        closed = [x for x in api if x[0] == "GET" and x not in OPEN and "earliest" not in x[1] and call(c, *x) in (401, 403)]
     check("2c. oturumsuz her uc 401", not leak, str(leak[:5]))
     check("2d. arastirmaci okuma uclarinda 401/403 almiyor", not closed, str(closed[:5]))
-    check("2e. websocket: oturumsuz ve standart kullanici baglanamiyor, arastirmaci baglaniyor",
-          ws_paths and not any(ws_anon) and not any(ws_user) and all(ws_adm), f"{ws_paths} {ws_anon} {ws_user} {ws_adm}")
+    old_api = [r.path for r in app.routes if isinstance(r, APIWebSocketRoute) or re.match(
+        r"/items|/api/(trading/(?!data/)|hyperopt|prediction|config)", getattr(r, "path", ""))]
+    check("2e. arsivlenen hattin uclari ve websocket kayitli degil", not old_api, str(old_api[:5]))
 
     # 3 sayfalar -------------------------------------------------------------------------------------------------------
     def fire(c, fragment, inputs, states=()):
@@ -175,6 +161,7 @@ def main():
             login(c, who)
             res[who] = {"page": {p.href: "Yetkisiz" in fire(c, "page-content.children", [p.href]) for p in R.PAGES},
                         "crumb": {p.href: fire(c, "topbar-crumb.children", [p.href]) for p in R.PAGES},
+                        "old": {h: fire(c, "page-content.children", ["/dash" + h]) for h in (*R.ARCHIVED, "/training/")},
                         "layout": json.dumps(c.get("/dash/_dash-layout").json(), ensure_ascii=False)}
     u, a = res["kullanici"], res["arastirmaci"]
     check("3a. standart kullaniciya acik sayfalar: Basla, Stratejiler, Portfoylerim (+ baslat, portfoy), Rehber, Hesabim",
@@ -198,6 +185,10 @@ def main():
     check("3g. her sayfa modulu tabloda, siradaki adimlar gecerli",
           mods == {p.module for p in R.PAGES} and all(p.next is None or p.next[2] in R.BY_PATH for p in R.PAGES),
           str(mods ^ {p.module for p in R.PAGES}))
+
+    check("3h. arsivlenen alti adres iki rolde not + Basla baglantisi gosterir; menude ve aramada yok",
+          len(R.ARCHIVED) == 6 and all("Bu sayfa arşivlendi" in t and '"/dash/"' in t for r in res.values() for t in r["old"].values())
+          and not [h for h in R.ARCHIVED for r in res.values() if f'"/dash{h}"' in r["layout"]], str(u["old"])[:300])
 
     # 4 vitrin -----------------------------------------------------------------------------------------------------------
     from marl import forward_catalog as C
@@ -314,7 +305,7 @@ def main():
     links = [(k, p) for k, v in simple.items() for p in closed_pages if f'"{p}"' in v]
     check("6. standart kullanicinin sayfalari 403 uretmiyor; ic kimlik, is ayrintisi ve kapali sayfaya baglanti yok",
           not denied and not inner and not links and not any("HTTP " in v for v in body.values())
-          and "home-day" not in body["/dash/"] and "Eski hat" not in str(R.menu(False)) and "dört adımda" in body["/dash/"]
+          and "home-day" not in body["/dash/"] and "dört adımda" in body["/dash/"]
           and "Portföy bulunamadı" in body["/dash/portfolios/<pid>"] and "Günlük güncelleme" in body["/dash/strategies"],
           str((denied[:3], inner[:5], links[:5])))
 

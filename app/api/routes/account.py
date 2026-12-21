@@ -57,7 +57,7 @@ def _persisted(db: Session, user: User) -> User:
     if row is None:
         raise HTTPException(
             status.HTTP_409_CONFLICT,
-            "Kimlik dogrulama kapali; kaydedilecek hesap yok",
+            "Kimlik doğrulama kapalı; kaydedilecek hesap yok",
         )
     return row
 
@@ -291,99 +291,13 @@ def _job_items(now: float) -> list[dict]:
 
 @router.get("/notifications")
 def list_notifications(user: CurrentUser) -> dict:
-    """Ust cubuktaki zil icin bildirimler.
+    """Ust cubuktaki zil icin bildirimler. Yalniz arastirmacida dolu (B3 karar 6).
 
-    **Olay gunlugu degil, DURUM ozeti.** Kalici bir bildirim tablosu yok;
-    burada okunanlar zaten bellekte tutulan calisma durumlaridir (RL egitimi
-    ve tahmin egitimi, ikisi de kullanici bazli sozlukler). Bu yuzden uc
-    ucuz: disk veya DB'ye gitmiyor, sik yoklanabilir.
-
-    Kasitli olarak DISARIDA: veri tazeligi. `/trading/data/status` panelin
-    tamamini CSV'den okuyor; zilin arkasina koymak her yoklamada o maliyeti
-    odetirdi. Veri durumu kendi sayfasinda kaliyor.
-
-    "Bitti" bildirimleri `NOTIFY_RECENT_SECONDS` penceresiyle sinirli — aksi
-    halde son kosumun sonucu sonsuza kadar zilde asili kalirdi.
+    **Olay gunlugu degil, DURUM ozeti.** Kalici bir bildirim tablosu yok: gunluk isin ve veri guncellemesinin o anki
+    durumu okunur (`_job_items`). Veri tazeligi DISARIDA: durum ucu paneli CSV'den okur, her yoklamada pahali.
+    "Bitti" bildirimleri `NOTIFY_RECENT_SECONDS` penceresiyle sinirli; son is zilde asili kalmaz.
     """
-    now = time.time()
-    items: list[dict] = _job_items(now) if user.role == Role.ADMIN else []
-
-    # ── RL egitimi ────────────────────────────────────────────────────────
-    try:
-        from app.api.routes.trading import get_training_state
-
-        rl = get_training_state(user.id) or {}
-    except Exception:  # pragma: no cover - modul yuklenemezse zil bos kalir
-        rl = {}
-
-    if rl.get("is_training"):
-        total = rl.get("total_steps") or 0
-        current = rl.get("current_step") or 0
-        percent = int(100 * current / total) if total else None
-        body = f"%{percent}" if percent is not None else "Suruyor"
-        phase = rl.get("phase_name")
-        if phase and phase not in ("training", "completed", "error"):
-            body = f"{body} · {phase}"
-        items.append({
-            "id": "rl-training",
-            "kind": "info",
-            "title": "Model egitimi suruyor",
-            "body": body,
-            "href": "/dash/training",
-        })
-    elif rl.get("state") == "error":
-        items.append({
-            "id": "rl-error",
-            "kind": "error",
-            "title": "Model egitimi hata verdi",
-            "body": (rl.get("error") or "")[:160],
-            "href": "/dash/training",
-        })
-    elif rl.get("state") == "completed" and _is_recent(rl.get("finished_ts"), now):
-        items.append({
-            "id": "rl-done",
-            "kind": "success",
-            "title": "Model egitimi tamamlandi",
-            "body": "Sonuclar Modeller sayfasinda",
-            "href": "/dash/models",
-        })
-
-    # ── Tahmin egitimi (sembol basina) ────────────────────────────────────
-    try:
-        from app.services.prediction_service import get_training_state as pred_states
-
-        records = pred_states(user_id=user.id) or []
-    except Exception:  # pragma: no cover
-        records = []
-
-    for record in records if isinstance(records, list) else []:
-        symbol = record.get("symbol", "?")
-        state = record.get("state")
-        if state == "running":
-            items.append({
-                "id": f"pred-{symbol}",
-                "kind": "info",
-                "title": f"{symbol} tahmin egitimi suruyor",
-                "body": record.get("source") or "",
-                "href": "/dash/prediction",
-            })
-        elif state == "error":
-            items.append({
-                "id": f"pred-err-{symbol}",
-                "kind": "error",
-                "title": f"{symbol} tahmin egitimi hata verdi",
-                "body": (record.get("error") or "")[:160],
-                "href": "/dash/prediction",
-            })
-        elif state == "completed" and _is_recent_iso(record.get("finished_at"), now):
-            items.append({
-                "id": f"pred-done-{symbol}",
-                "kind": "success",
-                "title": f"{symbol} tahmin egitimi tamamlandi",
-                "body": record.get("source") or "",
-                "href": "/dash/prediction",
-            })
-
+    items = _job_items(time.time()) if user.role == Role.ADMIN else []
     return {"items": items, "count": len(items)}
 
 

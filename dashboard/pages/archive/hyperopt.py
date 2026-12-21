@@ -19,9 +19,10 @@ import dash_bootstrap_components as dbc
 from dashboard.theme import (
     CARD2, TEXT, TEXT_MUTED, BORDER, GREEN, RED, BLUE, ORANGE, algo_badge_class,
 )
-from dashboard.components.page_header import LEGACY_NOTE, create_page_header
+from dashboard.components.page_header import create_page_header
+from dashboard.pages.archive import LEGACY_NOTE
 from dashboard.components.state_block import create_state_block
-import dashboard.api_client as api
+from dashboard.pages.archive import api
 import dashboard.components.fmt as F
 
 # Backend /config/* ulasilamadiginda kullanilan emniyet listeleri.

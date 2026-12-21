@@ -8,6 +8,8 @@ ORTAK (paylasilan, kullanici basina kopyalanmaz):
     yfinance'e gitmek hem yavas hem rate-limit riski.
 
 KULLANICI BAZLI (workspaces/<user_id>/ altinda):
+    portfolios/        sanal portfoy kayitlari (Faz 12 D1; ortak karsiligi yok)
+  Eski tek ajanli hat (Faz 12 E'de arsivlendi; `scripts/archive_workspaces.py` bunlari `_arsiv_faz12/` altina tasir):
     models/            RL modelleri (.zip)
     models/prediction/ tahmin modelleri
     results/           metrik JSON'lari, deney kayitlari
@@ -15,7 +17,6 @@ KULLANICI BAZLI (workspaces/<user_id>/ altinda):
     data/predictions/  uretilen tahminler
     data/live_trading/ gunluk kararlar + portfoy gecmisi
     logs/              TensorBoard
-    portfolios/        sanal portfoy kayitlari (Faz 12 D1; ortak karsiligi yok)
 
 Kullanim
 --------
@@ -62,6 +63,9 @@ _KINDS = {
 
 # Ortak (kullanici oncesi) karsiligi OLMAYAN turler: kullanici alani cozulemezse hata, ortak dizine yazilmaz.
 _USER_ONLY = {"portfolios"}
+
+# Faz 12 E (K-F12-7): eski hattin dosyalarinin arsivi. Arayuz gostermez, kullanim ozeti saymaz.
+ARCHIVE_DIR = "_arsiv_faz12"
 
 
 class NoWorkspace(RuntimeError):
@@ -212,25 +216,32 @@ def training_runs_dir(user_id: str | None = None) -> str:
     return resolve("training_runs", user_id)
 
 
+def archived_names() -> list[str]:
+    """Arsivlenen hattin calisma alanindaki ust dizinleri (models, results, data, logs)."""
+    return sorted({p.split(os.sep)[0] for k, p in _KINDS.items() if k not in _USER_ONLY})
+
+
 def ensure_workspace(user_id: str) -> str | None:
-    """Kullanici olusturulurken tum alt dizinleri hazirla."""
+    """Kullanici olusturulurken kullanilan alt dizinleri hazirla (arsivlenen turler istenince olusur)."""
     root = workspace_root(user_id)
     if root is None:
         return None
-    for kind in _KINDS:
+    for kind in _USER_ONLY:
         os.makedirs(os.path.join(root, _KINDS[kind]), exist_ok=True)
     log.info("Calisma alani hazir: %s", root)
     return root
 
 
 def workspace_usage(user_id: str) -> dict:
-    """Admin panelinde gostermek icin basit kullanim ozeti."""
+    """Admin panelinde gostermek icin basit kullanim ozeti; arsiv (`ARCHIVE_DIR`) sayilmaz."""
     root = workspace_root(user_id)
     if root is None or not os.path.isdir(root):
         return {"root": root, "exists": False, "bytes": 0, "files": 0}
     total_bytes = 0
     total_files = 0
-    for dirpath, _dirnames, filenames in os.walk(root):
+    for dirpath, dirnames, filenames in os.walk(root):
+        if dirpath == root:
+            dirnames[:] = [d for d in dirnames if d != ARCHIVE_DIR]
         for name in filenames:
             try:
                 total_bytes += os.path.getsize(os.path.join(dirpath, name))

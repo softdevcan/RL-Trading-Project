@@ -9,6 +9,7 @@ Dogrulananlar:
   * Egitim durumu kullanici basina tutulur
   * standart kullanici arastirma uclarina erisemez (Faz 12 B2)
   * Dash sayfasi oturum acmis kullanicinin kimligiyle render olur
+  * Eski hattin dosyalarini arsive tasima betigi: deneme, tasima, cakisma, geri alma (Faz 12 E)
 """
 
 from __future__ import annotations
@@ -144,15 +145,11 @@ def main() -> int:
     with TestClient(app, base_url="http://test", follow_redirects=False) as c:
         c.post("/auth/login", json={"email": "view@test.com", "password": "ViewPass123"})
         csrf = c.cookies.get("rlt_csrf")
-        r = c.post("/api/trading/train", json={"algorithm": "ppo", "total_timesteps": 100},
+        r = c.post("/api/trading/data/update", json={"sources": ["gold"]},
                    headers={"X-CSRF-Token": csrf})
-        check("standart kullanici egitim baslatamiyor -> 403", r.status_code == 403, f"(got {r.status_code})")
-        r = c.post("/api/trading/analysis/generate-report", json={}, headers={"X-CSRF-Token": csrf})
-        check("standart kullanici rapor alt sureci baslatamiyor -> 403 (§9.13)", r.status_code == 403,
-              f"(got {r.status_code})")
-
-        r = c.get("/api/trading/models")
-        check("standart kullanici model listesini okuyamiyor -> 403", r.status_code == 403, f"(got {r.status_code})")
+        check("standart kullanici veri guncellemesi baslatamiyor -> 403", r.status_code == 403, f"(got {r.status_code})")
+        r = c.get("/api/trading/data/list")
+        check("standart kullanici veri listesini okuyamiyor -> 403", r.status_code == 403, f"(got {r.status_code})")
 
         c.cookies.clear()
         c.post("/auth/login", json={"email": "alice@test.com", "password": "AlicePass123"})
@@ -167,6 +164,41 @@ def main() -> int:
         check("Kenar cubugunda kullanici kimligi var", "alice@test.com" in body)
         check("Cikis baglantisi var", "/logout" in body)
         check("Kullanici yonetimi menusu user rolunde gizli", "/dash/users" not in body)
+
+    print("\n7) Eski hattin dosyalarini arsive tasima (scripts/archive_workspaces.py)")
+    from scripts import archive_workspaces as AW
+
+    root = get_settings().WORKSPACES_DIR
+
+    def tree():
+        return {os.path.relpath(os.path.join(d, f), root).replace(os.sep, "/"): open(os.path.join(d, f), "rb").read()
+                for d, _, names in os.walk(root) for f in names}
+    for rel in ("models/m.zip", "models/prediction/p.pkl", "results/x.json", "data/live_trading/portfolio.json", "portfolios/a.json"):
+        path = os.path.join(root, alice_id, rel)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "wb") as fh:
+            fh.write(rel.encode())
+    before, usage = tree(), ws.workspace_usage(alice_id)["files"]
+    plan = AW.run(root, undo=False, write=False)
+    check("Deneme kosumu hicbir seye dokunmuyor, 4 dosyayi sayiyor",
+          tree() == before and sum(r[3] for r in plan) == 4, str(plan))
+    AW.run(root, undo=False, write=True)
+    want = {k if "/portfolios/" in k else k.replace(alice_id, f"{alice_id}/{ws.ARCHIVE_DIR}"): v for k, v in before.items()}
+    check("Tasindi: icerik ayni, sanal portfoy yerinde, arayuz arsivi saymiyor, ikinci kosum bos",
+          tree() == want and usage == 5 and ws.workspace_usage(alice_id)["files"] == 1
+          and not AW.run(root, undo=False, write=True), str(sorted(tree())))
+    with ws.use_workspace(alice_id):
+        fresh = os.path.join(ws.models_dir(), "yeni.zip")
+    with open(fresh, "wb") as fh:
+        fh.write(b"yeni")
+    clash = [r[2] for d in (False, True) for r in AW.run(root, undo=d, write=False) if r[1] == "models"]
+    AW.run(root, undo=False, write=True)
+    kept = open(fresh, "rb").read() == b"yeni" and tree() == {**want, f"{alice_id}/models/yeni.zip": b"yeni"}
+    os.remove(fresh)
+    AW.run(root, undo=True, write=True)
+    check("Hedef doluysa cakisma: ustune yazmiyor; geri alma her dosyayi eski yerine koyuyor",
+          clash == ["CAKISMA", "CAKISMA"] and kept and tree() == before
+          and not os.path.exists(os.path.join(root, alice_id, ws.ARCHIVE_DIR)), f"{clash} {kept}")
 
     print("\n" + "=" * 60)
     print(f"  Gecen: {len(PASSED)}   Kalan: {len(FAILED)}")

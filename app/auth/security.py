@@ -103,13 +103,13 @@ def validate_password_strength(password: str) -> list[str]:
     settings = get_settings()
     problems: list[str] = []
     if len(password) < settings.PASSWORD_MIN_LENGTH:
-        problems.append(f"En az {settings.PASSWORD_MIN_LENGTH} karakter olmali")
+        problems.append(f"En az {settings.PASSWORD_MIN_LENGTH} karakter olmalı")
     if not any(c.islower() for c in password):
-        problems.append("En az bir kucuk harf icermeli")
+        problems.append("En az bir küçük harf içermeli")
     if not any(c.isupper() for c in password):
-        problems.append("En az bir buyuk harf icermeli")
+        problems.append("En az bir büyük harf içermeli")
     if not any(c.isdigit() for c in password):
-        problems.append("En az bir rakam icermeli")
+        problems.append("En az bir rakam içermeli")
     return problems
 
 

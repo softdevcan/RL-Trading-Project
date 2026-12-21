@@ -50,7 +50,7 @@ def test_e0():
           set(STOCK_INFO) == set(syms) and all(v.get('name') for v in STOCK_INFO.values())
           and set(PHASE1_SYMBOLS) <= set(syms))
     import dashboard.pages.data as pdata
-    import dashboard.pages.daily_trading as pdaily
+    import dashboard.pages.archive.daily_trading as pdaily
     check("pano listeleri (veri, gunluk karar) evren dosyasindan, ayni sira",
           [s for s, _ in pdata.BIST30_SYMBOLS] == syms and list(pdaily.BIST30_SYMBOLS) == syms
           and pdata.ALL_BIST_VALUES == syms)

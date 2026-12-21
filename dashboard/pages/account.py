@@ -30,7 +30,7 @@ from dashboard.components.table import TABLE_STYLES
 from dashboard.theme import BORDER, CARD2, TEXT, TEXT_MUTED
 
 ROLE_HELP = {
-    "admin": "Veri, eğitim, ileri testler ve kullanıcı yönetimi.",
+    "admin": "Veri, ileri testler, deneyler ve kullanıcı yönetimi.",
     "user": "Hazır stratejilerin simülasyonu ve kendi hesabınız.",
 }
 
@@ -63,10 +63,10 @@ ACTION_LABELS = {
 }
 
 LOGIN_FAIL_REASONS = {
-    "bad_password": "parola hatali",
+    "bad_password": "parola hatalı",
     "locked": "hesap kilitli",
-    "inactive": "hesap devre disi",
-    "lockout_triggered": "cok fazla hatali deneme — hesap kilitlendi",
+    "inactive": "hesap devre dışı",
+    "lockout_triggered": "çok fazla hatalı deneme, hesap kilitlendi",
 }
 
 

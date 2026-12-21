@@ -64,7 +64,7 @@ def signed_pct(v, d: int = 2) -> str:
     return ("+" if x >= 0 else MINUS) + "%" + num(x, d)
 
 
-def dt_trt(value: str | None, naive_is_utc: bool = True) -> str:
+def dt_trt(value: str | None, naive_is_utc: bool = True, fmt: str = "%d.%m.%Y %H:%M") -> str:
     """ISO damga -> '25.11.2026 19:16 TRT'. Kimlik kayıtları naive UTC tutulur (app/auth/models.utcnow)."""
     if not value:
         return "—"
@@ -74,7 +74,7 @@ def dt_trt(value: str | None, naive_is_utc: bool = True) -> str:
         return str(value)
     if d.tzinfo is None:
         d = d.replace(tzinfo=timezone.utc) if naive_is_utc else d.astimezone()
-    return d.astimezone(TRT).strftime("%d.%m.%Y %H:%M") + " TRT"
+    return d.astimezone(TRT).strftime(fmt) + " TRT"
 
 
 # Optuna / eğitim iş durumu -> (Türkçe etiket, dbc rengi). API "complete" ve "completed" ikisini de döndürebiliyor.

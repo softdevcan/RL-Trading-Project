@@ -31,12 +31,12 @@ Kullanici hangi dilde yazarsa o dilde yanit ver.
 
 ## Alan kurallari nerede (o dizine dokununca otomatik yuklenir)
 Bir dosyayi duzenlemeden once o alanin dosyasi baglamda degilse oku:
-- **RL egitimi, HPO, rota (`app/api/routes/trading.py`), bolme, fiyat olcegi, veri kapisi** -> `env/CLAUDE.md`
+- **RL egitimi, HPO, rota (`app/api/routes/trading.py`; Faz 12 E'de arsivlendi, uygulamaya kayitli degil), bolme, fiyat olcegi, veri kapisi** -> `env/CLAUDE.md`
 - **Faz 10 MARL ortami, muhasebe, emir, gozlem (`marl/`)** -> `marl/CLAUDE.md`
 - **Degerlendirme, deneme kaydi, protokol, risksiz faiz, tohum** -> `evaluation/CLAUDE.md`
 - **Tahmin hatti (ensemble, TATS, DL, CV)** -> `prediction/CLAUDE.md`
 - **Veri cekme (yfinance, EVDS makro)** -> `data/CLAUDE.md`
-- **Kimlik/RBAC, calisma alani, hesap, yapit silme, ETA, kagit portfoy, gunluk karar** -> `app/CLAUDE.md`
+- **Kimlik/RBAC, calisma alani, hesap, is merkezi, sanal portfoy; arsivlenen eski hat** -> `app/CLAUDE.md`
 - **Pano, tema, UI, uzun isler ve sayfa gezinmesi** -> `dashboard/CLAUDE.md`
 - **Tez, literatur, kaynak** -> `docs/thesis/CLAUDE.md`
 

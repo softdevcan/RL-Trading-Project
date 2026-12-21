@@ -15,10 +15,7 @@ Ne dogrular (Faz 8, G):
   6. Yapisal bekci: kenar cubugundaki her menu maddesinin kirinti karsiligi
      var. Menuye madde eklenip buraya eklenmezse ust cubuk sessizce bosalir. Kapali gelen gruplar (Faz 12 E)
      `<details>`; maddeleri yine DOM'da.
-  7. Bildirimler: /api/account/notifications bellekteki calisma durumlarindan
-     ne uretiyor (suren/hatali/yeni biten), "yakinda bitti" penceresi disinda
-     kalan kosum zilde asili kaliyor mu, baska kullanicinin kosumu siziyor mu,
-     ve zil callback'i rozeti/menuyu dogru dolduruyor mu.
+  7. Zil callback'i: bos durum, suren bir veri guncellemesiyle rozet ve menu (bildirimlerin kurallari test_jobs.py'de).
 """
 
 from __future__ import annotations
@@ -123,12 +120,12 @@ def main() -> int:
         check("Kenar cubugu hesap satiri duruyor", "sidebar-account" in layout)
 
         print("\n3) Kirinti")
-        r = fire(c, "topbar-crumb", ["/dash/training"])
+        r = fire(c, "topbar-crumb", ["/dash/data"])
         check("Kirinti callback'i calisti", r.status_code == 200, f"(got {r.status_code})")
         crumb = r.json()["response"]["topbar-crumb"]["children"]
-        check("Grup dogru", crumb[0]["props"]["children"] == "Eski hat",
+        check("Grup dogru", crumb[0]["props"]["children"] == "Araştırma",
               f"(got {crumb[0]['props']['children']!r})")
-        check("Sayfa adi dogru", crumb[2]["props"]["children"] == "Eğitim",
+        check("Sayfa adi dogru", crumb[2]["props"]["children"] == "Veri",
               f"(got {crumb[2]['props']['children']!r})")
 
         r = fire(c, "topbar-crumb", ["/dash/"])
@@ -154,16 +151,16 @@ def main() -> int:
               r.json()["response"]["topbar-actions"]["children"] == [])
 
         print("\n5) Arama")
-        r = fire(c, "url.pathname", ["/dash/models"], ["/dash/"])
+        r = fire(c, "url.pathname", ["/dash/data"], ["/dash/"])
         check("Secim yonlendiriyor",
-              r.json()["response"].get("url", {}).get("pathname") == "/dash/models",
+              r.json()["response"].get("url", {}).get("pathname") == "/dash/data",
               f"(got {r.json()['response']})")
         check("Kutu bosaltiliyor",
               r.json()["response"].get("topbar-search", {}).get("value") is None)
 
         # Ayni sayfa secilirse url'e ayni degeri yazmak display_page'i bosuna
         # tetiklerdi; no_update ile yanitta url hic yer almaz.
-        r = fire(c, "url.pathname", ["/dash/models"], ["/dash/models"])
+        r = fire(c, "url.pathname", ["/dash/data"], ["/dash/data"])
         check("Ayni sayfa yeniden cizilmiyor", "url" not in r.json()["response"],
               f"(got {r.json()['response']})")
 
@@ -173,7 +170,7 @@ def main() -> int:
         n_terms = len(load_content()[1])
         check("Sozluk terimleri paletin icinde", layout.count("Sözlük · ") == n_terms
               or layout.count("Sözlük · ") == n_terms, f"({n_terms} terim beklendi)")
-        r = fire(c, "url.pathname", ["/dash/guide#terim-sharpe"], ["/dash/models"])
+        r = fire(c, "url.pathname", ["/dash/guide#terim-sharpe"], ["/dash/data"])
         url = r.json()["response"].get("url", {})
         check("Terim secimi Rehber'e capayla gidiyor",
               url.get("pathname") == "/dash/guide" and url.get("hash") == "#terim-sharpe", f"(got {url})")
@@ -181,7 +178,7 @@ def main() -> int:
         url = r.json()["response"].get("url", {})
         check("Rehber'deyken yalniz capa degisiyor",
               "pathname" not in url and url.get("hash") == "#terim-faz", f"(got {url})")
-        r = fire(c, "url.pathname", ["/dash/models"], ["/dash/guide"])
+        r = fire(c, "url.pathname", ["/dash/data"], ["/dash/guide"])
         check("Sayfa secimi capayi temizliyor",
               r.json()["response"].get("url", {}).get("hash") == "", f"(got {r.json()['response']})")
 
@@ -206,120 +203,29 @@ def main() -> int:
     check("Sonraki adim haritasi gecerli rotalara isaret ediyor", not bad, f"gecersiz: {bad}")
     from dashboard.components import sidebar as SB  # noqa: E402
     folded = [(g, SB._group(g, pages, i)) for i, (g, pages) in enumerate(R.menu(True)) if g in R.COLLAPSED]
-    check("Kapali gruplar katlanir (Arastirma, Eski hat) ve her maddesi icinde",
-          [g for g, _ in folded] == [R.RESEARCH, R.LEGACY]
+    check("Kapali grup katlanir (Arastirma) ve her maddesi icinde",
+          [g for g, _ in folded] == [R.RESEARCH]
           and all(len(x) == 1 and type(x[0]).__name__ == "Details" and len(x[0].children) == 1 + len(dict(R.menu(True))[g])
                   and not getattr(x[0], "open", False) for g, x in folded), str(folded)[:300])
 
-    print("\n8) Bildirimler (/api/account/notifications + zil)")
-    # Bildirimler kalici bir tablodan degil, BELLEKTEKI calisma durumlarindan
-    # uretiliyor. Test de o sozlukleri dogrudan kurup ucun ne cikardigina bakar.
-    import time as _time
-
-    from app.api.routes.account import NOTIFY_RECENT_SECONDS
-    from app.api.routes.trading import _empty_training_state, _training_states
-    from app.services.prediction_service import _training_state as pred_state
-    from app.auth.models import User
-
-    with session_scope() as db:
-        uid = db.query(User).filter(User.email == "root@test.local").first().id      # zil arastirmacida (Faz 12 B2)
-        other = db.query(User).filter(User.email == "user@test.local").first().id
-
+    print("\n8) Bildirim zili")
     # Gunluk isin gecmisi bu makinenin gercek kaydindan okunur; burada bos sayilir (zildeki is satirlari test_jobs.py'de)
     from app.services import jobs as _jobs
     _jobs.runs = lambda generation: []
-
-    def notifications(client: TestClient) -> list:
-        r = client.get("/api/account/notifications")
-        return r.json().get("items", []) if r.status_code == 200 else [{"http": r.status_code}]
-
     with TestClient(app) as c:
-        check("Giris (bildirim)", login(c, "root@test.local", "RootPass1234"))
-
-        _training_states.clear()
-        pred_state.clear()
-        check("Hicbir sey calismiyorken zil bos", notifications(c) == [],
-              f"(got {notifications(c)})")
-
-        _training_states[uid] = {**_empty_training_state(), "is_training": True,
-                                 "state": "running", "current_step": 43,
-                                 "total_steps": 100}
-        items = notifications(c)
-        check("Suren egitim bildiriliyor",
-              any(i["id"] == "rl-training" for i in items), f"(got {items})")
-        check("Ilerleme yuzdesi tasiniyor",
-              any("%43" in (i.get("body") or "") for i in items), f"(got {items})")
-
-        _training_states[uid] = {**_empty_training_state(), "state": "error",
-                                 "error": "CUDA out of memory"}
-        items = notifications(c)
-        check("Hata bildiriliyor", any(i["kind"] == "error" for i in items),
-              f"(got {items})")
-        check("Hata metni tasiniyor",
-              any("CUDA" in (i.get("body") or "") for i in items), f"(got {items})")
-
-        _training_states[uid] = {**_empty_training_state(), "state": "completed",
-                                 "finished_ts": _time.time()}
-        check("Yeni biten egitim bildiriliyor",
-              any(i["id"] == "rl-done" for i in notifications(c)))
-
-        # Pencere disinda kalan kosum zilde asili kalmamali
-        _training_states[uid] = {**_empty_training_state(), "state": "completed",
-                                 "finished_ts": _time.time() - NOTIFY_RECENT_SECONDS - 60}
-        check("Eski kosum zilde asili kalmiyor", notifications(c) == [],
-              f"(got {notifications(c)})")
-
-        # Damgasiz "completed" gosterilmez: ne zaman bittigini bilmiyoruz
-        _training_states[uid] = {**_empty_training_state(), "state": "completed"}
-        check("Zaman damgasiz bitis gosterilmiyor", notifications(c) == [],
-              f"(got {notifications(c)})")
-
-        print("\n  -- tahmin egitimi --")
-        _training_states.clear()
-        pred_state[(uid, "AKBNK.IS", "daily", "yfinance")] = {
-            "state": "running", "source": "yfinance",
-            "started_at": "2026-08-30T10:00:00", "finished_at": None,
-            "error": None, "result": None,
-        }
-        items = notifications(c)
-        check("Suren tahmin egitimi bildiriliyor",
-              any("AKBNK.IS" in i["title"] for i in items), f"(got {items})")
-
-        # Baska kullanicinin kosumu sizmamali
-        pred_state[(other, "THYAO.IS", "daily", "yfinance")] = {
-            "state": "running", "source": "yfinance",
-            "started_at": "2026-08-30T10:00:00", "finished_at": None,
-            "error": None, "result": None,
-        }
-        _training_states[other] = {**_empty_training_state(), "is_training": True,
-                                   "state": "running", "current_step": 1,
-                                   "total_steps": 10}
-        items = notifications(c)
-        check("Baska kullanicinin tahmin egitimi sizmiyor",
-              not any("THYAO.IS" in i["title"] for i in items), f"(got {items})")
-        check("Baska kullanicinin RL egitimi sizmiyor",
-              not any(i["id"] == "rl-training" for i in items), f"(got {items})")
-
-        print("\n  -- zil callback'i --")
+        login(c, "root@test.local", "RootPass1234")
         r = fire(c, "topbar-notify.children", [1])
         check("Zil callback'i calisti", r.status_code == 200, f"(got {r.status_code})")
-        resp = r.json()["response"] if r.status_code == 200 else {}
-        check("Rozet sayaci dolduruldu",
-              resp.get("topbar-notify-badge", {}).get("children") == "1",
-              f"(got {resp.get('topbar-notify-badge')})")
-        check("Rozet turu sinifa yansiyor",
-              "is-info" in (resp.get("topbar-notify-badge", {}).get("className") or ""),
-              f"(got {resp.get('topbar-notify-badge')})")
-        check("Menu ogesi uretildi", "AKBNK.IS" in r.text)
-
-        pred_state.clear()
-        _training_states.clear()
+        badge = r.json()["response"]["topbar-notify-badge"]
+        check("Bos durumda rozet gizli, aciklayici satir var",
+              "is-empty" in badge["className"] and "Yeni bildirim yok" in r.text, f"(got {badge})")
+        _jobs.update_started(["gold", "macro"], "incremental")
         r = fire(c, "topbar-notify.children", [2])
-        resp = r.json()["response"]
-        check("Bos durumda rozet gizli",
-              "is-empty" in resp["topbar-notify-badge"]["className"],
-              f"(got {resp['topbar-notify-badge']})")
-        check("Bos durumda aciklayici satir var", "Yeni bildirim yok" in r.text)
+        badge = r.json()["response"]["topbar-notify-badge"]
+        text = json.dumps(r.json(), ensure_ascii=False)
+        check("Suren is: rozet sayaci, tur sinifi ve menu ogesi",
+              badge["children"] == "1" and "is-info" in badge["className"] and "Veri güncellemesi sürüyor" in text
+              and "/dash/research/jobs" in text, f"(got {badge})")
 
     print("\n" + "=" * 60)
     print(f"  Gecen: {len(PASSED)}   Kalan: {len(FAILED)}")

@@ -259,9 +259,8 @@ def scan(path: Path) -> list[ApiRead]:
     return out
 
 
-DEFAULT_FILES = [ROOT / "dashboard" / "pages" / f for f in
-                 ("academic.py", "account.py", "data.py", "generations.py", "guide.py", "home.py", "jobs.py", "portfolio.py", "portfolio_new.py",
-                  "portfolios.py", "prediction.py", "simulation.py", "simulation_m9.py", "strategies.py", "users.py")] + [ROOT / "dashboard" / "components" / "topbar.py"]
+DEFAULT_FILES = [p for p in sorted((ROOT / "dashboard" / "pages").glob("*.py")) if p.name != "__init__.py"] + [
+    ROOT / "dashboard" / "components" / "topbar.py"]           # arsiv (pages/archive/) kapsam disi
 
 
 if __name__ == "__main__":

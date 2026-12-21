@@ -228,7 +228,7 @@ check("PGSUS'un bilinen 2013 boslugu yalniz uyari", states["pgsus"]["ready"] and
 
 print("\n5) API: yetki ve uctan uca")
 from fastapi.testclient import TestClient  # noqa: E402
-from app.api.routes import trading as tr  # noqa: E402
+from app.api.routes import data as data_routes  # noqa: E402
 from app.auth import security  # noqa: E402
 from app.auth.db import init_db, reset_engine, session_scope  # noqa: E402
 from app.auth.models import Role  # noqa: E402
@@ -256,7 +256,7 @@ def post(who: str, payload: dict):
         return r, (st.get("status") or {}).get("bist_stocks")
 
 
-with mock.patch.object(tr._settings, "BIST_DIR", apidir):
+with mock.patch.object(data_routes._settings, "BIST_DIR", apidir):
     before = open(os.path.join(apidir, RAW), "rb").read()
     codes = [post("user", {**body, "mode": m})[0].status_code for m in ("full", "incremental")]
     check("standart kullanici 403 alir, dosya degismez",
