@@ -1262,9 +1262,11 @@ Karar K-F12-15. U24'ün kök nedeni.
 
 #### 9.2.35 Güvenlik paketi: oturum kapatma, giriş sınırı, parola denetimi (2026-12-21, 2.44.0)
 
-- **Kapatılan oturum hemen ve bütünüyle kapanır.** Çıkış, parola değişimi ve sıfırlaması, rol değişimi, pasifleştirme ve yönetici
+- **Kapatılan oturum artık yenilenemez.** Çıkış, parola değişimi ve sıfırlaması, rol değişimi, pasifleştirme ve yönetici
   kapatması oturum kaydını siler. Aynı girişten doğan kayıtlar ortak bir kimlik taşır (`auth_sessions.family`); çıkış yalnız o girişin
   zincirini kapatır, öteki cihazlar açık kalır. Yenileme ile kapatma çakışırsa da oturum kapalı kalır.
+  Sınır: önceden verilmiş erişim jetonu süresi dolana kadar (en çok 30 dk, Faz 7 tasarımı) geçerlidir; rol ve hesabın açık olup
+  olmadığı her istekte veritabanından okunur.
 - **Eski bir yenileme jetonu geç gelirse** bütün oturumların kapanması ve denetim kaydı iki yolda da (açık uç ve sessiz yenileme) kalıcıdır.
 - **İstemci adresi tek yerden okunur** (`app/auth/client_ip.py`): vekil zincirinin sonundan; giriş sınırı, denetim kaydı ve oturum satırları
   bunu kullanır. Sunucudaki zincir (Cloudflare → Nginx Proxy Manager → uygulama) salt okunur ölçümle doğrulandı.

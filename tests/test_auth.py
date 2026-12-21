@@ -195,7 +195,7 @@ WAYS = ("uc", "sessiz")
 
 
 def closing_checks(c: TestClient) -> None:
-    """Kapatilan oturum hemen ve butunuyle kapanir (Faz 12 guvenlik paketi).
+    """Kapatilan oturum yenilenemez (Faz 12 guvenlik paketi).
 
     Her cihazda uc jeton var: simdiki, az once yenilenmis onceki ve ayni anda yenilenmis kardesi. Kasitli kapatmadan
     sonra hicbiri iki yolun hicbirinde yeni oturum acmaz.
