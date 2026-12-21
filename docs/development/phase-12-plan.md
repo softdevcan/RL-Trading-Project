@@ -1184,7 +1184,35 @@ Karar K-F12-15. U24'ün kök nedeni.
   - Gerçek tarayıcı (Chrome), standart kullanıcı ve araştırmacı, açık ve koyu tema: başlat → Portföylerim → portföy → gün seç →
     kapat → yeniden başlat; 820 pikselde yatay taşma yok; konsol ve HTTP hatası yok. Uzun geçmiş görünümü yapay veriyle bakıldı.
   - §2 kapısı (yerel): `handover_parity` `bit_es`. Altı çekirdek dosyaya ve ileri defterlere dokunulmadı.
+- **2.40.0 dağıtıldı (2026-12-19):** §2 kapısı sunucuda önce ve sonra aynı (`measurements/phase12-d1/*_v2400_*.json`); sayfalar sunucudaki
+  katalogla kuruluyor, kayıtta hata yok.
 - **Sıradaki:** E.
+
+#### 9.2.32 E PR 1: yeni menü ve araştırma sayfaları (2026-12-21, 2.41.0)
+
+- **Bölme:** E üç PR'da biter. PR 1 menü ve yeni sayfalar (bu), PR 2 eski hattın arşivi, PR 3 iki rolün tarayıcı testi.
+- **Menü** (`dashboard/routes.py`, B3 §5.1): Başla, Stratejiler, Portföylerim, Rehber; altında kapalı gelen "Araştırma" (İleri test M8 ve
+  M9, Nesiller, Deneyler, Veri, İşler) ve "Yönetim". Arşivlenecek altı sayfa PR 2'ye kadar en altta, kapalı "Eski hat" grubunda.
+- **Yeni sayfalar:**
+  - **İşler** (`/dash/research/jobs`, `GET /api/jobs`, `app/services/jobs.py`): M8 ve M9 günlük işinin geçmişi, "Şimdi çalıştır"
+    (M8 sayfasından taşındı), veri güncellemesinin kaynak kaynak ilerlemesi (U20) ve geçmişi. Biten güncelleme denetim kaydına
+    `data.update` olarak yazılır. Zil aynı kaynaktan okur.
+  - **Nesiller** (`/dash/research/generations`): ön kayıt, arşiv, seans, en erken okuma ayı, sunucu eşliği. Sabit bilgiler
+    `snapshot.json` `nesiller` alanından, seans API'den. Yayımlama düğmesi yok, nesiller karşılaştırılmaz.
+  - **Deneyler** (`/dash/research/experiments`): M8 özeti (ana sayfadan), deney kartları, aşama çizelgesi, veri akışı (Rehber'den).
+- **Başla, araştırmacı görünümü** (B3 §4.1): "Günün durumu" listesi ve uyarılar. İş dört günden uzun süredir çalışmamışsa satır, son sonuç iyi
+  olsa da "tamam" görünmez. Öne çıkan model, simülasyon kutusu ve eski modeller bölümü kalktı.
+- **U11, ölçüldü:** Rehber açılışta 831 KB gönderiyordu (sayfa 459 KB; sözlük süzgeci aynı kartları ikinci kez 372 KB). Şimdi 397 KB;
+  Deneyler 83 KB.
+- **U10, tasarımdan ayrılan yer:** B3 "`layout()` API çağırmaz" diyordu. Yeni sayfalar öyle; var olan sayfalar tek tek
+  değiştirilmedi. Yerine genel çözüm: 250 ms'yi geçen sayfa geçişinde eski içerik solar ve gösterge döner (`app.py`).
+- **Kanıt:**
+  - Yeni `test_jobs` 5 (günlük geçmişi, gerçek uçtan güncelleme, 409, zil, sayfa durumları); kodda bilerek yapılan sekiz bozmanın
+    sekizi yakalandı. `test_transport` 11 (352 hata koşusu; kalan sayfalarda tipli olmayan çağrı kalmadı), `test_roles` 19,
+    `test_guide` 9, `test_topbar` 45, `test_marl_forward_api` 6, `test_portfolios` 8.
+  - Gerçek tarayıcı (Chrome): araştırmacı iki temada, 1440 ve 780 pikselde; standart kullanıcı açık temada, 1440 pikselde. Konsol hatası ve yatay taşma yok.
+  - §2 kapısı (yerel): `handover_parity` `bit_es`. `marl/` altında dosya değişmedi.
+- **Sıradaki:** E PR 2 (arşiv: sayfalar, uçlar, testler, çalışma alanı göç betiği; Türkçe düzeltmeleri U1, U30).
 
 ## Versiyon geçmişi
 

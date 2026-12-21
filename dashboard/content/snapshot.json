@@ -551,9 +551,9 @@
   },
   {
    "ad": "Faz 12 denetim, sadeleştirme, M9 yeniden eğitim",
-   "durum": "sürüyor (plan v0.2; 2026-12-19)",
+   "durum": "sürüyor (plan v0.2; 2026-12-21)",
    "sinif": "suruyor",
-   "siradaki": "M9 ilk yürütme günü 2027-01-04 (günlük iş kendiliğinden); C0 bitti (2.34.0; test_auth 36, test_check_install 7); C2 + P8 bitti (2.35.0; test_panel_update 31); B2 bitti (2.36.0; test_roles 19); C1 bitti (2.37.0; test_transport 11); GY2 bitti (2.38.0; test_auth 42); D1 bitti (kayıt ve API 2.39.0, sayfalar 2.40.0; test_portfolios 8), sırada E; F7 sinyal kapısı: saptanmadı, yeni nesil eğitilmez"
+   "siradaki": "M9 ilk yürütme günü 2027-01-04 (günlük iş kendiliğinden); C0 bitti (2.34.0; test_auth 36, test_check_install 7); C2 + P8 bitti (2.35.0; test_panel_update 31); B2 bitti (2.36.0; test_roles 19); C1 bitti (2.37.0; test_transport 11); GY2 bitti (2.38.0; test_auth 42); D1 bitti (kayıt ve API 2.39.0, sayfalar 2.40.0; test_portfolios 8); E PR 1 bitti (menü ve araştırma sayfaları 2.41.0; test_jobs 5), sırada E PR 2 (arşiv); F7 sinyal kapısı: saptanmadı, yeni nesil eğitilmez"
   },
   {
    "ad": "Sunucu dağıtımı (VDS, CI/CD)",
@@ -658,8 +658,56 @@
    "H3": "FARK_GOZLENMEDI (yila_bagli, secime_duyarli; 6 yilda ortalama)",
    "NK": "FARK_GOZLENMEDI (yila_bagli, secime_dayanikli; 6 yilda ortalama)"
   },
-  "on_kayit": "phase-10-m8-design.md §6 ON KAYIT v1.0"
+  "on_kayit": "phase-10-m8-design.md §6 ON KAYIT v1.0",
+  "kayitli_deneme": 864,
+  "dsr_deneme": 10
  },
+ "nesiller": [
+  {
+   "ad": "m8",
+   "baslik": "M8 (Faz 10 MARL)",
+   "on_kayit": "m8-prereg-v1",
+   "belge": "docs/development/phase-11-m8-forward-annex.md",
+   "arsivler": [
+    {
+     "ad": "m8-2026",
+     "politika": 72
+    }
+   ],
+   "ilk_gun": "2026-11-23",
+   "okuma_seansi": 126,
+   "eslik": {
+    "gecti": true,
+    "fark": 1.6391277313232422e-07,
+    "esik": 1e-06,
+    "kaynak": "docs/development/measurements/phase11-handover/logits_compare.json"
+   }
+  },
+  {
+   "ad": "m9",
+   "baslik": "M9 (Faz 12, yürütme katmanı)",
+   "on_kayit": "m9-prereg-v1",
+   "belge": "docs/development/phase-12-m9-prereg.md",
+   "arsivler": [
+    {
+     "ad": "m9",
+     "politika": 36
+    },
+    {
+     "ad": "m8-2026-final",
+     "politika": 12
+    }
+   ],
+   "ilk_gun": "2027-01-04",
+   "okuma_seansi": 252,
+   "eslik": {
+    "gecti": true,
+    "fark": 0.0,
+    "esik": 1e-06,
+    "kaynak": "docs/development/measurements/phase12-f6/vds_result.json"
+   }
+  }
+ ],
  "kaynaklar": {
   "docs/development/measurements/phase10-m3/m3a_results.json": {
    "sha256": "2fc71e9785a767217333d4104cedb2c766003e97783d8ba1b6506e2d1349dcd7",
@@ -697,8 +745,20 @@
    "sha256": "ba21c3ff7c29ac14b9fdeb5122e4c0dd62a1079d1f424604df3705a1e5202bbb",
    "uretim_commit": "0e9d374"
   },
+  "docs/development/measurements/phase11-handover/logits_compare.json": {
+   "sha256": "f5d41a7520c23056b6a6d8ad26ed6c18c2d0380ccfac06ab5e074d53c2a3b509",
+   "uretim_commit": null
+  },
+  "docs/development/measurements/phase12-f5/archives.json": {
+   "sha256": "980fe412543191f8fad97b311b5ff371d123878d17680a13644aa07cc58fd3dd",
+   "uretim_commit": "06173cbf4d60bb1fa68f12c8d5597cfc78bdd45b"
+  },
+  "docs/development/measurements/phase12-f6/vds_result.json": {
+   "sha256": "a3f3addabda016e349d795e517f4c7c16a2dd7263c41c0874b9f0f93792b0643",
+   "uretim_commit": null
+  },
   "docs/development/system-map.md": {
-   "tablo_sha256": "89996ec24399a4db80d34dacbcc802796517c62ca683c6f026c8c19064168c29",
+   "tablo_sha256": "b62baa6fe3866e8ce1bd0e6ddbaf0a80d16f5af64e883910eca86524632d0bfa",
    "uretim_commit": null
   }
  }

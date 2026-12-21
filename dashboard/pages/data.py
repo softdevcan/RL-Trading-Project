@@ -37,6 +37,7 @@ import dashboard.components.fmt as F
 from dash.dash_table import DataTable
 from dashboard.components.table import TABLE_STYLES, numeric_columns
 from app.services.data_catalog import group_of
+from app.services.jobs import bist_issues
 
 # BIST-30 sembolleri ve kısa adlar — tek kaynak data/universe/bist30_panel.json (Faz 9 E0, Y11)
 from data.bist30_symbols import BIST30_SYMBOLS as _UNIVERSE, STOCK_INFO as _INFO
@@ -107,7 +108,8 @@ def layout():
         dbc.Card([
             dbc.CardHeader(html.Div([
                 html.Span("Ham piyasa verisini güncelle", className="card-title-sm"),
-                html.Small("Tek ajanlı RL, tahmin hattı ve günlük karar bu dosyaları okur.", className="data-muted"),
+                html.Small(["Tek ajanlı RL, tahmin hattı ve günlük karar bu dosyaları okur. İlerleme ve geçmiş: ",
+                            html.A("İşler", href="/dash/research/jobs", className="pf-link"), "."], className="data-muted"),
             ], className="data-card-head")),
             dbc.CardBody([
                 dbc.Row([
@@ -724,29 +726,13 @@ def render_readiness(r: dict | None) -> Any:
     ], color="warning", className="mb-0 py-2")
 
 
-def _bist_issues(res: dict) -> list[str]:
-    """Hisse güncellemesinde "tamamlandı" demeden önce söylenmesi gerekenler."""
-    short = lambda xs: ", ".join(str(x).replace(".IS", "") for x in xs)   # noqa: E731
-    out = []
-    if res.get("no_data"):
-        out.append(f"Yeni satır gelmeyen {len(res['no_data'])} hisse (tatil ya da kaynak hatası): {short(res['no_data'])}")
-    kept = {s: why for s, why in (res.get("kept") or {}).items() if why != "istenmedi"}
-    if kept:
-        out.append("Eski verisi korunan hisseler: " + "; ".join(f"{short([s])} ({why})" for s, why in kept.items()))
-    if res.get("lagging"):
-        out.append(f"Panelin son gününden geride kalan {len(res['lagging'])} hisse: {short(res['lagging'])}")
-    if res.get("indicator_error"):
-        out.append(f"Göstergeli panel yazılamadı, eski hâli duruyor: {res['indicator_error']}")
-    return out
-
-
 def _render_update_result(r: api.Result) -> Any:
     if not r.ok:
         return error_alert(r, "Güncelleme başarısız", dismissable=True, className="")
     result = r.data
     results = result.get("results", {})
     lines = []
-    issues = _bist_issues(results.get("bist_stocks") or {})
+    issues = bist_issues(results.get("bist_stocks") or {})
     failed = bool(issues) or any("error" in r or r.get("data_quality") for r in results.values())
     for src_key, res in results.items():
         src_label = next(

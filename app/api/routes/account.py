@@ -32,7 +32,7 @@ from sqlalchemy.orm import Session
 from app.auth import security, service
 from app.auth.db import get_db
 from app.auth.deps import CurrentUser
-from app.auth.models import SessionToken, User, as_utc
+from app.auth.models import Role, SessionToken, User, as_utc
 from app.auth.routes import client_ip
 from app.auth.workspace import workspace_usage
 from app.core.config import get_settings
@@ -259,6 +259,36 @@ def list_own_activity(
     return {"entries": entries, "count": len(entries)}
 
 
+def _job_items(now: float) -> list[dict]:
+    """Is merkezinin zildeki ozeti (Faz 12 E): gunluk isin uyarilari ve suren ya da yeni biten veri guncellemesi.
+
+    Sorunsuz biten gunluk is gosterilmez: her aksam olagan durum. Defter dosyalari okunmaz (`jobs.forward_alerts`).
+    """
+    from app.services import background_jobs, jobs, marl_forward
+
+    href = "/dash/research/jobs"
+    items = []
+    if background_jobs.is_running(marl_forward.JOB_NAME):
+        items.append({"id": "forward-running", "kind": "info", "title": "Günlük ileri test işi çalışıyor", "body": "",
+                      "href": href})
+    try:
+        alerts = jobs.forward_alerts()
+    except Exception as exc:  # noqa: BLE001 - okunamayan gunluk zili dusurmez ama gizlenmez
+        alerts = [{"code": "okunamadi", "text": f"Günlük işin kaydı okunamadı: {exc}"}]
+    items += [{"id": f"forward-{a['code']}-{i}", "kind": "error", "title": "Günlük iş uyarısı", "body": a["text"][:160],
+               "href": href} for i, a in enumerate(alerts)]
+    up = jobs.update_state()
+    if up and up["finished"] is None:
+        items.append({"id": "data-running", "kind": "info", "title": "Veri güncellemesi sürüyor",
+                      "body": f"{len(up['done'])} / {len(up['sources'])} kaynak bitti", "href": href})
+    elif up and _is_recent_iso(up["finished"], now):
+        items.append({"id": "data-done", "kind": "success" if up["ok"] else "error",
+                      "title": "Veri güncellemesi bitti" if up["ok"] else "Veri güncellemesinde sorun var",
+                      "body": up["error"] or "; ".join(r["text"] for r in up["results"].values() if not r["ok"])[:160],
+                      "href": href})
+    return items
+
+
 @router.get("/notifications")
 def list_notifications(user: CurrentUser) -> dict:
     """Ust cubuktaki zil icin bildirimler.
@@ -276,7 +306,7 @@ def list_notifications(user: CurrentUser) -> dict:
     halde son kosumun sonucu sonsuza kadar zilde asili kalirdi.
     """
     now = time.time()
-    items: list[dict] = []
+    items: list[dict] = _job_items(now) if user.role == Role.ADMIN else []
 
     # ── RL egitimi ────────────────────────────────────────────────────────
     try:

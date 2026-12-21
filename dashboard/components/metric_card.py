@@ -15,9 +15,9 @@ icin duruyor; verilirse tone'u ezer.
 from dash import html
 import dash_bootstrap_components as dbc
 
-from dashboard.theme import GREEN, RED, TEXT, TEXT_MUTED
+from dashboard.theme import GREEN, RED, TEXT, TEXT_MUTED, YELLOW
 
-_TONES = {"neutral": TEXT, "profit": GREEN, "loss": RED}
+_TONES = {"neutral": TEXT, "profit": GREEN, "loss": RED, "warn": YELLOW}
 
 
 def tone_color(tone: str) -> str:
@@ -87,7 +87,7 @@ def create_metric_card(
     icon:     Bootstrap ikon sinifi. Her zaman notr (`--muted`) cizilir —
               ikon dekoratiftir, anlam tasimaz.
     card_id:  Deger elemani icin id (callback hedefi)
-    tone:     "neutral" (varsayilan) | "auto" | "profit" | "loss"
+    tone:     "neutral" (varsayilan) | "auto" | "profit" | "loss" | "warn"
     """
     value_props = {
         "className": "metric-value",

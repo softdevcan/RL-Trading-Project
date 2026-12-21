@@ -10,7 +10,7 @@ Sayfa üç soruyu cevaplar: portföyde hangi hisseler var, gün gün ne kazandı
 - İleri veri görünümü ARA GÖRÜNÜMDÜR: tez sonucu değil; ileri test 126. seansta ön kayıtlı kurala göre bir kez okunur
   (phase-11-m8-forward-annex.md). Ürün portföyü (tam lot) ileri teste girmez, kayıt tutmaz.
 
-API: GET /api/marl/forward/status | /view | /product ; POST /api/marl/forward/run. Sayfa ve uçların hepsi yalnız
+API: GET /api/marl/forward/status | /view | /product. Günlük iş İşler sayfasından başlatılır. Sayfa ve uçlar yalnız
 araştırmacı (Faz 12 D1); standart kullanıcının gördükleri `pages/strategies.py` ve `pages/portfolios.py`.
 Sayfa açılışta durumu sorar ve iş çalışıyorsa yoklamayı açar (dashboard/CLAUDE.md uzun işler kuralı).
 Render fonksiyonları saf (store sözlüğü -> bileşen); `tests/test_marl_sim_book.py` sentetik defterle çağırır.
@@ -27,6 +27,7 @@ from plotly.subplots import make_subplots
 import dashboard.api_client as api
 from dashboard.components import plain, srv_store
 from dashboard.components.fmt import d_full, d_long, d_short
+from dashboard.components.forward_view import RUN_STATUS, forward_status, job_alerts, run_time
 from dashboard.components.metric_card import create_metric_card
 from dashboard.components.page_header import create_page_header
 from dashboard.components.state_block import error_alert
@@ -49,8 +50,6 @@ def seeds_for(focus: str) -> list:
     return NULL_SEEDS if focus == "null" else SEEDS
 READ_SESSIONS = 126
 FORWARD_START = "2026-11-23"
-RUN_STATUS = {"yazildi": "yazıldı", "degisiklik_yok": "değişiklik yok", "baslamadi": "başlamadı",
-              "panel_hatasi": "veri alınamadı", "hata": "hata"}              # forward_job durum kodu -> metin
 RANGES = [{"label": "1A", "value": "1m"}, {"label": "3A", "value": "3m"}, {"label": "Tümü", "value": "all"}]
 RANGE_LEN = {"1m": 21, "3m": 63, "all": None}
 LINE_KEYS = ("orange", "purple", "cyan", "gold", "yellow")    # kıyas çizgileri; mavi incelenen portföyün
@@ -680,26 +679,6 @@ def diff_figure(view: dict, theme: str | None = None):
     return fig
 
 
-def forward_status() -> dict:
-    """Sayfa üstünün durumu (araştırmacının ana sayfası ve M9 da kullanır). Okunamadıysa {"error": neden}: "arşiv yok"
-    ya da "seans yok" gibi geçerli bir durumla karışmaz (U39)."""
-    r = api.get_marl_forward_status()
-    return r.data if r.ok else {"error": r.reason}
-
-
-def job_alerts(status: dict) -> list:
-    """Günlük işin uyarıları (`forward_job.run_alerts`, §3.20); sorun yoksa boş liste. Ana sayfa da kullanır."""
-    if (status or {}).get("error"):
-        return [dbc.Alert(f"Günlük güncellemenin durumu alınamadı: {status['error']} Aşağıdaki rakamların güncel olup "
-                          "olmadığı bilinmiyor.", color="danger", className="mb-3")]
-    items = (status or {}).get("alerts") or []
-    if not items:
-        return []
-    return [dbc.Alert([html.Strong("Günlük iş uyarısı"),
-                       html.Ul([html.Li(a["text"]) for a in items], className="mb-0")],
-                      color="warning", className="mb-3")]
-
-
 def banner(window: str, status: dict) -> list:
     s = status or {}
     if s.get("available") is False:
@@ -710,8 +689,7 @@ def banner(window: str, status: dict) -> list:
     last = s.get("last_run") or {}
     run_txt = "çalışıyor" if s.get("running") else RUN_STATUS.get(last.get("status"), last.get("status") or "—")
     margin = (last.get("margin_coverage") or {}).get("horizon_end") or "—"
-    fin = (last.get("finished_trt") or "")[:16].replace("T", " ")     # TRT (§3.14); ham `finished` yazanin yerel saati
-    meta = (f"Son defter günü {s.get('last_date') or '—'} · son çalışma {run_txt} {fin + ' TRT' if fin else ''} · "
+    meta = (f"Son defter günü {s.get('last_date') or '—'} · son çalışma {run_txt} {run_time(last)} · "
             f"marj denetimi geçerli {margin}")
     if s.get("error"):
         meta = "durum alınamadı"
@@ -740,16 +718,14 @@ def layout():
     running = bool(status.get("running"))
     n = int(status.get("n_sessions") or 0)
     default_window = "forward" if n > 0 or status.get("error") else "test2026"      # bilinmiyorsa "seans yok" sayma (U8)
-    admin_btn = dbc.Button([html.I(className="bi bi-play-circle me-2"), "Şimdi çalıştır"],
-                           id="sim-run-btn", color="primary", size="sm")
     return html.Div([
         dcc.Interval(id="sim-poll", interval=5_000, disabled=not running, n_intervals=0),
         dcc.Store(id="sim-view-all"), dcc.Store(id="sim-view"), dcc.Store(id="sim-book"), dcc.Store(id="sim-sel"),
-        create_page_header("Sanal Para Simülasyonu",
+        create_page_header("İleri test · M8",
                            "Eğitimi bitmiş ve artık değiştirilmeyen yapay zekâ modelleri ile basit kurallar, aynı sanal "
                            "parayla, aynı günlerde ve aynı işlem maliyetiyle yatırım yapıyor",
-                           actions=admin_btn),
-        html.Div(id="sim-run-msg", className="mb-2"),
+                           actions=html.A([html.I(className="bi bi-list-task me-2"), "Günlük iş ve geçmişi"],
+                                          href="/dash/research/jobs", className="btn btn-outline-secondary btn-sm")),
         # 1. sade özet: alan dışından bir okur yalnız bu kartı okuyup çıkabilmeli (§3.18)
         dbc.Card([
             dbc.CardHeader(html.Div([
@@ -1131,19 +1107,6 @@ def register_callbacks(app):
     def seed_enabled(focus, seed):
         s = seeds_for(focus)
         return focus not in ARMS, [{"label": str(x), "value": x} for x in s], seed_of(focus, seed)
-
-    @app.callback(
-        Output("sim-run-msg", "children"), Output("sim-poll", "disabled", allow_duplicate=True),
-        Input("sim-run-btn", "n_clicks"), prevent_initial_call=True,
-    )
-    def run_now(n):
-        if not n:
-            return no_update, no_update
-        r = api.run_marl_forward()
-        if not r.ok:
-            return error_alert(r, "İş başlatılamadı"), no_update
-        msg = "İş başlatıldı." if r.data.get("started") else "İş zaten çalışıyor."
-        return dbc.Alert(msg, color="info", className="py-2 mb-0"), False
 
     @app.callback(
         Output("sim-banner", "children"), Output("sim-poll", "disabled"),

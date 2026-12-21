@@ -120,13 +120,17 @@ ok6 &= codes({**base, 'panel_update': {'stopped': [{'date': '2026-12-11', 'reaso
 ok6 &= codes({**base, 'margin_coverage': {'limited_by': 'check', 'horizon_end': '2026-12-21'}}) == ['marj_suresi']
 ok6 &= codes(base, datetime.fromisoformat('2026-12-14T19:01+03:00')) == []                  # cuma -> pazartesi
 ok6 &= codes(base, datetime.fromisoformat('2026-12-16T19:01+03:00')) == ['is_calismiyor']
+from datetime import date  # noqa: E402
+
+from dashboard.components.forward_view import job_alerts  # noqa: E402
 from dashboard.pages import home as HP  # noqa: E402
 from dashboard.pages import simulation as SPG  # noqa: E402
 
 st_ui = {'n_sessions': 15, 'last_run': {'status': 'panel_hatasi'}, 'alerts': s_bad.get('alerts', [])[:1]}
 txt = (st_ui['alerts'] or [{'text': 'UYARI YOK'}])[0]['text']
-ok6 &= txt in str(SPG.banner('forward', st_ui)) and txt in str(HP._status_block(st_ui))
-ok6 &= 'uyarısı' not in str(SPG.banner('forward', {**st_ui, 'alerts': []})) and HP.status_values(st_ui)['run'] == 'veri alınamadı'
+ok6 &= txt in str(SPG.banner('forward', st_ui)) and txt in str(job_alerts(st_ui))
+ok6 &= 'uyarısı' not in str(SPG.banner('forward', {**st_ui, 'alerts': []})) and HP.day_rows(st_ui, date(2026, 12, 11))[0][:2] == (
+    'warn', 'M8 günlük işi: veri alınamadı · 15 / None seans')
 check("6. hata gizlenmez: panel cekimi hatasi -> 'panel_hatasi' + maskeli metin, defter yine ilerler; uyari status, "
       "ana sayfa ve simulasyon bandinda; durdurulan gun / marj suresi / calismayan is uyarir; sorunsuz calisma uyarisiz", ok6)
 

@@ -5,7 +5,7 @@ Soru: sayfanin API yanitindan okudugu anahtar, API'nin gercekten dondurdugu bici
 kartlari `price_try`, `usd_per_oz` ... ariyor; yanit `{prices: [...], fetched_at}` -> kartlar hep "—".)
 
 Kontroller:
-  1. Kapsam: kalan sayfalarin (K-F12-5 sonrasi: academic, account, data, guide, home, prediction, simulation,
+  1. Kapsam: kalan sayfalarin (K-F12-5 sonrasi: academic, account, data, generations, guide, home, jobs, prediction, simulation,
      simulation_m9 (Faz 12 D2), strategies / portfolios / portfolio_new / portfolio (Faz 12 D1), users + ust cubuk) her `api.*` cagri noktasi siniflanir: okunan yol var / statik izlenemiyor (Store'a, secenek listesine gidiyor).
      Arsive gidecek dort sayfa (training, hyperopt, models, daily_trading) KAPSAM DISI.
   2. Sema kaynagi: response_model'li uclarda OpenAPI semasi (statik, ag yok); digerlerinde kayitli sema
@@ -216,7 +216,7 @@ def schema_for(func: str, shapes: dict, oa: dict, rec: dict) -> tuple[set | None
 # ── kayit (--record) ─────────────────────────────────────────────────────────────────────────────────────────────────
 READ_CALLS = {   # yalniz okuma; ag gerektirenler (get_earliest_date, altin) kaydedilmez: OpenAPI semasi var ya da beyan
     "get_account": (), "get_own_sessions": (), "get_own_activity": (), "get_notifications": (), "list_users": (),
-    "get_audit_log": (), "get_health": (), "get_models": (), "get_data_catalog": (), "get_data_list": (),
+    "get_audit_log": (), "get_jobs": (), "get_models": (), "get_data_catalog": (), "get_data_list": (),
     "get_best_models": (), "get_model_comparison": (), "get_prediction_models": (), "get_prediction_symbols": (),
     "get_prediction_active_trainings": (), "get_prediction_performance": ("AKBNK.IS",),
     "get_prediction_history": ("AKBNK.IS",), "get_prediction_chart_data": ("AKBNK.IS",),
@@ -264,6 +264,11 @@ def record(tmp: str, only: list[str]) -> None:
     from flask import Flask
 
     from app.main import app
+    from app.services import jobs            # is merkezi: bir bitmis + bir suren guncelleme (yalniz gecici veritabani, bellek)
+    jobs.update_started(["gold"], "incremental")
+    jobs.update_finished(u, {"gold": {"rows": 1}})
+    jobs.update_started(["gold", "macro"], "incremental")
+    jobs.update_step("gold")
     from dashboard import api_client as api
     ctx_app = Flask("api_contract")        # api_client._forward_auth yalniz flask.request cerezlerini okur
     rec: dict = {}

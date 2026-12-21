@@ -13,7 +13,8 @@ Ne dogrular (Faz 8, G):
      paletin icinde; secim Rehber'e `#terim-<id>` capasiyla gidiyor, Rehber'deyken
      yalniz capa degisiyor, baska sayfaya gecis capayi temizliyor.
   6. Yapisal bekci: kenar cubugundaki her menu maddesinin kirinti karsiligi
-     var. Menuye madde eklenip buraya eklenmezse ust cubuk sessizce bosalir.
+     var. Menuye madde eklenip buraya eklenmezse ust cubuk sessizce bosalir. Kapali gelen gruplar (Faz 12 E)
+     `<details>`; maddeleri yine DOM'da.
   7. Bildirimler: /api/account/notifications bellekteki calisma durumlarindan
      ne uretiyor (suren/hatali/yeni biten), "yakinda bitti" penceresi disinda
      kalan kosum zilde asili kaliyor mu, baska kullanicinin kosumu siziyor mu,
@@ -125,15 +126,15 @@ def main() -> int:
         r = fire(c, "topbar-crumb", ["/dash/training"])
         check("Kirinti callback'i calisti", r.status_code == 200, f"(got {r.status_code})")
         crumb = r.json()["response"]["topbar-crumb"]["children"]
-        check("Grup dogru", crumb[0]["props"]["children"] == "Sistem",
+        check("Grup dogru", crumb[0]["props"]["children"] == "Eski hat",
               f"(got {crumb[0]['props']['children']!r})")
         check("Sayfa adi dogru", crumb[2]["props"]["children"] == "Eğitim",
               f"(got {crumb[2]['props']['children']!r})")
 
         r = fire(c, "topbar-crumb", ["/dash/"])
         crumb = r.json()["response"]["topbar-crumb"]["children"]
-        check("Ana sayfa kirintisi", crumb[2]["props"]["children"] == "Başla",
-              f"(got {crumb[2]['props']['children']!r})")
+        check("Ana sayfa kirintisi: grup adi yok, yalniz sayfa (Faz 12 E)",
+              [x["props"]["children"] for x in crumb] == ["Başla"], f"(got {crumb})")
 
         r = fire(c, "topbar-crumb", ["/dash/bilinmeyen"])
         check("Bilinmeyen rotada kirinti bos",
@@ -144,8 +145,8 @@ def main() -> int:
         r = fire(c, "topbar-crumb", ["/dash/data"])
         actions = r.json()["response"]["topbar-actions"]["children"]
         check("Veri sayfasinda sonraki adim var", bool(actions))
-        check("Sonraki adim egitime goturuyor",
-              actions and actions[0]["props"]["href"] == "/dash/training",
+        check("Sonraki adim Isler'e goturuyor",
+              actions and actions[0]["props"]["href"] == "/dash/research/jobs",
               f"(got {actions[0]['props']['href'] if actions else None})")
 
         r = fire(c, "topbar-crumb", ["/dash/account"])
@@ -203,6 +204,12 @@ def main() -> int:
     check("Her menu maddesinin kirintisi var", not missing, f"eksik: {missing}")
     bad = [p.href for p in R.PAGES if p.next and p.next[2] not in R.BY_PATH]
     check("Sonraki adim haritasi gecerli rotalara isaret ediyor", not bad, f"gecersiz: {bad}")
+    from dashboard.components import sidebar as SB  # noqa: E402
+    folded = [(g, SB._group(g, pages, i)) for i, (g, pages) in enumerate(R.menu(True)) if g in R.COLLAPSED]
+    check("Kapali gruplar katlanir (Arastirma, Eski hat) ve her maddesi icinde",
+          [g for g, _ in folded] == [R.RESEARCH, R.LEGACY]
+          and all(len(x) == 1 and type(x[0]).__name__ == "Details" and len(x[0].children) == 1 + len(dict(R.menu(True))[g])
+                  and not getattr(x[0], "open", False) for g, x in folded), str(folded)[:300])
 
     print("\n8) Bildirimler (/api/account/notifications + zil)")
     # Bildirimler kalici bir tablodan degil, BELLEKTEKI calisma durumlarindan
@@ -217,6 +224,10 @@ def main() -> int:
     with session_scope() as db:
         uid = db.query(User).filter(User.email == "root@test.local").first().id      # zil arastirmacida (Faz 12 B2)
         other = db.query(User).filter(User.email == "user@test.local").first().id
+
+    # Gunluk isin gecmisi bu makinenin gercek kaydindan okunur; burada bos sayilir (zildeki is satirlari test_jobs.py'de)
+    from app.services import jobs as _jobs
+    _jobs.runs = lambda generation: []
 
     def notifications(client: TestClient) -> list:
         r = client.get("/api/account/notifications")

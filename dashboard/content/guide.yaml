@@ -391,7 +391,7 @@ sss:
         portföylerini aynı maliyetle geçmedi. Dondurulmuş modeller şimdi yeni günlerde sanal parayla izleniyor; bu izleme
         yeterli gün birikmeden okunmaz.
       terimler: [m8, kural-portfoyleri, ileri-veri-testi]
-    - soru: Araştırmacının ana sayfasındaki "öne çıkan model" en iyi model mi?
+    - soru: Deneyler sayfasında adı öne çıkan model en iyi model mi?
       cevap: >-
         Hayır, bir sıralama değil. Son sınav en iyi kolu seçmez; sayfa öğrenen kollar arasında ortalaması en yüksek
         olanı, aynı maliyetteki kural portföylerinin yanında gösterir. Kural portföyleri öğrenen kolların hepsinin üstünde.

@@ -120,7 +120,7 @@ def layout():
         create_page_header("Fiyat Tahmini",
                            "Model eğit, eğitilmiş modellerle tahmin üret.",
                            note=["Bilgi kapısı (P5): gerçek tahmin sinyalinde yön bilgisi tespit edilmedi; "
-                                 "ayrıntı ", html.A("Rehber › Deneyler", href="/dash/guide#deney-p5-kapi"), "."]),
+                                 "ayrıntı ", html.A("Araştırma › Deneyler", href="/dash/research/experiments#deney-p5-kapi"), "."]),
 
         # Altin ozeti — kompakt seritler
         _gold_summary_section(),

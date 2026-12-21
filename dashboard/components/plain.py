@@ -1,8 +1,8 @@
 """
-Sade dil katmanı (Faz 11 §3.18): ana sayfa ve simülasyon sayfasının ÜSTÜ alan dışından birinin (hoca, yatırımcı,
+Sade dil katmanı (Faz 11 §3.18): Deneyler ve ileri test sayfasının ÜSTÜ alan dışından birinin (hoca, yatırımcı,
 meraklı) okuyabileceği dilde; ayrıntı aşağı doğru artar.
 
-- Strateji adları ve tek cümlelik açıklamalar TEK YER burası (simülasyon + ana sayfa ithal eder). Teknik kod
+- Strateji adları ve tek cümlelik açıklamalar TEK YER burası (ileri test, Deneyler ve Stratejiler ithal eder). Teknik kod
   (M-none, S-esm, ...) adın sonunda parantezde kalır ki akademik okur M8 belgeleriyle eşleştirebilsin.
 - Terim tanımları ELLE YAZILMAZ: `dashboard/content/glossary.yaml` `sade` alanından okunur (K28 tek kaynak) ve
   Rehber'deki terim çapasına (`/dash/guide#terim-<id>`) bağlanır.

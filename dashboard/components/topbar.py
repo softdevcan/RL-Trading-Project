@@ -16,12 +16,7 @@ Icerik
   zaten baslik + alt metni veriyor; buradaki katki hangi grupta oldugun.
 - **Sag**: baglamsal eylem, arama, gorunum anahtari.
 
-Baglamsal eylem nasil seciliyor
--------------------------------
-Rastgele kisayol degil: `docs/development/rl-stability-portfolio-analysis.md`
-icinde belgelenen arayuz akisi (veri indir -> egit -> analiz) izleniyor.
-Her sayfa icin "bu isten sonra sirada ne var" baglantisi konuyor; akista
-karsiligi olmayan sayfada (Hesabim, Kullanicilar) slot bos kalir.
+Baglamsal eylem: sayfanin `next` alani (`dashboard/routes.py`); siradaki adimi olmayan sayfada slot bos kalir.
 """
 
 from dash import html, dcc, no_update
@@ -42,7 +37,7 @@ def _search_options() -> list[dict]:
     """
     researcher = is_admin()
     return [
-        {"label": f"{p.group} · {p.label}", "value": p.href}
+        {"label": f"{p.group} · {p.label}" if p.group else p.label, "value": p.href}
         for p in routes.PAGES if routes.allowed(p, researcher) and not p.has_param
     ] + _glossary_options()
 
@@ -64,14 +59,13 @@ def _glossary_options() -> list[dict]:
 def create_topbar() -> html.Div:
     """Ust cubugu dondur. `app.py::serve_layout` her sayfa yuklemesinde cagirir.
 
-    Zil yalniz arastirmacida: gosterdigi isler (egitim) standart kullanicida yok (B3 karar 6).
+    Zil yalniz arastirmacida: gosterdigi isler (gunluk is, veri guncellemesi) standart kullanicida yok (B3 karar 6).
     """
     bell = [
         # Bildirim yoklamasi her sayfada calisir. Cadans, panonun zaten
         # var olan surekli yoklayicilariyla ayni (prediction.py 60 sn);
         # yeni bir yuk sinifi acmiyor. Yan etki: acik sekme oturumu
-        # canli tutar (sessiz yenileme) — bu davranis home.py'nin 30 sn'lik
-        # yoklayicisiyla zaten vardi, burada tum sayfalara yayiliyor.
+        # canli tutar (sessiz yenileme).
         dcc.Interval(id="topbar-notify-tick", interval=60_000, n_intervals=0),
         _notify_menu(),
     ] if is_admin() else []
@@ -101,8 +95,8 @@ def _notify_menu() -> dbc.DropdownMenu:
     """Bildirim zili.
 
     Icerigi `/api/account/notifications` dolduruyor: kalici bir bildirim
-    tablosu YOK, gosterilenler bellekteki calisma durumlarinin ozeti (RL
-    egitimi, tahmin egitimi). Bu yuzden "okundu" isareti de yok — bir sey
+    tablosu YOK, gosterilenler islerin o anki durumunun ozeti (gunluk ileri test isi,
+    veri guncellemesi, eski egitimler). Bu yuzden "okundu" isareti de yok — bir sey
     bittiginde/duzeldiginde satir kendiliginden kayboluyor.
 
     Rozet `label` icinde: dbc toggle dugmesini `label`'dan uretiyor, id
@@ -155,11 +149,10 @@ def register_callbacks(app):
 
         crumb = []
         if page and routes.allowed(page, researcher):
-            crumb = [
-                html.Span(page.group, className="topbar-group"),
-                html.I(className="bi bi-chevron-right topbar-sep"),
-                html.Span(page.label, className="topbar-page"),
-            ]
+            crumb = [html.Span(page.label, className="topbar-page")]
+            if page.group:
+                crumb = [html.Span(page.group, className="topbar-group"),
+                         html.I(className="bi bi-chevron-right topbar-sep"), *crumb]
 
         action = routes.next_step(page, researcher)
         actions = []

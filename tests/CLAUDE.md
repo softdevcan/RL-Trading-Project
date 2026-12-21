@@ -144,8 +144,8 @@ python tests/test_marl_forward_api.py       # Faz 11/S4 /api/marl/forward/*: MAR
                                            #          admin 200 + denetim kaydi (tetik sahte), zamanlayici kurali; S5 view/product 401/200/422 + lot tablosu muhasebesi (lot x kapanis + nakit = deger) + /dash/simulation
                                            #          sayfa ve callback'leri; Faz 12 D2 M9 uclari 401; standart kullanici iki nesilde 403 (tek egitim uyesi dahil) + iki sayfa
                                            #          "Yetkisiz erisim" + menude/aramada yok, admin 200 (arsiv yoksa 409) / M8-son-nokta 422 + /dash/simulation-m9
-                                           #          sayfa ve callback zinciri (gercek M9 deposu); status'ta M9 alan kumesi sabit (getiri/Sharpe yok); §3.14 ana sayfa: one cikan M-none (bos kol haric) + kurallar ustte, M8 grafigi = snapshot
-                                           #          m8_ozet, 2026 test kutusu, son calisma TRT damgasi (6, ~25 sn; arsiv yoksa 5-6 atlanir)
+                                           #          sayfa ve callback zinciri (gercek M9 deposu); status'ta M9 alan kumesi sabit (getiri/Sharpe yok); Faz 12 E: Basla'nin durum listesi
+                                           #          ve Nesiller tablosu API'nin seans sayilariyla ayni, Deneyler'de M8 grafigi = snapshot m8_ozet, son calisma TRT damgasi (6, ~25 sn; arsiv yoksa 5-6 atlanir)
 python tests/test_marl_sim_book.py          # Faz 11 §3.13 simulasyon sayfasi gunluk defteri (forward_views.daily_book): gercek step_integer ile sentetik gunler;
                                            #          sum(katki)+faiz-komisyon = dV, lot x fiyat + nakit = deger, ort. maliyet bagimsiz denetim, islem goremeyen hissede emir yok,
                                            #          2 mutasyon; sayfa render (iz sayisi, 1A, tablo satirlari, gun secimi, kol ortalamasi karti), ileri pencere on kayit dili, §3.18 secim/tablo + bos kol tohumu, sade ozet + esli fark + kisa pencerede Sharpe yok (7, ~3 sn; ana venv, VERI GEREKMEZ)
@@ -204,6 +204,8 @@ python tests/test_f3_lib.py               # Faz 12/F3 M9 aday elemesi (F2 belges
                                            #          excess_sharpe, degistirilebilir bos durumda nominali asmaz, ekilmis etki, Holm); okuma tablosu O1-O4 (esitlikte aile
                                            #          sirasi, birlesim adlandirmasi, deneme kaydi ortusmesi); okuyucu uctan uca sentetik agacta: O4 + --combo birlesim yolu,
                                            #          42 satir, saglik bekcisi kirli seriyi, SHA farkini ve birlesim yolunda kod/okuyucu degisimini reddeder (9, ~1 dk; ana venv; 2/3/6 panel ve M8 kosusu yoksa atlanir)
+python tests/test_jobs.py                  # Faz 12 E is merkezi: gunluk is gecmisi + veri guncellemesi (gercek uc, sahte cekici) -> /api/jobs, Isler
+                                           #        sayfasi ve zil birlikte; 401/403/409, hata ve eksik ayri; Basla satirlari (5, ~8 sn, ag yok)
 python tests/test_transport.py             # Faz 12 C1: pano iletim katmani. Result (hata / bos ayri), gercek zaman asimi, her geri
                                            #        cagirma x 4 hata x 2 rol: neden ekranda, gecerli durum cumlesi yok; tipli olmayan cagri
                                            #        mandali; biten oturum girise yonlenir (11, ~7 sn, ag yok)
@@ -215,8 +217,8 @@ python tests/test_api_contract.py         # Faz 12/A1 pano <-> API sozlesmesi (U
                                            #          cekirdek, M9 deposu 2027-01-04'ten once bos, kayit ondan sema cikaramaz).
                                            #          `--record`: semayi tohumlanmis surec ici uygulamadan yeniden uretir (gecici kimlik + calisma alani, yalniz okuma; yerel veri gerekir)
 python tests/test_guide.py                 # K28 R1 sistem sozlugu: sema, ilgili + kisaltma baglantisi, kod/belge yollari, kaynak
-                                           #          literature-table'da, yasakli ifade, docs/sozluk.md tazeligi; her biri mutasyonla; R2 Rehber sayfasi kurulus + arama + menu; R3 deney kartlari kaynaga esit + snapshot/harita bayatligi;
-                                           #          kademeye gore rozet (M8 nihai), ana sayfa M8 ozeti (m8_ozet) kaynaga esit, bilinmeyen kademe mutasyonu (9, ~5 sn; ana venv)
+                                           #          literature-table'da, yasakli ifade, docs/sozluk.md tazeligi; her biri mutasyonla; R2 Rehber ve Deneyler sayfalari (bolumler ayrik) + arama + menu; nesillerin arsiv sayilari; R3 deney kartlari kaynaga esit + snapshot/harita bayatligi;
+                                           #          kademeye gore rozet (M8 nihai), M8 ozeti (m8_ozet) kaynaga esit, bilinmeyen kademe mutasyonu (9, ~5 sn; ana venv)
 python scripts/analyze_milestone0.py --self-test  # M0' m0p-v2 analizi sentetik kayitla: hucre/N sayimi, 2021 dogrulayici penceresi,
                                            #          sifir etkide red yok, PC060 tespiti, Q3 okuma kurali, eksik kayitta durur (9, ~5 sn)
 ```

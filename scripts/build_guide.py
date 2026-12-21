@@ -216,6 +216,16 @@ M8_READING = 'docs/development/measurements/phase10-m8/m8_reading.json'
 M8_ARMS = ('M-none', 'null', 'M-self', 'M-gat', 'S-agr', 'S-esm')
 M8_RULES = ('minvar', 'hrp', 'bh', 'ew')
 M8_COST_BPS = 20              # on kayitli maliyet (gidis-donus), M8 §6
+# Nesiller sayfasi (Faz 12 E, B3 §4.2): politika sayilari ve sunucu esligi. Yapilandirmanin kendisi marl/generations.py.
+MSR = 'docs/development/measurements'
+GEN_ARCHIVES = {      # arsiv adi -> (kaynak, alan): sayi, ya da kol -> tohum sozlugu (eleman sayisi)
+    'm8-2026': (M8_READING, 'forward_policies_2026'),
+    'm9': (f'{MSR}/phase12-f5/archives.json', 'm9.n_policies'),
+    'm8-2026-final': (f'{MSR}/phase12-f5/archives.json', 'm8-2026-final.n_policies')}
+GEN_PARITY = {        # dondurulmus politikanin sunucudaki ciktisi egitim makinesiyle ayni mi (en buyuk fark <= esik)
+    'm8': (f'{MSR}/phase11-handover/logits_compare.json', 'max_abs_loc', 'threshold_s2'),
+    'm9': (f'{MSR}/phase12-f6/vds_result.json', 's2.max_abs_loc', 's2.tolerance')}
+GEN_TAGS = {'m8': 'm8-prereg-v1', 'm9': 'm9-prereg-v1'}      # on kayit etiketleri (git)
 DONE_WORDS = ('bitti', 'donduruldu', 'kapandı', 'kapandi')
 
 
@@ -378,8 +388,35 @@ def build_snapshot(guide: dict, root: str = ROOT) -> dict:
     sources[rel] = {'tablo_sha256': hashlib.sha256(table.encode('utf-8')).hexdigest(), 'uretim_commit': None}
     m8, js = build_m8_summary(root, cache)
     sources.setdefault(M8_READING, _source_rec(M8_READING, js, root))
+    gens, used = build_generations(root, cache)
+    for src, js in used.items():
+        sources.setdefault(src, _source_rec(src, js, root))
     return {'not': 'URETILDI: scripts/build_guide.py <- dashboard/content/guide.yaml + kaynaklar. ELLE DUZENLEME.',
-            'kartlar': cards, 'asamalar': stages, 'm8_ozet': m8, 'kaynaklar': dict(sorted(sources.items()))}
+            'kartlar': cards, 'asamalar': stages, 'm8_ozet': m8, 'nesiller': gens,
+            'kaynaklar': dict(sorted(sources.items()))}
+
+
+def build_generations(root: str = ROOT, cache: dict | None = None) -> tuple[list, dict]:
+    """Nesiller sayfasinin degismeyen kismi + okunan kaynaklar {yol: json}. Seans sayisi canli gelir (API)."""
+    sys.path.insert(0, ROOT)
+    from marl import generations as G
+    cache, used, out = {} if cache is None else cache, {}, []
+
+    def read(rel, alan):
+        v, used[rel] = _resolve({'kaynak': rel, 'alan': alan}, root, cache)
+        return v
+    for g in G.ALL:
+        arch = []
+        for path in g.archives:
+            name = os.path.basename(path)
+            v = read(*GEN_ARCHIVES[name])
+            arch.append({'ad': name, 'politika': sum(len(x) for x in v.values()) if isinstance(v, dict) else int(v)})
+        rel, diff, tol = GEN_PARITY[g.name]
+        d, t = float(read(rel, diff)), float(read(rel, tol))
+        out.append({'ad': g.name, 'baslik': g.label, 'on_kayit': GEN_TAGS[g.name], 'belge': g.prereg, 'arsivler': arch,
+                    'ilk_gun': g.forward_start, 'okuma_seansi': g.read_sessions,
+                    'eslik': {'gecti': d <= t, 'fark': d, 'esik': t, 'kaynak': rel}})
+    return out, used
 
 
 def build_m8_summary(root: str = ROOT, cache: dict | None = None) -> tuple[dict, dict]:
@@ -397,7 +434,8 @@ def build_m8_summary(root: str = ROOT, cache: dict | None = None) -> tuple[dict,
     labels = {h: field(js, f'contrasts.{h}.label_full') for h in ('H1', 'H2', 'H3', 'NK')}
     return {'kaynak': M8_READING, 'katlar': folds, 'hucre_kol_basi': int(field(js, 'contrasts.H1.n_pairs')),
             'maliyet_bps': M8_COST_BPS, 'kollar': arms, 'kurallar': rules, 'etiketler': labels,
-            'on_kayit': field(js, 'prereg')}, js
+            'on_kayit': field(js, 'prereg'), 'kayitli_deneme': int(field(js, 'registered_trials')),
+            'dsr_deneme': int(field(js, 'descriptive.dsr.n_trials'))}, js
 
 
 def snapshot_text(snap: dict) -> str:
