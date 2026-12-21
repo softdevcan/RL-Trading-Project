@@ -1225,7 +1225,7 @@ Karar K-F12-15. U24'ün kök nedeni.
   çağrılmayan `data/info` silindi.
 - **Arka plan işleri** (B3 §6.3): eğitim, HPO ve tahmin işlerini başlatan uç kalmadı. Zil yalnız günlük işi ve veri güncellemesini gösterir.
 - **Çalışma alanları** (K-F12-7, B3 §6.4): `scripts/archive_workspaces.py` (`--dry-run`, `--apply`, `--undo`). `models`, `results`, `data` ve `logs`
-  dizinlerini `_arsiv_faz12/` altına taşır; dosya silmez, dolu hedefin üstüne yazmaz, sanal portföylere dokunmaz. **Sunucuda koşulmadı:**
+  dizinlerini `_arsiv_faz12/` altına taşır; dosya silmez, dolu hedefin üstüne yazmaz, sanal portföylere dokunmaz. Sunucuda
   dağıtımdan sonra kullanıcının onayıyla bir kez koşulur (`docs/deployment/ci-cd.md` §4).
 - **Türkçe:** giriş ve parola sayfaları, oturum ve yetki hata metinleri, parola kuralları (U1); denetim kaydı saatleri TRT (U30).
 - **Testler** (B3 §6.5): arşivlenen uçlardan geçen üç test ve iki elle betik `tests/archive/` altında; `test_smoke` canlı uçlara daraltıldı.
@@ -1236,6 +1236,8 @@ Karar K-F12-15. U24'ün kök nedeni.
     bilerek yapılan altı bozmanın altısı yakalandı.
   - Tarayıcı denetimi (yerel sunucu, iki rol, masaüstü açık tema ve 390 px koyu tema, 19 sayfa açılışı): konsol hatası ve yatay taşma
     yok. Eski adresler, giriş hatası ve parola sayfası denendi.
+- **2.42.0 dağıtıldı (2026-12-21):** §2 kapısı sunucuda önce ve sonra aynı (`measurements/phase12-e/*_v2420_*.json`; 21 seans). Sunucu
+  sürecinde arşivlenen uç ve modül yok. Çalışma alanı betiği koşuldu: tek alan, taşınacak dosya yoktu, dört boş dizin kaldırıldı.
 - **E PR 3'e kalan (U40):** 390 px genişlikte üst çubuktaki tema düğmesi ekranın dışında kalıyor (bu PR'dan önce de vardı).
 - **Sıradaki:** E PR 3 (iki rolün tarayıcı testi).
 
