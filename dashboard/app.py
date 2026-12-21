@@ -20,6 +20,7 @@ dropdown_tr.install()
 
 from dashboard.theme import BG, BLUE, CONTENT_STYLE, RED, TEXT_MUTED
 from dashboard import routes
+from dashboard.components.page_header import create_page_header
 from dashboard.components.sidebar import create_sidebar
 from dashboard.components import sidebar, topbar
 from dashboard.components.topbar import create_topbar
@@ -86,10 +87,10 @@ class PrefixMiddleware:
     """
     Restore the mount prefix that Starlette strips from PATH_INFO.
 
-    Example: Starlette receives GET /dash/training
-             Strips /dash  →  PATH_INFO = /training
-             PrefixMiddleware prepends /dash  →  PATH_INFO = /dash/training
-             Dash (routes_pathname_prefix=/dash/) matches /dash/training ✓
+    Example: Starlette receives GET /dash/data
+             Strips /dash  →  PATH_INFO = /data
+             PrefixMiddleware prepends /dash  →  PATH_INFO = /dash/data
+             Dash (routes_pathname_prefix=/dash/) matches /dash/data ✓
     """
 
     def __init__(self, wsgi_app, prefix: str):
@@ -179,6 +180,15 @@ def create_dash_app(prefix: str = "/dash/") -> Dash:
                     style={"padding": "40px"},
                 )
             return page_modules[page.module].layout(**args)
+        old = routes.archived(pathname)
+        if old:
+            return html.Div([
+                create_page_header("Bu sayfa arşivlendi", f"{old} · eski tek ajanlı modellerin sayfası"),
+                html.P("Bu sayfa artık kullanılmıyor. İzlenen modeller Stratejiler sayfasında"
+                       + (", araştırma sonuçları Araştırma bölümünde" if is_admin() else "")
+                       + ". Eski dosyalarınız silinmedi."),
+                dbc.Button("Başla sayfasına git", href=routes.PREFIX + "/", color="primary", size="sm"),
+            ])
         return html.Div(
             [
                 html.H3("404 – Sayfa bulunamadı", style={"color": RED}),

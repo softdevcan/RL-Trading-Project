@@ -1,6 +1,6 @@
 """Faz 11 S7: kagit portfoy yurutme zamani (K-F11-5, plan §8 #18) ve canli gozlem uyarilari (K13). Pytest degil.
 
-    python tests/test_paper_execution.py
+    python tests/archive/test_paper_execution.py
 
 Ne dogrular (ag yok; piyasa verisi sahte):
   1. reprice_to_open: alim maliyeti / satis geliri / komisyon ertesi acilis fiyatiyla ve kararin kendi komisyon
@@ -17,8 +17,8 @@ import os
 import sys
 import tempfile
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+os.chdir(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 _TMP = tempfile.mkdtemp(prefix="rlt_paper_exec_")
 os.environ["AUTH_DB_URL"] = f"sqlite:///{os.path.join(_TMP, 'auth.db').replace(os.sep, '/')}"
@@ -113,7 +113,8 @@ with session_scope() as db:
                 must_change_password=False)
     create_user(db, email="v@test.local", password="ViewerPass1", full_name="V", role=Role.USER, created_by="t",
                 must_change_password=False)
-from app.main import app  # noqa: E402
+from _legacy import legacy_app  # noqa: E402
+app = legacy_app()
 
 
 def login(c, e, p):

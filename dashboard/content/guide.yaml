@@ -41,7 +41,7 @@ akis:
       metin: Sonuç, risksiz faizin üstündeki getiriyle ve basit stratejilerle (eşit ağırlık, al-tut) karşılaştırılır.
       terim: sharpe
     - ad: Günlük karar
-      metin: Eğitilmiş model her akşam o günün verisiyle ertesi sabahın kararını üretir; kâğıt portföyde izlenir.
+      metin: Eğitilmiş model her akşam o günün verisiyle ertesi sabahın kararını üretir; sanal portföyde izlenir.
       terim: k12
 
 ne_degildir:

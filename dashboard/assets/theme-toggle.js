@@ -127,7 +127,7 @@
   function syncControls(pref) {
     var btn = document.getElementById("theme-toggle");
     if (btn) {
-      btn.setAttribute("title", "Gorunum: " + LABELS[pref] + " (degistirmek icin tikla)");
+      btn.setAttribute("title", "Görünüm: " + LABELS[pref] + " (değiştirmek için tıklayın)");
       var icon = btn.querySelector("i");
       if (icon) icon.className = "bi " + ICONS[pref];
       var label = btn.querySelector(".theme-label");

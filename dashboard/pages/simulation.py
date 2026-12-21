@@ -861,17 +861,6 @@ def layout():
             ], className="sim-card-head")),
             dbc.CardBody(dcc.Graph(id="sim-diff", figure=empty_figure(), config={"displayModeBar": False})),
         ], className="mb-3"),
-        dbc.Card([
-            dbc.CardHeader(html.Span("Eski tek ajan modelleri", className="card-title-sm")),
-            dbc.CardBody([
-                html.P("Faz 1-9'un tek ajanlı modelleri farklı bir ortam, gözlem ve muhasebeyle eğitildi; bu "
-                       "defterlerle doğrudan kıyaslanmaz.", className="sim-muted small"),
-                dbc.Button("Modeller", href="/dash/models", color="secondary", outline=True, size="sm",
-                           className="me-2"),
-                dbc.Button("Günlük karar ve kağıt portföy", href="/dash/daily-trading", color="secondary",
-                           outline=True, size="sm"),
-            ]),
-        ]),
     ])
 
 

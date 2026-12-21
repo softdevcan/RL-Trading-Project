@@ -2,19 +2,19 @@
 <html lang="tr">
 <head>
   {% include "_auth_head.html" %}
-  <title>Giris — RL Trading</title>
+  <title>Giriş — RL Trading</title>
   <style>.card { max-width: 400px; }</style>
 </head>
 <body>
   <div class="card">
     <h1>RL Trading</h1>
-    <p class="sub">Devam etmek icin giris yapin</p>
+    <p class="sub">Devam etmek için giriş yapın</p>
 
     {% if error %}<div class="alert">{{ error }}</div>{% endif %}
     {% if setup_needed %}
       <div class="notice">
-        Sistemde hic kullanici yok. Sunucuda
-        <code>python scripts/create_admin.py</code> calistirarak ilk admin hesabini olusturun.
+        Sistemde hiç kullanıcı yok. Sunucuda
+        <code>python scripts/create_admin.py</code> çalıştırarak ilk araştırmacı hesabını oluşturun.
       </div>
     {% endif %}
 
@@ -24,10 +24,10 @@
       <input id="email" name="email" type="email" required autofocus autocomplete="username">
       <label for="password">Parola</label>
       <input id="password" name="password" type="password" required autocomplete="current-password">
-      <button type="submit">Giris yap</button>
+      <button type="submit">Giriş yap</button>
     </form>
 
-    <p class="foot">Hesap icin sistemi yoneten arastirmaciya basvurun.</p>
+    <p class="foot">Hesap için sistemi yöneten araştırmacıya başvurun.</p>
   </div>
 </body>
 </html>

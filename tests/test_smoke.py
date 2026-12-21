@@ -1,18 +1,16 @@
 """
-Smoke test - Faz 5 UI dogrulamasi icin temel endpoint kontrolu.
+Smoke test - canli uclarin temel kontrolu.
 
 Calistir: backend acikken (python run_server.py) ardindan:
     python tests/test_smoke.py
 
 Cikti: PASS/FAIL satir satir. Hata varsa exit code 1.
 
-Test edilen endpoint'ler:
+Test edilen endpoint'ler (yalniz okuma):
   - /health, /api (health.py)
-  - /api/trading/{models, data/status, portfolio-history, latest-portfolio,
-                  analysis/best-models, analysis/generate-report (POST)}
-  - /api/prediction/{symbols, models, gold/prices}
-  - /api/hyperopt/{studies, search-spaces/PPO}
-  - /api/config/{algorithms, phases, reward-types, feature-groups}    -- Faz B yeni
+  - /api/trading/data/{status, list, catalog}
+  - /api/marl/{catalog, forward/status}, /api/jobs
+  - arsivlenen hat (Faz 12 E): /api/trading/models, /api/prediction/models, /api/hyperopt/studies -> 404
 """
 
 import os
@@ -55,7 +53,7 @@ def _check(method: str, path: str, expected_codes=(200,), payload=None) -> bool:
 
 def main() -> int:
     print("=" * 78)
-    print("FAZ 5 SMOKE TEST — Backend endpoint dogrulamasi")
+    print("SMOKE TEST — Backend endpoint dogrulamasi")
     print(f"Hedef: {API_BASE}")
     print("=" * 78)
 
@@ -65,33 +63,17 @@ def main() -> int:
     results.append(_check("GET", "/health"))
     results.append(_check("GET", "/api"))
 
-    print("\n[2] Trading endpoint'leri")
-    results.append(_check("GET", "/api/trading/models"))
-    results.append(_check("GET", "/api/trading/data/status"))
-    results.append(_check("GET", "/api/trading/portfolio-history"))
-    results.append(_check("GET", "/api/trading/latest-portfolio"))
-    # best-models: detailed_results.json yoksa 404 dondurur (akademik rapor henuz uretilmemis)
-    results.append(_check("GET", "/api/trading/analysis/best-models",
-                          expected_codes=(200, 404)))
-    # generate-report POST — Faz A.1 sonrasi 202 Accepted donmeli
-    results.append(_check("POST", "/api/trading/analysis/generate-report",
-                          expected_codes=(200, 202)))
+    print("\n[2] Piyasa verisi")
+    for name in ("status", "list", "catalog"):
+        results.append(_check("GET", f"/api/trading/data/{name}"))
 
-    print("\n[3] Prediction endpoint'leri")
-    results.append(_check("GET", "/api/prediction/symbols"))
-    results.append(_check("GET", "/api/prediction/models"))
-    results.append(_check("GET", "/api/prediction/gold/prices"))
+    print("\n[3] Ileri test ve is merkezi")
+    for path in ("/api/marl/catalog", "/api/marl/forward/status", "/api/jobs"):
+        results.append(_check("GET", path))
 
-    print("\n[4] Hyperopt endpoint'leri")
-    results.append(_check("GET", "/api/hyperopt/studies"))
-    # AlgorithmType enum lowercase ister ("ppo", "a2c", "td3", "sac")
-    results.append(_check("GET", "/api/hyperopt/search-spaces/ppo"))
-
-    print("\n[5] Config endpoint'leri (Faz B yeni)")
-    results.append(_check("GET", "/api/config/algorithms"))
-    results.append(_check("GET", "/api/config/phases"))
-    results.append(_check("GET", "/api/config/reward-types"))
-    results.append(_check("GET", "/api/config/feature-groups"))
+    print("\n[4] Arsivlenen hat kayitli degil")
+    for path in ("/api/trading/models", "/api/prediction/models", "/api/hyperopt/studies"):
+        results.append(_check("GET", path, expected_codes=(404,)))
 
     print("\n" + "=" * 78)
     passed = sum(1 for r in results if r)

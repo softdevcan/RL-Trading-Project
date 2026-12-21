@@ -25,7 +25,7 @@ from dash import ALL, Input, Output, State, ctx, dcc, html, no_update
 
 from dashboard.components.page_header import create_page_header
 from dashboard.components.state_block import create_state_block
-import dashboard.api_client as api
+from dashboard.pages.archive import api
 import dashboard.components.fmt as F
 from dashboard.theme import (
     BLUE, CARD2, GOLD, GREEN, RED, TEXT, TEXT_MUTED, YELLOW, apply_theme_template,

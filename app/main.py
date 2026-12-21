@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 
 from app.core.config import get_settings
-from app.api.routes import health, items, trading, hyperopt, prediction, config
+from app.api.routes import health
 from fastapi.staticfiles import StaticFiles
 import os
 
@@ -79,11 +79,11 @@ if _trace.enabled():
     app.add_middleware(_trace.RequestTraceMiddleware)
 
 # Include routers
-from app.auth.deps import RESEARCHER_ONLY
 from app.auth.routes import router as auth_router
 from app.api.routes import admin as admin_routes
 from app.api.routes import marl as marl_routes
 from app.api.routes import account as account_routes
+from app.api.routes import data as data_routes
 from app.api.routes import jobs as job_routes
 from app.api.routes import portfolios as portfolio_routes
 
@@ -94,10 +94,9 @@ app.include_router(health.router)
 app.include_router(marl_routes.router, prefix="/api")      # /api/marl/* (Faz 11); rol uc basina
 app.include_router(job_routes.router, prefix="/api")       # /api/jobs (Faz 12 E); is merkezi, yalniz arastirmaci
 app.include_router(portfolio_routes.router, prefix="/api")  # /api/portfolios/* (Faz 12 D1); kendi portfoyleri
-# Arastirma uclari (Faz 12 B2): rol yonlendirici duzeyinde, yeni uc kapali baslar. Websocket dahil.
-app.include_router(items.router, dependencies=[RESEARCHER_ONLY])
-for _research in (trading, hyperopt, prediction, config):
-    app.include_router(_research.router, prefix="/api", dependencies=[RESEARCHER_ONLY])
+app.include_router(data_routes.router, prefix="/api")      # /api/trading/data/*; rol yonlendiricide (yalniz arastirmaci)
+# Arsiv (Faz 12 E, K-F12-5): trading, hyperopt, prediction, config ve items yonlendiricileri KAYDEDILMEZ; kod diskte.
+# Geri almak: include_router(<modul>.router, prefix="/api", dependencies=[RESEARCHER_ONLY]).
 
 # Serve static files (legacy UI kept as reference)
 if not os.path.exists("static"):

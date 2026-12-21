@@ -162,7 +162,7 @@ async def login(request: Request, db: Annotated[Session, Depends(get_db)]):
     if _rate_limited(ip):
         service.audit(db, "login", email=email, success=False, ip=ip, detail={"reason": "rate_limited"})
         db.commit()
-        return fail("Cok fazla deneme. Birkac dakika sonra tekrar deneyin.", 429)
+        return fail("Çok fazla deneme. Birkaç dakika sonra tekrar deneyin.", 429)
 
     try:
         user = service.authenticate(db, email, password, ip=ip)
@@ -216,7 +216,7 @@ async def refresh_tokens(request: Request, db: Annotated[Session, Depends(get_db
         )
     except (AuthError, security.TokenError) as exc:
         db.commit()
-        message = getattr(exc, "message", "Oturum gecersiz")
+        message = getattr(exc, "message", "Oturum geçersiz")
         response = JSONResponse({"detail": message}, status_code=401)
         clear_auth_cookies(response)
         return response
@@ -257,11 +257,11 @@ async def update_preferences(
         request.cookies.get(get_settings().CSRF_COOKIE_NAME),
         request.headers.get("X-CSRF-Token"),
     ):
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "CSRF dogrulamasi basarisiz")
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "CSRF doğrulaması başarısız")
 
     db_user = service.get_user(db, user.id)
     if db_user is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Kullanici bulunamadi")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Kullanıcı bulunamadı")
 
     db_user.theme = body.theme
     db.commit()
@@ -295,13 +295,13 @@ async def change_password(request: Request, user: CurrentUser, db: Annotated[Ses
         return JSONResponse({"detail": message}, status_code=code)
 
     if new_password != confirm:
-        return fail("Yeni parolalar eslesmiyor")
+        return fail("Yeni parolalar eşleşmiyor")
     if not security.verify_password(current_password, user.password_hash):
         service.audit(db, "password.change", user=user, success=False, ip=client_ip(request))
         db.commit()
-        return fail("Mevcut parola hatali", 403)
+        return fail("Mevcut parola hatalı", 403)
     if new_password == current_password:
-        return fail("Yeni parola eskisiyle ayni olamaz")
+        return fail("Yeni parola eskisiyle aynı olamaz")
 
     db_user = service.get_user(db, user.id)
     try:

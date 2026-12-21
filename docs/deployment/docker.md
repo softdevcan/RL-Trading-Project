@@ -4,7 +4,7 @@ Bu rehber, RL Trading dashboard + tahmin servisini tek bir VPS/sunucuda
 Docker Compose ile yayınlamayı anlatır.
 
 **Senaryo:** Modelleri kendi bilgisayarında eğitiyorsun, sunucuda yalnızca
-serving (dashboard + tahmin + günlük karar) çalışıyor. GPU yok, torch CPU-only.
+pano ve ileri testin günlük işi çalışıyor. GPU yok, torch CPU-only.
 
 ---
 

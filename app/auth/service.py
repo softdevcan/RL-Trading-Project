@@ -185,7 +185,7 @@ def authenticate(db: Session, email: str, password: str, *, ip: str = "") -> Use
     if user is None:
         security.verify_password(password, security.hash_password("dummy-timing-guard"))
         audit(db, "login", email=email, success=False, ip=ip, detail={"reason": "no_such_user"})
-        raise AuthError("invalid_credentials", "E-posta veya parola hatali")
+        raise AuthError("invalid_credentials", "E-posta veya parola hatalı")
 
     locked_until = user.locked_until
     if locked_until and locked_until > utcnow():
@@ -195,7 +195,7 @@ def authenticate(db: Session, email: str, password: str, *, ip: str = "") -> Use
 
     if not user.is_active:
         audit(db, "login", user=user, success=False, ip=ip, detail={"reason": "inactive"})
-        raise AuthError("account_disabled", "Hesap devre disi. Hesabinizi acan arastirmaciyla gorusun", 403)
+        raise AuthError("account_disabled", "Hesap devre dışı. Hesabınızı açan araştırmacıyla görüşün", 403)
 
     if not security.verify_password(password, user.password_hash):
         user.failed_attempts += 1
@@ -205,11 +205,11 @@ def authenticate(db: Session, email: str, password: str, *, ip: str = "") -> Use
             audit(db, "login", user=user, success=False, ip=ip, detail={"reason": "lockout_triggered"})
             raise AuthError(
                 "account_locked",
-                f"Cok fazla hatali deneme. Hesap {settings.LOGIN_LOCKOUT_MINUTES} dakika kilitlendi",
+                f"Çok fazla hatalı deneme. Hesap {settings.LOGIN_LOCKOUT_MINUTES} dakika kilitlendi",
                 429,
             )
         audit(db, "login", user=user, success=False, ip=ip, detail={"reason": "bad_password"})
-        raise AuthError("invalid_credentials", "E-posta veya parola hatali")
+        raise AuthError("invalid_credentials", "E-posta veya parola hatalı")
 
     user.failed_attempts = 0
     user.locked_until = None
@@ -252,27 +252,27 @@ def rotate_session(db: Session, refresh_token: str, *, ip: str = "", user_agent:
     jti = payload.get("jti", "")
     record = db.execute(select(SessionToken).where(SessionToken.jti == jti)).scalar_one_or_none()
     if record is None:
-        raise AuthError("session_unknown", "Oturum bulunamadi")
+        raise AuthError("session_unknown", "Oturum bulunamadı")
 
     if record.revoked_at is not None:
         age = (utcnow() - record.revoked_at).total_seconds()
         if age > REFRESH_REUSE_GRACE_SEC:
             revoke_all_sessions(db, record.user_id)
             audit(db, "session.reuse_detected", user=record.user, success=False, ip=ip)
-            raise AuthError("session_reused", "Oturum gecersiz. Tekrar giris yapin")
+            raise AuthError("session_reused", "Oturum geçersiz. Tekrar giriş yapın")
         # Es zamanli yenileme yarisi — yeni bir oturum verip devam et.
         user = db.get(User, record.user_id)
         if user is None or not user.is_active:
-            raise AuthError("account_disabled", "Hesap devre disi", 403)
+            raise AuthError("account_disabled", "Hesap devre dışı", 403)
         access, refresh = create_session(db, user, ip=ip, user_agent=user_agent)
         return access, refresh, user
 
     if not record.is_valid:
-        raise AuthError("session_expired", "Oturum suresi doldu. Tekrar giris yapin")
+        raise AuthError("session_expired", "Oturum süresi doldu. Tekrar giriş yapın")
 
     user = db.get(User, record.user_id)
     if user is None or not user.is_active:
-        raise AuthError("account_disabled", "Hesap devre disi", 403)
+        raise AuthError("account_disabled", "Hesap devre dışı", 403)
 
     record.revoked_at = utcnow()
     access, refresh = create_session(db, user, ip=ip, user_agent=user_agent)

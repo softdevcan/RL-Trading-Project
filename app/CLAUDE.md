@@ -19,7 +19,7 @@
   ulasamaz). Kapida yenilemeden sonra donen her yanit `finish()`'ten gecer. Bekci `test_auth` 10
 - Iki rol (Faz 12 B2, K-F12-6): `admin` = arastirmaci (her sey), `user` = standart kullanici (kendi hesabi, strateji
   vitrini, kendi sanal portfoyleri). `viewer` kalkti; acilista `user`'a tasinir (`service.retire_viewer_role`). Etiketler
-  `Role.LABELS`. Arastirma yonlendiricileri `app/main.py`'de `RESEARCHER_ONLY` alir (websocket dahil):
+  `Role.LABELS`. Veri yonlendiricisi (`routes/data.py`, `/api/trading/data/*`) `RESEARCHER_ONLY` alir:
   yeni uc kapali baslar. Standart kullaniciya acik uclarin tam listesi `tests/test_roles.py` `OPEN`; bilincli
   guncellenmeden uc acilamaz. Rol degisince oturumlar kapanir (`service.update_user`)
 - Kayit yok: hesaplari admin acar (`/dash/users` veya `python scripts/create_admin.py`). Betikte parola sifirlama rolu
@@ -29,6 +29,15 @@
 - Faz 6 manifest de kullanici bazli: `prediction/manifest.py` → `runs_dir()`/`find_manifest()`;
   `train_batch(user_id=)` arka plan gorevinde calisma alanini sarmalar (thread'e de tasinir)
 - Detay: `docs/development/phase-7-auth.md`, `docs/development/phase-6-backend-performance.md`
+
+## Arsivlenen eski hat (Faz 12 E, K-F12-5; ONEMLI)
+- `app/api/routes/{trading,hyperopt,prediction,config,items}.py` uygulamaya KAYITLI DEGIL; canli surec bu modulleri ve kullandiklari
+  servisleri (`prediction_service`, `daily_trading`, `portfolio`, `model_analysis`, `training_eta`) yuklemez. Kod diskte: betikler
+  (`run_milestone0.py` vb.) ve islev testleri dogrudan ice aktarir. Canli koda bunlardan ice aktarma ekleme (`test_roles` 2e).
+- Uctan gecen testler `tests/archive/` altinda; uclari `_legacy.legacy_app()` test uygulamasina kaydeder.
+- Calisma alanindaki eski dosyalar `scripts/archive_workspaces.py` ile `<id>/_arsiv_faz12/` altina tasinir (`--dry-run`, `--apply`,
+  `--undo`; silmez, ustune yazmaz). `ensure_workspace` yalniz `portfolios/` acar.
+- Asagida "(arsiv)" yazan bolumler bu hattin kurallaridir: kod geri alinirsa gecerlidir.
 
 ## MARL ileri veri isi (Faz 11 S4)
 - `app/services/marl_forward.py` zamanlar, isi `marl/forward_job.run_daily` yapar. Defter ORTAK arastirma alani
@@ -56,7 +65,7 @@
 - Yanitta `sid` ve `owner` YOK (`_head`); istemciden `sid` alinmaz. `portfolios` turunun ortak karsiligi yok: kullanici alani
   yoksa `ws.NoWorkspace` -> 409. Liste en cok 5 acik + 20 kapali hesaplar. Bekci `test_portfolios`.
 
-## Yapit silme (Faz 8/I)
+## Yapit silme (Faz 8/I) (arsiv)
 - Model: `DELETE /api/trading/models/{name}` (RequireAdmin). Panoda: Modeller
   sayfasinda cok secimli liste + "Secilenleri sil".
 - Ortak (kullanici oncesi) modelin silinmesi `model.delete_shared` denetim kaydi yazar.
@@ -92,7 +101,7 @@
   render edilemez yapar, `/dash/` 500 doner. Ipucunu sarmalayan Div'e koy.
 - Detay: `docs/development/phase-8-ui-theming.md` → "Faz F — Profil sayfasi"
 
-## Egitim suresi tahmini (ETA)
+## Egitim suresi tahmini (ETA) (arsiv)
 - Servis: `app/services/training_eta.py` — `estimate()` (on tahmin), `live_eta()` (canli), `record_run()`
 - Uclar: `GET /api/trading/train/estimate?algorithm=&phase=&total_timesteps=` ve
   `GET /api/trading/train/status` (eta_seconds/eta_text/finish_at/steps_per_sec/phase_name)
@@ -105,7 +114,7 @@
   `python scripts/benchmarking/measure_training_eta_defaults.py --steps 10000,25000`
   (kucuk N'de olcum ~2x oynar; egim buyuk N'de kararli)
 
-## Kagit portfoy ve kar/zarar (ONEMLI)
+## Kagit portfoy ve kar/zarar (arsiv)
 - **`summary.daily_return_pct` KAR/ZARAR DEGILDIR.** `portfolio_before` ve
   `portfolio_after` ayni gunun ayni fiyatlariyla hesaplanir; alim-satim
   nakit<->hisse takasi oldugu icin portfoy degeri degismez, geriye yalnizca
@@ -135,9 +144,9 @@
   seans yoksa 409 (pano bilgi olarak gosterir). Eski ayni-gun kapanisi yalniz `execution=decision_close`.
 - **Canli gozlem (K13 ACIK):** `build_live_state` egitim `price_stats`'ini KULLANMIYOR (50/50 yedek) ve legacy ADX
   kuruyor; `/daily-decision` ozeti `observation_warnings` tasir. Duzeltmek canli karari degistirir: plana ekletmeden yapma.
-- Test: `python tests/test_paper_portfolio.py` (43 kontrol), `python tests/test_paper_execution.py` (4)
+- Test: `python tests/test_paper_portfolio.py` (43 kontrol), `python tests/archive/test_paper_execution.py` (4)
 
-## Panel tazeligi ve yfinance taslak satiri (ONEMLI)
+## Panel tazeligi ve yfinance taslak satiri (arsiv; `fetch_incremental` kurali canli)
 - **Tazelik olcutu takvim gunu DEGIL, kapanmis olmasi beklenen son SEANS.**
   `cached_last < end_date.date()` sorusu 30 Agustos Pazar hedefinde CSV 28
   Agustos Cuma'ya kadar dolu olsa bile dogru cikiyordu; tek karar istegi 30 CSV
@@ -162,7 +171,7 @@
   cagriyi onbellek karsilar ve test sahte yesil verir.
 - Test: `python tests/test_panel_freshness.py` (21 kontrol)
 
-## Modelin sembol evreni model ADINDAN cozulmez (ONEMLI)
+## Modelin sembol evreni model ADINDAN cozulmez (arsiv)
 - Egitim rotasi `get_symbols(phase)` listesini YALNIZCA veri cekerken kullanir;
   egitimi yuklenen panelin tamamiyla yapar. Yani `ppo_phase1_...` adli bir model
   pekala 30 sembolle egitilmistir (obs=331, PHASE1_SYMBOLS ise 5 -> obs=56).

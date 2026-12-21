@@ -24,7 +24,7 @@ makale çalışmasının deney altyapısıdır.
   PBO/CSCV, BH-FDR; tohum, veri anlık görüntüsü (SHA-256), ortam kaydı
 - **Uygulama:** FastAPI backend + Dash pano (`/dash/`); çerez tabanlı oturum, roller
   (araştırmacı / standart kullanıcı), kullanıcı başına çalışma alanı; sanal portföy (strateji seç, sanal parayla izle);
-  kâğıt portföy ve günlük karar; açık/koyu tema
+  araştırmacıya ileri test, deney ve iş takibi sayfaları; açık/koyu tema
 
 ## Kurulum
 

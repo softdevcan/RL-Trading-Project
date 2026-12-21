@@ -37,10 +37,10 @@ class Page:
         return "<" in self.path
 
 
-MAIN, RESEARCH, ADMIN, LEGACY = "", "Araştırma", "Yönetim", "Eski hat"
-COLLAPSED = (RESEARCH, LEGACY)      # menüde kapalı gelen gruplar; açık sayfanın grubu kendiliğinden açılır (sidebar.py)
+MAIN, RESEARCH, ADMIN = "", "Araştırma", "Yönetim"
+COLLAPSED = (RESEARCH,)             # menüde kapalı gelen gruplar; açık sayfanın grubu kendiliğinden açılır (sidebar.py)
 
-# Sıra = menü sırası (B3 §4, K-F12-4). "Eski hat": Faz 10 öncesi araştırma sayfaları, arşive kaldırılana kadar en altta.
+# Sıra = menü sırası (B3 §4, K-F12-4).
 PAGES = (
     Page("/", "home", "Başla", "bi bi-house", MAIN, open_to_all=True,
          next=("Stratejiler", "bi bi-collection", "/strategies")),
@@ -62,26 +62,28 @@ PAGES = (
     Page("/data", "data", "Veri", "bi bi-database", RESEARCH, next=("İşler", "bi bi-list-task", "/research/jobs")),
     Page("/research/jobs", "jobs", "İşler", "bi bi-list-task", RESEARCH),
     Page("/users", "users", "Kullanıcılar", "bi bi-people", ADMIN),
-    Page("/training", "training", "Eğitim", "bi bi-cpu", LEGACY,
-         next=("Modelleri karşılaştır", "bi bi-diagram-3", "/models")),
-    Page("/hyperopt", "hyperopt", "Hiperparametre", "bi bi-sliders", LEGACY,
-         next=("Eğitime geç", "bi bi-cpu", "/training")),
-    Page("/models", "models", "Modeller", "bi bi-diagram-3", LEGACY,
-         next=("Günlük karar", "bi bi-graph-up-arrow", "/daily-trading")),
-    Page("/daily-trading", "daily_trading", "Günlük karar", "bi bi-graph-up-arrow", LEGACY,
-         next=("Akademik analiz", "bi bi-journal-bookmark", "/academic")),
-    Page("/academic", "academic", "Akademik", "bi bi-journal-bookmark", LEGACY),
-    Page("/prediction", "prediction", "Tahmin", "bi bi-lightning-charge", LEGACY,
-         next=("Hiperparametre", "bi bi-sliders", "/hyperopt")),
     Page("/account", "account", "Hesabım", "bi bi-person", MAIN, open_to_all=True, in_menu=False),
 )
 BY_PATH = {p.path: p for p in PAGES}
 
+# Arşivlenen sayfalar (Faz 12 E, K-F12-5): eski adres 404 yerine kısa bir not gösterir (`app.py`). Kod: `pages/archive/`.
+ARCHIVED = {"/training": "Eğitim", "/hyperopt": "Hiperparametre", "/models": "Modeller", "/daily-trading": "Günlük karar",
+            "/academic": "Akademik", "/prediction": "Tahmin"}
+
+
+def _path(pathname: str | None) -> str:
+    path = pathname or ""
+    return (path[len(PREFIX):] if path.startswith(PREFIX) else path) or "/"
+
+
+def archived(pathname: str | None) -> str | None:
+    """Arşivlenmiş sayfanın adı ya da None."""
+    return ARCHIVED.get(_path(pathname).rstrip("/"))
+
 
 def match(pathname: str | None) -> tuple[Page | None, dict]:
     """Tarayıcı yolu ("/dash/portfolios/ab12") -> (sayfa, {"pid": "ab12"}); bilinmeyen yol (None, {})."""
-    path = pathname or ""
-    path = (path[len(PREFIX):] if path.startswith(PREFIX) else path) or "/"
+    path = _path(pathname)
     if path in BY_PATH:
         return BY_PATH[path], {}
     for p in PAGES:

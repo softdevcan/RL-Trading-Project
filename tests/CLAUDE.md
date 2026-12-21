@@ -2,7 +2,9 @@
 
 # CLAUDE.md — tests/ (test komutlari)
 
-Testler bagimsiz betik (`python tests/<ad>.py`, pytest degil). Parantezdeki sayi beklenen kontrol sayisi. RL/env testlerinde CPU icin `CUDA_VISIBLE_DEVICES=-1`.
+Testler bagimsiz betik (`python tests/<ad>.py`, pytest degil). Parantezdeki sayi beklenen kontrol sayisi. `tests/archive/`: arsivlenen
+hattin (Faz 12 E) uclarindan gecen testler; o koda dokunulursa kosulur (uclari `_legacy.py` test uygulamasina kaydeder). `test_training.py` ve
+`test_daily_trading.py` calisan sunucuya istek atan elle betiklerdi, orada kayit olarak durur. RL/env testlerinde CPU icin `CUDA_VISIBLE_DEVICES=-1`.
 
 ## Running tests
 ```bash
@@ -12,7 +14,7 @@ python tests/test_all_algorithms.py
 python tests/test_env_lookup_equivalence.py # RL env lookup cache bit-eslik (41 kontrol)
 python tests/test_env_price_guards.py       # Gecersiz fiyat korumalari (26 kontrol)
 python tests/test_training_eta.py           # Egitim suresi tahmini (57 kontrol)
-python tests/test_training_status.py        # /train/status progress, sembol uyarisi (metin beklentileri Turkce, §3.15),
+python tests/archive/test_training_status.py # (arsiv) /train/status progress, sembol uyarisi (metin beklentileri Turkce, §3.15),
                                            #        RL + tahmin egitimi durumunun sayfaya
                                            #        donunce geri gelmesi (19 kontrol)
 python tests/test_daily_trading_tz.py     # Gunluk karar: CSV (tz'siz) + yfinance (tz'li)
@@ -20,7 +22,7 @@ python tests/test_daily_trading_tz.py     # Gunluk karar: CSV (tz'siz) + yfinanc
 python tests/test_paper_portfolio.py      # Kagit portfoy: ortalama maliyet,
                                            #        gerceklesmis/gerceklesmemis kar,
                                            #        cift uygulama bekcisi (43 kontrol)
-python tests/test_paper_execution.py      # Faz 11 S7: Uygula ertesi ACILIS fiyatiyla (reprice_to_open, next_session_opens),
+python tests/archive/test_paper_execution.py # (arsiv) Faz 11 S7: Uygula ertesi ACILIS fiyatiyla (reprice_to_open, next_session_opens),
                                            #        409 ertesi seans yok, decision_close eski davranis, canli gozlem
                                            #        uyarilari K13 (4 kontrol, ag yok)
 python tests/test_panel_freshness.py      # Gunluk karar: tazelik olcutu (seans),
@@ -34,12 +36,12 @@ python tests/test_data_catalog.py           # Faz 11 §3.17 veri katalogu: 4 gru
                                            #        yalniz ham grupta, ileri veri n/126, group_of yol eslemesi (2, veri gerektirmez)
 python tests/test_auth.py                  # Faz 7: oturum akisi + create_admin.py (rol yalniz acikca istenince degisir) + erisim dolunca ilk istek (GY2); 42 kontrol
 python tests/test_roles.py                 # Faz 12 B2: iki rol. Her /api ucu tek tek: standart kullaniciya acik liste birebir, kalan 403,
-                                           #        oturumsuz 401, websocket; rota tablosu (sayfa, menu, arama, kirinti); strateji vitrini
-                                           #        (tohum/kol/uye yok), guncellik; viewer gocu; rol degisince oturum kapanir (19, ~15 sn, ag yok)
+                                           #        oturumsuz 401, arsivlenen uclar kayitli degil; rota tablosu (sayfa, menu, arama, kirinti, arsiv notu); strateji vitrini
+                                           #        (tohum/kol/uye yok), guncellik; viewer gocu; rol degisince oturum kapanir (20, ~15 sn, ag yok)
 python tests/test_panel_update.py          # Faz 12 C2 + P8: ortak BIST paneli guncelleme yolu (sahte kaynak; dosya = gercek seri): artimli hisse bazinda,
                                            #        temettu/bolunmede tek taban (D5), tam indirme daraltmaz, save_data reddi, hazirlik denetimi, yetki 403, sayfa (31 kontrol, ~1 dk, ag yok)
 python tests/test_check_install.py         # Faz 12 C0: scripts/check_install.py (requirements <-> kurulu; 7 kontrol, ag yok)
-python tests/test_workspace_isolation.py   # Faz 7: izolasyon + RBAC + CV deney dizini (20 kontrol)
+python tests/test_workspace_isolation.py   # Faz 7: izolasyon + RBAC + CV deney dizini; Faz 12 E arsive tasima betigi: deneme, tasima, cakisma, geri alma (22 kontrol)
 python tests/test_prediction_regression.py # Faz 6: golden davranis dondurma; CPU'ya sabit (~1 dk), YESIL (K1 2026-11-15
                                            #    CPU'da yenilendi, §9.36). Bilincli degisiklikte --update (CPU); --gpu yalniz kiyas
 python tests/test_tft_fast_vsn.py          # Faz 6: gruplanmis-VSN esdegerlik (12 kontrol)
@@ -67,8 +69,8 @@ python tests/test_theme_contrast.py        # Faz 8: token kontrasti, kacak hex,
                                            #        varyantlar; §3.16 acilir liste + takvim bekcisi (97 kontrol)
 python tests/test_theme_preference.py      # Faz 8: 3 durumlu tema, sema gocu, CSRF (31 kontrol)
 python tests/test_topbar.py                # Faz 8/G: ust cubuk, kirinti, arama (+ K28 R4 sozluk),
-                                           #          bildirimler (44 kontrol)
-python tests/test_delete_artifacts.py      # Faz 8/I: model + optimizasyon kaydi
+                                           #          bildirim zili (30 kontrol)
+python tests/archive/test_delete_artifacts.py # (arsiv) Faz 8/I: model + optimizasyon kaydi
                                            #          silme, RBAC (32 kontrol)
 python tests/test_account_profile.py       # Faz 8/F: profil ucu, oturum yonetimi,
                                            #          etkinlik kaydi, Dash callback
@@ -207,10 +209,9 @@ python tests/test_f3_lib.py               # Faz 12/F3 M9 aday elemesi (F2 belges
 python tests/test_jobs.py                  # Faz 12 E is merkezi: gunluk is gecmisi + veri guncellemesi (gercek uc, sahte cekici) -> /api/jobs, Isler
                                            #        sayfasi ve zil birlikte; 401/403/409, hata ve eksik ayri; Basla satirlari (5, ~8 sn, ag yok)
 python tests/test_transport.py             # Faz 12 C1: pano iletim katmani. Result (hata / bos ayri), gercek zaman asimi, her geri
-                                           #        cagirma x 4 hata x 2 rol: neden ekranda, gecerli durum cumlesi yok; tipli olmayan cagri
-                                           #        mandali; biten oturum girise yonlenir (11, ~7 sn, ag yok)
-python tests/test_api_contract.py         # Faz 12/A1 pano <-> API sozlesmesi (U26 sinifi): kalan sayfalarin (K-F12-5: training/hyperopt/models/daily_trading
-                                           #          HARIC) api.* sonucundan okudugu anahtar yollari (AST, scripts/audit/contract_keys.py; yardimci isleve 2 duzey,
+                                           #        cagirma x 4 hata x 2 rol: neden ekranda, gecerli durum cumlesi yok; her cagri
+                                           #        tipli, canli sayfa arsivden ice aktarmaz; biten oturum girise yonlenir (11, ~7 sn, ag yok)
+python tests/test_api_contract.py         # Faz 12/A1 pano <-> API sozlesmesi (U26 sinifi): canli sayfalarin (`pages/*.py`; arsiv haric) api.* sonucundan okudugu anahtar yollari (AST, scripts/audit/contract_keys.py; yardimci isleve 2 duzey,
                                            #          yedek zinciri = grup) <-> OpenAPI semasi (response_model'li uclar) ya da kayitli sema (tests/fixtures/api_contract_schema.json);
                                            #          KNOWN triyaj listesi (yeni bulgu ve bayat KNOWN kirar), sentetik sayfa mutasyonu (4, ~15 sn; ana venv, veri gerekmez).
                                            #          D2 ikinci simulasyon sayfasi (simulation_m9) taranir; M9 uclarinin semasi M8 karsiliginin kaydindan (SAME_SHAPE: ayni

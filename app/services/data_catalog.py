@@ -17,7 +17,7 @@ from typing import Callable
 
 GROUPS = [
     ("ham", "Ham piyasa verisi",
-     "Bu sayfadaki Güncelle düğmesiyle yenilenir. Tek ajanlı RL, tahmin hattı ve günlük karar kullanır."),
+     "Bu sayfadaki Güncelle düğmesiyle yenilenir. Araştırma betikleri kullanır; günlük ileri test kendi verisini çeker."),
     ("referans", "Değerlendirme referans serileri",
      "Risksiz faiz makro güncellemesiyle (bu sayfa), diğerleri komutla yenilenir. Fazla getiri, reel / USD getiri ve "
      "rejim etiketi kullanır."),
@@ -105,7 +105,7 @@ def build_catalog(raw_status: dict, missing_fn: Callable[[str], int] | None = No
     # 1. Ham piyasa verisi (bu sayfadan güncellenir) — durum /data/status'tan
     ham = [
         ("bist_stocks", "BIST-30 günlük fiyat + göstergeler", "data/bist/raw_stock_data.csv",
-         "Tek ajanlı RL, tahmin hattı, günlük karar", "Bu sayfa: Güncelle", "yfinance"),
+         "Tek ajanlı RL ve tahmin hattı betikleri", "Bu sayfa: Güncelle", "yfinance"),
         ("gold", "Altın ve döviz", "data/gold/gold_borsapy.csv + data/gold/gold_yfinance.csv",
          "Tahmin hattı (altın)", "Bu sayfa: Güncelle", "borsapy ya da yfinance"),
         ("macro", "Makro (EVDS + EUR/TRY, BIST-100)", "data/macro/macro_data.csv",

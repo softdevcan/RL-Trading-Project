@@ -23,9 +23,10 @@ from dashboard.theme import (
     TEXT, TEXT_MUTED, GREEN, RED, BLUE, PURPLE, empty_figure, apply_theme_template,
     plot_palette, plot_rgba,
 )
-from dashboard.components.page_header import LEGACY_NOTE, create_page_header
+from dashboard.components.page_header import create_page_header
+from dashboard.pages.archive import LEGACY_NOTE
 from dashboard.components.state_block import create_state_block
-import dashboard.api_client as api
+from dashboard.pages.archive import api
 import dashboard.components.fmt as F
 
 from data.bist30_symbols import BIST30_SYMBOLS  # tek kaynak: data/universe/bist30_panel.json (E0, Y11)

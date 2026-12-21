@@ -1216,6 +1216,29 @@ Karar K-F12-15. U24'ün kök nedeni.
   Deneyler ve Başla'nın durum satırları sunucudaki verilerle kuruluyor; oturumsuz istekler 401 ya da giriş sayfası alıyor.
 - **Sıradaki:** E PR 2 (arşiv: sayfalar, uçlar, testler, çalışma alanı göç betiği; Türkçe düzeltmeleri U1, U30).
 
+#### 9.2.33 E PR 2: eski hattın arşivi (2026-12-21, 2.42.0)
+
+- **Sayfalar** (B3 §6.1): Eğitim, Hiperparametre, Modeller, Günlük karar, Akademik ve Tahmin menüden, aramadan ve kırıntıdan kalktı.
+  Kod `dashboard/pages/archive/` altında. Eski adresler 404 yerine "Bu sayfa arşivlendi" notu ve Başla bağlantısı gösterir.
+- **Uçlar** (B3 §6.2): `trading`, `hyperopt`, `prediction`, `config` ve `items` yönlendiricileri artık kaydedilmiyor; websocket de kalktı. Kod
+  yerinde, betikler ve işlev testleri doğrudan kullanıyor. Veri uçları `app/api/routes/data.py`'ye taşındı, adresleri aynı; hiçbir yerden
+  çağrılmayan `data/info` silindi.
+- **Arka plan işleri** (B3 §6.3): eğitim, HPO ve tahmin işlerini başlatan uç kalmadı. Zil yalnız günlük işi ve veri güncellemesini gösterir.
+- **Çalışma alanları** (K-F12-7, B3 §6.4): `scripts/archive_workspaces.py` (`--dry-run`, `--apply`, `--undo`). `models`, `results`, `data` ve `logs`
+  dizinlerini `_arsiv_faz12/` altına taşır; dosya silmez, dolu hedefin üstüne yazmaz, sanal portföylere dokunmaz. **Sunucuda koşulmadı:**
+  dağıtımdan sonra kullanıcının onayıyla bir kez koşulur (`docs/deployment/ci-cd.md` §4).
+- **Türkçe:** giriş ve parola sayfaları, oturum ve yetki hata metinleri, parola kuralları (U1); denetim kaydı saatleri TRT (U30).
+- **Testler** (B3 §6.5): arşivlenen uçlardan geçen üç test ve iki elle betik `tests/archive/` altında; `test_smoke` canlı uçlara daraltıldı.
+- **Kanıt:**
+  - Günlük iş, defter ve pano süreci arşivlenen hiçbir modülü yüklemiyor (içe aktarma denetimi); `marl/` altında dosya değişmedi. §2
+    kapısı (yerel): `handover_parity` `bit_es`.
+  - `test_roles` 20 (31 API ucu tek tek), `test_workspace_isolation` 22, `test_transport` 11, `test_topbar` 30, `test_api_contract` 4. Ayrı kopyalarda
+    bilerek yapılan altı bozmanın altısı yakalandı.
+  - Tarayıcı denetimi (yerel sunucu, iki rol, masaüstü açık tema ve 390 px koyu tema, 19 sayfa açılışı): konsol hatası ve yatay taşma
+    yok. Eski adresler, giriş hatası ve parola sayfası denendi.
+- **E PR 3'e kalan (U40):** 390 px genişlikte üst çubuktaki tema düğmesi ekranın dışında kalıyor (bu PR'dan önce de vardı).
+- **Sıradaki:** E PR 3 (iki rolün tarayıcı testi).
+
 ## Versiyon geçmişi
 
 - v0.2 (2026-12-16): G-P bulguları işlendi (§8).

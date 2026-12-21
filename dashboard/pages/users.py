@@ -45,7 +45,7 @@ def layout():
         create_page_header(
             "Kullanıcı Yönetimi",
             "Hesapları araştırmacı açar; kullanıcı ilk girişte parolasını değiştirir. "
-            "Her kullanıcının modelleri, sonuçları ve günlük kararları kendi çalışma alanında tutulur.",
+            "Her kullanıcının sanal portföyleri kendi çalışma alanında tutulur.",
         ),
 
         html.Div(id="users-alert"),
@@ -200,7 +200,7 @@ def register_callbacks(app):
             return html.Div([error_alert(audit, "Denetim kaydı alınamadı", className="py-2 mb-2"), *body]), no_update
         audit_rows = [
             {
-                "ts": (row.get("ts") or "")[:19].replace("T", " "),
+                "ts": F.dt_trt(row.get("ts"), fmt="%Y-%m-%d %H:%M:%S"),      # metin olarak da dogru siralanir
                 "email": row.get("email", ""),
                 "action": row.get("action", ""),
                 "target": row.get("target", ""),

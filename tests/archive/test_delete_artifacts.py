@@ -1,6 +1,6 @@
 """Egitilmis model ve optimizasyon kaydi silme testi (pytest degil, `python` ile).
 
-    python tests/test_delete_artifacts.py
+    python tests/archive/test_delete_artifacts.py
 
 Neden var: deneme amacli kosumlar panoyu kalici olarak kirletiyordu. Model
 silme ucu vardi ama arayuzu yoktu; optimizasyon icin silme yetenegi HIC yoktu
@@ -28,7 +28,7 @@ import shutil
 import sys
 import tempfile
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 _TMP = tempfile.mkdtemp(prefix="rlt_delete_test_")
 
@@ -91,7 +91,8 @@ def main() -> int:
 
     ho.OPTUNA_STORAGE = f"sqlite:///{os.path.join(_TMP, 'optuna.db').replace(os.sep, '/')}"
 
-    from app.main import app  # noqa: E402
+    from _legacy import legacy_app  # noqa: E402
+    app = legacy_app()
     from app.auth import workspace as ws  # noqa: E402
 
     print("\n2) Model silme")

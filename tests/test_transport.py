@@ -10,7 +10,7 @@ gecerli bir durum mu gosteriyor?
      sunucunun nedeni ekranda, gecerli durum cumlesi gorunmez. Kapsam olculur: kalan her `api.*` islevi en az bir kez bozulur.
   4. Basarili ve bos yanit hata gibi gorunmez (ters yon).
   5. Kullanicilar: dugme gorulen durumu degistirir (U38), ikinci okuma yok.
-  6. Mandal: kalan sayfalarda tipli olmayan cagri yalniz AZALABILIR; arsiv yardimcilarini kullanan islev listesi buyuyemez.
+  6. Mandal: canli panoda tipli olmayan cagri yok; arsiv yardimcilari (`pages/archive/api.py`) canli koda donemez.
   7. Oturum bitince: geri cagirma 401, sayfa yenilemesi /login?next=<sayfa>; bekci betigi sayfada yuklu.
 
 Calistirma: python tests/test_transport.py     (~15 sn; ag yok, gecici kimlik veritabani)
@@ -120,12 +120,11 @@ def transport_checks():
         slow_r = api._fetch("GET", "/yavas", timeout=0.3)
         waited = time.perf_counter() - t0
         boom_r, ret_r = api._fetch("GET", "/patlar"), api._fetch("GET", "/ret")
-        rows_r, legacy = api._fetch("GET", "/liste", unwrap="rows"), (api._get("/ret"), api._raw("GET", "/ret"))
+        rows_r = api._fetch("GET", "/liste", unwrap="rows")
     check("2. sure dolunca cagri birakilir (3 sn'lik uc, 0,3 sn sinir); istisna 500 olur ve metni sizmaz; ret nedeni gelir",
           slow_r.status == 0 and waited < 2 and boom_r.status == 500 and "GIZLI" not in boom_r.reason
-          and ret_r.reason == "dolu" and rows_r.data == [1, 2]
-          and legacy == (None, {"ok": False, "status": 409, "body": {"detail": "dolu"}}),
-          str((slow_r, round(waited, 2), boom_r, ret_r, rows_r, legacy)))
+          and ret_r.reason == "dolu" and rows_r.data == [1, 2],
+          str((slow_r, round(waited, 2), boom_r, ret_r, rows_r)))
 
 
 # ── 3, 4: sayfalar ───────────────────────────────────────────────────────────────────────────────────────────────────
@@ -278,22 +277,7 @@ def page_checks():
 
 
 # ── 6: mandal ────────────────────────────────────────────────────────────────────────────────────────────────────────
-# Arsive gidecek sayfalarin islevleri (K-F12-5). Liste yalniz KISALIR.
-LEGACY = {
-    "apply_decision", "apply_decision_raw", "cancel_hyperopt_study", "cross_validate", "delete_hyperopt_study",
-    "delete_model", "evaluate_prediction", "generate_report", "get_best_models", "get_config_algorithms",
-    "get_config_feature_groups", "get_config_phases", "get_config_reward_types", "get_daily_decision", "get_data_info",
-    "get_data_status", "get_decisions_history", "get_gold_history", "get_gold_prices", "get_hyperopt_data_range",
-    "get_hyperopt_progress", "get_hyperopt_studies", "get_hyperopt_study", "get_latest_portfolio", "get_model_comparison",
-    "get_model_metrics", "get_models", "get_portfolio", "get_portfolio_history", "get_prediction_active_trainings",
-    "get_prediction_chart_data", "get_prediction_history", "get_prediction_models", "get_prediction_performance",
-    "get_prediction_symbols", "get_prediction_train_status", "get_price_history", "get_search_spaces",
-    "get_training_estimate", "get_training_status", "make_prediction", "optimize_prediction", "reset_portfolio",
-    "start_hyperopt", "start_training", "train_ensemble", "train_prediction",
-}
-KEPT = [ROOT / "dashboard" / "pages" / f"{m}.py" for m in (
-    "account", "data", "experiments", "generations", "guide", "home", "jobs", "portfolio", "portfolio_new", "portfolios",
-    "simulation", "simulation_m9", "strategies", "users")] + sorted((ROOT / "dashboard" / "components").glob("*.py"))
+KEPT = [p for d in ("pages", "components") for p in sorted((ROOT / "dashboard" / d).glob("*.py"))]
 
 
 def api_calls(src: str) -> set:
@@ -302,16 +286,13 @@ def api_calls(src: str) -> set:
 
 
 def ratchet_checks():
-    src = (ROOT / "dashboard" / "api_client.py").read_text(encoding="utf-8")
-    tree = ast.parse(src)
-    old = {f.name for f in tree.body if isinstance(f, ast.FunctionDef) and not f.name.startswith("_")
-           and any(isinstance(c, ast.Call) and isinstance(c.func, ast.Name) and c.func.id in ("_get", "_post", "_raw")
-                   for c in ast.walk(f))}
-    check(f"6a. eski yardimcilari kullanan islevler listede ve yeni eklenmemis ({len(old)})", old == LEGACY,
-          f"yeni {sorted(old - LEGACY)}, kalkmis (listeden silin) {sorted(LEGACY - old)}")
+    tree = ast.parse((ROOT / "dashboard" / "api_client.py").read_text(encoding="utf-8"))
     typed = typed_functions()
+    public = {n.name for n in tree.body if isinstance(n, ast.FunctionDef) and not n.name.startswith("_")}
+    check(f"6a. api_client'taki {len(public)} genel islevin hepsi Result donuyor", public == typed, str(sorted(public - typed)))
     untyped = {(f.name, c) for f in KEPT for c in api_calls(f.read_text(encoding="utf-8")) - typed if c != "Result"}
-    check("6b. kalan sayfalarda tipli olmayan cagri yok", not untyped, str(sorted(untyped)))
+    old = [f.name for f in KEPT if "pages.archive" in f.read_text(encoding="utf-8")]
+    check("6b. canli sayfalarda tipli olmayan cagri ve arsiv modulu yok", not untyped and not old, str((sorted(untyped), old)))
 
 
 # ── 7: oturum ────────────────────────────────────────────────────────────────────────────────────────────────────────

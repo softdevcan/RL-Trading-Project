@@ -108,7 +108,7 @@ def layout():
         dbc.Card([
             dbc.CardHeader(html.Div([
                 html.Span("Ham piyasa verisini güncelle", className="card-title-sm"),
-                html.Small(["Tek ajanlı RL, tahmin hattı ve günlük karar bu dosyaları okur. İlerleme ve geçmiş: ",
+                html.Small(["Araştırma betikleri bu dosyaları okur; günlük ileri test kendi verisini kullanır. İlerleme ve geçmiş: ",
                             html.A("İşler", href="/dash/research/jobs", className="pf-link"), "."], className="data-muted"),
             ], className="data-card-head")),
             dbc.CardBody([
