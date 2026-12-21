@@ -1278,6 +1278,9 @@ Karar K-F12-15. U24'ün kök nedeni.
   gerektiği için tek PR oldu.
 - **Sürüm arayüzde** (kullanıcı isteği, 2026-12-21): kenar çubuğunun dibinde, her rolde (`test_topbar` 31).
 - **Tarayıcı testi:** oturum düşme adımı yük altında bir kez kaldı; nedeni Dash'in 401 yanıtını iki kez okuması. Test artık yalnız o istisnayı tanır.
+- **2.44.0 dağıtıldı (2026-12-21):** §2 kapısı sunucuda önce ve sonra aynı (`measurements/phase12-sec/*_v2440_*.json`; 21 seans).
+  Yeni sütun açılışta eklendi, açık oturumlar korundu (35). Genel adresten üç yanlış giriş denemesi denetim kaydına isteği gönderenin
+  gerçek adresini yazdı (vekil adresini değil). Bu üç deneme sunucuya yazan tek işti.
 - **Sıradaki:** G (kapanış).
 
 ## Versiyon geçmişi
