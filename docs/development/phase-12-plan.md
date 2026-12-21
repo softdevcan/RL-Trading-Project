@@ -1210,7 +1210,7 @@ Karar K-F12-15. U24'ün kök nedeni.
   - Yeni `test_jobs` 5 (günlük geçmişi, gerçek uçtan güncelleme, 409, zil, sayfa durumları); kodda bilerek yapılan sekiz bozmanın
     sekizi yakalandı. `test_transport` 11 (352 hata koşusu; kalan sayfalarda tipli olmayan çağrı kalmadı), `test_roles` 19,
     `test_guide` 9, `test_topbar` 45, `test_marl_forward_api` 6, `test_portfolios` 8.
-  - Gerçek tarayıcı (Chrome), iki rol, iki tema, 1440 ve 780 piksel: konsol hatası ve yatay taşma yok.
+  - Gerçek tarayıcı (Chrome): araştırmacı iki temada, 1440 ve 780 pikselde; standart kullanıcı açık temada, 1440 pikselde. Konsol hatası ve yatay taşma yok.
   - §2 kapısı (yerel): `handover_parity` `bit_es`. `marl/` altında dosya değişmedi.
 - **Sıradaki:** E PR 2 (arşiv: sayfalar, uçlar, testler, çalışma alanı göç betiği; Türkçe düzeltmeleri U1, U30).
 
