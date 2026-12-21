@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import json
 import logging
+import uuid
 from datetime import timedelta, timezone
 
-from sqlalchemy import desc, select
+from sqlalchemy import delete, desc, select, update
 from sqlalchemy.orm import Session
 
 from app.auth import security
@@ -183,7 +184,7 @@ def authenticate(db: Session, email: str, password: str, *, ip: str = "") -> Use
 
     # Kullanici yoksa da bcrypt maliyeti odenir: varlik sizintisini onler.
     if user is None:
-        security.verify_password(password, security.hash_password("dummy-timing-guard"))
+        security.verify_password(password, security.DECOY_HASH)
         audit(db, "login", email=email, success=False, ip=ip, detail={"reason": "no_such_user"})
         raise AuthError("invalid_credentials", "E-posta veya parola hatalı")
 
@@ -221,14 +222,15 @@ def authenticate(db: Session, email: str, password: str, *, ip: str = "") -> Use
 # ── Oturumlar (refresh token kayitlari) ───────────────────────────────────
 
 def create_session(
-    db: Session, user: User, *, ip: str = "", user_agent: str = ""
+    db: Session, user: User, *, ip: str = "", user_agent: str = "", family: str | None = None
 ) -> tuple[str, str]:
-    """(access_token, refresh_token) uretir ve refresh kaydini yazar."""
+    """(access_token, refresh_token) uretir ve refresh kaydini yazar. `family` yoksa yeni zincir baslar (giris)."""
     access = security.create_access_token(user.id, user.email, user.role)
     refresh, jti, expires = security.create_refresh_token(user.id)
     db.add(SessionToken(
         user_id=user.id,
         jti=jti,
+        family=family or uuid.uuid4().hex,
         expires_at=expires.astimezone(timezone.utc).replace(tzinfo=None),
         ip=ip[:64],
         user_agent=(user_agent or "")[:255],
@@ -250,21 +252,24 @@ def rotate_session(db: Session, refresh_token: str, *, ip: str = "", user_agent:
     """
     payload = security.decode_token(refresh_token, expected_type=security.REFRESH_TOKEN_TYPE)
     jti = payload.get("jti", "")
+    # Once satiri kilitle: ayni anda kapatilan oturum, okuma ile yazma arasinda yeni jeton almasin.
+    db.execute(update(SessionToken).where(SessionToken.jti == jti).values(jti=jti))
     record = db.execute(select(SessionToken).where(SessionToken.jti == jti)).scalar_one_or_none()
     if record is None:
         raise AuthError("session_unknown", "Oturum bulunamadı")
+    record.family = record.family or record.id
 
     if record.revoked_at is not None:
         age = (utcnow() - record.revoked_at).total_seconds()
         if age > REFRESH_REUSE_GRACE_SEC:
-            revoke_all_sessions(db, record.user_id)
             audit(db, "session.reuse_detected", user=record.user, success=False, ip=ip)
+            revoke_all_sessions(db, record.user_id)
             raise AuthError("session_reused", "Oturum geçersiz. Tekrar giriş yapın")
         # Es zamanli yenileme yarisi — yeni bir oturum verip devam et.
         user = db.get(User, record.user_id)
         if user is None or not user.is_active:
             raise AuthError("account_disabled", "Hesap devre dışı", 403)
-        access, refresh = create_session(db, user, ip=ip, user_agent=user_agent)
+        access, refresh = create_session(db, user, ip=ip, user_agent=user_agent, family=record.family)
         return access, refresh, user
 
     if not record.is_valid:
@@ -275,11 +280,23 @@ def rotate_session(db: Session, refresh_token: str, *, ip: str = "", user_agent:
         raise AuthError("account_disabled", "Hesap devre dışı", 403)
 
     record.revoked_at = utcnow()
-    access, refresh = create_session(db, user, ip=ip, user_agent=user_agent)
+    access, refresh = create_session(db, user, ip=ip, user_agent=user_agent, family=record.family)
     return access, refresh, user
 
 
+def _close(db: Session, *which) -> int:
+    """Kasitli kapatma: kayitlar SILINIR, `revoked_at` ile isaretlenmez. Kapanan AKTIF oturum sayisini dondurur.
+
+    `revoked_at` "bu jeton yenisiyle degisti" demektir ve `rotate_session` onu REFRESH_REUSE_GRACE_SEC boyunca
+    kabul eder (Dash'in paralel geri cagirmalari icin). Kapatilan oturumda bu pencere olmamali: kaydi olmayan
+    jeton `session_unknown` alir. Iz denetim kaydinda kalir.
+    """
+    closed = db.execute(delete(SessionToken).where(*which).returning(SessionToken.revoked_at)).scalars().all()
+    return sum(revoked_at is None for revoked_at in closed)
+
+
 def revoke_session(db: Session, refresh_token: str) -> None:
+    """Cikis: jetonun yenileme zincirinin tamamini kapatir (onceki ve ayni anda yenilenmis jetonlar dahil)."""
     try:
         payload = security.decode_token(refresh_token, expected_type=security.REFRESH_TOKEN_TYPE)
     except security.TokenError:
@@ -287,22 +304,14 @@ def revoke_session(db: Session, refresh_token: str) -> None:
     record = db.execute(
         select(SessionToken).where(SessionToken.jti == payload.get("jti", ""))
     ).scalar_one_or_none()
-    if record and record.revoked_at is None:
-        record.revoked_at = utcnow()
+    if record is None:
+        return
+    same_chain = SessionToken.family == record.family if record.family else SessionToken.id == record.id
+    _close(db, SessionToken.user_id == record.user_id, same_chain)
 
 
 def revoke_all_sessions(db: Session, user_id: str) -> int:
-    rows = db.execute(
-        select(SessionToken).where(
-            SessionToken.user_id == user_id, SessionToken.revoked_at.is_(None)
-        )
-    ).scalars()
-    count = 0
-    now = utcnow()
-    for row in rows:
-        row.revoked_at = now
-        count += 1
-    return count
+    return _close(db, SessionToken.user_id == user_id)
 
 
 def list_sessions(db: Session, user_id: str) -> list[SessionToken]:
@@ -327,36 +336,12 @@ def list_sessions(db: Session, user_id: str) -> list[SessionToken]:
 
 
 def revoke_other_sessions(db: Session, user_id: str, keep_jti: str) -> int:
-    """Verilen jti disindaki tum oturumlari kapat (kasitli iptal).
+    """Verilen jti disindaki tum oturumlari kapat; cagiran kendi oturumundan dusmez.
 
-    `revoke_all_sessions`tan iki farki var:
-
-    1. Cagiran kullanici kendi oturumundan dusmez. `keep_jti` bos ise
-       (refresh cerezi yoksa) hepsi kapanir — kimligi bilinmeyen bir oturumu
-       "benimki" sayip ayakta birakmak yanlis olurdu.
-    2. Kayitlar **silinir**, `revoked_at` ile isaretlenmez. Sebep: iptal
-       edilmis bir jti REFRESH_REUSE_GRACE_SEC (30 sn) icinde tekrar
-       kullanilirsa `rotate_session` bunu "es zamanli yenileme yarisi" sayip
-       YENI bir oturum veriyor. O grace penceresi Dash'in paralel
-       callback'leri icin var, ama kasitli iptali de gecersiz kilardi:
-       /auth/refresh CSRF istemedigi icin, calinan bir refresh cerezini elinde
-       tutan taraf saniyede bir yenileyerek "diger oturumlari kapat"i
-       atlatabilirdi. Silinen kayitta `record is None` -> session_unknown ->
-       401; grace yolu hic calismaz.
-
-    Kaydin izi denetim kaydinda kalir (account.revoke_sessions).
+    `keep_jti` bos ise (refresh cerezi yoksa) hepsi kapanir — kimligi bilinmeyen bir oturumu "benimki" sayip
+    ayakta birakmak yanlis olurdu.
     """
-    count = 0
-    rows = db.execute(
-        select(SessionToken).where(SessionToken.user_id == user_id)
-    ).scalars()
-    for row in rows:
-        if keep_jti and row.jti == keep_jti:
-            continue
-        db.delete(row)
-        if row.revoked_at is None:
-            count += 1  # kullaniciya "kac AKTIF oturum kapandi" denir
-    return count
+    return _close(db, SessionToken.user_id == user_id, SessionToken.jti != (keep_jti or ""))
 
 
 def list_audit_for_user(db: Session, user_id: str, limit: int = 20) -> list[AuditLog]:

@@ -33,7 +33,7 @@ from app.auth import security, service
 from app.auth.db import get_db
 from app.auth.deps import CurrentUser
 from app.auth.models import Role, SessionToken, User, as_utc
-from app.auth.routes import client_ip
+from app.auth.client_ip import client_ip
 from app.auth.workspace import workspace_usage
 from app.core.config import get_settings
 

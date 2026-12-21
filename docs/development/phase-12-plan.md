@@ -1260,6 +1260,23 @@ Karar K-F12-15. U24'ün kök nedeni.
   sürümüyle açılıştan sonra hatasız koştu (21:42 TRT, "değişiklik yok"): arşiv günlük işi etkilemedi.
 - **E kapandı.** Sıradaki: kalan güvenlik paketi (GY1, G1–G4), sonra G.
 
+#### 9.2.35 Güvenlik paketi: oturum kapatma, giriş sınırı, parola denetimi (2026-12-21, 2.44.0)
+
+- **Kapatılan oturum hemen ve bütünüyle kapanır.** Çıkış, parola değişimi ve sıfırlaması, rol değişimi, pasifleştirme ve yönetici
+  kapatması oturum kaydını siler. Aynı girişten doğan kayıtlar ortak bir kimlik taşır (`auth_sessions.family`); çıkış yalnız o girişin
+  zincirini kapatır, öteki cihazlar açık kalır. Yenileme ile kapatma çakışırsa da oturum kapalı kalır.
+- **Eski bir yenileme jetonu geç gelirse** bütün oturumların kapanması ve denetim kaydı iki yolda da (açık uç ve sessiz yenileme) kalıcıdır.
+- **İstemci adresi tek yerden okunur** (`app/auth/client_ip.py`): vekil zincirinin sonundan; giriş sınırı, denetim kaydı ve oturum satırları
+  bunu kullanır. Sunucudaki zincir (Cloudflare → Nginx Proxy Manager → uygulama) salt okunur ölçümle doğrulandı.
+- **Parola denetimi ayrı bir iş parçacığında, sırayla koşar:** sürerken sunucu öteki isteklere yanıt verir, eş zamanlı denemeler hesap
+  kilidinin sayacını atlayamaz. Kayıtlı ve kayıtsız adreste aynı iş yapılır.
+- **Kanıt:** `test_auth` 42 → 50; yeni sekiz kontrolden altısı düzeltmeden önce kırmızıydı, bilerek yapılan dokuz bozmanın dokuzu yakalandı.
+  2.43.0 veritabanı yeni sürümle açılır ve geri dönüşte eski sürümle de çalışır (yerel deneme). `marl/` altında dosya değişmedi.
+- **Plandan ayrılan yer:** §4 C "her düzeltme kendi küçük PR'ı" diyordu. Dört madde aynı dosyalara dokunduğu ve tek dağıtımla yayına çıkması
+  gerektiği için tek PR oldu.
+- **Tarayıcı testi:** oturum düşme adımı yük altında bir kez kaldı; nedeni Dash'in 401 yanıtını iki kez okuması. Test artık yalnız o istisnayı tanır.
+- **Sıradaki:** G (kapanış).
+
 ## Versiyon geçmişi
 
 - v0.2 (2026-12-16): G-P bulguları işlendi (§8).

@@ -553,7 +553,7 @@
    "ad": "Faz 12 denetim, sadeleştirme, M9 yeniden eğitim",
    "durum": "sürüyor (plan v0.2; 2026-12-21)",
    "sinif": "suruyor",
-   "siradaki": "M9 ilk yürütme günü 2027-01-04 (günlük iş kendiliğinden); C0 bitti (2.34.0; test_auth 36, test_check_install 7); C2 + P8 bitti (2.35.0; test_panel_update 31); B2 bitti (2.36.0; test_roles 19); C1 bitti (2.37.0; test_transport 11); GY2 bitti (2.38.0; test_auth 42); D1 bitti (kayıt ve API 2.39.0, sayfalar 2.40.0; test_portfolios 8); E PR 1 (menü ve araştırma sayfaları 2.41.0; test_jobs 5) ve E PR 2 (eski hattın arşivi 2.42.0) ve E PR 3 (iki rolün tarayıcı testi 2.43.0; test_e2e_journeys 8) bitti, E kapandı; sırada kalan güvenlik paketi ve kapanış; F7 sinyal kapısı: saptanmadı, yeni nesil eğitilmez"
+   "siradaki": "M9 ilk yürütme günü 2027-01-04 (günlük iş kendiliğinden); C0 bitti (2.34.0; test_auth 36, test_check_install 7); C2 + P8 bitti (2.35.0; test_panel_update 31); B2 bitti (2.36.0; test_roles 19); C1 bitti (2.37.0; test_transport 11); GY2 bitti (2.38.0; test_auth 42); D1 bitti (kayıt ve API 2.39.0, sayfalar 2.40.0; test_portfolios 8); E PR 1 (menü ve araştırma sayfaları 2.41.0; test_jobs 5) ve E PR 2 (eski hattın arşivi 2.42.0) ve E PR 3 (iki rolün tarayıcı testi 2.43.0; test_e2e_journeys 8) bitti, E kapandı; güvenlik paketi bitti (2.44.0; test_auth 50); sırada kapanış; F7 sinyal kapısı: saptanmadı, yeni nesil eğitilmez"
   },
   {
    "ad": "Sunucu dağıtımı (VDS, CI/CD)",
@@ -758,7 +758,7 @@
    "uretim_commit": null
   },
   "docs/development/system-map.md": {
-   "tablo_sha256": "74f846788a9abfee571d604647fe64ea5825387622feebb0ba22f3b770f81ec1",
+   "tablo_sha256": "2337f0e5a81055fde6a7990e5d1a4a921d5e251379f9dce534d4fb090752c9ce",
    "uretim_commit": null
   }
  }

@@ -87,8 +87,13 @@ def _prepare(password: str) -> bytes:
     return base64.b64encode(digest)
 
 
+_ROUNDS = 12
+# Kayitsiz adreste denetlenen ozet: gercek hesapla ayni is (ayni maliyet), hicbir parola tutmaz.
+DECOY_HASH = f"$2b${_ROUNDS}${'.' * 53}"
+
+
 def hash_password(password: str) -> str:
-    return bcrypt.hashpw(_prepare(password), bcrypt.gensalt(rounds=12)).decode("utf-8")
+    return bcrypt.hashpw(_prepare(password), bcrypt.gensalt(rounds=_ROUNDS)).decode("utf-8")
 
 
 def verify_password(password: str, password_hash: str) -> bool:

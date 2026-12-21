@@ -34,7 +34,7 @@ python tests/test_dash_props.py             # dbc/dcc/html kwarg uyumu (4 kontro
 python tests/test_api_async_guard.py        # Faz 11 §3.19: rota isleyicisi async def ise await icermeli (olay dongusu kilidi); mutasyonlu (1)
 python tests/test_data_catalog.py           # Faz 11 §3.17 veri katalogu: 4 grup, ham durumu /data/status'tan, "Bu sayfa: Guncelle"
                                            #        yalniz ham grupta, ileri veri n/126, group_of yol eslemesi (2, veri gerektirmez)
-python tests/test_auth.py                  # Faz 7: oturum akisi + create_admin.py (rol yalniz acikca istenince degisir) + erisim dolunca ilk istek (GY2); 42 kontrol
+python tests/test_auth.py                  # Faz 7: oturum akisi + create_admin.py (rol yalniz acikca istenince degisir) + erisim dolunca ilk istek (GY2) + kapatilan oturum, giris siniri, parola denetimi; 50 kontrol
 python tests/test_roles.py                 # Faz 12 B2: iki rol. Her /api ucu tek tek: standart kullaniciya acik liste birebir, kalan 403,
                                            #        oturumsuz 401, arsivlenen uclar kayitli degil; rota tablosu (sayfa, menu, arama, kirinti, arsiv notu); strateji vitrini
                                            #        (tohum/kol/uye yok), guncellik; viewer gocu; rol degisince oturum kapanir (20, ~15 sn, ag yok)

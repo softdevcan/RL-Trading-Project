@@ -63,14 +63,14 @@ Piyasa verisi named volume'lerde boş başlar; uygulama kendisi çeker.
 - NPM → Proxy Hosts → Add: domain `rl.softdevcan.com`, scheme `http`, forward hostname `rltrading`, port `8000`,
   "Websockets Support" açık; SSL sekmesinde sertifika (diğer sitelerdeki gibi).
 - Host portu yine `127.0.0.1:8000`'e bağlı kalır (sunucuda `curl` için); dışarıdan yalnız NPM üzerinden erişilir.
-- `X-Forwarded-For`'u NPM yazar; Cloudflare'in eklediği istemci IP'si başta kalır.
+- `X-Forwarded-For`'a önce Cloudflare istemcinin, sonra NPM Cloudflare'in adresini ekler; uygulama sondan okur
+  (`app/auth/client_ip.py`).
 
 Diğer yol, **Cloudflare Tunnel** (`cloudflared` host'ta servis): public hostname `rl.softdevcan.com` →
 servis `http://localhost:8000` (sunucuda 8000 doluysa `.env`'de `HOST_PORT` ve tünel hedefi birlikte değişir).
 Aynı VDS'de başka projeler varsa mevcut tünele yeni bir hostname eklemek yeterli; yeni tünel gerekmez.
 - Betik portu `127.0.0.1:8000`'e bağlar (`BIND_ADDR`); uygulama dışarıya yalnız tünelden açılır. Giriş
-  hız sınırı `X-Forwarded-For`'a bakar (`app/auth/routes.py::client_ip`); port dışarıya açık olsaydı bu başlık
-  sahte gönderilebilirdi.
+  hız sınırı istemci adresini `app/auth/client_ip.py`'den alır; genel adresten doğrudan gelen istekte başlık okunmaz.
 - `cloudflared` bir konteynerde çalışıyorsa `localhost` o konteynerin kendisidir: ya host ağında çalıştır
   (`network_mode: host`) ya da `BIND_ADDR`'ı docker köprü adresine ver.
 - Tünel yerine turuncu bulut (DNS vekili) kullanılıyorsa 8000 portu Cloudflare'in desteklediği bir port
