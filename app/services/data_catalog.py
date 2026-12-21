@@ -157,7 +157,7 @@ def build_catalog(raw_status: dict, missing_fn: Callable[[str], int] | None = No
         f_state, f_tone = f"{n_s} / {need} seans · otomatik", "info"
     last_run = (fwd.get("last_run") or {})
     rows.append(_row("m8", "forward", "İleri veri paneli ve defter (Faz 11)", "data/marl/forward/m8",
-                     fwd.get("last_date"), f_state, f_tone, "Simülasyon sayfası, ileri veri testi",
+                     fwd.get("last_date"), f_state, f_tone, "İleri test sayfaları, sanal portföyler",
                      "Sunucunun günlük işi (hafta içi 19:00 TRT sonrası; tek yazar)",
                      f"son çalışma {str(last_run.get('finished_trt') or '')[:16].replace('T', ' ')}".strip()
                      if last_run.get("finished_trt") else ""))

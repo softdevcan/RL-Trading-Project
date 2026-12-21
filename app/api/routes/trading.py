@@ -862,23 +862,34 @@ def update_data(request: DataUpdateRequest, user: RequireAdmin):
     """Seçili veri kaynaklarını güncelle (incremental veya tam). Yalnız araştırmacı (admin): piyasa verisi ortaktır.
 
     Senkron uç: FastAPI iş parçacığı havuzunda koşar, ağdan veri çekerken olay döngüsünü kilitlemez. Aynı anda tek
-    güncelleme (aynı CSV'lere iki yazar olmasın): ikinci istek 409."""
+    güncelleme (aynı CSV'lere iki yazar olmasın): ikinci istek 409. İlerleme ve geçmiş: app/services/jobs.py (İşler)."""
+    from app.services import jobs
+
     if not _DATA_UPDATE_LOCK.acquire(blocking=False):
         raise HTTPException(status_code=409, detail="Bir veri güncellemesi zaten çalışıyor; bitince yeniden deneyin.")
+    jobs.update_started(request.sources, request.mode)
     try:
-        return _update_data_locked(request)
+        out = _update_data_locked(request)
+        jobs.update_finished(user, results=out['results'])
+        return out
+    except Exception as exc:
+        jobs.update_finished(user, error=str(getattr(exc, 'detail', None) or exc))
+        raise
     finally:
         _DATA_UPDATE_LOCK.release()
         _summary_cache_clear()
 
 
 def _update_data_locked(request: DataUpdateRequest):
+    from app.services.jobs import update_step
+
     try:
         results = {}
         mode = request.mode
         start_date = request.start_date or '2018-01-01'
 
         if 'bist_stocks' in request.sources:
+            update_step('bist_stocks')
             from data.data_fetcher import DataFetcher
             from data.bist30_symbols import BIST30_SYMBOLS
             from data.panel_update import BIST_FETCH_START
@@ -904,6 +915,7 @@ def _update_data_locked(request: DataUpdateRequest):
             results['bist_stocks'] = result
 
         if 'gold' in request.sources:
+            update_step('gold')
             from data.gold_fetcher import GoldFetcher
 
             fetcher = GoldFetcher(
@@ -921,6 +933,7 @@ def _update_data_locked(request: DataUpdateRequest):
                 results['gold'] = result
 
         if 'macro' in request.sources:
+            update_step('macro')
             from data.macro_fetcher import MacroDataFetcher
             macro_api_key = _settings.EVDS_API_KEY or os.environ.get('EVDS_API_KEY', '')
             macro_fetcher = MacroDataFetcher(api_key=macro_api_key, start_date=start_date)
@@ -943,6 +956,7 @@ def _update_data_locked(request: DataUpdateRequest):
                 results['risk_free'] = {'error': str(exc)}
 
         if 'fundamental' in request.sources:
+            update_step('fundamental')
             from data.fundamental_fetcher import FundamentalDataFetcher
             from data.bist30_symbols import get_symbols
             symbols = request.symbols if request.symbols else get_symbols(phase=2)

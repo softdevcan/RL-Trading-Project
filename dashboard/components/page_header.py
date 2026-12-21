@@ -13,7 +13,7 @@ from dash import html
 
 # Faz 11 §3.15: tek ajanli (Faz 1-9) sayfalarin kapsam notu; M8/MARL sonuclari baska sayfalarda.
 LEGACY_NOTE = ("Bu sayfa tek ajanlı RL modelleri içindir (Faz 1–9; günlük karar ve kâğıt portföy bunları "
-               "kullanır). Çok ajanlı nihai test (M8) ve sanal para simülasyonu: Başla, Simülasyon, Rehber.")
+               "kullanır). Çok ajanlı nihai testin (M8) sonucu Deneyler'de, dondurulmuş modellerin izlenmesi İleri test'te.")
 
 
 def create_page_header(title: str, subtitle: str = "", actions=None, note=None) -> html.Div:

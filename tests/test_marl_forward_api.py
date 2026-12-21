@@ -172,7 +172,7 @@ if HAVE:
         fig = (rrend.json().get("response", {}).get("sim-chart", {}).get("figure", {}) if rrend.status_code == 200
                else {})
         rpan = fire(c, "sim-kpis.children", [bdata, vdata, None], ["M-none", 201])
-        ok5 &= rpage.status_code == 200 and "Sanal Para" in rpage.text and "Portföyümde ne var" in json.dumps(
+        ok5 &= rpage.status_code == 200 and "İleri test · M8" in json.dumps(rpage.json(), ensure_ascii=False) and "Portföyümde ne var" in json.dumps(
             rpage.json(), ensure_ascii=False)          # yanit unicode kacisli olabilir
         ok5 &= bool(vdata) and bool(bdata) and rrend.status_code == 200 and rpan.status_code == 200 \
             and "Toplam" in rpan.text
@@ -204,8 +204,8 @@ if HAVE:
             pages = [json.dumps(fire(c, "page-content.children", [f"/dash/{p}"]).json(), ensure_ascii=False)
                      for p in ("simulation", "simulation-m9")]
             lay = json.dumps(c.get("/dash/_dash-layout").json(), ensure_ascii=False)
-            return (codes == [403] * 6 and all("Yetkisiz erişim" in t for t in pages) and "Sanal Para" not in pages[0]
-                    and "İkinci Simülasyon" not in pages[1] and "/dash/simulation" not in lay and "/dash/strategies" in lay), codes
+            return (codes == [403] * 6 and all("Yetkisiz erişim" in t for t in pages) and "İleri test" not in pages[0]
+                    and "İleri test" not in pages[1] and "/dash/simulation" not in lay and "/dash/strategies" in lay), codes
         oku, cu = denied("user@test.local", "UserPassw1")
         login(c, "admin@test.local", "AdminPass1")
         lay_a = json.dumps(c.get("/dash/_dash-layout").json(), ensure_ascii=False)
@@ -229,7 +229,7 @@ if HAVE:
         bref9 = rbook9.json().get("response", {}).get("sim9-book", {}).get("data") if rbook9.status_code == 200 else None
         rchart9 = fire(c, "sim9-chart.figure", [bref9, vref9, None, "all"], [FM9.PRODUCT_SID, opts9])
         rpan9 = fire(c, "sim9-kpis.children", [bref9, vref9, None], [FM9.PRODUCT_SID, opts9])
-        ok9 &= rpage9.status_code == 200 and "İkinci Simülasyon" in json.dumps(rpage9.json(), ensure_ascii=False)
+        ok9 &= rpage9.status_code == 200 and "İleri test · M9" in json.dumps(rpage9.json(), ensure_ascii=False)
         ok9 &= all(r.status_code == 200 for r in (rall9, rview9, rbook9, rchart9, rpan9))
         ok9 &= bool(opts9) and opts9[0]["value"] == FM9.PRODUCT_SID and "m8final" not in json.dumps(opts9)
         if not (bref9 and vref9):                  # bos depo: sayfa notu ilk yurutme gununu soyler
@@ -241,33 +241,30 @@ if HAVE:
           f"B2a standart kullanici 403 + sayfa yetkisiz + menude yok; admin 200 / M8-son-nokta 422 + sayfa ve callback "
           f"zinciri 200", ok5)
 
-    # 6 §3.14 ana sayfa: sayfa + M8 ozeti (snapshot) + simulasyon kutusu + durum seridi (TRT saati)
-    from dashboard.pages import home as H
+    # 6 Faz 12 E: arastirmacinin sayfalari gercek durumla (Basla, Nesiller, Deneyler). M8 ozeti snapshot'tan
+    from dashboard.components import m8_results as H
     with TestClient(app) as c:
         login(c, "admin@test.local", "AdminPass1")
-        hp = fire(c, "page-content.children", ["/dash/"])
-        htxt = json.dumps(hp.json(), ensure_ascii=False) if hp.status_code == 200 else ""
-        rm8 = fire(c, "home-m8-chart.figure", [0])
-        m8fig = rm8.json().get("response", {}).get("home-m8-chart", {}).get("figure", {}) if rm8.status_code == 200 else {}
-        rsim = fire(c, "home-sim-chart.figure", ["test2026", 0])
-        sresp = rsim.json().get("response", {}) if rsim.status_code == 200 else {}
-        rst = fire(c, "home-strip-wrap.children", [0])
+        page = {k: json.dumps(fire(c, "page-content.children", [f"/dash/{k}"]).json(), ensure_ascii=False)
+                for k in ("", "research/generations", "research/experiments", "research/jobs")}
+        day = json.dumps(fire(c, "home-day.children", [0]).json(), ensure_ascii=False)
+        gen = json.dumps(fire(c, "gen-table.children", [0]).json(), ensure_ascii=False)
         st = c.get("/api/marl/forward/status").json()
     m8 = H.load_m8_summary()
     f = H.featured(m8)
-    bars = (m8fig.get("data") or [{}])[0]
-    ok6 = hp.status_code == 200 and "Öne çıkan model" in htxt and "MARL iletişimsiz (MAPPO)" in htxt
-    ok6 &= "Bu proje ne yapıyor?" in htxt and "Yapay zekâ, basit kurallardan" in htxt     # §3.18 sade ozet ustte
+    bars = H.m8_figure(m8).data[0]
+    ok6 = "Günün durumu" in page[""] and "Bu sistem ne yapar?" in page[""] and "Şimdi çalıştır" in page["research/jobs"]
+    ok6 &= all(w in page["research/experiments"] for w in ("MARL iletişimsiz (MAPPO)", "Yapay zekâ, basit kurallardan", "exp-m8-chart"))
     # one cikan = bos kol haric en yuksek ortalama; kurallar ondan yukarida; cubuk degerleri ozetle ayni (10 cubuk)
-    ok6 &= f["arm"]["kol"] == "M-none" and f["rules_above"] == 4 and len(bars.get("x", [])) == 10
-    ok6 &= sorted(bars.get("x", [])) == sorted([a["ort"] for a in m8["kollar"]] + [r["ort"] for r in m8["kurallar"]])
-    # 2026 test: M-none bant + 3 cizgi; tablo 3 satir; durum seridi 200
-    ok6 &= len(sresp.get("home-sim-chart", {}).get("figure", {}).get("data", [])) == 4 and rst.status_code == 200
-    ok6 &= "Toplam getiri" in json.dumps(sresp.get("home-sim-table", {}), ensure_ascii=False)
+    ok6 &= f["arm"]["kol"] == "M-none" and f["rules_above"] == 4 and len(bars.x) == 10
+    ok6 &= sorted(bars.x) == sorted([a["ort"] for a in m8["kollar"]] + [r["ort"] for r in m8["kurallar"]])
+    n8, n9 = st.get("n_sessions") or 0, st["generations"]["m9"].get("n_sessions") or 0
+    ok6 &= (f"{n8} / {st['read_sessions']} seans" in day or not n8) and "M9 günlük işi" in day and "Okumalar, en erken" in day
+    ok6 &= f"{n8} / 126" in gen and f"{n9} / 252" in gen and "m9-prereg-v1" in gen and "m8-2026 (72 politika)" in gen
     lr = st.get("last_run") or {}
     ok6 &= (not lr.get("finished")) or (lr.get("finished_trt") or "").endswith("+03:00")
-    check("6. §3.14 ana sayfa: sayfa 200 + one cikan M-none (bos kol haric), 4 kural ustte, M8 grafigi 10 cubuk = "
-          "snapshot ozeti; 2026 test kutusu 4 iz + tablo; durum seridi 200; son calisma TRT damgali", ok6)
+    check("6. arastirmacinin sayfalari: Basla'nin durum listesi ve Nesiller tablosu API'nin seans sayilariyla ayni; Deneyler'de "
+          "one cikan M-none (bos kol haric), 4 kural ustte, M8 grafigi 10 cubuk = snapshot ozeti; son calisma TRT damgali", ok6)
 else:
     print("[ATLANDI] 5. dondurulmus arsiv yok")
 

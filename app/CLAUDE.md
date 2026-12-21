@@ -42,6 +42,12 @@
 - Standart kullanicinin ucu `GET /api/marl/catalog` (`marl/forward_catalog.py`, Faz 12 B2): nesil basina 1 ogrenen + 4 kural,
   sabit sira; yukte `sid`, tohum, kol ya da uye anahtari YOK. Istemciden `sid` alma: `resolve(katalog_kimligi)`.
 
+## Is merkezi (Faz 12 E)
+- `app/services/jobs.py` + `GET /api/jobs` (RequireAdmin): gunluk ileri test isinin gecmisi (nesillerin `log.jsonl`'i; salt okuma,
+  degismedikce onbellekten) ve veri guncellemesi. Zil (`account._job_items`) ayni servisi okur; defter dosyasi acmaz.
+- Veri guncellemesi: `update_data` baslangicta `update_started`, her kaynakta `update_step`, sonda HER yolda `update_finished` cagirir
+  (basari, eksik, istisna). Biten is `data.update` denetim kaydidir; gecmis oradan okunur. Kismi sorun basari sayilmaz (`summarize`).
+
 ## Sanal portfoy (Faz 12 D1; tasarim `docs/development/phase-12-d1-design.md`)
 - `app/services/virtual_portfolios.py` yalniz KAYIT tutar (`workspaces/<kullanici>/portfolios/<id>.json`); deger saklanmaz,
   `marl/portfolio_book.py` ortak ileri panelden hesaplar. Uclar `/api/portfolios/*`: her rol, yalniz kendi portfoyu; baskasininki 404.

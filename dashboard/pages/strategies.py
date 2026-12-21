@@ -4,7 +4,7 @@ Stratejiler: vitrin (Faz 12 D1; B3 belgesi §3.1). Her oturum açar. Kaynak yaln
 - Nesil başına bir kart: ileri testin başından beri 100.000 TL'nin seyri ve sabit sıralı tablo (bir öğrenen strateji + dört
   kural). Nesiller aynı grafikte ya da tabloda karşılaştırılmaz; sıralama ve "en iyi" yok.
 - Yükte tohum, kol ya da eğitim üyesi yok (`marl/forward_catalog.py`); K-F12-10 bu sayfada böyle sağlanır.
-- M8'in kat değerlendirmesi cümlesi `snapshot.json` `m8_ozet`'ten (`home.plain_answers`); elle sayı yok.
+- M8'in kat değerlendirmesi cümlesi `snapshot.json` `m8_ozet`'ten (`m8_results.plain_answers`); elle sayı yok.
 """
 from __future__ import annotations
 
@@ -15,9 +15,9 @@ import dashboard.api_client as api
 from dashboard.components import plain
 from dashboard.components import portfolio_view as PV
 from dashboard.components.fmt import MINUS, d_full, num
+from dashboard.components.m8_results import load_m8_summary, plain_answers
 from dashboard.components.page_header import create_page_header
 from dashboard.components.state_block import create_state_block, error_block
-from dashboard.pages.home import load_m8_summary, plain_answers
 from dashboard.theme import empty_figure
 
 GENERATIONS = ("m8", "m9")
@@ -69,7 +69,7 @@ def table(gen: dict) -> html.Div:
 
 def evaluation_note() -> html.Div | None:
     """M8'in 2021-2026 değerlendirmesinin sade cümlesi: hiçbir öğrenen kol kuralları geçmedi (plan §4 D1)."""
-    a = next((x for x in plain_answers(load_m8_summary(), None) if x.get("terim") == "sharpe"), None)
+    a = next((x for x in plain_answers(load_m8_summary()) if x.get("terim") == "sharpe"), None)
     if a is None:
         return None
     return html.Div([html.Strong(f"{a['soru']} {a['yanit']} "), a["metin"], " ",

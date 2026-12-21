@@ -42,8 +42,8 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 import dashboard.api_client as api  # noqa: E402
 from dashboard.components import srv_store, topbar  # noqa: E402
-from dashboard.pages import (account, data, home, portfolio, portfolio_new, portfolios, simulation,  # noqa: E402
-                             simulation_m9, strategies, users)
+from dashboard.pages import (account, data, generations, home, jobs, portfolio, portfolio_new, portfolios,  # noqa: E402
+                             simulation, simulation_m9, strategies, users)
 
 passed = failed = 0
 Result = api.Result
@@ -134,7 +134,7 @@ VALID = ("AUTH_ENABLED", "Kimlik doğrulama kapal", "Aktif oturum bilgisi yok", 
          "Kayıtlı veri seti yok", "Veri haritası boş", "Kaynak durumu yok", "Henüz veri yok", "UNKNOWN", "0 / 126",
          "0 / 252", "güncellendi", "başlatıldı", "silindi", "yapıldı", "Portföy yüklenmedi", "eğitimine hazır",
          "Henüz açık portföyünüz yok", "Portföy bulunamadı", "henüz yok", "Önce bir strateji", "kurulu değil", "kurulu bir strateji",
-         "Bu gün emir yok", "Sıradaki adım")
+         "Bu gün emir yok", "Sıradaki adım", "hiç çalışmadı", "Henüz kayıt yok", "henüz çalışmadı", "indirilmemiş", "kayıt yok")
 
 
 def trig(id_, value=1):
@@ -144,6 +144,7 @@ def trig(id_, value=1):
 def scenarios():
     """(ad, geri cagirma ciktisini ureten islev). Her biri `api._fetch` bozukken kosulur."""
     A, U, D, H, S, M, T = (fns(m) for m in (account, users, data, home, simulation, simulation_m9, topbar))
+    J, G = fns(jobs), fns(generations)
     V, P, N, L = (fns(m) for m in (strategies, portfolio, portfolio_new, portfolios))
     pid, info = "a" * 32, {"names": {"m8/ew": "M8 · 1/N"}, "starts": {"m8": "2026-12-21"},
                            "limits": {"min_capital": 25e3, "max_capital": 1e7}}
@@ -174,12 +175,14 @@ def scenarios():
         ("veri durumu", data_refresh), ("en eski", lambda: D["fetch_earliest"](1, "borsapy")),
         ("guncelle", lambda: D["incremental_update"](1, ["gold"], [], None, None)),
         ("tam indirme", lambda: D["full_download"](1, ["gold"], [], "2013-06-03", None, None)),
-        ("ana sayfa serit", lambda: H["update_status"](0)), ("ana sayfa grafik", lambda: H["update_sim"]("forward", 0)),
-        ("ana sayfa ozet", lambda: home.plain_answers(None, simulation.forward_status()) or "alınamadı"),
+        ("gunun durumu", lambda: H["update_day"](0)), ("egitim paneli satiri", lambda: H["update_data"](0)),
+        ("basla (arastirmaci)", home.research_layout), ("nesiller", lambda: G["update_table"](0)),
+        ("isler", lambda: J["refresh"](0, None)), ("isler yoklama", lambda: J["refresh"](3, None)),
+        ("simdi calistir", lambda: J["run_now"](1)),
         ("simulasyon gorunum", lambda: S["load_view"]("forward")), ("2026 penceresi", lambda: S["load_view"]("test2026")),
         ("portfoy", lambda: S["update_book"]("forward", "M-none", 201, 1e5)),
         ("grafik (defter dusmus)", lambda: S["update_chart"](book8, None, None, "all", "M-none", 201)),
-        ("bant", lambda: S["poll"]("forward", 1)), ("simdi calistir", lambda: S["run_now"](1)),
+        ("bant", lambda: S["poll"]("forward", 1)),
         ("M9 gorunum", lambda: M["load_view"](1)), ("M9 portfoy", lambda: M["update_book"]("rule/ew", 1e5)),
         ("M9 grafik (defter dusmus)", lambda: M["update_chart"](book9, None, None, "all", "rule/ew", [])),
         ("M9 bant", lambda: simulation_m9.banner(simulation.forward_status())),
@@ -196,9 +199,8 @@ def scenarios():
 
 FAULTS = {"500": Result(500), "403": Result(403, {"detail": "Yetki yok (test)"}), "401": Result(401, {"detail": "x"}),
           "sure": Result(0, timeout=30)}
-SHORT = {"ana sayfa ozet", "grafik (defter dusmus)", "M9 grafik (defter dusmus)",      # grafik basligi: nedensiz kisa cumle
+SHORT = {"grafik (defter dusmus)", "M9 grafik (defter dusmus)",      # grafik basligi: nedensiz kisa cumle
          "strateji grafigi"}
-LEGACY_HOME = {"get_models", "get_prediction_models"}       # ana sayfanin eski modeller bolumu; E'de arsive gider
 
 
 def typed_functions() -> set:
@@ -276,7 +278,7 @@ def page_checks():
 
 
 # ── 6: mandal ────────────────────────────────────────────────────────────────────────────────────────────────────────
-# Arsive gidecek sayfalarin islevleri (K-F12-5) + ana sayfanin eski modeller bolumu. Liste yalniz KISALIR.
+# Arsive gidecek sayfalarin islevleri (K-F12-5). Liste yalniz KISALIR.
 LEGACY = {
     "apply_decision", "apply_decision_raw", "cancel_hyperopt_study", "cross_validate", "delete_hyperopt_study",
     "delete_model", "evaluate_prediction", "generate_report", "get_best_models", "get_config_algorithms",
@@ -290,8 +292,8 @@ LEGACY = {
     "start_hyperopt", "start_training", "train_ensemble", "train_prediction",
 }
 KEPT = [ROOT / "dashboard" / "pages" / f"{m}.py" for m in (
-    "account", "data", "guide", "home", "portfolio", "portfolio_new", "portfolios", "simulation", "simulation_m9", "strategies",
-    "users")] + sorted((ROOT / "dashboard" / "components").glob("*.py"))
+    "account", "data", "experiments", "generations", "guide", "home", "jobs", "portfolio", "portfolio_new", "portfolios",
+    "simulation", "simulation_m9", "strategies", "users")] + sorted((ROOT / "dashboard" / "components").glob("*.py"))
 
 
 def api_calls(src: str) -> set:
@@ -309,8 +311,7 @@ def ratchet_checks():
           f"yeni {sorted(old - LEGACY)}, kalkmis (listeden silin) {sorted(LEGACY - old)}")
     typed = typed_functions()
     untyped = {(f.name, c) for f in KEPT for c in api_calls(f.read_text(encoding="utf-8")) - typed if c != "Result"}
-    check("6b. kalan sayfalarda tipli olmayan cagri yalniz ana sayfanin eski modeller bolumu",
-          untyped == {("home.py", c) for c in LEGACY_HOME}, str(sorted(untyped)))
+    check("6b. kalan sayfalarda tipli olmayan cagri yok", not untyped, str(sorted(untyped)))
 
 
 # ── 7: oturum ────────────────────────────────────────────────────────────────────────────────────────────────────────

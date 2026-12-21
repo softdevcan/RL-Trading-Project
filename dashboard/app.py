@@ -18,10 +18,10 @@ import dash_bootstrap_components as dbc
 from dashboard.components import dropdown_tr
 dropdown_tr.install()
 
-from dashboard.theme import BG, CONTENT_STYLE, RED, TEXT_MUTED
+from dashboard.theme import BG, BLUE, CONTENT_STYLE, RED, TEXT_MUTED
 from dashboard import routes
 from dashboard.components.sidebar import create_sidebar
-from dashboard.components import topbar
+from dashboard.components import sidebar, topbar
 from dashboard.components.topbar import create_topbar
 
 
@@ -149,7 +149,11 @@ def create_dash_app(prefix: str = "/dash/") -> Dash:
                 dcc.Location(id="url", refresh=False),
                 create_sidebar(),
                 create_topbar(),
-                html.Div(id="page-content", style=CONTENT_STYLE),
+                # Yavas acilan sayfada (>=250 ms) eski icerik soluklasir ve gosterge doner (U10). Yalniz sayfa
+                # degisiminde: sayfa icindeki geri cagrilar bu gostergeyi calistirmaz (target_components).
+                dcc.Loading(html.Div(id="page-content", style=CONTENT_STYLE), type="circle", color=BLUE,
+                            target_components={"page-content": "children"}, delay_show=250, show_initially=False,
+                            overlay_style={"visibility": "visible", "opacity": 0.45}),
             ],
             style={"backgroundColor": BG, "minHeight": "100vh"},
         )
@@ -187,5 +191,6 @@ def create_dash_app(prefix: str = "/dash/") -> Dash:
     for module in page_modules.values():
         module.register_callbacks(dash_app)
     topbar.register_callbacks(dash_app)
+    sidebar.register_callbacks(dash_app)
 
     return dash_app

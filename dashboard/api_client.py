@@ -274,9 +274,6 @@ def revoke_other_sessions() -> Result:
 
 # ── Trading ────────────────────────────────────────────────────────────────
 
-def get_health() -> Result:
-    return _fetch("GET", "/trading/health")
-
 
 def delete_model(model_name: str) -> Dict:
     """Egitilmis modeli sil.
@@ -578,6 +575,11 @@ def get_marl_forward_status() -> Result:
 
 def run_marl_forward() -> Result:
     return _fetch("POST", "/marl/forward/run")
+
+
+def get_jobs() -> Result:
+    """Is merkezi (Faz 12 E): gunluk ileri test isi ve veri guncellemeleri, durum + gecmis. Yalniz arastirmaci."""
+    return _fetch("GET", "/jobs")
 
 
 def get_marl_forward_view(window: str, keys: List[str]) -> Result:

@@ -23,7 +23,7 @@ class Page:
     module: str                     # dashboard/pages/<module>.py -> layout()
     label: str
     icon: str
-    group: str                      # menü grubu; in_menu=False ise yalnız kırıntıda
+    group: str                      # menü grubu (MAIN başlıksız); in_menu=False ise yalnız kırıntıda
     open_to_all: bool = False       # standart kullanıcı da açabilir
     in_menu: bool = True
     next: tuple | None = None       # sıradaki adım: (metin, ikon, yol)
@@ -37,35 +37,43 @@ class Page:
         return "<" in self.path
 
 
-# Sıra = menü sırası. Menünün yeniden düzeni E paketinde (K-F12-4).
+MAIN, RESEARCH, ADMIN, LEGACY = "", "Araştırma", "Yönetim", "Eski hat"
+COLLAPSED = (RESEARCH, LEGACY)      # menüde kapalı gelen gruplar; açık sayfanın grubu kendiliğinden açılır (sidebar.py)
+
+# Sıra = menü sırası (B3 §4, K-F12-4). "Eski hat": Faz 10 öncesi araştırma sayfaları, arşive kaldırılana kadar en altta.
 PAGES = (
-    Page("/", "home", "Başla", "bi bi-house", "Analiz", open_to_all=True,
+    Page("/", "home", "Başla", "bi bi-house", MAIN, open_to_all=True,
          next=("Stratejiler", "bi bi-collection", "/strategies")),
-    Page("/strategies", "strategies", "Stratejiler", "bi bi-collection", "Analiz", open_to_all=True,
+    Page("/strategies", "strategies", "Stratejiler", "bi bi-collection", MAIN, open_to_all=True,
          next=("Portföylerim", "bi bi-wallet2", "/portfolios")),
-    Page("/portfolios", "portfolios", "Portföylerim", "bi bi-wallet2", "Analiz", open_to_all=True),
-    Page("/portfolios/new", "portfolio_new", "Portföy başlat", "bi bi-plus-circle", "Analiz", open_to_all=True,
+    Page("/portfolios", "portfolios", "Portföylerim", "bi bi-wallet2", MAIN, open_to_all=True),
+    Page("/portfolios/new", "portfolio_new", "Portföy başlat", "bi bi-plus-circle", MAIN, open_to_all=True,
          in_menu=False),
-    Page("/portfolios/<pid>", "portfolio", "Portföy", "bi bi-wallet2", "Analiz", open_to_all=True, in_menu=False),
-    # İki simülasyon sayfası kolları ve tohumları gösterir: yalnız araştırmacı (Faz 12 D1; M9 B2a'dan beri, B3 karar 8)
-    Page("/simulation", "simulation", "Simülasyon", "bi bi-cash-coin", "Analiz",
-         next=("M8 sonuçları (Rehber)", "bi bi-book", "/guide")),
-    Page("/simulation-m9", "simulation_m9", "İkinci simülasyon", "bi bi-cash-stack", "Analiz"),
-    Page("/guide", "guide", "Rehber", "bi bi-book", "Analiz", open_to_all=True),
-    Page("/models", "models", "Modeller", "bi bi-diagram-3", "Analiz",
-         next=("Günlük karar", "bi bi-graph-up-arrow", "/daily-trading")),
-    Page("/academic", "academic", "Akademik", "bi bi-journal-bookmark", "Analiz"),
-    Page("/daily-trading", "daily_trading", "Günlük karar", "bi bi-graph-up-arrow", "İşlem",
-         next=("Akademik analiz", "bi bi-journal-bookmark", "/academic")),
-    Page("/prediction", "prediction", "Tahmin", "bi bi-lightning-charge", "İşlem",
-         next=("Hiperparametre", "bi bi-sliders", "/hyperopt")),
-    Page("/training", "training", "Eğitim", "bi bi-cpu", "Sistem",
+    Page("/portfolios/<pid>", "portfolio", "Portföy", "bi bi-wallet2", MAIN, open_to_all=True, in_menu=False),
+    Page("/guide", "guide", "Rehber", "bi bi-book", MAIN, open_to_all=True),
+    # İki ileri test sayfası kolları ve tohumları gösterir: yalnız araştırmacı (Faz 12 D1; B3 karar 8)
+    Page("/simulation", "simulation", "İleri test · M8", "bi bi-cash-coin", RESEARCH,
+         next=("Nesiller", "bi bi-layers", "/research/generations")),
+    Page("/simulation-m9", "simulation_m9", "İleri test · M9", "bi bi-cash-stack", RESEARCH,
+         next=("Nesiller", "bi bi-layers", "/research/generations")),
+    Page("/research/generations", "generations", "Nesiller", "bi bi-layers", RESEARCH,
+         next=("Deneyler", "bi bi-clipboard-data", "/research/experiments")),
+    Page("/research/experiments", "experiments", "Deneyler", "bi bi-clipboard-data", RESEARCH),
+    Page("/data", "data", "Veri", "bi bi-database", RESEARCH, next=("İşler", "bi bi-list-task", "/research/jobs")),
+    Page("/research/jobs", "jobs", "İşler", "bi bi-list-task", RESEARCH),
+    Page("/users", "users", "Kullanıcılar", "bi bi-people", ADMIN),
+    Page("/training", "training", "Eğitim", "bi bi-cpu", LEGACY,
          next=("Modelleri karşılaştır", "bi bi-diagram-3", "/models")),
-    Page("/data", "data", "Veri", "bi bi-database", "Sistem", next=("Eğitime geç", "bi bi-cpu", "/training")),
-    Page("/hyperopt", "hyperopt", "Hiperparametre", "bi bi-sliders", "Sistem",
+    Page("/hyperopt", "hyperopt", "Hiperparametre", "bi bi-sliders", LEGACY,
          next=("Eğitime geç", "bi bi-cpu", "/training")),
-    Page("/users", "users", "Kullanıcılar", "bi bi-people", "Yönetim"),
-    Page("/account", "account", "Hesabım", "bi bi-person", "Hesap", open_to_all=True, in_menu=False),
+    Page("/models", "models", "Modeller", "bi bi-diagram-3", LEGACY,
+         next=("Günlük karar", "bi bi-graph-up-arrow", "/daily-trading")),
+    Page("/daily-trading", "daily_trading", "Günlük karar", "bi bi-graph-up-arrow", LEGACY,
+         next=("Akademik analiz", "bi bi-journal-bookmark", "/academic")),
+    Page("/academic", "academic", "Akademik", "bi bi-journal-bookmark", LEGACY),
+    Page("/prediction", "prediction", "Tahmin", "bi bi-lightning-charge", LEGACY,
+         next=("Hiperparametre", "bi bi-sliders", "/hyperopt")),
+    Page("/account", "account", "Hesabım", "bi bi-person", MAIN, open_to_all=True, in_menu=False),
 )
 BY_PATH = {p.path: p for p in PAGES}
 

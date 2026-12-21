@@ -22,11 +22,12 @@ from dash import Input, Output, State, ctx, dcc, html, no_update
 
 import dashboard.api_client as api
 from dashboard.components import plain, srv_store
+from dashboard.components.fmt import d_full
+from dashboard.components.forward_view import RUN_STATUS, forward_status, job_alerts, run_time
 from dashboard.components.page_header import create_page_header
 from dashboard.components.state_block import error_alert
-from dashboard.pages.simulation import (RANGES, RUN_STATUS, book_from, compare_table, d_full, day_panel, forward_status,
-                                        holdings_block, job_alerts, kpi_cards, main_figure, no_book_text, pct, sel_index,
-                                        select_view, spct, weights_figure)
+from dashboard.pages.simulation import (RANGES, book_from, compare_table, day_panel, holdings_block, kpi_cards, main_figure,
+                                        no_book_text, pct, sel_index, select_view, spct, weights_figure)
 from dashboard.theme import empty_figure
 
 PRODUCT_SID = "ensemble/m9/g201"                 # ön kayıt K-F4-2 (API durumu da verir)
@@ -56,8 +57,7 @@ def banner(status: dict) -> list:
     n, need = int(m9.get("n_sessions") or 0), int(m9.get("read_sessions") or 252)
     last = m9.get("last_run") or {}
     run_txt = RUN_STATUS.get(last.get("status"), last.get("status") or "—")
-    fin = (last.get("finished_trt") or "")[:16].replace("T", " ")     # TRT (§3.14)
-    meta = f"Son defter günü {m9.get('last_date') or '—'} · son çalışma {run_txt} {fin + ' TRT' if fin else ''}"
+    meta = f"Son defter günü {m9.get('last_date') or '—'} · son çalışma {run_txt} {run_time(last)}"
     bar = html.Div([
         html.Div([html.Span("İleri veri seansı", className="sim-muted"),
                   html.Strong(f"{n} / {need}", className="sim-num")], className="sim-progress-head"),
@@ -115,10 +115,10 @@ def layout():
     return html.Div([
         dcc.Store(id="sim9-init", data=1), dcc.Store(id="sim9-view-all"), dcc.Store(id="sim9-view"),
         dcc.Store(id="sim9-book"), dcc.Store(id="sim9-sel"),
-        create_page_header("İkinci Simülasyon (M9)",
+        create_page_header("İleri test · M9",
                            "Yeniden eğitilmiş model ile basit kurallar, aynı sanal parayla, aynı günlerde ve aynı işlem "
                            "maliyetiyle yatırım yapıyor",
-                           actions=dbc.Button([html.I(className="bi bi-arrow-left me-2"), "Birinci simülasyon (M8)"],
+                           actions=dbc.Button([html.I(className="bi bi-arrow-left me-2"), "İleri test · M8"],
                                               href="/dash/simulation", color="secondary", outline=True, size="sm")),
         dbc.Card(dbc.CardBody([
             html.Div("M9 nedir?", className="card-title-sm mb-2"),

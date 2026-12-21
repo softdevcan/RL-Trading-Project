@@ -6,7 +6,7 @@ hesap satiri ve cikis.
 Gorunum anahtari Faz 8/G'de ust cubuga tasindi (bkz. `topbar.py`).
 """
 
-from dash import html
+from dash import Input, Output, dcc, html
 import dash_bootstrap_components as dbc
 
 from app.auth.models import Role
@@ -38,6 +38,29 @@ def _nav_link(page: routes.Page) -> html.Div:
         ),
         title=page.label,
     )
+
+
+def _group(title: str, pages: list, n: int) -> list:
+    """Menu grubu. `routes.COLLAPSED` gruplari kapali gelir; acik sayfanin grubunu `OPEN_GROUP_JS` acar."""
+    links = [_nav_link(p) for p in pages]
+    if title not in routes.COLLAPSED:
+        return ([html.Div(title, className="sidebar-group")] if title else []) + links
+    return [html.Details([
+        html.Summary([html.Span(title, className="nav-label"), html.I(className="bi bi-chevron-down")],
+                     className="sidebar-group sidebar-group-toggle", title=title),
+        *links,
+    ], id=f"nav-group-{n}", className="sidebar-details")]
+
+
+# Acik sayfayi iceren kapali grubu acar; kullanicinin actigi baska gruba dokunmaz.
+OPEN_GROUP_JS = """function(path) {
+  document.querySelectorAll('#sidebar details').forEach(function(d) {
+    if (Array.prototype.some.call(d.querySelectorAll('a'), function(a) { return a.getAttribute('href') === path; })) {
+      d.open = true;
+    }
+  });
+  return window.dash_clientside.no_update;
+}"""
 
 
 def _initials(name: str) -> str:
@@ -134,9 +157,8 @@ def create_sidebar():
     `app.py` icinde her sayfa yuklemesinde yeniden uretilir (callable layout).
     """
     nav_children = []
-    for title, pages in routes.menu(is_admin()):
-        nav_children.append(html.Div(title, className="sidebar-group"))
-        nav_children.extend(_nav_link(p) for p in pages)
+    for n, (title, pages) in enumerate(routes.menu(is_admin())):
+        nav_children.extend(_group(title, pages, n))
 
     return html.Div(
         [
@@ -163,8 +185,13 @@ def create_sidebar():
                 },
             ),
             dbc.Nav(nav_children, vertical=True, pills=True),
+            dcc.Store(id="sidebar-opened"),
             _user_footer(),
         ],
         style={**SIDEBAR_STYLE, "paddingBottom": "120px"},
         id="sidebar",
     )
+
+
+def register_callbacks(app):
+    app.clientside_callback(OPEN_GROUP_JS, Output("sidebar-opened", "data"), Input("url", "pathname"))

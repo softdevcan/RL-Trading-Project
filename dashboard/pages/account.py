@@ -58,6 +58,8 @@ ACTION_LABELS = {
     "user.delete": "Kullanıcı silindi",
     "user.password_reset": "Kullanıcı parolası sıfırlandı",
     "user.revoke_sessions": "Kullanıcının oturumları kapatıldı",
+    "data.update": "Piyasa verisi güncellendi",
+    "marl.forward_run": "Günlük iş elle başlatıldı",
 }
 
 LOGIN_FAIL_REASONS = {

@@ -35,6 +35,8 @@ UI degisikliginden sonra `python tests/test_theme_contrast.py` ve `python tests/
 - **Sayfa eklemek = `dashboard/routes.py` tablosuna bir satir** (Faz 12 B2): yonlendirici, sayfa korumasi, menu, arama,
   kirinti ve siradaki adim oradan okur. `open_to_all` yazilmayan sayfa yalniz arastirmaciya acik; okudugu uclar da rol
   ister. `app.py`'ye tek tek koruma ya da `elif` yazma.
+  Menu gruplari (Faz 12 E): `MAIN` basliksiz, `COLLAPSED` olanlar `<details>` ile kapali gelir, acik sayfanin grubunu istemci acar
+  (`sidebar.OPEN_GROUP_JS`). "Eski hat" arsive gidecek sayfalar; yeni sayfa oraya eklenmez.
   Parametreli yol `<ad>` ile yazilir (`/portfolios/<pid>` -> `layout(pid=...)`); menude ve aramada cikmaz.
 - Standart kullaniciya acik sayfada arastirma ucu cagirma ve arastirmaci sayfasina baglanti verme. Iki gorunumu olan tek sayfa
   ana sayfa: `home.layout` role gore `start_layout` / `research_layout`. Bekci `test_roles` 6.
@@ -45,8 +47,8 @@ UI degisikliginden sonra `python tests/test_theme_contrast.py` ve `python tests/
   cagirmayi `test_transport.scenarios()`'a ekle. Uzun surebilen uca `timeout=` ver: sure dolunca cagri birakilir.
 - Geri cagirma 401 alirsa `assets/session-guard.js` sayfayi yeniler, sunucu girise yonlendirir; sayfada ayrica ele alma.
 - **Bildirimler OLAY GUNLUGU DEGIL, DURUM OZETI**: `GET /api/account/notifications`
-  bellekteki calisma durumlarindan uretir (`trading._training_states`,
-  `prediction_service._training_state`) — kalici tablo, "okundu" isareti yok.
+  is merkezinden (`app/services/jobs.py`: gunluk isin uyarilari, veri guncellemesi) ve bellekteki eski egitim durumlarindan
+  (`trading._training_states`, `prediction_service._training_state`) uretir — kalici tablo, "okundu" isareti yok.
   Is bitince satir kendiliginden kaybolur.
 - Veri tazeligi bilincli olarak KAPSAM DISI: `/trading/data/status` paneli
   CSV'den okuyor, 60 sn'de bir yoklanamaz.
@@ -83,31 +85,42 @@ UI degisikliginden sonra `python tests/test_theme_contrast.py` ve `python tests/
   `tests/test_dash_props.py` tüm çağrıları gerçek prop listesiyle karşılaştırır
 - Plotly'ye `TEXT`/`BLUE` gibi DOM sabitlerini verme (bunlar `var()` dizesi, grafik siyah çizer)
 
+### Arastirma sayfalari (Faz 12 E, B3 §4)
+- **Basla** arastirmacida "Gunun durumu" listesidir (`home.day_rows`, saf): her satir isin yapildigi sayfaya baglanir, uyari
+  gizlenmez, okunamayan durum gecerli satir uretmez. Buraya sonuc ya da grafik ekleme: M8 sonucu Deneyler'de.
+- **Isler** (`pages/jobs.py`) tek is merkezi; gunluk is yalniz buradan elle baslatilir. Yeni uzun is eklenirse durumu ve gecmisi
+  `app/services/jobs.py` uzerinden buraya ve zile gelir; sayfasina ayri yoklama yazma.
+- **Nesiller** (`pages/generations.py`) durum gosterir, basarim gostermez: nesil karsilastirmasi ve yayimlama dugmesi YOK. Sabit
+  bilgiler `snapshot.json` `nesiller`'den (build_guide: `marl/generations.py`, arsiv listeleri, eslik olcumleri).
+- Gunluk isle ilgili ortak parcalar (durum metni, uyarilar, marj durumu, en erken okuma) `components/forward_view.py`.
+- Sayfa gecis gostergesi `app.py`'de tek yerde (`dcc.Loading`, `target_components` yalniz `page-content`). Yeni sayfa durumu
+  ilk geri cagirmayla okusun, `layout()` API cagirmasin (U10).
+
 ### Rehber sayfasi ve sozluk (K28)
-- Icerik TEK KAYNAK `dashboard/content/guide.yaml` + `glossary.yaml` (imaja girer; `docs/` girmez). Sayfa
-  `pages/guide.py` yalniz bunlari okur. `docs/sozluk.md` URETILIR: YAML degisince `python scripts/build_guide.py`
+- Icerik TEK KAYNAK `dashboard/content/guide.yaml` + `glossary.yaml` (imaja girer; `docs/` girmez). `pages/guide.py`
+  kullanici kismini (herkes), `pages/experiments.py` arastirma kismini (akis, asamalar, deney kartlari) cizer. `docs/sozluk.md` URETILIR: YAML degisince `python scripts/build_guide.py`
   kos; `tests/test_guide.py` bayatligi yakalar. Elle yazilan icerikte deney sonucu sayisi YOK: kart sayilari
   `snapshot.json`'dan (uretilir; kaynak JSON + alan). Sayfa olcum dosyasi acmaz (imajda `docs/` yok).
-- Terim capasi `#terim-<id>`; sinif ailesi `guide-` (custom.css, tema testinde taranir).
+- Terim capasi `#terim-<id>` (Rehber), deney capasi `#deney-<id>` (Deneyler); sinif ailesi `guide-` (custom.css, tema testinde taranir).
 
-### Ana sayfa (Faz 11 §3.14)
-- "Öne çıkan model" bir SIRALAMA DEĞİL: M8 en iyi kolu seçmez. Öğrenen kolların en yükseği (boş kol hariç, negatif
+### M8 özeti (Faz 11 §3.14; Faz 12 E'den beri Deneyler sayfasında, `components/m8_results.py`)
+- "En yüksek ortalama" bir SIRALAMA DEĞİL: M8 en iyi kolu seçmez. Öğrenen kolların en yükseği (boş kol hariç, negatif
   kontrol) aynı maliyetteki kural portföylerinin YANINDA gösterilir. İleri veri (126 seans dolmadan) "en iyi" seçiminde
-  kullanılmaz; simülasyon kutusu ara görünüm uyarısını taşır.
+  kullanılmaz.
 - Sayılar `snapshot.json` `m8_ozet`'ten (build_guide üretir); sayfa ölçüm dosyası açmaz. M8 okuması değişirse
   `python scripts/build_guide.py`.
 - Günlük işin saat damgaları saat dilimsiz; panoda `finished_trt` kullan (VDS UTC).
 
 ### Sade dil katmani (Faz 11 §3.18)
-- Ana sayfanin arastirmaci gorunumu ve simulasyon sayfasinin USTU alan disindan biri icin (hoca, yatirimci): sade cumle + sayi; ayrinti asagi
+- Deneyler ve ileri test sayfasinin USTU alan disindan biri icin (hoca, yatirimci): sade cumle + sayi; ayrinti asagi
   dogru artar ("Ayrintilar" basligindan sonrasi akademik okur icin). Yeni bir sonuc eklerken once ustteki sade ozete
   bak, sonra ayrintiya koy.
 - Strateji adlari ve tek cumlelik aciklamalar TEK YER `components/plain.py` (sade ad + teknik kod parantezde). Terim
   tanimi elle yazilmaz: `glossary.yaml` `sade` alanindan (`plain.how_to_read`).
-- Ana sayfa sorulari (`home.plain_answers`) sayiyi ve yaniti `snapshot.json` `m8_ozet`'ten hesaplar; H1/H2 "daha iyi
+- M8 sorulari (`m8_results.plain_answers`) sayiyi ve yaniti `snapshot.json` `m8_ozet`'ten hesaplar; H1/H2 "daha iyi
   portfoy seciyor" diye yazilmaz (M8 §7.3a). Kurallar > yapay zeka betimseldir, test edilmedi (§7.3b): notta kalir.
 - Ileri veri: tablo/ozet SABIT sira, siralama ve "en iyi" yok; Sharpe 20 seanstan once "—"; esli fark betimsel.
-- Aciklama isareti `plain.info(uid, term=|text=)`: uid sayfada TEKIL olmali (`sim-i-*`, `home-i-*`); metin sozlukten
+- Aciklama isareti `plain.info(uid, term=|text=)`: uid sayfada TEKIL olmali (`sim-i-*`, `exp-i-*`); metin sozlukten
   ya da `plain.NOTES` (nasil okunur, sonuc sayisi YOK). Bilesen alamayan yerde (DataTable basligi) `plain.note_text`.
 - Ozet grafik kareleri (Oynat) istemcide; noktalarin customdata[2] = strateji anahtari (tiklama `sim-focus`a yazar).
 
@@ -129,7 +142,7 @@ UI degisikliginden sonra `python tests/test_theme_contrast.py` ve `python tests/
   (on kayit §2: urun tablosu arastirma defterinden farklidir). Sayfa ARA GORUNUM (on kayit §9): okuma sayilmaz.
 - Tek egitim satirlarinin (`policy/*`, `smooth/*`) Sharpe'i M8 ileri okumasina kadar YOK (K-F12-10; veri katmani
   `forward_views.M9_SHARPE_HIDDEN_KINDS`, `sharpe_hidden`). Sayfada degerden Sharpe yeniden hesaplama yazma.
-- Menudeki yeri gecici (Simulasyon'un alti); menu duzeni E paketinde. Faz 12 B2a'dan beri yalniz arastirmaciya
+- Menude Arastirma altinda "İleri test · M9". Faz 12 B2a'dan beri yalniz arastirmaciya
   (rota tablosunda `open_to_all` yok, uclar `RequireAdmin`; B3 karar 8).
 
 ### Performans (Faz 11 §3.19)

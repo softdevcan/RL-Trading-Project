@@ -247,6 +247,14 @@ hr { border-color: var(--rlt-border); opacity: 1; }
   color: var(--rlt-muted);
   padding: 14px 20px 4px;
 }
+/* Kapali gelen grup (Faz 12 E): basligi tiklanir; dar ekranda yalniz ok kalir */
+.sidebar-details { margin-top: 6px; }
+.sidebar-group-toggle { display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+                        list-style: none; user-select: none; padding: 8px 20px; }
+.sidebar-group-toggle::-webkit-details-marker { display: none; }
+.sidebar-group-toggle:hover, .sidebar-group-toggle:focus-visible { color: var(--rlt-text); }
+.sidebar-group-toggle i { font-size: 11px; transition: transform .15s; }
+.sidebar-details[open] .sidebar-group-toggle i { transform: rotate(180deg); }
 
 /* ── Kenar cubugu alt bolumu: hesap satiri ──────────────────────────────── */
 /* Onceki hal yalnizca duz bir ad metniydi (textDecoration:none); Hesabim
@@ -389,6 +397,8 @@ hr { border-color: var(--rlt-border); opacity: 1; }
     gap: 0;
   }
   #sidebar .nav-link i { font-size: 16px; }
+  #sidebar .sidebar-group-toggle { display: flex !important; justify-content: center; padding: 8px 0;
+                                   border-top: 1px solid var(--rlt-border); }
 
   .sidebar-footer { padding: 8px 6px 10px; }
   #sidebar .sidebar-account { justify-content: center; padding: 8px 0; gap: 0; }
@@ -1359,10 +1369,9 @@ body .dash-datepicker-input-wrapper .dash-datepicker-input::placeholder,
                                             border-bottom-color: var(--rlt-border) !important; }
 .dash-spreadsheet-container th.dash-header { cursor: help; }
 
-/* ── Ana sayfa (Faz 11 §3.14) ─────────────────────────────────────────────── */
+/* ── Basla ve Deneyler (Faz 11 §3.14; M8 ozeti Faz 12 E ile Deneyler'de) ─────────────────────────────────────────── */
 .home-card-head { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: space-between; }
 .home-badge { font-size: 11.5px; color: var(--rlt-text); border: 1px solid var(--rlt-primary); border-radius: 4px; padding: 0 6px; }
-.home-window .form-check-label { font-size: 12.5px; color: var(--rlt-muted); }
 .home-hero { display: flex; flex-wrap: wrap; gap: 14px 28px; margin-bottom: 6px; }
 .home-hero-main { flex: 3 1 260px; min-width: 0; }
 .home-hero-side { flex: 2 1 200px; min-width: 0; padding-left: 16px; border-left: 1px solid var(--rlt-border); }
@@ -1377,7 +1386,6 @@ body .dash-datepicker-input-wrapper .dash-datepicker-input::placeholder,
 .home-notes li { margin-bottom: 3px; }
 .home-note { font-size: 12.5px; color: var(--rlt-muted); background: var(--rlt-surface-2); border-radius: var(--rlt-radius-sm);
              padding: 8px 10px; }
-.home-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
 .home-src { font-size: 11.5px; color: var(--rlt-muted); }
 .home-table { width: 100%; font-size: 13px; border-collapse: collapse; }
 .home-table th { color: var(--rlt-muted); font-weight: 500; font-size: 12px; border-bottom: 1px solid var(--rlt-border);
@@ -1398,14 +1406,6 @@ body .dash-datepicker-input-wrapper .dash-datepicker-input::placeholder,
               border-bottom: 1px dashed var(--rlt-border); padding-bottom: 3px; }
 .home-q-key { color: var(--rlt-muted); }
 .home-q-note { font-size: 12px; line-height: 1.45; color: var(--rlt-muted); }
-.home-terms { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 20px; }
-.home-term { min-width: 0; }
-.home-term-name { font-weight: 600; font-size: 13.5px; color: var(--rlt-primary); }
-.home-term-text { font-size: 13px; line-height: 1.45; color: var(--rlt-text); }
-.home-section { border-top: 1px solid var(--rlt-border); padding-top: 14px; margin: 4px 0 12px; }
-.home-section-title { font-size: 17px; font-weight: 650; color: var(--rlt-text); }
-.home-legacy { margin-bottom: 24px; }
-.home-legacy-sum { cursor: pointer; color: var(--rlt-text); font-weight: 600; font-size: 14px; }
 
 /* Faz 11 §3.15: sayfa basligi altindaki kapsam notu (tek ajanli sayfalar, bilgi kapisi) */
 .page-scope-note { font-size: 12.5px; color: var(--rlt-muted); margin: 6px 0 0; max-width: 900px; }
@@ -1468,6 +1468,27 @@ body .dash-datepicker-input-wrapper .dash-datepicker-input::placeholder,
 .pf-step-sirada > i { color: var(--rlt-primary); }
 .pf-step-sirada .pf-step-text { font-weight: 600; }
 .pf-step-text { flex: 1; min-width: 0; }
+/* Basla: gunun durumu (arastirmaci) */
+.home-day-ok > i { color: var(--rlt-profit); }
+.home-day-warn > i { color: var(--rlt-warn); }
+.home-day-bad > i { color: var(--rlt-loss); }
+.home-day-info > i { color: var(--rlt-info); }
+.home-day-warn .pf-step-text, .home-day-bad .pf-step-text { font-weight: 600; }
+.home-day-data { border-top: 1px solid var(--rlt-border); }
+/* Isler ve Nesiller tablolari */
+.job-table { min-width: 940px; table-layout: fixed; }
+.job-table th:nth-child(1) { width: 172px; }
+.job-table th:nth-child(2), .job-table th:nth-child(3) { width: 120px; }
+.job-table th:nth-child(4), .job-table th:nth-child(5) { width: 118px; }
+.job-table td { vertical-align: top; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.job-older { margin-top: 8px; }
+.job-older summary { cursor: pointer; color: var(--rlt-primary); font-size: 13px; }
+.job-now { font-weight: 600; font-size: 14px; color: var(--rlt-text); margin-bottom: 2px; }
+.gen-table { min-width: 940px; }
+.gen-table code { white-space: nowrap; }
+#page-content code { color: var(--rlt-text); }      /* Bootstrap'in pembesi koyu zeminde okunmuyor */
+.gen-table td { vertical-align: top; padding: 8px 6px; }
+.gen-steps { padding-left: 20px; font-size: 14px; line-height: 1.6; color: var(--rlt-text); }
 .pf-label { display: block; font-size: 13px; font-weight: 600; color: var(--rlt-text); margin-bottom: 4px; }
 .pf-field-error { color: var(--rlt-loss); font-size: 13px; min-height: 18px; }
 .pf-day { min-width: 240px; }

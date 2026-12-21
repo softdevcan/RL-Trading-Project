@@ -314,7 +314,7 @@ def main():
     links = [(k, p) for k, v in simple.items() for p in closed_pages if f'"{p}"' in v]
     check("6. standart kullanicinin sayfalari 403 uretmiyor; ic kimlik, is ayrintisi ve kapali sayfaya baglanti yok",
           not denied and not inner and not links and not any("HTTP " in v for v in body.values())
-          and "home-strip-wrap" not in body["/dash/"] and "dört adımda" in body["/dash/"]
+          and "home-day" not in body["/dash/"] and "Eski hat" not in str(R.menu(False)) and "dört adımda" in body["/dash/"]
           and "Portföy bulunamadı" in body["/dash/portfolios/<pid>"] and "Günlük güncelleme" in body["/dash/strategies"],
           str((denied[:3], inner[:5], links[:5])))
 

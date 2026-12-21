@@ -13,9 +13,9 @@ Kontroller:
      (mutasyon: sade'ye yasakli ifade eklenince yakalanir).
   6. Tazelik: docs/sozluk.md ve dashboard/content/snapshot.json ureticinin ciktisiyla bit-es ve `build_guide.py --check`
      0 doner (mutasyon: degisen terim baska bir cikti uretir).
-  7. Pano sayfasi (R2): `guide.layout()` hatasiz kurulur, uc bolum + sozluk; arama 'sharpe' -> Sharpe karti, 'zzz' ->
+  7. Pano sayfalari (R2; Faz 12 E bolunmesi): Rehber ve Deneyler hatasiz kurulur, bolumler ayrik; arama 'sharpe' -> Sharpe karti, 'zzz' ->
      bos durum, Turkce harfe duyarsiz ('ogrenme' ~ 'öğrenme'), kategori suzgeci; rehber metnindeki terim baglantilari
-     sozlukte var ve yasakli ifade yok (mutasyon); menu 'Analiz' grubunda (iki rol); kategori listesi uretici ile ayni.
+     sozlukte var ve yasakli ifade yok (mutasyon); Rehber iki rolun ana menusunde; kategori listesi uretici ile ayni.
   8. Deney kartlari ve asama cizelgesi (R3): her kartta 1-2 sayi, her sayi kaynak JSON'daki alanin degeriyle ayni, etiket
      kaynaktan, 'Tez bulgusu degil' rozeti; check_guide gercek rehberde temiz (mutasyon: cozulmeyen alan, 3 sayili kart);
      kaynak JSON degisince ya da system-map satiri degisince snapshot degisir (bayatlik yakalanir).
@@ -119,6 +119,7 @@ check("docs/sozluk.md ve snapshot.json uretilmis hal ile bit-es, --check 0 doner
 # ---------------------------------------------------------------------------------------------
 print("\n[7] Pano sayfasi (R2)")
 from dashboard import routes as RT  # noqa: E402
+from dashboard.pages import experiments as XP  # noqa: E402
 from dashboard.pages import guide as GP  # noqa: E402
 
 
@@ -133,17 +134,18 @@ def ids(node, acc=None):
     return acc
 
 
-lay_ids = ids(GP.layout())
+lay_ids, exp_ids = ids(GP.layout()), ids(XP.layout())
 gtext, gterms = GP.load_content()
 names = {t['id']: t['terim'] for t in gterms}
 hit = [t['id'] for t in GP.filter_terms(gterms, 'sharpe', GP.ALL)]
 empty = GP.term_list(GP.filter_terms(gterms, 'zzz', GP.ALL), names)
 folded = [t['id'] for t in GP.filter_terms(gterms, 'ogrenme', GP.ALL)]
 marl_only = GP.filter_terms(gterms, '', 'marl')
-check("layout kurulur: 7 bolum + her deney ve terim karti; arama sharpe -> Sharpe, zzz -> bos durum, Turkce harfe duyarsiz, "
-      "kategori suzgeci",
-      all(f'rehber-{a}' in lay_ids for a in ('ne-yapar', 'akis', 'neredeyiz', 'deneyler', 'ne-degildir', 'sss', 'sozluk'))
-      and all(f"deney-{c['id']}" in lay_ids for c in gtext['deneyler']['kartlar'])
+USER, RESEARCH = ('ne-yapar', 'ne-degildir', 'sss', 'sozluk'), ('akis', 'neredeyiz', 'deneyler')      # Faz 12 E bolunmesi (U11)
+check("Rehber 4 bolum + her terim karti, Deneyler 3 bolum + her deney karti + M8 ozeti; hicbir bolum iki sayfada degil; "
+      "arama sharpe -> Sharpe, zzz -> bos durum, Turkce harfe duyarsiz, kategori suzgeci",
+      all((f'rehber-{a}' in lay_ids) == (a in USER) and (f'rehber-{a}' in exp_ids) == (a in RESEARCH) for a in USER + RESEARCH)
+      and all(f"deney-{c['id']}" in exp_ids for c in gtext['deneyler']['kartlar']) and 'exp-m8-chart' in exp_ids
       and all(f"terim-{t['id']}" in lay_ids for t in gterms) and 'sharpe' in hit
       and 'state-block' in (getattr(empty, 'className', '') or '') and 'marl' in folded
       and bool(marl_only) and all(t['kategori'] == 'marl' for t in marl_only), f"{hit[:3]} {folded[:3]}")
@@ -173,11 +175,13 @@ bad_refs = [r for r in guide_refs(gtext) if r not in names]
 bad_txt = forbidden(guide_texts(gtext))
 mut = copy.deepcopy(gtext)
 mut['ne_degildir']['maddeler'][0]['metin'] += ' Bu testte sızıntı yok.'
-analiz = {who: dict(RT.menu(who)).get('Analiz', []) for who in (False, True)}      # iki rol
-check("rehber metni: terim baglantilari sozlukte, yasakli ifade yok (eklenince yakalanir); menu Analiz'de, "
-      "iki rolde de; kategori listesi uretici ile ayni",
+ana = {who: dict(RT.menu(who)).get(RT.MAIN, []) for who in (False, True)}      # iki rol
+arastirma = {who: [p.href for p in dict(RT.menu(who)).get(RT.RESEARCH, [])] for who in (False, True)}
+check("rehber metni: terim baglantilari sozlukte, yasakli ifade yok (eklenince yakalanir); Rehber iki rolde de ana menude, "
+      "Deneyler yalniz arastirmacida; kategori listesi uretici ile ayni",
       not bad_refs and not bad_txt and bool(forbidden(guide_texts(mut)))
-      and all(any(p.href == '/dash/guide' and p.label == 'Rehber' for p in v) for v in analiz.values())
+      and all(any(p.href == '/dash/guide' and p.label == 'Rehber' for p in v) for v in ana.values())
+      and arastirma[False] == [] and '/dash/research/experiments' in arastirma[True]
       and GP.CATEGORIES == BG.CATEGORIES, f"{bad_refs} {bad_txt}")
 
 # ---------------------------------------------------------------------------------------------
@@ -196,13 +200,19 @@ for c in snap['kartlar']:
         ok_cards &= bool(n['kaynak'] and n['alan'] and n['deger']) and float(BG.field(src, n['alan'])) == n['ham']
     lab_src = json.load(open(os.path.join(ROOT, *c['etiket_kaynak']['kaynak'].split('/')), encoding='utf-8'))
     ok_cards &= BG.field(lab_src, c['etiket_kaynak']['alan']) == c['etiket_kaynak']['ham']
-# Faz 11 §3.14: M8 kartlari "nihai" rozetli, digerleri "tez bulgusu degil"; ana sayfa ozeti kaynaga esit
+# Faz 11 §3.14: M8 kartlari "nihai" rozetli, digerleri "tez bulgusu degil"; M8 ozeti (Deneyler sayfasi) kaynaga esit
 ok_cards &= {c['kademe'] for c in snap['kartlar'] if c['id'].startswith('m8-')} == {'nihai'} and all(
     c['rozet'] == BG.BADGE for c in snap['kartlar'] if not c['id'].startswith('m8-'))
 m8s, m8j = snap['m8_ozet'], json.load(open(os.path.join(ROOT, *BG.M8_READING.split('/')), encoding='utf-8'))
 ok_cards &= all(a['ort'] == m8j['descriptive']['arms'][a['kol']]['mean_sr'] for a in m8s['kollar']) and all(
     abs(r['ort'] - sum(m8j['baselines'][f][r['kural']]['sr'] for f in m8j['baselines']) / 6) < 1e-12
     for r in m8s['kurallar']) and len(m8s['kollar']) == 6 and BG.M8_READING in snap['kaynaklar']
+# Nesiller sayfasi (Faz 12 E): on kayit, okuma seansi ve politika sayisi marl/generations.py ve arsiv listesiyle ayni
+from marl import generations as MG  # noqa: E402
+ok_cards &= [n['ad'] for n in snap['nesiller']] == list(MG.BY_NAME) and all(
+    n['okuma_seansi'] == MG.BY_NAME[n['ad']].read_sessions and n['ilk_gun'] == MG.BY_NAME[n['ad']].forward_start
+    and all(a['politika'] > 0 for a in n['arsivler']) and n['eslik']['gecti'] == (n['eslik']['fark'] <= n['eslik']['esik'])
+    for n in snap['nesiller']) and [[a['politika'] for a in n['arsivler']] for n in snap['nesiller']] == [[72], [36, 12]]
 e_clean = BG.check_guide(guide_y, terms)
 g_bad = copy.deepcopy(guide_y)
 g_bad['deneyler']['kartlar'][1]['sayilar'][0]['alan'] = 'train.olmayan_alan'
@@ -232,7 +242,7 @@ md = open(mp, encoding='utf-8').read()
 open(mp, 'w', encoding='utf-8').write(md.replace('| Faz 1–3, 6–8 | bitti |', '| Faz 1–3, 6–8 | sürüyor |', 1))
 stages_change = [a['sinif'] for a in BG.parse_status_table(open(mp, encoding='utf-8').read())][0] == 'suruyor'
 check(f"{len(snap['kartlar'])} kart: 1-2 sayi, her sayi kaynak alanina esit, etiket kaynaktan, kademeye gore rozet (M8 nihai); "
-      "ana sayfa M8 ozeti kaynaga esit; bilinmeyen kademe yakalanir; check_guide temiz; "
+      "M8 ozeti ve nesillerin arsiv sayilari kaynaga esit; bilinmeyen kademe yakalanir; check_guide temiz; "
       "cozulmeyen alan ve 3 sayili kart yakalanir; kaynak JSON ya da harita degisince snapshot degisir",
       ok_cards and e_clean == [] and any('olmayan_alan' in x for x in e_bad) and any('1-2 sayi' in x for x in e_three)
       and any('kademe' in x for x in e_kad)
