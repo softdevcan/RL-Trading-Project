@@ -1256,6 +1256,8 @@ Karar K-F12-15. U24'ün kök nedeni.
 - **Eksik kabul ölçütü tamamlandı:** nesiller arası farkın planlı bir karşılaştırma olmadığı Rehber'de de yazıyor (B3 §8).
 - **Kanıt:** kodda bilerek yapılan sekiz bozmanın sekizi yakalandı. `marl/` altında dosya değişmedi.
 - **Bilinen sınır:** telefonda Stratejiler tablosu kendi içinde yana kayar; satır sonundaki "Portföy başlat" düğmesi kaydırınca görünür.
+- **2.43.0 dağıtıldı (2026-12-21):** §2 kapısı sunucuda önce ve sonra aynı (`measurements/phase12-e/*_v2430_*.json`; 21 seans). Günlük iş 2.42.0
+  sürümüyle açılıştan sonra hatasız koştu (21:42 TRT, "değişiklik yok"): arşiv günlük işi etkilemedi.
 - **E kapandı.** Sıradaki: kalan güvenlik paketi (GY1, G1–G4), sonra G.
 
 ## Versiyon geçmişi
