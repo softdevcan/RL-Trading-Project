@@ -129,6 +129,7 @@ Settings → Environments → `production` (isteğe bağlı: "Required reviewers
   arşive taşınır; silinmez, sanal portföylere dokunulmaz.
   1. `docker exec rltrading python scripts/archive_workspaces.py --dry-run` → ne taşınacak.
   2. Aynı komut `--apply` ile. Geri almak: `--undo`.
+  - **Durum (2026-12-21):** yapıldı; eski dizinler boştu, dosya taşınmadı.
 - **Python testleri CI'da yok.** Çoğu git dışı veriye bağlı (panel, arşiv); veri gerektirmeyen alt küme temiz
   bir klonda ölçülüp ayrı iş olarak eklenecek.
 - SSH yalnız Cloudflare Access arkasındaysa §2.3 notu.

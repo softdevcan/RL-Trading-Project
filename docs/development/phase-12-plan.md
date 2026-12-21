@@ -1225,7 +1225,7 @@ Karar K-F12-15. U24'ün kök nedeni.
   çağrılmayan `data/info` silindi.
 - **Arka plan işleri** (B3 §6.3): eğitim, HPO ve tahmin işlerini başlatan uç kalmadı. Zil yalnız günlük işi ve veri güncellemesini gösterir.
 - **Çalışma alanları** (K-F12-7, B3 §6.4): `scripts/archive_workspaces.py` (`--dry-run`, `--apply`, `--undo`). `models`, `results`, `data` ve `logs`
-  dizinlerini `_arsiv_faz12/` altına taşır; dosya silmez, dolu hedefin üstüne yazmaz, sanal portföylere dokunmaz. **Sunucuda koşulmadı:**
+  dizinlerini `_arsiv_faz12/` altına taşır; dosya silmez, dolu hedefin üstüne yazmaz, sanal portföylere dokunmaz. Sunucuda
   dağıtımdan sonra kullanıcının onayıyla bir kez koşulur (`docs/deployment/ci-cd.md` §4).
 - **Türkçe:** giriş ve parola sayfaları, oturum ve yetki hata metinleri, parola kuralları (U1); denetim kaydı saatleri TRT (U30).
 - **Testler** (B3 §6.5): arşivlenen uçlardan geçen üç test ve iki elle betik `tests/archive/` altında; `test_smoke` canlı uçlara daraltıldı.
@@ -1236,8 +1236,27 @@ Karar K-F12-15. U24'ün kök nedeni.
     bilerek yapılan altı bozmanın altısı yakalandı.
   - Tarayıcı denetimi (yerel sunucu, iki rol, masaüstü açık tema ve 390 px koyu tema, 19 sayfa açılışı): konsol hatası ve yatay taşma
     yok. Eski adresler, giriş hatası ve parola sayfası denendi.
+- **2.42.0 dağıtıldı (2026-12-21):** §2 kapısı sunucuda önce ve sonra aynı (`measurements/phase12-e/*_v2420_*.json`; 21 seans). Sunucu
+  sürecinde arşivlenen uç ve modül yok. Çalışma alanı betiği koşuldu: tek alan, taşınacak dosya yoktu, dört boş dizin kaldırıldı.
 - **E PR 3'e kalan (U40):** 390 px genişlikte üst çubuktaki tema düğmesi ekranın dışında kalıyor (bu PR'dan önce de vardı).
 - **Sıradaki:** E PR 3 (iki rolün tarayıcı testi).
+
+#### 9.2.34 E PR 3: iki rolün tarayıcı testi, E kapandı (2026-12-21, 2.43.0)
+
+- **Test** (`tests/test_e2e_journeys.py`, 8 kontrol, ~50 sn): gerçek uygulama ve gerçek Chrome; tıklama ve yazma gerçek fare ve klavye
+  olayıdır. B3 §8'in E sonu kabul ölçütlerini iki rolde baştan sona sürer:
+  - Araştırmacı: Başla'nın durum satırları API değerleriyle aynı, menüdeki 11 sayfa açılıyor, veri güncellemesi iki sekmede izleniyor.
+  - Yeni standart hesap: geçici parola, zorunlu değişim, vitrin, portföy, sonraki seansta değer, gün seçimi, kapatma. Araştırma
+    sayfaları "Yetkisiz", uçları 403, katalog dışı strateji 422.
+  - Geri / ileri / yenileme, tema, düşen oturum, 390 px genişlik; konsol hatası yok; ileri defter ve piyasa verisi bayt bayt aynı.
+- **Plandan ayrılan yer:** §4 E "Playwright" diyordu. Ortamda kurulu değil; yeni bağımlılık yerine sabitli `websockets` paketiyle küçük bir
+  sürücü yazıldı (`tests/_browser.py`, DevTools protokolü, kurulu Chrome). CI'da koşmaz: dondurulmuş panel git dışı.
+- **Testin bulduğu ve düzeltilen kusurlar** (telefon genişliği): Portföylerim'de "Portföy başlat" düğmesi ekranın dışındaydı; Rehber ve
+  Deneyler yana taşıyordu; zil listesi ikon rayının altında kalıyordu. U40 da kapandı.
+- **Eksik kabul ölçütü tamamlandı:** nesiller arası farkın planlı bir karşılaştırma olmadığı Rehber'de de yazıyor (B3 §8).
+- **Kanıt:** kodda bilerek yapılan sekiz bozmanın sekizi yakalandı. `marl/` altında dosya değişmedi.
+- **Bilinen sınır:** telefonda Stratejiler tablosu kendi içinde yana kayar; satır sonundaki "Portföy başlat" düğmesi kaydırınca görünür.
+- **E kapandı.** Sıradaki: kalan güvenlik paketi (GY1, G1–G4), sonra G.
 
 ## Versiyon geçmişi
 
