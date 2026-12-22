@@ -1,6 +1,6 @@
 # Faz 12 — Uçtan uca kullanılabilir sistem ve yeni MARL nesli: plan
 
-**Durum:** v0.2 TASLAK (2026-12-16) · kullanıcı kararları alındı (§1) · Fable plan kapısı G-P: Büyük revizyon → bu sürümde işlendi (§8)
+**Durum:** v1.0 · **Faz 12 kapandı (2026-12-22; §9.2.36)** · plan metni v0.2 (2026-12-16; kullanıcı kararları §1, Fable plan kapısı §8), uygulama kaydı §9
 **Üst belgeler:** [phase-11-integration-plan.md](phase-11-integration-plan.md) (M8 ileri testi, sürüyor) ·
 [phase-10-m8-design.md](phase-10-m8-design.md) (M8 ön kaydı, DEĞİŞTİRİLMEZ) · [system-map.md](system-map.md)
 
@@ -1278,9 +1278,75 @@ Karar K-F12-15. U24'ün kök nedeni.
   gerektiği için tek PR oldu.
 - **Sürüm arayüzde** (kullanıcı isteği, 2026-12-21): kenar çubuğunun dibinde, her rolde (`test_topbar` 31).
 - **Tarayıcı testi:** oturum düşme adımı yük altında bir kez kaldı; nedeni Dash'in 401 yanıtını iki kez okuması. Test artık yalnız o istisnayı tanır.
+- **2.44.0 dağıtıldı (2026-12-21):** §2 kapısı sunucuda önce ve sonra aynı (`measurements/phase12-sec/*_v2440_*.json`; 21 seans).
+  Yeni sütun açılışta eklendi, açık oturumlar korundu (35). Genel adresten üç yanlış giriş denemesi denetim kaydına isteği gönderenin
+  gerçek adresini yazdı (vekil adresini değil). Bu üç deneme sunucuya yazan tek işti.
 - **Sıradaki:** G (kapanış).
+
+#### 9.2.36 Kapanış (G; 2026-12-22, 2.44.1)
+
+**Hedefler ve sonuç (§0):**
+
+| Hedef | Sonuç | Kanıt |
+|---|---|---|
+| 1. Canlı denetim | **Tamam, iki kısmi maddeyle.** 40 numaradan 33'ü bulguydu; 31'i düzeltildi ya da eski hatla arşivlendi, U10 ve U11 kısmen kapandı (aşağıda). 5'i olumlu gözlem, 2 numara kullanılmadı | [denetim raporu](phase-12-ux-audit.md) §6 |
+| 2. İki rol, sade yolculuk | **Tamam.** B3 §8 kabul ölçütleri gerçek tarayıcıda iki rolle geçiyor | `test_e2e_journeys` 8, `test_roles` 20; §9.2.34 |
+| 3. Çoklu simülasyon | **D1 yayında** (sanal portföy). **D2 kurulu, henüz başlamadı:** ilk yürütme günü 2027-01-04 | §9.2.30, §9.2.31, §9.2.14 |
+| 4. Yeni nesil, daha iyi eğitim süreci | **Nesil donduruldu; "daha iyi eğitim süreci" karşılanmadı.** M9'un eğitim süreci M8 ile aynı; elemeyi yalnız yürütme katmanı (dört modelin ortalaması) geçti | K-F12-9; [F2](phase-12-f2-candidates.md) §6 |
+
+**Bu pakette:** sistem haritası, Rehber (M9 ve yeni nesil eğitilmemesinin nedeni; F7 deney kartı), sözlük (M9, sinyal kapısı;
+arşivlenen iki terim), `tests/CLAUDE.md` (elle ve koşmayan betikler ayrı), kök ve belge README'leri, yol haritası, kök `CLAUDE.md`.
+README tahmin golden testini hâlâ "kırmızı" gösteriyordu; düzeltildi. Uygulama kodu değişmedi.
+
+**Test tabanı:** 2.44.0 kodunda (cfdd2b1) 76 test betiği, üç okuma betiğinin öz-testi ve iki eşlik betiği koşuldu: 81'in 78'i geçti.
+Kalan üçü (`test_env`, `test_ppo`, `test_all_algorithms`) koşmayan Faz 1 betikleridir; `tests/CLAUDE.md`'de ayrıldı. Yerel
+`handover_parity` `bit_es` (2 seanslık yerel kopya). Koşu öncesi ve sonrası piyasa verisi ile ileri defterin 672 dosyası aynı.
+Ağ, anahtar ya da çalışan sunucu isteyen 12 elle betik koşulmadı.
+
+**Sınırlılıklar (beyan):**
+- **M9, M8'den daha iyi eğitilmiş bir model değildir.** Birincil testi topluluğu kendi üyeleriyle karşılaştırır. M8 ile farkı planlı bir
+  karşılaştırma değildir; iki nesil aynı günleri paylaştığı için sonuçları bağımsız iki kanıt gibi birleştirilmez.
+- **Eğitimin katkısı:** eğitimsiz politika referansı, eğitimin doğrulama yılında maliyet sonrası Sharpe'ı tutarlı artırdığını
+  göstermiyor (§9.2.2'deki beyan metni geçerlidir). M8'de hiçbir öğrenen kol kural portföylerini geçmedi.
+- **F7 "sinyal yok" demek değildir.** 5 günlük ufukta ekonomik eşik büyüklüğündeki sinyali yakalama olasılığı %70–75, 20 günlükte ~%35'ti;
+  pencerenin önceden görülmüş ve evrenin bugünkü 30 hisse olması "geçti" lehine çalışır, bu sonucu zayıflatmaz.
+- **RL incelemesinden kalanlar (§9.2.29):** M8 tasarımı §2'deki "ajan başına değer" beyanı yanlıştır; belge donuk olduğu için düzeltmesi
+  §9.2.29'dadır. Keşif gürültüsünün devri ~%60 artırdığı ölçümün betiği depoda yok, sayı yeniden üretilemez. Gamma, lambda, entropi ve
+  kırpma katsayıları `train.json`'a yazılmıyor. `forward_job`, `forward_m9` ve okuyucular o doğruluk incelemesinin kapsamında değildi.
+- **Vitrindeki M8 stratejisinin tohumu** (201) ileri test başladıktan sonra yazıya geçti (K-F12-13).
+- **Sunucudaki M8 defteri yeniden hesapla bit eş değil.** Devirden kalan fark 21 seansta en çok 0,0013 TL (100.000 TL'de); 19. seanstan beri
+  büyümedi (§9.2.18; `measurements/phase12-sec/`). Dağıtım kapısı bu yüzden "bit eş" değil, "dağıtımdan önce ve sonra aynı" diye okunur.
+- **Kısmen kapanan iki performans bulgusu:** U10, sayfalar tek tek değiştirilmeden genel yükleme göstergesiyle çözüldü (§9.2.32). U11'de Rehber
+  küçüldü; Veri sayfasının listesi, simülasyonun büyük yanıtı ve sıkıştırma ele alınmadı.
+- **Ölçülmeyen ve denenmeyenler** (denetim §4 madde 2–4): sayfa başına dört durum matrisinin "iş çalışıyor" sütunu (yalnız veri
+  güncellemesi denendi); Hesabım'da parola değişimi ve "diğer oturumları kapat" akışlarının tarayıcıda gezilmesi (uçları `test_auth` ve
+  `test_account_profile` ile sınanıyor); ana sayfa penceresi, soğuk ve sıcak önbellek, boşta 5 dakikalık yoklama yükü ve bir iş sürerken
+  ikinci kullanıcının gecikmesi. Eski turun P4 ve P5 bulgularının metni bu makinede yoktu; tek tek doğrulanmadı (§9.2.24).
+- **Tarayıcı ve veri testleri CI'da koşmuyor;** dondurulmuş panel ve arşivler git dışı. Birleştirmeden önce yerelde koşulur.
+
+**Açık maddeler (Faz 12'den sonra):**
+
+| İş | Ne zaman | Not |
+|---|---|---|
+| M9 günlüğünün son satırını yeniden okumak (`baslamadi`, arşiv alanı) | 2027-01-04'ten önce | son denetim 2.32.0'daydı; arada 11 dağıtım oldu (§9.2.13 N2) |
+| Dağıtım kapısını M9 defterine genişletmek | 2027-01-04'ten sonraki ilk dağıtımdan önce | bugünkü iki betik yalnız M8 defterini okuyor; M9 için satır ve durum özeti önce ve sonra karşılaştırılmalı. Çekirdek dosyalara dokunmaz |
+| Aylık marj denetimi | 2027-01-08 … 01-14 | yapılmazsa defter ufuk sonunda durur; kayıt imajda olduğu için dağıtım ister |
+| M9'un ilk günü: iki nesil de o akşam ilerledi mi? | 2027-01-04 akşamı | İşler sayfası; M9 portföylerinin hesap süresi de o günden sonra ölçülür ([D1](phase-12-d1-design.md) §3.3) |
+| M8 ileri okuması | 126 seans dolunca (~2027 Mayıs sonu) | bir kez; önce M9 ara bakışı üretilmez |
+| M9 ara bakışı ve okuması | 126. seans (~2027 Temmuz) ve 252. seans | ön kayıt §4; okuma günü her pencere gününün günlükteki `new_dates`'te olduğu denetlenir (§9.2.13 N4) |
+| Altı çekirdek dosya değişmez (`sim_ledger`, `accounting`, `weights`, `obs_spec`, `frozen_policy`, `rule_baselines`) | 2027-01-04 … M9 okuması | değişirse okuma "UYARILI" olur (§9.2.13 N3) |
+| Sunucu yedeğinin düzenli çekilmesi; veri gerektirmeyen testlerin CI'a eklenmesi | tarihsiz | [ci-cd.md](../deployment/ci-cd.md) §4 |
+| Tek hissenin fiyatı gelmezse panoda uyarı (§9.2.29) | tarihsiz | düzeltildiğine dair kayıt yok; kapanışta yeniden sınanmadı |
+| Altın artımlı çekimi (D6) | tarihsiz | MARL veri yolunda değil (§9.2.20) |
+
+**Fable kapanış kapısı (G-K, 2026-12-22):** "şu değişikliklerle kapanabilir"; 1 BÜYÜK, 8 KÜÇÜK, hepsi belge düzeyinde ve işlendi. İkinci okuma
+yapılmadı.
+- **BÜYÜK:** 2027-01-04'ten sonraki dağıtımlar için M9 defterinin kapısı yoktu → açık madde.
+- **KÜÇÜK:** hedef 1 ve 4'ün hükmü daraltıldı; denenmeyen denetim işleri, RL incelemesinden kalanlar ve F7 yanlılığının yönü eklendi; Rehber'in
+  M9 paragrafı netleştirildi; F7 kartının etiketi ve belge sürümleri düzeltildi.
 
 ## Versiyon geçmişi
 
+- v1.0 (2026-12-22): Faz 12 kapandı (§9.2.36).
 - v0.2 (2026-12-16): G-P bulguları işlendi (§8).
 - v0.1 (2026-12-16): ilk taslak; kullanıcı kararları K-F12-1…4.

@@ -1,5 +1,8 @@
 # 🔬 Hiper Parametre Optimizasyonu - API & UI Kılavuzu
 
+> **Arşiv (2026-12-21, 2.42.0):** eski tek ajanlı hat Faz 12'de arşivlendi. Buradaki sayfa ve `/api/hyperopt`, `/api/trading`
+> uçları artık yayında değil; kod depoda duruyor. Ayrıntı: [Faz 12 planı](../development/phase-12-plan.md) §9.2.33.
+
 ## 🎉 Özellikler
 
 ✅ **Web Tabanlı UI** - Modern, responsive web arayüzü

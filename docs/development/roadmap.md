@@ -11,7 +11,21 @@ Bu belge projenin **geçmişini (tamamlanan fazlar)** ve **gelecek yol haritası
 
 ---
 
-## Güncel Durum (2026-10-06)
+## Güncel Durum (2026-12-22)
+
+Ayrıntılı ve güncel durum [sistem haritasındadır](system-map.md). Özet:
+
+- **Faz 9** (araştırma geçerliliği) 2026-11-15'te, **Faz 10** (çok ajanlı öğrenme) 2026-11-22'de kapandı. Ön kayıtlı deney M8 bir kez
+  okundu ([M8](phase-10-m8-design.md) §7).
+- **Faz 11:** M8'in dondurulmuş modelleri sunucuda sanal parayla izleniyor. Okuma 126 seans dolunca bir kez yapılır.
+- **Faz 12:** iki rol, sanal portföy, eski tek ajanlı hattın arşivi ve ikinci nesil (M9). Kapanış, sınırlılıklar ve açık maddeler:
+  [Faz 12 planı](phase-12-plan.md) §9.2.36.
+- **Yeni RL nesli eğitilmiyor:** günlük fiyat verisinde 5 ve 20 günlük ufukta maliyeti karşılayan sinyal saptanmadı
+  ([F7](phase-12-f7-signal-gate.md)).
+
+Aşağıdaki bölüm ve milestone haritası 2026-10-06 tarihli kayıttır; o günkü hâliyle durur.
+
+### Ekim 2026 kaydı
 
 Faz 1-3 + Faz 6 (backend perf/dayanıklılık) + Faz 7 (auth/multi-user) + Faz 8 (UI/UX) tamamlandı. Tek-ajanlı temel altyapı, ensemble tahmin sistemi, risk yönetimi, hızlandırılmış/gözlemlenebilir eğitim ve kullanıcı bazlı izolasyon çalışır durumda. Sonraki adım **tez için çoklu-ajan mimariye** geçiş (Milestone 0-4).
 
@@ -244,6 +258,7 @@ Tezin sınırlarını netleştirmek için **yapılmayacaklar listesi** (detay i�
 Bu belge her milestone sonunda revize edilir. Milestone durumları burada güncellenir; tasarım seçenekleri ve kararlar `thesis/vision-and-scope.md` içinde belgelenir.
 
 ### Versiyon Geçmişi
+- **2026-12-22:** Güncel durum özeti Faz 9–12 ile yenilendi; Ekim 2026 kaydı aynen korundu.
 - **2026-04-21:** Faz 1-3 durum dökümü + tez milestone haritası eklendi. Önceki (Kasım 2025) taslak "Faz 2 TODO" versiyonu arşivlendi (git history'den erişilebilir).
 - **2026-11-06:** Faz 9 ve Faz 10 planları onaylandı; ilk kapı (V + A + C) uygulandı; D1 ve D6 kapandı, D2 ve D3 kısmen kapandı.
 - **2026-10-07:** Faz 9 planı (o tarihte onay bekliyordu) ve seçilmiş kaynakça (literature-table.md) eklendi; D6–D8 bulguları kayda geçti.

@@ -7,8 +7,10 @@ makale calismasi (Ansari vd. 2024 replikasyonu -> Faz 10 MARL). Tamamlanan fazla
 `docs/development/phase-9-research-validity-plan.md` §9 (son alt bolum en guncel); **10 (MARL arastirma kapanisi
 2026-11-22)** — `docs/development/phase-10-marl-plan.md` §9, M8 okumasi `phase-10-m8-design.md` §7 (on kayit v1.0,
 etiket `m8-prereg-v1`; DEGISTIRILMEZ). Milestone 0' kosumlari bitti (protokol m0p-v2, `milestone0-protocol-v2.md`).
-**Siradaki: Faz 11** entegrasyon + sanal para simulasyonu (= M8 ileri veri testi) `docs/development/phase-11-integration-plan.md`
-(v0.1 taslak; M8 2026 politikalari dondurulmus, yeniden egitilmez). Dokuman indeksi `docs/README.md`.
+**Faz 11** (sanal para simulasyonu = M8 ileri veri testi) sunucuda her aksam kosuyor: `docs/development/phase-11-integration-plan.md`;
+M8 ve M9 politikalari dondurulmus, yeniden egitilmez. **Faz 12** (denetim, iki rol, sanal portfoy, M9) `docs/development/phase-12-plan.md`;
+kapanis, sinirliliklar ve acik maddeler §9.2.36. M9 ilk yurutme gunu 2027-01-04. F7 sinyal kapisi gecilmedi: yeni RL nesli egitilmez
+(K-F12-16). Dokuman indeksi `docs/README.md`.
 **Sistem haritasi** `docs/development/system-map.md`: bir bilesenin ya da asamanin DURUMUNU degistiren PR
 ayni PR'da haritayi da gunceller (dugum sinifi + durum tablosu + 'Son guncelleme' satiri).
 Haritanin durum tablosu ya da bir deney karti kaynagi degisince `python scripts/build_guide.py` kos (pano Rehber sayfasi

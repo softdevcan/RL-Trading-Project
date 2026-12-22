@@ -1,6 +1,6 @@
 # 📚 Dokümantasyon
 
-Bu klasör, **RL Trading System** projesinin tüm dokümantasyonunu içerir. Faz 1 → Faz 3 süreci tamamlandıktan sonra yeniden organize edilmiştir.
+Bu klasör, **RL Trading System** projesinin tüm dokümantasyonunu içerir. Güncel durum için önce [sistem haritasına](development/system-map.md) bakın.
 
 ## 📁 Klasör Yapısı
 
@@ -22,7 +22,7 @@ Günlük kullanım için başvuru dokümanları:
 
 - [**ALGORITHMS.md**](guides/ALGORITHMS.md) — RL algoritma karşılaştırması (A2C, PPO, TD3, SAC)
 - [**ACADEMIC_GUIDE.md**](guides/ACADEMIC_GUIDE.md) — Akademik analiz, metrik hesaplamaları, LaTeX çıktısı
-- [**API_HYPEROPT_GUIDE.md**](guides/API_HYPEROPT_GUIDE.md) — Hiperparametre optimizasyonu (Optuna + RL algoritmaları)
+- [**API_HYPEROPT_GUIDE.md**](guides/API_HYPEROPT_GUIDE.md) — Hiperparametre optimizasyonu (Optuna + RL algoritmaları); *arşivlenen hat: sayfası ve uçları Faz 12'de kalktı*
 - [**GPU_PERFORMANCE_GUIDE.md**](guides/GPU_PERFORMANCE_GUIDE.md) — GPU performans testleri ve ipuçları
 
 ---
@@ -57,6 +57,14 @@ Proje mimarisi ve roadmap:
 - [**phase-10-m5-design.md**](development/phase-10-m5-design.md) — Faz 10 M5 ön kaydı (v0.8, 2026-11-19; mekanizma kolları koşuldu: H2 KISMİ, gürültü tabanı aşılmadı, §4.11). İlk sürüm (v0.1): P5c okuma kuralı — kapıdan geçmeyen gerçek sinyalin neyi sınadığı, okuma tablosu O1–O4, yasak kurtarma yolları; kollar M4'ten sonra
 - [**phase-10-m8-design.md**](development/phase-10-m8-design.md) — Faz 10 M8 nihai koşumlar: tasarım ve ön kayıt (v0.1 TASLAK, 2026-11-20): sabit girdiler (panel_m8, wf-v1, kontrol noktası kuralı), eksik altyapı (A1 kat koşucusu, A2 SARL kolları), gürültü tabanı dağılımı tasarımı, karar bekleyen maddeler K-M8-1..6; koşu yok
 - [**phase-11-integration-plan.md**](development/phase-11-integration-plan.md) — Faz 11 planı (v0.1 TASLAK, 2026-11-22): MARL'ın pano ve kağıt portföye entegrasyonu, sanal parayla günlük simülasyon = M8 ileri veri testi; dondurulmuş defterler + kural portföyleri yan yana, politika aktarımı (K9) ve defter paritesi kapıları, K13/K14/K27
+- [**phase-11-m8-forward-annex.md**](development/phase-11-m8-forward-annex.md) — M8 ileri veri okumasının ön kayıt eki (donuk): pencere, veri kuralları, tek okuma
+- [**phase-12-plan.md**](development/phase-12-plan.md) — **Faz 12 planı ve uygulama durumu** (canlı denetim, iki rol, sanal portföy, sadeleştirme, M9); kapanış, sınırlılıklar ve açık maddeler §9.2.36
+- [**phase-12-ux-audit.md**](development/phase-12-ux-audit.md) — Faz 12 canlı arayüz ve API denetimi: U1–U40 bulguları ve son durumları
+- [**phase-12-b1-benchmarks.md**](development/phase-12-b1-benchmarks.md) · [**phase-12-b3-journey.md**](development/phase-12-b3-journey.md) — benzer ürünler; iki rolün yolculuğu ve bilgi mimarisi
+- [**phase-12-d1-design.md**](development/phase-12-d1-design.md) — Kullanıcı sanal portföyü tasarımı
+- [**phase-12-f1-design.md**](development/phase-12-f1-design.md) · [**phase-12-f2-candidates.md**](development/phase-12-f2-candidates.md) — eğitim dinamiği teşhisi; M9 aday havuzu ve elemesi
+- [**phase-12-m9-prereg.md**](development/phase-12-m9-prereg.md) — M9 ön kaydı v1.0 (donuk, etiket `m9-prereg-v1`)
+- [**phase-12-f7-signal-gate.md**](development/phase-12-f7-signal-gate.md) — Çok ufuklu sinyal kapısı: saptanmadı; bu veriyle yeni RL nesli eğitilmez
 - [**review-panel.md**](development/review-panel.md) — Hakem paneli (2026-11-06): `hakem-finans` + `hakem-rl` (sonnet, dar kapsam) ve son kapı `hakem-2` (opus); paket → panel eşlemesi, inceleme paketi şablonu, token maliyet kaydı (B9: tek hakem-2 ~301 bin token)
 - [**measurements/**](development/measurements/) — Plan §9'daki sayıların kaynağı olan ölçüm JSON'ları (komut, commit, panel SHA-256); ilk: `phase9-b9/`
 - [**prediction-timeseries-models.md**](development/prediction-timeseries-models.md) — Ensemble'a ARIMA/SARIMAX eklemenin değerlendirmesi: getiri vs. volatilite yapısı ve mevsimsellik ölçümü (30 sembol, 76.058 gözlem); GARCH ve yön meta-learner'ı önerileri (salt analiz, 2026-08-30); §8 TimesFM-3 deneyi (`experiment/timesfm` dalı) ve `predict_next` son-satır iyileştirmesi (2026-11-06)

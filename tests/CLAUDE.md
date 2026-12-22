@@ -6,11 +6,14 @@ Testler bagimsiz betik (`python tests/<ad>.py`, pytest degil). Parantezdeki sayi
 hattin (Faz 12 E) uclarindan gecen testler; o koda dokunulursa kosulur (uclari `_legacy.py` test uygulamasina kaydeder). `test_training.py` ve
 `test_daily_trading.py` calisan sunucuya istek atan elle betiklerdi, orada kayit olarak durur. RL/env testlerinde CPU icin `CUDA_VISIBLE_DEVICES=-1`.
 
+**Elle betikler (rutin kosuma girmez):** ag ya da anahtar isteyenler `test_evds_*` (4), `test_gold_fetcher`, `test_macro_alternatives`,
+`test_policy_rate`; calisan sunucu isteyen `test_smoke`; kayitli model isteyen `test_model_manual`; Faz 2 uctan uca `test_phase2_pipeline`
+(onbellek yoksa agdan cekip ortak panele yazar) ve `test_psr_integration`; pytest ile kosan `test_env_pytest`. **Kosmayan Faz 1 betikleri:**
+`test_env`, `test_ppo`, `test_all_algorithms` (proje kokunu yola eklemiyor; `test_env` 5 hisselik gozlem boyutunu bekliyor). Ortami bekleyen
+testler `test_env_*` ve `test_rl_*`.
+
 ## Running tests
 ```bash
-python tests/test_env.py
-python tests/test_ppo.py
-python tests/test_all_algorithms.py
 python tests/test_env_lookup_equivalence.py # RL env lookup cache bit-eslik (41 kontrol)
 python tests/test_env_price_guards.py       # Gecersiz fiyat korumalari (26 kontrol)
 python tests/test_training_eta.py           # Egitim suresi tahmini (57 kontrol)
