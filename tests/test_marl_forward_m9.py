@@ -19,15 +19,19 @@ Kontroller:
   7. Ikinci simulasyon gorunumu (`forward_views.m9_*`, `/api/marl/forward/m9/*`, `dashboard/pages/simulation_m9.py`):
      sabit sira, M8-son-nokta (m8final) yok (on kayit §4), urun portfoyunun kesirli esi arastirma defteriyle bit-es,
      sayfa kurulur. (Numara 6'dan sonra degil 5'ten sonra kosar: ayni sentetik depoyu kullanir.)
+  8. Dagitim kapisi (`scripts/marl/ledger_gate.py`) iki nesilde: ayni kod ayni ozet, araya gunluk is girse de `--until` ile
+     ayni gunler olculur; diskte degisen eski gun, sayilari degistiren kod, degisen cekirdek dosya ve ilk gunu gelmis ama
+     defteri olmayan nesil yakalanir; depoya yazmaz. (7'den sonra, ayni sentetik depoda.)
   6. Hata yalitimi: M9 cokerse ya da modulu yuklenemezse M8 ayni ilerler, M8 gunluk kaydi degismez, rapor M9 hatasini
      'generations' altinda tasir; ileri kok yonlendirilmisse (test, gecici kurulum) M9 atlanir ve gercek M9 deposu
      olusmaz; servis durumu M9 uyarisini ortak listeye ekler; M9 arsivi yoksa ilk gunden once 'baslamadi' + uyari,
      sonra 'hata'.
 
-~30 sn. Dondurulmus kaynak / arsivler yoksa 2-5 ve 7 ATLANIR.
+~35 sn. Dondurulmus kaynak / arsivler yoksa 2-5, 7 ve 8 ATLANIR.
     python tests/test_marl_forward_m9.py
 """
 
+import copy
 import dataclasses
 import hashlib
 import importlib.util
@@ -194,7 +198,7 @@ else:
           "rows.csv; run_daily M8 gunluk kaydi ayni (M9 normal ya da cokmus)", ok2)
 
 if not have:
-    print("[ATLANDI] 3-5: dondurulmus kaynak / arsivler yok")
+    print("[ATLANDI] 3-5, 7, 8: dondurulmus kaynak / arsivler yok")
 else:
     # 3 -------------------------------------------------------------------------------------------------------------
     from f0_lib import weight_metrics  # noqa: E402
@@ -385,6 +389,59 @@ else:
           "12; urun portfoyunun kesirli esi arastirma defteriyle bit-es; API uclari gorunumle ayni; sayfa (secenekler 64, "
           "paneller, grafik, tablo, serit 5/252, yerlesim) kurulur; m8final kilidi yalniz tam pencereli M8 okumasiyla acilir "
           "(yok / bos / bozuk / taslak kapali)", ok7)
+    # 8 -------------------------------------------------------------------------------------------------------------
+    LG = load(os.path.join('scripts', 'marl', 'ledger_gate.py'), 'ledger_gate_t')
+    root8 = os.path.join(tmp, 'kapi')
+    m8d, m9d = os.path.join(root8, 'm8'), os.path.join(tmp, 'gap', 'ledger')
+    few8 = ['policy/M-none/s201', 'policy/M-gat/s201', 'rule/ew', 'rule/hrp']           # M8: hiz icin dort strateji
+    os.makedirs(root8)
+
+    def m8_to(day):
+        FJ.advance(FJ.truncate(FULL, day), m8d, few8, start_date=START, verified_until=VU)
+
+    with ExitStack() as cm:
+        for obj, name, val in ((FP, 'FWD_ROOT', root8), (FP, 'PANEL_M8', 'yok.npz'), (PN, 'load_npz', lambda p: FULL),
+                               (FJ, 'LEDGER_DIR', m8d), (FJ, 'FORWARD_START', START), (FJ, 'strategy_ids', lambda *a, **k: few8),
+                               (FM9, 'LEDGER_DIR', m9d)):
+            cm.enter_context(mock.patch.object(obj, name, val))
+        m8_to(DAYS[3])
+        b8 = LG.measure()                                     # once: DAYS[3]'e kadar
+        m8_to(DAYS[-1])                                       # araya gunluk is girdi
+        disk8 = store_bytes(m8d), store_bytes(m9d)
+        a8 = LG.measure(b8['until'])
+        ok8 = b8['until'] == DAYS[3] and LG.compare(b8, a8) == [] and (store_bytes(m8d), store_bytes(m9d)) == disk8
+        ok8 &= all(b8['generations'][g]['status'] == 'olculdu' and b8['generations'][g]['disk_equals_rebuilt'] for g in ('m8', 'm9'))
+        ok8 &= (b8['generations']['m9']['n_strategies'], b8['generations']['m9']['n_sessions']) == (91, 3)
+        full8 = LG.measure()
+        ok8 &= full8['until'] == DAYS[-1] and any('ölçüm günleri farklı' in x for x in LG.compare(b8, full8))
+        # diskteki eski bir M9 gunu degisti
+        rp = os.path.join(m9d, FJ.ROWS)
+        keep = open(rp, 'rb').read()
+        t8 = pd.read_csv(rp, dtype={'sid': str, 'date': str}, float_precision='round_trip')
+        i8 = t8.index[(t8['sid'] == FM9.PRODUCT_SID) & (t8['date'] == DAYS[2])][0]
+        t8.loc[i8, 'value'] += 1e-6
+        t8.to_csv(rp, index=False, float_format='%.17g')
+        d8 = LG.measure(b8['until'])
+        ok8 &= set(LG.compare(b8, d8)) == {'m9: disk_equals_rebuilt farklı', 'm9: disk_rows_sha256 farklı', 'm9: row_diff_by_arm farklı'}
+        ok8 &= list(d8['generations']['m9']['row_diff_by_arm']) == ['ensemble/m9']
+        with open(rp, 'wb') as fh:
+            fh.write(keep)
+        # yeni kod baska sayi uretiyor (yalniz M9'un yolu: kismi uyarlama katsayisi)
+        with mock.patch.object(FM9, 'ETA', 0.26):
+            c8 = LG.compare(b8, LG.measure(b8['until']))
+        ok8 &= 'm9: rebuilt_rows_sha256 farklı' in c8 and 'm9: rebuilt_states_sha256 farklı' in c8 and not any(x.startswith('m8') for x in c8)
+        core8 = copy.deepcopy(b8)
+        core8['core_files_sha256']['marl/weights.py'] = 'x'
+        ok8 &= [x for x in LG.compare(b8, core8) if 'marl/weights.py' in x] == LG.compare(b8, core8) != []
+        with mock.patch.object(FM9, 'LEDGER_DIR', os.path.join(root8, 'm9-yok')):
+            n8 = LG.measure()
+        ok8 &= n8['generations']['m9']['status'] == 'defter_yok' and 'm9: ilk günü geldi ama defteri yok' in LG.compare(n8, n8)
+        with mock.patch.object(FM9, 'FORWARD_START', '2027-01-04'):
+            w8 = LG.measure()
+        ok8 &= w8['generations']['m9']['status'] == 'baslamadi' and LG.compare(w8, w8) == []
+        ok8 &= not any(k in json.dumps(full8).lower() for k in ('sharpe', 'return'))
+    check("8. dagitim kapisi iki nesilde: ayni kod ayni ozet, araya gunluk is girse de --until ile ayni; diskte degisen eski gun, "
+          "baska sayi ureten kod, degisen cekirdek dosya ve defteri olmayan nesil yakalanir; depoya yazmaz", ok8)
     patches.close()
 
 # 6 ---------------------------------------------------------------------------------------------------------------

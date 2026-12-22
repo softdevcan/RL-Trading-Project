@@ -53,6 +53,7 @@ Faz 12'nin dört hedefi var:
   karşılaştırmasını atlıyor (denetim Q6). Bu yüzden ortak ileri koda dokunan her PR'ın kapısı:
   (1) yerel aynada `scripts/marl/handover_parity.py` (ileri depo ve dondurulmuş arşiv bu makinede var);
   (2) aynı betiğin dağıtımdan önce ve sonra VDS'te kullanıcı tarafından koşulması;
+  2.44.2'den sonra (2) `scripts/marl/ledger_gate.py` ile yapılır: M8 ve M9 birlikte (§9.2.37).
   (3) eşlik testlerindeki "veri yok, atla" dalının bu PR'larda yüksek sesli hataya çevrilmesi.
   Yerel ile VDS defteri arasında zaten bilinen fark var (Faz 11 §3.12). "Bit-eş" makine başına tanımlanır.
   Ortak ileri koda dokunan hiçbir değişiklik 2026-12-21 dağıtımına (v2.31.3) eklenmez.
@@ -1328,7 +1329,7 @@ Ağ, anahtar ya da çalışan sunucu isteyen 12 elle betik koşulmadı.
 
 | İş | Ne zaman | Not |
 |---|---|---|
-| M9 günlüğünün son satırını yeniden okumak (`baslamadi`, arşiv alanı) | 2027-01-04'ten önce | son denetim 2.32.0'daydı; arada 11 dağıtım oldu (§9.2.13 N2) |
+| M9 günlüğünün son satırını yeniden okumak (`baslamadi`, arşiv alanı) | 2027-01-04'ten önce | 2.44.0'da okundu (2026-12-22, doğru); 2.44.1'in ilk günlük işinden sonra bir kez daha (§9.2.13 N2) |
 | Dağıtım kapısını M9 defterine genişletmek | 2027-01-04'ten sonraki ilk dağıtımdan önce | bugünkü iki betik yalnız M8 defterini okuyor; M9 için satır ve durum özeti önce ve sonra karşılaştırılmalı. Çekirdek dosyalara dokunmaz |
 | Aylık marj denetimi | 2027-01-08 … 01-14 | yapılmazsa defter ufuk sonunda durur; kayıt imajda olduğu için dağıtım ister |
 | M9'un ilk günü: iki nesil de o akşam ilerledi mi? | 2027-01-04 akşamı | İşler sayfası; M9 portföylerinin hesap süresi de o günden sonra ölçülür ([D1](phase-12-d1-design.md) §3.3) |
@@ -1344,6 +1345,25 @@ yapılmadı.
 - **BÜYÜK:** 2027-01-04'ten sonraki dağıtımlar için M9 defterinin kapısı yoktu → açık madde.
 - **KÜÇÜK:** hedef 1 ve 4'ün hükmü daraltıldı; denenmeyen denetim işleri, RL incelemesinden kalanlar ve F7 yanlılığının yönü eklendi; Rehber'in
   M9 paragrafı netleştirildi; F7 kartının etiketi ve belge sürümleri düzeltildi.
+
+**2.44.1 dağıtıldı (2026-12-22, 10:56 TRT):** M8 kapısı sunucuda önce ve sonra aynı (`measurements/phase12-g/*_v2441_*.json`; 21 seans, satır ve
+durum özetleri birebir). M9 günlüğünün 2.44.0'daki son satırı dağıtımdan önce okundu: `baslamadi`, iki arşiv doğrulanmış, ilk gün 2027-01-04.
+
+#### 9.2.37 Dağıtım kapısı iki nesli de ölçüyor (2026-12-22, 2.44.2)
+
+§9.2.36'daki "dağıtım kapısını M9 defterine genişletmek" maddesi kapandı. `scripts/marl/ledger_gate.py`, dağıtımdan önce ve sonra M8 ve M9 için
+şunları özetler: diskteki satırlar, defterin geçici dizinde baştan kurulmuş hâli, ikisinin kol kol farkı, arşivler ve altı çekirdek dosya.
+`--compare` iki ölçümü karşılaştırır; çıkış 0 = aynı. Kullanım: [ci-cd.md](../deployment/ci-cd.md) §3.
+
+- **Ölçüt "önce ve sonra aynı":** sunucuda M8 defteri baştan kurulanla zaten birebir değil (devir farkı, §9.2.18); kapı bu farkın değişmediğine bakar.
+- **Araya günlük iş girerse:** ikinci ölçüm `--until` ile aynı güne kadar yapılır.
+- **Defteri olmayan nesil sessiz geçmez:** ilk günü panele gelmiş ama defteri olmayan nesil kapıyı düşürür. İlk günden önce `baslamadi` yazar ve
+  arşivleri yine doğrular.
+- **Sınama:** `test_marl_forward_m9` 8. kontrol, 91 stratejili sentetik M9 defterinde. Diskte değiştirilen eski gün, başka sayı üreten kod, değişen
+  çekirdek dosya ve eksik defter yakalanıyor; ölçüm depoya yazmıyor.
+- **Sunucuda (2.44.1, salt okunur; `measurements/phase12-g/ledger_gate_v2441_vds.json`):** 6 sn. M8'in baştan kurulan satır ve durum özetleri eski
+  betiğinkiyle aynı (21 seans). M9 `baslamadi`, iki arşiv doğrulandı. Gerçek M9 defterinde ilk ölçüm ancak 2027-01-04'ten sonra yapılabilir.
+- Uygulama kodu ve altı çekirdek dosya değişmedi. Eski iki betik duruyor: `handover_parity.py` makine devri ve yerel denetim için.
 
 ## Versiyon geçmişi
 

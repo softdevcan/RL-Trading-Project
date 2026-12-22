@@ -98,6 +98,12 @@ Settings → Environments → `production` (isteğe bağlı: "Required reviewers
 - **Yeni sürüm:** PR birleşir → `git tag -a vX.Y.Z -m "..."` → `git push origin vX.Y.Z` →
   `gh release create vX.Y.Z --generate-notes` ([versioning.md](../development/versioning.md)). Dağıtım etiket
   itilince kendiliğinden başlar.
+- **Defter kapısı (her dağıtımda, önce ve sonra):** yeni sürümün M8 ve M9 ileri defterlerini değiştirmediğini ölçer. Salt okur,
+  birkaç saniye sürer; günlük işin saatinde (akşam) koşma.
+  1. Önce: `ssh <vds> 'docker exec -i rltrading python -' < scripts/marl/ledger_gate.py > once.json`
+  2. Dağıtımdan sonra, `once.json`'daki `until` ile:
+     `ssh <vds> 'docker exec -i rltrading python - --until YYYY-AA-GG' < scripts/marl/ledger_gate.py > sonra.json`
+  3. `python scripts/marl/ledger_gate.py --compare once.json sonra.json` → "KAPI GEÇTİ". Geçmezse geri dön (aşağıda) ve nedenini bul.
 - **Geri dönüş:** Actions → Deploy → Run workflow → eski etiket. Ya da VDS'de
   `bash /opt/rltrading/scripts/deploy/vds_deploy.sh --rollback` (bir önceki başarılı sürüm, `.deploy-state`).
 - **Durum:** `cat /opt/rltrading/.deploy-state` (çalışan sürüm, önceki sürüm, zaman);

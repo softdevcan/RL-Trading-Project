@@ -1,0 +1,113 @@
+{
+ "until": "2026-12-21",
+ "generations": {
+  "m8": {
+   "status": "olculdu",
+   "last_date": "2026-12-21",
+   "n_rows": 1596,
+   "n_strategies": 76,
+   "n_sessions": 21,
+   "disk_rows_sha256": "e55b4a331fb38b36325ad5c2c0ac8f988d307a6fb8c851597c05e8c68464a86f",
+   "rebuilt_rows_sha256": "4f9e05ca3ffcf515197eaa3b3884c753eec61af7ec551f9d7e34593ed236eb3c",
+   "rebuilt_states_sha256": "1ce65a481bd4ad9485c722b515060e8a6d2572f5741323e0fbc88abf9b6455bc",
+   "disk_equals_rebuilt": false,
+   "row_diff_by_arm": {
+    "policy/M-gat": {
+     "rows": 252,
+     "first_date": "2026-11-23",
+     "max": {
+      "R": 6.635580751535031e-09,
+      "X": 6.635580751535031e-09,
+      "turnover": 6.512478009090827e-07,
+      "cost_frac": 6.512478009125522e-10,
+      "cash_weight": 1.722090375161356e-08,
+      "value": 0.0012861443392466754
+     }
+    },
+    "policy/M-none": {
+     "rows": 19,
+     "first_date": "2026-11-25",
+     "max": {
+      "R": 1.1102230246251565e-16,
+      "X": 1.1102230246251565e-16,
+      "value": 1.4551915228366852e-11
+     }
+    },
+    "policy/M-self": {
+     "rows": 252,
+     "first_date": "2026-11-23",
+     "max": {
+      "R": 4.793445529394091e-09,
+      "X": 4.793445529394091e-09,
+      "turnover": 4.796274070129058e-07,
+      "cost_frac": 4.7962740701811e-10,
+      "cash_weight": 3.285742378178469e-08,
+      "value": 0.0007739650027360767
+     }
+    },
+    "policy/S-esm": {
+     "rows": 1,
+     "first_date": "2026-11-24",
+     "max": {
+      "turnover": 5.551115123125783e-17,
+      "cost_frac": 5.421010862427522e-20
+     }
+    },
+    "rule/hrp": {
+     "rows": 21,
+     "first_date": "2026-11-23",
+     "max": {
+      "R": 4.440892098500626e-16,
+      "X": 4.440892098500626e-16,
+      "turnover": 4.475586568020162e-16,
+      "cost_frac": 4.475586568020162e-19,
+      "value": 1.1641532182693481e-10,
+      "cash_weight": 3.433219785190083e-16
+     }
+    },
+    "rule/minvar": {
+     "rows": 20,
+     "first_date": "2026-11-23",
+     "max": {
+      "R": 2.220446049250313e-16,
+      "X": 2.220446049250313e-16,
+      "turnover": 4.206704429243757e-16,
+      "cost_frac": 4.206704429243757e-19,
+      "cash_weight": 1.1246750153296368e-16,
+      "value": 4.3655745685100555e-11
+     }
+    }
+   },
+   "archive": {
+    "n_policies": 72,
+    "manifest_sha256": "53db7f0d574bc937a8cd636817c5c76ecd659ba0286826b35ae2dc35c2b5697b"
+   }
+  },
+  "m9": {
+   "status": "baslamadi",
+   "start_date": "2027-01-04",
+   "archive": {
+    "m9": {
+     "n_policies": 36,
+     "manifest_sha256": "0d736d36774e330a100d0c24a33ea72f81e2c271eb862ae94bb2fd85b2542371"
+    },
+    "m8-2026-final": {
+     "n_policies": 12,
+     "manifest_sha256": "77c2474cfcec4f7ba895cd628d17d24228563929298c5c86ca174982c806c54e"
+    }
+   }
+  }
+ },
+ "core_files_sha256": {
+  "marl/sim_ledger.py": "86d131d0507ff195c52d5a56b49cef0c3e1719a5266452b203dc0c0c2a544408",
+  "marl/accounting.py": "d1e7439cd2c9189d38f13abb1d8f9c76484da305f9eba208b8d98ff53cbab772",
+  "marl/weights.py": "b3a02308b9d58769f73f67cf0242ad585eb92393a0c737a5b7356ea804b6925f",
+  "marl/obs_spec.py": "95286179c638fb81f41f2b4a0dc912ff7028b92bff212ce412820b3ef4e9a4ac",
+  "marl/frozen_policy.py": "025f2104b307d65edc884354e2a2f27aa36d6c0c9f2f499ad14f8f462abde32a",
+  "marl/rule_baselines.py": "30b8a7c88109330667a088ef03954722c0a1e38657e7d7de35de9a3fb320149b"
+ },
+ "env": {
+  "python": "3.13.18",
+  "git_commit": "becb5b4e63071db299d684e6c8fb947b9489954e"
+ }
+}
