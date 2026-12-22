@@ -1328,7 +1328,7 @@ Ağ, anahtar ya da çalışan sunucu isteyen 12 elle betik koşulmadı.
 
 | İş | Ne zaman | Not |
 |---|---|---|
-| M9 günlüğünün son satırını yeniden okumak (`baslamadi`, arşiv alanı) | 2027-01-04'ten önce | son denetim 2.32.0'daydı; arada 11 dağıtım oldu (§9.2.13 N2) |
+| M9 günlüğünün son satırını yeniden okumak (`baslamadi`, arşiv alanı) | 2027-01-04'ten önce | 2.44.0'da okundu (2026-12-22, doğru); 2.44.1'in ilk günlük işinden sonra bir kez daha (§9.2.13 N2) |
 | Dağıtım kapısını M9 defterine genişletmek | 2027-01-04'ten sonraki ilk dağıtımdan önce | bugünkü iki betik yalnız M8 defterini okuyor; M9 için satır ve durum özeti önce ve sonra karşılaştırılmalı. Çekirdek dosyalara dokunmaz |
 | Aylık marj denetimi | 2027-01-08 … 01-14 | yapılmazsa defter ufuk sonunda durur; kayıt imajda olduğu için dağıtım ister |
 | M9'un ilk günü: iki nesil de o akşam ilerledi mi? | 2027-01-04 akşamı | İşler sayfası; M9 portföylerinin hesap süresi de o günden sonra ölçülür ([D1](phase-12-d1-design.md) §3.3) |
@@ -1344,6 +1344,9 @@ yapılmadı.
 - **BÜYÜK:** 2027-01-04'ten sonraki dağıtımlar için M9 defterinin kapısı yoktu → açık madde.
 - **KÜÇÜK:** hedef 1 ve 4'ün hükmü daraltıldı; denenmeyen denetim işleri, RL incelemesinden kalanlar ve F7 yanlılığının yönü eklendi; Rehber'in
   M9 paragrafı netleştirildi; F7 kartının etiketi ve belge sürümleri düzeltildi.
+
+**2.44.1 dağıtıldı (2026-12-22, 10:56 TRT):** M8 kapısı sunucuda önce ve sonra aynı (`measurements/phase12-g/*_v2441_*.json`; 21 seans, satır ve
+durum özetleri birebir). M9 günlüğünün 2.44.0'daki son satırı dağıtımdan önce okundu: `baslamadi`, iki arşiv doğrulanmış, ilk gün 2027-01-04.
 
 ## Versiyon geçmişi
 
