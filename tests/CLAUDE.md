@@ -141,7 +141,8 @@ python tests/test_marl_forward_m9.py        # Faz 12/D2 nesil genellemesi + M9 i
                                            #          yonlendirilmisse M9 atlanir, gercek M9 deposu olusmaz; servis uyarilari); ikinci simulasyon gorunumu (forward_views.m9_*,
                                            #          /api/marl/forward/m9/*, pages/simulation_m9.py) sentetik depoda: sabit sira, m8final yok (veri, etiket, API 422), urun
                                            #          portfoyunun kesirli esi arastirma defteriyle bit-es, sayfa kurulur; m8final kilidi yalniz tam pencereli M8 okumasiyla
-                                           #          acilir; tek egitim Sharpe'i M8 okumasina kadar gizli (K-F12-10) (7, ~25 sn; ana venv; arsivler yoksa 2-5 ve 7 atlanir)
+                                           #          acilir; tek egitim Sharpe'i M8 okumasina kadar gizli (K-F12-10); dagitim kapisi
+                                           #          scripts/marl/ledger_gate.py iki nesilde + mutasyonlar (8, ~35 sn; ana venv; arsivler yoksa 2-5, 7 ve 8 atlanir)
 python tests/test_e2e_journeys.py          # Faz 12 E: iki rolun yolculugu gercek Chrome'da (8 kontrol, ~50 sn; internet: CDN stilleri). Arayuz, rota,
                                            #          oturum ya da yetki degisince kos; `--shots D` goruntu yazar. Surucu `_browser.py`
 python tests/test_portfolios.py            # Faz 12 D1: sanal portfoy (8 kontrol, ~25 sn): urun gorunumu cekirdegiyle bit-es, sabit lotlar

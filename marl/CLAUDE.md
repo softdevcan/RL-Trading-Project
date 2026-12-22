@@ -46,6 +46,8 @@ degistirirsen o belgeyi AYNI commit'te guncelle; belge ile kod ayrisirsa kod hat
   (defteri gecici dizinde bastan kurar, bit-es ister) iki makinede kosulur. Imajda git yok: commit `GIT_COMMIT` build-arg'indan.
   HATA GIZLENMEZ (plan §3.20): panel cekimi hatasinda defter eldeki gunlerle ilerler ama durum `panel_hatasi`; pano uyarilari
   `run_alerts` -> `status()['alerts']` (ana sayfa + simulasyon bandi). Yeni durma sebebi eklersen `GATE_TEXT`'e de ekle.
+- Dagitim kapisi `scripts/marl/ledger_gate.py` (plan §9.2.37): M8 + M9 defteri dagitimdan once ve sonra ayni mi; kullanim ci-cd.md §3. Yeni nesil
+  eklenince `specs()`'e de ekle; `forward_m9.run`'in `advance` argumanlari degisirse oradakiler de degisir.
 - `generations.py` (Faz 12 D2, plan §4 D2): ileri test nesilleri (`Generation`: ad, ilk ileri gun, okuma seansi, arsivler,
   on kayit, politika listesi, is modulu). `M8` bugunku sabitleri bayt bayt verir; `forward_job` sabitleri buradan gelir ve
   `test_marl_forward_m9` 1. kontrol bunlari literal degerlerle karsilastirir. M8 degerlerini DEGISTIRME. `LATER` = M8'den
@@ -116,7 +118,7 @@ degistirirsen o belgeyi AYNI commit'te guncelle; belge ile kod ayrisirsa kod hat
   durur. Secim `selection.py` = `evaluation/rl_folds.py` (parite testi); tanim degisirse ikisi birlikte degisir.
 - `python tests/test_marl_core.py` (63, ana venv)
 - `python tests/test_marl_forward_job.py` (6, ana venv; S4: marj kapsami, her gun = bosluk sonrasi = tek seferde bit-es, idempotent, cokme kurtarma + bekciler, tek yazar WRITER, §3.20 hata gizlenmez)
-- `python tests/test_marl_forward_m9.py` (7, ana venv, ~25 sn; D2: M8 sabitleri + D2 oncesi forward_job (68dee10) ile 6 gun bayt-es, M9 sozlesmesi = okuyucu, 91 stratejili defter gunluk = bosluk sonrasi = tek sefer + urun toplulugu dogrudan defterle esit, okuyucu butunlugu sentetik depoda, hata yalitimi, ikinci simulasyon gorunumu + API + sayfa; arsivler yoksa 2-5 ve 7 atlanir)
+- `python tests/test_marl_forward_m9.py` (8, ana venv, ~35 sn; D2: M8 sabitleri + D2 oncesi forward_job (68dee10) ile 6 gun bayt-es, M9 sozlesmesi = okuyucu, 91 stratejili defter gunluk = bosluk sonrasi = tek sefer + urun toplulugu dogrudan defterle esit, okuyucu butunlugu sentetik depoda, hata yalitimi, ikinci simulasyon gorunumu + API + sayfa, dagitim kapisi; arsivler yoksa 2-5, 7 ve 8 atlanir)
 - `python tests/test_marl_sim_book.py` (7, ana venv, veri gerekmez; §3.13 gunluk defter ozdesligi, ort. maliyet, sayfa render)
 - `python tests/test_marl_sim_ledger.py` (5, ana venv; S3 defter: M8/rule_series bit-es, JSON durumla devam bit-es, mutasyon, ileri panelde marj kapsami hatasi, S5 tam sayi mod)
 - `python tests/test_marl_forward_panel.py` (7, ana venv; S1 ileri panel: sifir satirla bit-es, zincir, gun kapisi, rows.csv yaz/oku round_trip bit-es, append + B0 + mutasyon, Is Yatirim eski yanit/hata yeniden istenir, §3.20 yarida kesilme kurtarma)
