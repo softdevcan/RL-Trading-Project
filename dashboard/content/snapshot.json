@@ -156,6 +156,43 @@
    "rozet": "Tez bulgusu değil"
   },
   {
+   "id": "f7-sinyal-kapisi",
+   "baslik": "F7: Daha uzun vadede, maliyeti karşılayan bir sinyal var mı?",
+   "soru": "Yeni bir model nesli eğitmeden önce soruldu: günlük fiyatlardan kurulan özellikler, 5 ya da 20 işlem günü sonrasında hangi hissenin ötekilerden iyi gideceğini, işlem maliyetini karşılayacak kadar öngörüyor mu? 2016–2020'nin her yılı yalnız önceki yıllarla kurulan basit bir modelle sınandı.",
+   "okuma": "Önceden yazılan üç koşul iki ufukta da birlikte sağlanmadı; bu yüzden bu veriyle yeni nesil eğitilmiyor. \"Sinyal hiç yok\" denmez: 20 günlük ufukta testin gücü düşüktü. Betimsel olarak ertesi gün için küçük bir ilişki görüldü, ama her gün işlem yapmanın maliyeti onu aşıyor.",
+   "etiket": "SAPTANMADI",
+   "etiket_kaynak": {
+    "kaynak": "docs/development/measurements/phase12-f7/reading.json",
+    "alan": "results.label",
+    "ham": "SINYAL_SAPTANMADI"
+   },
+   "sayilar": [
+    {
+     "ad": "5 günlük ufukta tahmin ile gerçekleşenin sıra ilişkisi (IC, 0 = ilişki yok)",
+     "deger": "+0,020",
+     "ham": 0.019817132487460632,
+     "kaynak": "docs/development/measurements/phase12-f7/reading.json",
+     "alan": "results.decision.5.ic_mean"
+    },
+    {
+     "ad": "5 günlük ufukta maliyet sonrası Sharpe farkı (eşit ağırlığa göre; geçme eşiği +0,20)",
+     "deger": "+0,12",
+     "ham": 0.11924342536287025,
+     "kaynak": "docs/development/measurements/phase12-f7/reading.json",
+     "alan": "results.decision.5.economics.net20.dsr"
+    }
+   ],
+   "belge": "docs/development/phase-12-f7-signal-gate.md",
+   "terimler": [
+    "sinyal-kapisi",
+    "islem-maliyeti",
+    "sharpe",
+    "guc"
+   ],
+   "kademe": "gelistirme",
+   "rozet": "Tez bulgusu değil"
+  },
+  {
    "id": "m3a",
    "baslik": "M3a: Sistem bir ipucunu kullanmayı öğrenebiliyor mu?",
    "soru": "Ajanlara cevabı bilerek konmuş bir ipucu verildiğinde, aynı ipucunun karıştırılmış (bilgisiz) hâlini alan ajanlardan daha iyi karar veriyorlar mı? İşlem maliyeti yok.",
@@ -545,32 +582,32 @@
   },
   {
    "ad": "Faz 11 entegrasyon + sanal para simülasyonu",
-   "durum": "plan v0.9; S0–S5 ve S7 bitti (2026-11-22); S6 eki dondurma onayı bekliyor",
-   "sinif": "bitti",
-   "siradaki": "S6 ekinin dondurulması (kullanıcı onayı, 2026-11-23 akşamından önce); ileri okuma 126. seansta (~2027-05); açık ürün işi K13 canlı ölçek"
+   "durum": "ileri test sürüyor (21 seans, 2026-12-21); S0–S7 bitti, S6 eki donduruldu (2026-11-22)",
+   "sinif": "suruyor",
+   "siradaki": "İleri okuma 126. seansta, bir kez (~2027-05); aylık marj denetimi"
   },
   {
    "ad": "Faz 12 denetim, sadeleştirme, M9 yeniden eğitim",
-   "durum": "sürüyor (plan v0.2; 2026-12-21)",
-   "sinif": "suruyor",
-   "siradaki": "M9 ilk yürütme günü 2027-01-04 (günlük iş kendiliğinden); C0 bitti (2.34.0; test_auth 36, test_check_install 7); C2 + P8 bitti (2.35.0; test_panel_update 31); B2 bitti (2.36.0; test_roles 19); C1 bitti (2.37.0; test_transport 11); GY2 bitti (2.38.0; test_auth 42); D1 bitti (kayıt ve API 2.39.0, sayfalar 2.40.0; test_portfolios 8); E PR 1 (menü ve araştırma sayfaları 2.41.0; test_jobs 5) ve E PR 2 (eski hattın arşivi 2.42.0) ve E PR 3 (iki rolün tarayıcı testi 2.43.0; test_e2e_journeys 8) bitti, E kapandı; güvenlik paketi bitti (2.44.0; test_auth 50); sırada kapanış; F7 sinyal kapısı: saptanmadı, yeni nesil eğitilmez"
+   "durum": "bitti (2026-12-22; plan §9.2.36)",
+   "sinif": "bitti",
+   "siradaki": "Açık maddeler plan §9.2.36: marj denetimi (2027-01-08…14), M9'un ilk günü (2027-01-04), M8 ileri okuması (126 seans dolunca), M9 ara bakışı ve okuması; altı çekirdek dosya M9 okumasına kadar değişmez"
   },
   {
    "ad": "Sunucu dağıtımı (VDS, CI/CD)",
-   "durum": "çalışıyor (v2.24.0, 2026-11-25)",
+   "durum": "çalışıyor (v2.44.0, 2026-12-21)",
    "sinif": "planli",
    "siradaki": "Yedeğin VDS'den çekilmesi; CI'a veri gerektirmeyen Python testleri"
   },
   {
    "ad": "Canlı karar paritesi (K13)",
-   "durum": "açık",
-   "sinif": "planli",
+   "durum": "arşivle kapandı",
+   "sinif": "bitti",
    "siradaki": "Karar katmanında"
   },
   {
    "ad": "Y30 SHAP ucu, Y31 altın birimi",
-   "durum": "açık",
-   "sinif": "planli",
+   "durum": "arşivle kapandı",
+   "sinif": "bitti",
    "siradaki": "Tez sonucu değil"
   },
   {
@@ -757,8 +794,12 @@
    "sha256": "a3f3addabda016e349d795e517f4c7c16a2dd7263c41c0874b9f0f93792b0643",
    "uretim_commit": null
   },
+  "docs/development/measurements/phase12-f7/reading.json": {
+   "sha256": "17b328353f9bd401fac881a46e86f9a28d65ef96ec9afb998cc05cfdb701d658",
+   "uretim_commit": null
+  },
   "docs/development/system-map.md": {
-   "tablo_sha256": "2337f0e5a81055fde6a7990e5d1a4a921d5e251379f9dce534d4fb090752c9ce",
+   "tablo_sha256": "e0eec6f672a7c90c43b2776c7562a096919b6d35b25ae9093db4879a149767f3",
    "uretim_commit": null
   }
  }

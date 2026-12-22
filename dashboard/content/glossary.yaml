@@ -12,8 +12,8 @@
     Projenin büyük geliştirme aşamaları. Her faz bir iş paketini (örneğin tahmin sistemi, kimlik, arayüz, araştırma geçerliliği) tamamlar.
   teknik: >-
     Tamamlananlar: Faz 1 (kavram kanıtı), 2 (tahmin sistemi), 3 (üretim iyileştirmeleri), 6 (performans), 7 (kimlik ve
-    çok kullanıcı), 8 (arayüz), 9 (araştırma geçerliliği). Faz 10 (çok ajanlı öğrenme) sürüyor. Bileşen ve aşama durumu
-    sistem haritasında tutulur.
+    çok kullanıcı), 8 (arayüz), 9 (araştırma geçerliliği), 10 (çok ajanlı öğrenme). Faz 11 ileri veri testidir; Faz 12 denetim,
+    iki rol, sanal portföy ve ikinci nesildir (M9). Bileşen ve aşama durumu sistem haritasında tutulur.
   belgede: [docs/development/system-map.md, docs/README.md]
   ilgili: [m-asamalari, milestone-0p]
 
@@ -68,6 +68,33 @@
   belgede: [docs/development/phase-11-integration-plan.md, docs/development/phase-11-m8-forward-annex.md]
   kodda: [marl/forward_job.py::status, marl/forward_views.py::view]
   ilgili: [m8, on-kayit, kagit-portfoy, okuma-kurali, sanal-portfoy]
+
+- id: m9
+  terim: M9 (ikinci nesil)
+  kategori: sistem
+  sade: >-
+    M8'in iletişimsiz çok ajanlı modelinin daha yeni veriyle yeniden eğitilmiş ve dondurulmuş hâli. Kararı tek model değil, dört modelin ortalaması verir.
+  teknik: >-
+    Ön kayıt v1.0 (etiket m9-prereg-v1): M-none yapılandırması 2026-11-09'a kadarki veriyle, 12 tohum; ürün birimi dörder
+    tohumluk topluluk. Birincil test topluluğu kendi üyeleriyle karşılaştırır (yürütme katmanı), eğitim sürecini değil. İlk
+    yürütme günü 2027-01-04, tam 252 seansta bir kez okunur; 2026-11-09 ve öncesi M9 için örneklem içidir.
+  belgede: [docs/development/phase-12-m9-prereg.md, docs/development/phase-12-plan.md]
+  kodda: [marl/generations.py, marl/forward_m9.py]
+  ilgili: [m8, ileri-veri-testi, on-kayit, tohum]
+  uyari: >-
+    M9 "daha iyi eğitilmiş M8" değildir: eğitim süreci aynıdır. M8 ile farkı planlı bir karşılaştırma olarak okunmaz.
+
+- id: sinyal-kapisi
+  terim: Sinyal kapısı (F7)
+  kategori: sistem
+  sade: >-
+    Yeni bir model nesli eğitmeden önce, verinin maliyeti karşılayan bir ipucu taşıyıp taşımadığına basit bir modelle bakan test. Geçilmezse uzun eğitim yapılmaz.
+  teknik: >-
+    5 ve 20 seanslık ufukta ridge, 2016–2020 yürüyen pencere, 15 özellik. Üç koşul birlikte aranır: ortalama IC'nin HAC t değeri
+    kalibre eşiğin üstünde, beş yılın en az dördünde pozitif IC, 20 bps sonrası 1/N'e göre Sharpe farkı en az 0,20. Geçmek
+    yeterli değil, yalnız gerekli koşuldur (K-F12-16).
+  belgede: [docs/development/phase-12-f7-signal-gate.md]
+  ilgili: [bilgi-kapisi, on-kayit, islem-maliyeti, guc]
 
 - id: sanal-portfoy
   terim: Sanal portföy
@@ -2105,29 +2132,29 @@
   ilgili: [gunluk-karar, fiyat-olcegi, adx]
 
 - id: gunluk-karar
-  terim: Günlük karar
+  terim: Günlük karar (arşivlenen hat)
   kategori: yazilim
   sade: >-
-    Eğitilmiş bir modelin akşam verisine bakıp ertesi gün için alım-satım önerisi üretmesi. Öneri kağıt portföye uygulanabilir.
+    Eski tek ajanlı hatta, eğitilmiş bir modelin akşam verisine bakıp ertesi gün için alım-satım önerisi üretmesi. Sayfası kaldırıldı; bugünkü karşılığı sanal portföydür.
   teknik: >-
-    POST /trading/daily-decision; durum build_live_state ile kurulur, tazelik ölçütü takvim günü değil kapanmış olması
+    Faz 12'de arşivlendi (uç ve sayfa yayında değil, kod depoda). POST /trading/daily-decision; durum build_live_state ile kurulur, tazelik ölçütü takvim günü değil kapanmış olması
     beklenen son seanstır (last_expected_session). Canlı karar henüz model meta'sındaki ölçeği ve indicator_spec'i okumuyor
     (K13 açık iş).
   kodda: [app/services/daily_trading.py::build_live_state, app/services/daily_trading.py::last_expected_session, app/api/routes/trading.py]
-  ilgili: [kagit-portfoy, model-meta]
+  ilgili: [kagit-portfoy, model-meta, sanal-portfoy]
 
 - id: kagit-portfoy
-  terim: Kağıt portföy
+  terim: Kağıt portföy (arşivlenen hat)
   kategori: yazilim
   sade: >-
-    Gerçek para kullanmadan, önerilen işlemlerin sonucunu izlemek için tutulan sanal portföy.
+    Eski tek ajanlı hattın, gerçek para kullanmadan önerilen işlemleri izleyen portföyü. Yerini sanal portföy aldı.
   teknik: >-
-    Tek kaynak workspaces/<uid>/data/live_trading/portfolio.json. Kâr/zarar value_portfolio ile başka günün fiyatıyla
+    Faz 12'de arşivlendi. Tek kaynak workspaces/<uid>/data/live_trading/portfolio.json. Kâr/zarar value_portfolio ile başka günün fiyatıyla
     değerlenir; summary.daily_return_pct kâr/zarar değildir (aynı gün fiyatıyla yalnız komisyonu gösterir). Aynı tarih iki
     kez uygulanmaz (applied_dates).
   kodda: [app/services/portfolio.py::value_portfolio, app/services/portfolio.py::portfolio_path]
   belgede: [app/CLAUDE.md]
-  ilgili: [gunluk-karar, calisma-alani, islem-maliyeti]
+  ilgili: [gunluk-karar, calisma-alani, islem-maliyeti, sanal-portfoy]
 
 - id: golden-test
   terim: Tahmin golden testi

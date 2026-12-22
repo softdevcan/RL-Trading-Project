@@ -18,7 +18,11 @@ ne_yapar:
     - >-
       Son sınav (M8) bitti ve bir kez okundu. O sınavın modelleri donduruldu; şimdi sunucuda her akşam gerçek yeni günlerde
       sanal parayla izleniyorlar (ileri veri testi). Bu izleme yeterli gün birikince bir kez okunacak.
-  terimler: [bist30, ajan, marl, odul, k12, bilgi-kapisi, m8, ileri-veri-testi]
+    - >-
+      İkinci nesil (M9) aynı eğitim yöntemiyle, daha yeni veriyle eğitildi; farkı, kararı dört modelin ortalamasının vermesidir.
+      O da donduruldu ve kendi ileri testi 4 Ocak 2027'de başlar. Şimdilik yeni bir nesil eğitilmiyor: 5 ve 20 günlük ufukta,
+      işlem maliyetini karşılayacak bir ipucu önceden yazılan testle saptanmadı.
+  terimler: [bist30, ajan, marl, odul, k12, bilgi-kapisi, m8, m9, ileri-veri-testi, sinyal-kapisi]
 
 akis:
   baslik: Veri nasıl akar?
@@ -197,6 +201,32 @@ deneyler:
         kaçırabilir. Bu yüzden gerçek sinyalin kolları yalnız sağlamlık sorusunu sınar.
       belge: docs/development/phase-10-m5-design.md
       terimler: [bilgi-kapisi, auc, pit-tablosu, mde]
+
+    - id: f7-sinyal-kapisi
+      baslik: "F7: Daha uzun vadede, maliyeti karşılayan bir sinyal var mı?"
+      soru: >-
+        Yeni bir model nesli eğitmeden önce soruldu: günlük fiyatlardan kurulan özellikler, 5 ya da 20 işlem günü sonrasında
+        hangi hissenin ötekilerden iyi gideceğini, işlem maliyetini karşılayacak kadar öngörüyor mu? 2016–2020'nin her yılı
+        yalnız önceki yıllarla kurulan basit bir modelle sınandı.
+      etiket: {kaynak: docs/development/measurements/phase12-f7/reading.json,
+               alan: results.label, esit: SINYAL_SAPTANMADI, evet: SAPTANMADI, hayir: SAPTANDI}
+      sayilar:
+        - ad: 5 günlük ufukta tahmin ile gerçekleşenin sıra ilişkisi (IC, 0 = ilişki yok)
+          kaynak: docs/development/measurements/phase12-f7/reading.json
+          alan: results.decision.5.ic_mean
+          ondalik: 3
+          isaret: true
+        - ad: 5 günlük ufukta maliyet sonrası Sharpe farkı (eşit ağırlığa göre; geçme eşiği +0,20)
+          kaynak: docs/development/measurements/phase12-f7/reading.json
+          alan: results.decision.5.economics.net20.dsr
+          ondalik: 2
+          isaret: true
+      okuma: >-
+        Önceden yazılan üç koşul iki ufukta da birlikte sağlanmadı; bu yüzden bu veriyle yeni nesil eğitilmiyor. "Sinyal hiç
+        yok" denmez: 20 günlük ufukta testin gücü düşüktü. Betimsel olarak ertesi gün için küçük bir ilişki görüldü, ama her gün
+        işlem yapmanın maliyeti onu aşıyor.
+      belge: docs/development/phase-12-f7-signal-gate.md
+      terimler: [sinyal-kapisi, islem-maliyeti, sharpe, guc]
 
     - id: m3a
       baslik: "M3a: Sistem bir ipucunu kullanmayı öğrenebiliyor mu?"

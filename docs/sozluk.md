@@ -4,18 +4,18 @@
 
 Projede geçen aşama adları, deney kodları, etiketler ve yöntem terimleri. Her terimde önce **sade** tanım (konuyu bilmeyen biri için), sonra **teknik** tanım (koddaki karşılığıyla) gelir. Sözlük deney sonucu içermez; sonuçlar ilgili tasarım belgelerindedir.
 
-**Terim sayısı:** 182 · **Tek kaynak:** [`dashboard/content/glossary.yaml`](../dashboard/content/glossary.yaml) · **Plan:** [system-guide-plan.md](development/system-guide-plan.md)
+**Terim sayısı:** 184 · **Tek kaynak:** [`dashboard/content/glossary.yaml`](../dashboard/content/glossary.yaml) · **Plan:** [system-guide-plan.md](development/system-guide-plan.md)
 
 ## İçindekiler
 
-- **[Sistem ve aşamalar](#kat-sistem)** — [Faz](#faz), [Milestone 0'](#milestone-0p), [M1–M8 (Faz 10 aşamaları)](#m-asamalari), [M8 (nihai koşumlar)](#m8), [İleri veri testi (sanal para simülasyonu)](#ileri-veri-testi), [Sanal portföy](#sanal-portfoy), [M3a / M3b](#m3), [M4a / M4b](#m4), [M5](#m5), [K-kararları](#k-kararlari), [K12 yürütme ufku](#k12), [Ön kayıt](#on-kayit), [Hakem paneli](#hakem-paneli), [Geliştirme kapısı](#gelistirme-kapisi), [Deneme kaydı (N)](#deneme-kaydi), [Ansari replikasyonu](#ansari-replikasyonu), [Faz 9 paketleri (A–G, P, R)](#faz-9-paketleri), [Bilinen açıklar (Y kodları)](#bilinen-aciklar), [Protokol açık (protocol_open)](#protokol-acik), [Okuma kuralı (okuma tablosu)](#okuma-kurali), [Durma kuralı](#durma-kurali), [Yasak kurtarma yolları](#yasak-kurtarma), [Ölçüm arşivi](#olcum-arsivi)
+- **[Sistem ve aşamalar](#kat-sistem)** — [Faz](#faz), [Milestone 0'](#milestone-0p), [M1–M8 (Faz 10 aşamaları)](#m-asamalari), [M8 (nihai koşumlar)](#m8), [İleri veri testi (sanal para simülasyonu)](#ileri-veri-testi), [M9 (ikinci nesil)](#m9), [Sinyal kapısı (F7)](#sinyal-kapisi), [Sanal portföy](#sanal-portfoy), [M3a / M3b](#m3), [M4a / M4b](#m4), [M5](#m5), [K-kararları](#k-kararlari), [K12 yürütme ufku](#k12), [Ön kayıt](#on-kayit), [Hakem paneli](#hakem-paneli), [Geliştirme kapısı](#gelistirme-kapisi), [Deneme kaydı (N)](#deneme-kaydi), [Ansari replikasyonu](#ansari-replikasyonu), [Faz 9 paketleri (A–G, P, R)](#faz-9-paketleri), [Bilinen açıklar (Y kodları)](#bilinen-aciklar), [Protokol açık (protocol_open)](#protokol-acik), [Okuma kuralı (okuma tablosu)](#okuma-kurali), [Durma kuralı](#durma-kurali), [Yasak kurtarma yolları](#yasak-kurtarma), [Ölçüm arşivi](#olcum-arsivi)
 - **[Deney kodları ve etiketler](#kat-deney)** — [Pozitif kontrol (PC060-K12)](#pozitif-kontrol), [Karıştırılmış kontrol](#karistirilmis-kontrol), [Komşu sinyali (σ)](#komsu-sinyali), [Kol](#kol), [A1 / S1 / A1c / S1c](#kol-kodlari-m3), [N / A / G / Z × X / S](#kol-kodlari-m4), [G0 / GL / GLS / GLM / GD](#kol-kodlari-m5), [GEÇTİ](#etiket-gecti), [KISMİ](#etiket-kismi), [GÖZLENMEDİ](#etiket-gozlenmedi), [PİLOT_İŞARETİ](#etiket-pilot), [Tohum](#tohum), [Gürültü tabanı](#gurultu-tabani), [Gerçek sinyal okumaları (O1–O4)](#okuma-o1-o4), [Keşifsel ve doğrulayıcı bulgu](#kesifsel), [R0-N / SR-N](#kol-kodlari-m6), [T0-N / SO / SO-S / SO-S2 / T0-G / SB / SB-S / SB-S2](#kol-kodlari-m5-gercek), [Sıralama tabanı](#siralama-tabani)
 - **[Değerlendirme ve istatistik](#kat-degerlendirme)** — [Sharpe oranı](#sharpe), [Fazla getiri](#fazla-getiri), [Risksiz faiz (A8)](#risksiz-faiz), [D (Sharpe farkı)](#d-farki), [Ortak HAC](#hac), [Tek yönlü p](#tek-yonlu-p), [Holm düzeltmesi](#holm), [Benjamini–Hochberg (BH-FDR)](#bh-fdr), [Güç](#guc), [En küçük tespit edilebilir etki (MDE)](#mde), [Güven aralığı (GA)](#guven-araligi), [Eğitim / doğrulama / test penceresi](#pencereler), [1/N (eşit ağırlık)](#baseline-1n), [Al-tut](#al-tut), [Kural portföyleri (1/N, al-tut, min-varyans, HRP)](#kural-portfoyleri), [Devir](#devir), [İşlem maliyeti (bps)](#islem-maliyeti), [Deflated Sharpe (DSR)](#dsr), [Aşırı uyum olasılığı (PBO)](#pbo), [Model güven kümesi (MCS)](#mcs), [Ledoit–Wolf Sharpe farkı testi](#lw-bootstrap), [Blok bootstrap](#blok-bootstrap), [Diebold–Mariano testi](#diebold-mariano), [Sortino ve Calmar oranları](#sortino-calmar), [Getiri birimi (nominal / reel / USD)](#getiri-birimi), [Tohum gereksinimi](#tohum-gereksinimi), [Tohumlar arası özet (IQM, iyileşme olasılığı)](#tohum-ozetleri)
 - **[Çok ajanlı öğrenme](#kat-marl)** — [S-reg (rejim yayın bloğu)](#s-reg), [Dikkat testleri (maskeleme, tek biçimli dikkat, karıştırılmış mesaj)](#dikkat-testleri), [Çok ajanlı pekiştirmeli öğrenme (MARL)](#marl), [Ajan](#ajan), [MAPPO](#mappo), [SARL (tek ajanlı kıyas kolları)](#sarl), [IPPO](#ippo), [Merkezi eğitim, merkezi olmayan yürütme (CTDE)](#ctde), [Eleştirmen](#elestirmen), [Parametre paylaşımı (K24)](#parametre-paylasimi), [İletişim kolları (none / attn / gat / self)](#iletisim-kollari), [Dikkat (attention)](#dikkat), [Graf (sektör + MST)](#graf), [α (ödül karışımı)](#alfa), [Logit sınırı (5 + ln N)](#logit-siniri), [S-obs](#s-obs), [S-msg](#s-msg), [β (güven ağırlığı)](#beta), [Güven geçidi](#guven-gecidi), [Kare (frame)](#kare), [Bölüm (episode)](#bolum), [BenchMARL / TorchRL](#benchmarl), [Muhasebe (kesirli adım)](#muhasebe), [Hedef ağırlık izdüşümü (risk projeksiyonu)](#izdusum), [Emir dönüşümü](#emir-donusumu), [zlogodds güven terimi](#zlogodds), [Başlangıç eylem gürültüsü (init_std)](#init-std), [Deterministik değerlendirme](#deterministik-degerlendirme)
 - **[Tek ajan ve genel pekiştirmeli öğrenme](#kat-rl)** — [Politika](#politika), [Gözlem](#gozlem), [Ödül](#odul), [EMA Sharpe düzeyi](#ema-sharpe), [PPO](#ppo), [Eylem](#eylem), [Tek ajan ortamı (TradingEnv)](#tek-ajan-ortami), [Gymnasium](#gymnasium), [Stable-Baselines3](#sb3), [A2C](#a2c), [TD3](#td3), [SAC](#sac), [Hiperparametre optimizasyonu](#hpo), [Kayan pencereli bölme (wf-v1)](#walk-forward), [Kontrol noktası seçimi](#kontrol-noktasi-secimi), [Moody–Saffell Dₜ terimi](#moody-saffell), [PSR ödülü](#psr-odulu), [ATR ve Kelly pozisyon boyutlandırma](#atr-kelly), [Türbülans endeksi](#turbulans), [Gözlem sağlığı (obs_health)](#gozlem-sagligi), [Fiyat ölçeği (price_norm)](#fiyat-olcegi), [Eksik veri modu](#eksik-veri-modu)
 - **[Tahmin hattı](#kat-tahmin)** — [AUC](#auc), [P tablosu (pit_v1 / pit_v2)](#pit-tablosu), [Bilgi kapısı (İ3)](#bilgi-kapisi), [Kalibrasyon (sıcaklık)](#kalibrasyon), [Tahmin topluluğu (stacking ensemble)](#tahmin-ensemble), [Gradyan artırma modelleri (XGBoost, LightGBM, CatBoost)](#gbm-modelleri), [BiLSTM](#bilstm), [TFT](#tft), [Yön başı](#yon-basi), [Meta-öğrenici](#meta-ogrenici), [Örneklem dışı tahmin (OOF)](#oof), [Çapa (yeniden eğitim noktası)](#capa), [Arındırma ve ambargo (purge / embargo)](#arindirma), [Tahmin ufku](#tahmin-ufku), [p_up_cal (kalibre edilmiş yükseliş olasılığı)](#p-up-cal), [ECE](#ece), [Brier skoru ve BSS](#brier), [TATS](#tats), [Yön isabeti (TDA ve direction_accuracy)](#tda), [ICEEMDAN gürültü ayrıştırma](#iceemdan), [SHAP açıklaması](#shap), [Tahmin izleyici (tracker)](#tahmin-izleyici), [Maske nedeni (mask_reason)](#mask-reason)
 - **[Veri](#kat-veri)** — [HMM rejimi (ikinci tanım)](#hmm-rejim), [BIST-30](#bist30), [Panel](#panel), [Listeleme kilidi](#listeleme-kilidi), [Satış engeli (taban açılış)](#satis-engeli), [Nokta-zamanlılık (B0)](#nokta-zamanlilik), [OHLCV](#ohlcv), [yfinance](#yfinance), [Düzeltilmiş fiyat](#duzeltilmis-fiyat), [Teknik göstergeler (MACD, RSI, CCI, ADX)](#teknik-gostergeler), [ADX (Wilder)](#adx), [RL veri kapısı](#veri-kapisi), [Hayalet gün ve bayat hücre](#hayalet-gun), [Eksik hücre](#eksik-hucre), [EVDS (TCMB)](#evds), [Makro veri (yurt içi)](#makro-veri), [Küresel makro (VIX, US10Y, DXY)](#kuresel-makro), [Endeks serileri (XU100, XU030)](#endeks-serileri), [Piyasa rejimi](#rejim), [Sembol evreni (E0)](#evren), [Tarihsel üyelik (E1)](#tarihsel-uyelik), [Sektör grupları (E2)](#sektor-gruplari), [KAP](#kap), [Temel veri (fundamentals)](#temel-veri)
-- **[Yazılım ve ürün](#kat-yazilim)** — [Pano (dashboard)](#pano), [Rehber sayfası](#rehber-sayfasi), [API](#api), [Roller (araştırmacı / kullanıcı)](#roller), [Oturum ve çerezler](#oturum), [Çalışma alanı](#calisma-alani), [Denetim kaydı](#denetim-kaydi), [Uzun iş (arka plan görevi)](#uzun-is), [Eğitim süresi tahmini (ETA)](#eta), [Model meta dosyası](#model-meta), [Günlük karar](#gunluk-karar), [Kağıt portföy](#kagit-portfoy), [Tahmin golden testi](#golden-test), [Sürüm (SemVer)](#surum), [Sistem haritası](#sistem-haritasi), [venv-marl (ayrı ortam)](#venv-marl), [Konteyner (Docker)](#konteyner)
+- **[Yazılım ve ürün](#kat-yazilim)** — [Pano (dashboard)](#pano), [Rehber sayfası](#rehber-sayfasi), [API](#api), [Roller (araştırmacı / kullanıcı)](#roller), [Oturum ve çerezler](#oturum), [Çalışma alanı](#calisma-alani), [Denetim kaydı](#denetim-kaydi), [Uzun iş (arka plan görevi)](#uzun-is), [Eğitim süresi tahmini (ETA)](#eta), [Model meta dosyası](#model-meta), [Günlük karar (arşivlenen hat)](#gunluk-karar), [Kağıt portföy (arşivlenen hat)](#kagit-portfoy), [Tahmin golden testi](#golden-test), [Sürüm (SemVer)](#surum), [Sistem haritası](#sistem-haritasi), [venv-marl (ayrı ortam)](#venv-marl), [Konteyner (Docker)](#konteyner)
 
 <a id="kat-sistem"></a>
 
@@ -27,7 +27,7 @@ Projede geçen aşama adları, deney kodları, etiketler ve yöntem terimleri. H
 
 **Sade:** Projenin büyük geliştirme aşamaları. Her faz bir iş paketini (örneğin tahmin sistemi, kimlik, arayüz, araştırma geçerliliği) tamamlar.
 
-**Teknik:** Tamamlananlar: Faz 1 (kavram kanıtı), 2 (tahmin sistemi), 3 (üretim iyileştirmeleri), 6 (performans), 7 (kimlik ve çok kullanıcı), 8 (arayüz), 9 (araştırma geçerliliği). Faz 10 (çok ajanlı öğrenme) sürüyor. Bileşen ve aşama durumu sistem haritasında tutulur.
+**Teknik:** Tamamlananlar: Faz 1 (kavram kanıtı), 2 (tahmin sistemi), 3 (üretim iyileştirmeleri), 6 (performans), 7 (kimlik ve çok kullanıcı), 8 (arayüz), 9 (araştırma geçerliliği), 10 (çok ajanlı öğrenme). Faz 11 ileri veri testidir; Faz 12 denetim, iki rol, sanal portföy ve ikinci nesildir (M9). Bileşen ve aşama durumu sistem haritasında tutulur.
 
 - Belgede: [system-map.md](development/system-map.md), [README.md](README.md)
 - İlgili: [M1–M8 (Faz 10 aşamaları)](#m-asamalari), [Milestone 0'](#milestone-0p)
@@ -79,7 +79,32 @@ Projede geçen aşama adları, deney kodları, etiketler ve yöntem terimleri. H
 
 - Kodda: [`marl/forward_job.py::status`](../marl/forward_job.py), [`marl/forward_views.py::view`](../marl/forward_views.py)
 - Belgede: [phase-11-integration-plan.md](development/phase-11-integration-plan.md), [phase-11-m8-forward-annex.md](development/phase-11-m8-forward-annex.md)
-- İlgili: [M8 (nihai koşumlar)](#m8), [Ön kayıt](#on-kayit), [Kağıt portföy](#kagit-portfoy), [Okuma kuralı (okuma tablosu)](#okuma-kurali), [Sanal portföy](#sanal-portfoy)
+- İlgili: [M8 (nihai koşumlar)](#m8), [Ön kayıt](#on-kayit), [Kağıt portföy (arşivlenen hat)](#kagit-portfoy), [Okuma kuralı (okuma tablosu)](#okuma-kurali), [Sanal portföy](#sanal-portfoy)
+
+<a id="m9"></a>
+
+### M9 (ikinci nesil)
+
+**Sade:** M8'in iletişimsiz çok ajanlı modelinin daha yeni veriyle yeniden eğitilmiş ve dondurulmuş hâli. Kararı tek model değil, dört modelin ortalaması verir.
+
+**Teknik:** Ön kayıt v1.0 (etiket m9-prereg-v1): M-none yapılandırması 2026-11-09'a kadarki veriyle, 12 tohum; ürün birimi dörder tohumluk topluluk. Birincil test topluluğu kendi üyeleriyle karşılaştırır (yürütme katmanı), eğitim sürecini değil. İlk yürütme günü 2027-01-04, tam 252 seansta bir kez okunur; 2026-11-09 ve öncesi M9 için örneklem içidir.
+
+- Kodda: [`marl/generations.py`](../marl/generations.py), [`marl/forward_m9.py`](../marl/forward_m9.py)
+- Belgede: [phase-12-m9-prereg.md](development/phase-12-m9-prereg.md), [phase-12-plan.md](development/phase-12-plan.md)
+- İlgili: [M8 (nihai koşumlar)](#m8), [İleri veri testi (sanal para simülasyonu)](#ileri-veri-testi), [Ön kayıt](#on-kayit), [Tohum](#tohum)
+
+**Uyarı:** M9 "daha iyi eğitilmiş M8" değildir: eğitim süreci aynıdır. M8 ile farkı planlı bir karşılaştırma olarak okunmaz.
+
+<a id="sinyal-kapisi"></a>
+
+### Sinyal kapısı (F7)
+
+**Sade:** Yeni bir model nesli eğitmeden önce, verinin maliyeti karşılayan bir ipucu taşıyıp taşımadığına basit bir modelle bakan test. Geçilmezse uzun eğitim yapılmaz.
+
+**Teknik:** 5 ve 20 seanslık ufukta ridge, 2016–2020 yürüyen pencere, 15 özellik. Üç koşul birlikte aranır: ortalama IC'nin HAC t değeri kalibre eşiğin üstünde, beş yılın en az dördünde pozitif IC, 20 bps sonrası 1/N'e göre Sharpe farkı en az 0,20. Geçmek yeterli değil, yalnız gerekli koşuldur (K-F12-16).
+
+- Belgede: [phase-12-f7-signal-gate.md](development/phase-12-f7-signal-gate.md)
+- İlgili: [Bilgi kapısı (İ3)](#bilgi-kapisi), [Ön kayıt](#on-kayit), [İşlem maliyeti (bps)](#islem-maliyeti), [Güç](#guc)
 
 <a id="sanal-portfoy"></a>
 
@@ -91,7 +116,7 @@ Projede geçen aşama adları, deney kodları, etiketler ve yöntem terimleri. H
 
 - Kodda: [`marl/portfolio_book.py::compute`](../marl/portfolio_book.py), [`app/services/virtual_portfolios.py::create`](../app/services/virtual_portfolios.py)
 - Belgede: [phase-12-d1-design.md](development/phase-12-d1-design.md)
-- İlgili: [İleri veri testi (sanal para simülasyonu)](#ileri-veri-testi), [1/N (eşit ağırlık)](#baseline-1n), [Al-tut](#al-tut), [İşlem maliyeti (bps)](#islem-maliyeti), [Kağıt portföy](#kagit-portfoy)
+- İlgili: [İleri veri testi (sanal para simülasyonu)](#ileri-veri-testi), [1/N (eşit ağırlık)](#baseline-1n), [Al-tut](#al-tut), [İşlem maliyeti (bps)](#islem-maliyeti), [Kağıt portföy (arşivlenen hat)](#kagit-portfoy)
 
 <a id="m3"></a>
 
@@ -1102,7 +1127,7 @@ Projede geçen aşama adları, deney kodları, etiketler ve yöntem terimleri. H
 **Teknik:** rebalance_orders(target_w, prices, holdings, cash, commission, ...): ortamın kesirli muhasebesiyle canlı kararın tam sayı emirleri aynı hedef ağırlıktan üretilir (K5); parite testleri bit-eşlik ister.
 
 - Kodda: [`marl/orders.py::rebalance_orders`](../marl/orders.py), [`marl/orders.py::apply_to_holdings`](../marl/orders.py)
-- İlgili: [Hedef ağırlık izdüşümü (risk projeksiyonu)](#izdusum), [Günlük karar](#gunluk-karar), [Muhasebe (kesirli adım)](#muhasebe)
+- İlgili: [Hedef ağırlık izdüşümü (risk projeksiyonu)](#izdusum), [Günlük karar (arşivlenen hat)](#gunluk-karar), [Muhasebe (kesirli adım)](#muhasebe)
 
 <a id="zlogodds"></a>
 
@@ -2080,30 +2105,30 @@ Projede geçen aşama adları, deney kodları, etiketler ve yöntem terimleri. H
 
 - Kodda: [`app/services/daily_trading.py::write_model_meta`](../app/services/daily_trading.py), [`app/services/daily_trading.py::resolve_trade_universe`](../app/services/daily_trading.py), [`scripts/backfill_model_meta.py`](../scripts/backfill_model_meta.py)
 - Belgede: [CLAUDE.md](../app/CLAUDE.md)
-- İlgili: [Günlük karar](#gunluk-karar), [Fiyat ölçeği (price_norm)](#fiyat-olcegi), [ADX (Wilder)](#adx)
+- İlgili: [Günlük karar (arşivlenen hat)](#gunluk-karar), [Fiyat ölçeği (price_norm)](#fiyat-olcegi), [ADX (Wilder)](#adx)
 
 <a id="gunluk-karar"></a>
 
-### Günlük karar
+### Günlük karar (arşivlenen hat)
 
-**Sade:** Eğitilmiş bir modelin akşam verisine bakıp ertesi gün için alım-satım önerisi üretmesi. Öneri kağıt portföye uygulanabilir.
+**Sade:** Eski tek ajanlı hatta, eğitilmiş bir modelin akşam verisine bakıp ertesi gün için alım-satım önerisi üretmesi. Sayfası kaldırıldı; bugünkü karşılığı sanal portföydür.
 
-**Teknik:** POST /trading/daily-decision; durum build_live_state ile kurulur, tazelik ölçütü takvim günü değil kapanmış olması beklenen son seanstır (last_expected_session). Canlı karar henüz model meta'sındaki ölçeği ve indicator_spec'i okumuyor (K13 açık iş).
+**Teknik:** Faz 12'de arşivlendi (uç ve sayfa yayında değil, kod depoda). POST /trading/daily-decision; durum build_live_state ile kurulur, tazelik ölçütü takvim günü değil kapanmış olması beklenen son seanstır (last_expected_session). Canlı karar henüz model meta'sındaki ölçeği ve indicator_spec'i okumuyor (K13 açık iş).
 
 - Kodda: [`app/services/daily_trading.py::build_live_state`](../app/services/daily_trading.py), [`app/services/daily_trading.py::last_expected_session`](../app/services/daily_trading.py), [`app/api/routes/trading.py`](../app/api/routes/trading.py)
-- İlgili: [Kağıt portföy](#kagit-portfoy), [Model meta dosyası](#model-meta)
+- İlgili: [Kağıt portföy (arşivlenen hat)](#kagit-portfoy), [Model meta dosyası](#model-meta), [Sanal portföy](#sanal-portfoy)
 
 <a id="kagit-portfoy"></a>
 
-### Kağıt portföy
+### Kağıt portföy (arşivlenen hat)
 
-**Sade:** Gerçek para kullanmadan, önerilen işlemlerin sonucunu izlemek için tutulan sanal portföy.
+**Sade:** Eski tek ajanlı hattın, gerçek para kullanmadan önerilen işlemleri izleyen portföyü. Yerini sanal portföy aldı.
 
-**Teknik:** Tek kaynak workspaces/<uid>/data/live_trading/portfolio.json. Kâr/zarar value_portfolio ile başka günün fiyatıyla değerlenir; summary.daily_return_pct kâr/zarar değildir (aynı gün fiyatıyla yalnız komisyonu gösterir). Aynı tarih iki kez uygulanmaz (applied_dates).
+**Teknik:** Faz 12'de arşivlendi. Tek kaynak workspaces/<uid>/data/live_trading/portfolio.json. Kâr/zarar value_portfolio ile başka günün fiyatıyla değerlenir; summary.daily_return_pct kâr/zarar değildir (aynı gün fiyatıyla yalnız komisyonu gösterir). Aynı tarih iki kez uygulanmaz (applied_dates).
 
 - Kodda: [`app/services/portfolio.py::value_portfolio`](../app/services/portfolio.py), [`app/services/portfolio.py::portfolio_path`](../app/services/portfolio.py)
 - Belgede: [CLAUDE.md](../app/CLAUDE.md)
-- İlgili: [Günlük karar](#gunluk-karar), [Çalışma alanı](#calisma-alani), [İşlem maliyeti (bps)](#islem-maliyeti)
+- İlgili: [Günlük karar (arşivlenen hat)](#gunluk-karar), [Çalışma alanı](#calisma-alani), [İşlem maliyeti (bps)](#islem-maliyeti), [Sanal portföy](#sanal-portfoy)
 
 <a id="golden-test"></a>
 

@@ -5,9 +5,10 @@ destekli gözlem uzayı. Ansari vd. (2024) *A Multifaceted Approach to Stock Mar
 Reinforcement Learning* metodolojisinin BIST-30'a uyarlanmasıyla başladı; bir yüksek lisans tezi ve
 makale çalışmasının deney altyapısıdır.
 
-> **Durum (v1.18.0, 2026-11):** Faz 9 (araştırma geçerliliği) kapandı; Milestone 0' protokolü donduruldu, koşumlar sırada. RL ve tahmin sonuçları
-> **ön sonuçtur**: bilinen metodolojik açıklar kapatıldı ya da sınırlılık olarak beyan edildi (aşağıda). Yatırım
-> tavsiyesi değildir.
+> **Durum (v2.44, 2026-12):** Ön kayıtlı çok ajanlı deney (M8) bitti ve bir kez okundu. Çok ajanlı eğitim, eş mimarili tek
+> ajandan ortalamada daha yüksek Sharpe verdi (fark yıla bağlı), ama **hiçbir öğrenen kol basit kural portföylerini geçmedi**.
+> Dondurulmuş modeller sunucuda, yeni günlerde sanal parayla izleniyor (ileri test); okuma, önceden yazılan gün sayısı dolunca
+> bir kez yapılır. Bilinen metodolojik açıklar kapatıldı ya da sınırlılık olarak beyan edildi (aşağıda). Yatırım tavsiyesi değildir.
 
 ## Özellikler
 
@@ -60,8 +61,8 @@ Testler bağımsız betiklerdir (pytest değil): `python tests/<ad>.py`. Hangi t
 beklenen kontrol sayıları: [tests/CLAUDE.md](tests/CLAUDE.md). CPU'da koşmak için
 `CUDA_VISIBLE_DEVICES=-1`.
 
-Tahmin golden testi (`tests/test_prediction_regression.py`) DL hizalama düzeltmesinden (B11) beri
-**bilinen nedenle kırmızıdır**; Milestone 0' ile bir kez yenilenecektir.
+Tahmin golden testi (`tests/test_prediction_regression.py`) 2026-11-15'te CPU'da bir kez yenilendi ve yeşildir; kırmızı
+olması gerçek bir davranış değişikliği demektir.
 
 ## Proje yapısı
 
@@ -69,6 +70,7 @@ Tahmin golden testi (`tests/test_prediction_regression.py`) DL hizalama düzeltm
 |---|---|
 | `env/` | RL ortamı (Gymnasium) ve ödül — *sanal ortam `venv/` ile karıştırmayın* |
 | `evaluation/` | İstatistiksel testler, walk-forward bölme, deneme kaydı, tekrar üretilebilirlik |
+| `marl/` | Çok ajanlı ortam, dondurulmuş politikalar, ileri test defteri, sanal portföy hesabı |
 | `prediction/` | Özellik mühendisliği, modeller, ensemble, TATS, CV, HPO |
 | `data/` | Veri çekme (yfinance, EVDS), göstergeler, veri bütünlüğü kapısı |
 | `app/` | FastAPI: rotalar, kimlik/yetki, çalışma alanı, servisler |
@@ -85,7 +87,9 @@ Sonuçların hangi koşulda savunulabildiği planlarda ve ölçüm JSON'larında
 
 - [Faz 9 planı](docs/development/phase-9-research-validity-plan.md) — iş paketleri ve §9 uygulama
   durumu (her paketin ölçümü, hakem paneli, açık kalanlar)
-- [Faz 10 planı](docs/development/phase-10-marl-plan.md) — MARL (çok ajanlı) yol haritası
+- [Faz 10 planı](docs/development/phase-10-marl-plan.md) — MARL (çok ajanlı); [M8 ön kaydı ve okuması](docs/development/phase-10-m8-design.md)
+- [Faz 11 planı](docs/development/phase-11-integration-plan.md) — ileri veri testi; [Faz 12 planı](docs/development/phase-12-plan.md) —
+  denetim, iki rol, sanal portföy, ikinci nesil (M9)
 - [Bilinen metodolojik açıklar](docs/development/roadmap.md) — "Bilinen Metodolojik Açıklar" bölümü
 - Ölçümler: [docs/development/measurements/](docs/development/measurements/) (panel SHA-256 ve commit içerir)
 
@@ -100,7 +104,7 @@ tez/makale sonuçları adlandırılmış tag alır. Ayrıntı: [docs/development
 ## Dokümantasyon
 
 - Kılavuzlar: [algoritmalar](docs/guides/ALGORITHMS.md) · [akademik analiz](docs/guides/ACADEMIC_GUIDE.md) ·
-  [HPO](docs/guides/API_HYPEROPT_GUIDE.md) · [GPU performansı](docs/guides/GPU_PERFORMANCE_GUIDE.md)
+  [HPO (arşivlenen hat)](docs/guides/API_HYPEROPT_GUIDE.md) · [GPU performansı](docs/guides/GPU_PERFORMANCE_GUIDE.md)
 - Geliştirme: [yol haritası](docs/development/roadmap.md) ·
   [tahmin sistemi](docs/development/prediction-system.md) · [hakem paneli](docs/development/review-panel.md)
 - Referans: [tez (final)](docs/reference/tez-final.pdf) · arşiv [docs/archive/](docs/archive/)
