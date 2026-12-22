@@ -1365,6 +1365,27 @@ durum özetleri birebir). M9 günlüğünün 2.44.0'daki son satırı dağıtım
   betiğinkiyle aynı (21 seans). M9 `baslamadi`, iki arşiv doğrulandı. Gerçek M9 defterinde ilk ölçüm ancak 2027-01-04'ten sonra yapılabilir.
 - Uygulama kodu ve altı çekirdek dosya değişmedi. Eski iki betik duruyor: `handover_parity.py` makine devri ve yerel denetim için.
 
+#### 9.2.38 Açık maddelerin planı (2026-12-22)
+
+**Kapanan:** M9 günlüğünün son satırı 2.44.1'in ilk günlük işinden sonra okundu (2026-12-22, 11:34 TRT): `baslamadi`, iki arşiv doğrulandı (36 ve 12
+politika), ilk gün 2027-01-04. §9.2.36 tablosundaki dağıtım kapısı maddesi de §9.2.37'de kapandı.
+
+| Sıra | İş | Ne zaman | Bitti ölçütü |
+|---|---|---|---|
+| 1 | **Sunucu yedeği.** Sunucudan çeken tek komutluk betik: ileri defterler ve çekimler, arşivler, kimlik veritabanı (SQLite'ın kendi yedek yoluyla; açık dosya kopyalanmaz), çalışma alanları. Hedef harici disk; depoya girmez. Yalnız değişen dosya iner | 2027-01-04'ten önce | her dosya hedefte SHA ile aynı; yedekten geçici dizine geri yüklenen defter kapı ölçümünde sunucudakiyle aynı. Sonra haftada bir ve her dağıtımdan önce |
+| 2 | **M9'un ilk günü:** M8 ve M9 günlükleri, satır sayıları (M9: 91), ilk kapı ölçümü, hesap süresi | 2027-01-04 akşamı, 19.00 işinden sonra | iki günlükte `yazildi` ve aynı tarih |
+| 3 | **Eksik fiyat uyarısı.** Bir hissenin yfinance satırı gelmezse (`yf_yok`) gün yine kabul ediliyor ve hücre eksik kalıyor. Eksik hisseler günlük kaydına ve pano uyarısına eklenir. Defter kuralı DEĞİŞMEZ | marj dağıtımıyla | uyarı testi; kapı önce ve sonra aynı |
+| 4 | **Gün içi koşunun boş istekleri.** Kesim saatinden (19.00) önce o gün beklenen gün sayılmaz | 3 ile aynı paket | 19.00 öncesi koşuda yeniden istek 0; 19.00 sonrası davranış aynı |
+| 5 | **Marj denetimi ve dağıtım** (`/marj-denetimi`; 3 ve 4 ile) | 2027-01-08 … 01-14 | kapı M8 ve M9'da geçti. 3 ve 4 yetişmezse marj kaydı onlarsız çıkar |
+| 6 | **Testlerin CI'a eklenmesi.** Önce temiz bir klonda hangi testlerin veri olmadan geçtiği ölçülür; atlayan test geçmiş sayılmaz | 5'ten sonra | PR'da koşan liste; bilerek bozulan bir test CI'ı düşürüyor |
+| 7 | **Altın artımlı çekimi (D6)** | en son | dosya birkaç gün geride kalınca eksik günler iner |
+
+- **3'ün dayanağı:** sunucu günlüğünde 2026-11-23'ten bugüne `yf_yok` olan işlem günü yok; açık bugüne kadar deftere yansımadı.
+- **4'ün dayanağı:** 19.00'dan önceki koşular 2026-12-16'dan beri 37–42 dk sürüyor; İş Yatırım'dan 30 hissenin her biri 6 kez isteniyor (180 istek), çünkü
+  günün kapanışı henüz yayımlanmamış. Defter ve panel etkilenmiyor.
+- **Kurulum belgesi:** [docker.md](../deployment/docker.md) §8'deki yedek komutu adlandırılmış Docker birimlerini (kimlik veritabanı dahil) kapsamıyor; 1. işte düzeltilir.
+- Altı çekirdek dosyaya hiçbir iş dokunmaz. M8 ve M9 okumalarının takvimi §9.2.36'daki gibi.
+
 ## Versiyon geçmişi
 
 - v1.0 (2026-12-22): Faz 12 kapandı (§9.2.36).
